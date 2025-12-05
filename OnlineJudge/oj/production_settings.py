@@ -16,6 +16,9 @@ REDIS_CONF = {
     "port": get_env("REDIS_PORT", "6379")
 }
 
+# REDIS_URL for channels-redis (CHANNEL_LAYERS)
+REDIS_URL = f"redis://{REDIS_CONF['host']}:{REDIS_CONF['port']}"
+
 DEBUG = False
 
 ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "*").split(",")
