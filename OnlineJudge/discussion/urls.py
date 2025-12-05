@@ -1,6 +1,6 @@
-from django.conf.urls import url
+from django.urls import re_path
 from .views import DiscussionListCreateAPI
 
 urlpatterns = [
-    url(r"^discussion/?$", DiscussionListCreateAPI.as_view(), name="discussion_list_create_api"),
+    re_path(r"^discussion/?$", DiscussionListCreateAPI.as_view(), name="discussion_list_create_api"),
 ]
