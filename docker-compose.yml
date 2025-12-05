@@ -96,7 +96,8 @@ services:
 
   oj-nginx:
     build:
-      context: ./OnlineJudge/deploy/nginx
+      context: .
+      dockerfile: OnlineJudge/deploy/nginx/Dockerfile
     image: oj-nginx:latest
     container_name: oj-nginx
     restart: unless-stopped
