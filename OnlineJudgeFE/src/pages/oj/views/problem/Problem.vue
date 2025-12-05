@@ -27,7 +27,7 @@
               <p class="content" v-html=problem.input_description></p>
 
               <p class="title">{{ $t('m.Output') }} <span v-if="problem.io_mode.io_mode == 'File IO'">({{ $t('m.ToFile')
-                  }}:
+              }}:
                   {{ problem.io_mode.output }})</span></p>
               <p class="content" v-html=problem.output_description></p>
 
@@ -152,7 +152,7 @@
             </Select>
           </span>
           <Button type="text" icon="refresh" @click="onResetToTemplate">{{ $t('m.Reset_to_default_code_definition')
-            }}</Button>
+          }}</Button>
         </div>
 
         <div class="editor-container">
@@ -722,7 +722,7 @@ export default {
         }
       }, err => {
         this.runningCode = false
-        this.runOutput = err.data?.error || 'Failed to run code'
+        this.runOutput = (err.data && err.data.error) || 'Failed to run code'
         this.runError = true
       })
     }

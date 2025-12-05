@@ -10,6 +10,14 @@ echo "🚀 Starting OnlineJudge System..."
 echo "📁 Setting test case permissions..."
 chmod -R 755 OnlineJudge/data/test_case 2>/dev/null || true
 
+# Cleanup: Stop existing containers and free ports
+echo "🧹 Cleaning up existing containers..."
+docker compose down --remove-orphans 2>/dev/null || true
+
+# Kill any process using port 8000 (leftover from previous runs)
+echo "🔪 Freeing port 8000..."
+lsof -ti:8000 | xargs kill -9 2>/dev/null || true
+
 # Start all services
 echo "🐳 Starting Docker containers..."
 docker compose up -d --build
