@@ -3,6 +3,9 @@ import json
 import logging
 from urllib.parse import urljoin
 
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+
 import requests
 from django.db import transaction, IntegrityError
 from django.db.models import F
@@ -101,6 +104,21 @@ class JudgeDispatcher(DispatcherBase):
         else:
             self.problem = Problem.objects.get(id=problem_id)
 
+    def _send_socket_update(self):
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_send)(
+            f"submission_{self.submission.id}",
+            {
+                "type": "submission_update",
+                "message": {
+                    "id": self.submission.id,
+                    "result": self.submission.result,
+                    "statistic_info": self.submission.statistic_info,
+                    "info": self.submission.info
+                }
+            }
+        )
+
     def _compute_statistic_info(self, resp_data):
         # 用时和内存占用保存为多个测试点中最长的那个
         self.submission.statistic_info["time_cost"] = max([x["cpu_time"] for x in resp_data])
@@ -158,6 +176,8 @@ class JudgeDispatcher(DispatcherBase):
                 cache.lpush(CacheKey.waiting_queue, json.dumps(data))
                 return
             Submission.objects.filter(id=self.submission.id).update(result=JudgeStatus.JUDGING)
+            self.submission.result = JudgeStatus.JUDGING # Update local object to send correct status
+            self._send_socket_update()
             resp = self._request(urljoin(server.service_url, "/judge"), data=data)
 
         if not resp:
@@ -189,6 +209,7 @@ class JudgeDispatcher(DispatcherBase):
             else:
                 self.submission.result = JudgeStatus.PARTIALLY_ACCEPTED
         self.submission.save()
+        self._send_socket_update()
 
         if self.contest_id:
             if self.contest.status != ContestStatus.CONTEST_UNDERWAY or \

@@ -27,6 +27,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Applications
 VENDOR_APPS = [
+    'daphne',
     'django.contrib.auth',
     'django.contrib.sessions',
     'django.contrib.contenttypes',
@@ -35,11 +36,15 @@ VENDOR_APPS = [
     'rest_framework',
     'django_dramatiq',
     'django_dbconn_retry',
+    'corsheaders',
 ]
 
 if production_env:
     # VENDOR_APPS.append('raven.contrib.django.raven_compat')  # Disabled: Python 3.12 incompatibility
+    # VENDOR_APPS.append('raven.contrib.django.raven_compat')  # Disabled: Python 3.12 incompatibility
     pass
+
+VENDOR_APPS.append('channels')
 
 
 LOCAL_APPS = [
@@ -59,6 +64,7 @@ INSTALLED_APPS = VENDOR_APPS + LOCAL_APPS
 
 MIDDLEWARE = (
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -88,6 +94,16 @@ TEMPLATES = [
     },
 ]
 WSGI_APPLICATION = 'oj.wsgi.application'
+ASGI_APPLICATION = 'oj.asgi.application'
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [f"{REDIS_URL}/5"],
+        },
+    },
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/1.9/ref/settings/#auth-password-validators
@@ -248,3 +264,12 @@ IP_HEADER = "HTTP_X_REAL_IP"
 DEFAULT_AUTO_FIELD='django.db.models.AutoField'
 
 # GEMINI_API_KEY = get_env("GEMINI_API_KEY", "...")
+
+# CORS Configuration
+CORS_ALLOWED_ORIGINS = get_env("CORS_ALLOWED_ORIGINS", "http://localhost:8080").split(",")
+CORS_ALLOW_CREDENTIALS = True
+
+# Security Headers
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+

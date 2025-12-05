@@ -15,7 +15,11 @@ services:
     networks:
       - oj-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-onlinejudge} -d ${POSTGRES_DB:-onlinejudge}" ]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-onlinejudge} -d ${POSTGRES_DB:-onlinejudge}",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -29,12 +33,13 @@ services:
     networks:
       - oj-network
 
-  backend:
+  oj-backend:
     build:
       context: ./OnlineJudge
-    image: oj-app:latest
-    container_name: oj-app
+    image: oj-backend:latest
+    container_name: oj-backend
     restart: unless-stopped
+    command: daphne -b 0.0.0.0 -p 8000 oj.asgi:application
     env_file: .env
     environment:
       OJ_ENV: production
@@ -62,22 +67,45 @@ services:
       timeout: 5s
       retries: 10
 
-  frontend:
+  oj-worker:
     build:
-      context: ./OnlineJudgeFE
-      dockerfile: Dockerfile.dev
-    image: oj-fe-dev:latest
-    container_name: oj-fe
+      context: ./OnlineJudge
+    image: oj-backend:latest
+    container_name: oj-worker
     restart: unless-stopped
+    command: python3 manage.py rundramatiq
     env_file: .env
     environment:
-      TARGET: http://oj-app:8000
+      OJ_ENV: production
+      POSTGRES_HOST: oj-postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
+      POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-onlinejudge}
+      REDIS_HOST: oj-redis
+      REDIS_PORT: 6379
+      JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-token123}
     volumes:
-      - ./OnlineJudgeFE:/app
-    ports:
-      - "8080:8080"
+      - ./OnlineJudge:/app
+      - ./OnlineJudge/data:/data
     depends_on:
-      - backend
+      - postgres
+      - redis
+    networks:
+      - oj-network
+
+  oj-nginx:
+    build:
+      context: ./OnlineJudge/deploy/nginx
+    image: oj-nginx:latest
+    container_name: oj-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - oj-backend
+    volumes:
+      - ./OnlineJudge/data:/data
     networks:
       - oj-network
 
@@ -87,11 +115,11 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      BACKEND_URL: ${JUDGE_SERVER_BACKEND_URL:-http://oj-app:8000/api/judge_server_heartbeat/}
+      BACKEND_URL: ${JUDGE_SERVER_BACKEND_URL:-http://oj-backend:8000/api/judge_server_heartbeat/}
       SERVICE_URL: ${JUDGE_SERVER_SERVICE_URL:-http://oj-judge-server:8080}
       TOKEN: ${JUDGE_SERVER_TOKEN:-token123}
     depends_on:
-      - backend
+      - oj-backend
       - redis
     networks:
       - oj-network

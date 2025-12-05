@@ -18,6 +18,6 @@ REDIS_CONF = {
 
 DEBUG = False
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "*").split(",")
 
 DATA_DIR = "/data"
