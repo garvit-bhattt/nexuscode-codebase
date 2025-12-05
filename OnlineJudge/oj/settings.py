@@ -10,21 +10,8 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/1.8/ref/settings/
 """
 import os
-import sentry_sdk
-from sentry_sdk.integrations.django import DjangoIntegration
 from copy import deepcopy
 from utils.shortcuts import get_env
-
-# Initialize Sentry SDK for error tracking (if DSN is provided)
-SENTRY_DSN = get_env("SENTRY_DSN", "")
-if SENTRY_DSN:
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[DjangoIntegration()],
-        traces_sample_rate=0.2,
-        send_default_pii=False,
-        environment=get_env("OJ_ENV", "dev"),
-    )
 
 production_env = get_env("OJ_ENV", "dev") == "production"
 if production_env:
@@ -285,3 +272,16 @@ CORS_ALLOW_CREDENTIALS = True
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
+# Initialize Sentry SDK for error tracking (if DSN is provided)
+# This must be at the end of settings after all other settings are loaded
+SENTRY_DSN = get_env("SENTRY_DSN", "")
+if SENTRY_DSN:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration()],
+        traces_sample_rate=0.2,
+        send_default_pii=False,
+        environment=get_env("OJ_ENV", "dev"),
+    )

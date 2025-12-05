@@ -1,9 +1,6 @@
 /**
  * Sentry Error Tracking - Modern SDK
  * Migrated from deprecated raven-js to @sentry/vue
- *
- * To use: Import this file in your main app entry before Vue initialization.
- * Set SENTRY_DSN environment variable or replace the DSN placeholder below.
  */
 import Vue from "vue";
 import * as Sentry from "@sentry/vue";
@@ -23,18 +20,15 @@ if (SENTRY_DSN && process.env.NODE_ENV === "production") {
         tracingOrigins: ["localhost", /^\//],
       }),
     ],
-    tracesSampleRate: 0.2, // 20% of transactions for performance monitoring
+    tracesSampleRate: 0.2,
     ignoreErrors: [
-      // Common browser extensions and noise
       "ResizeObserver loop limit exceeded",
       "Non-Error promise rejection captured",
       /^Script error\.?$/,
-      // Network errors that aren't actionable
       "Network request failed",
       "NetworkError",
     ],
     beforeSend(event, hint) {
-      // Filter out errors from browser extensions
       if (event.request && event.request.url) {
         if (
           event.request.url.includes("chrome-extension://") ||
@@ -52,5 +46,4 @@ if (SENTRY_DSN && process.env.NODE_ENV === "production") {
   console.log("[Sentry] Disabled (no DSN or not in production)");
 }
 
-// Export Sentry for manual error capture if needed
 export default Sentry;
