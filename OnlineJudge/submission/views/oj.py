@@ -201,3 +201,101 @@ class SubmissionExistsAPI(APIView):
         return self.success(request.user.is_authenticated and
                             Submission.objects.filter(problem_id=request.GET["problem_id"],
                                                       user_id=request.user.id).exists())
+
+
+class CodeRunAPI(APIView):
+    """
+    Run code with custom input without creating a submission.
+    Uses JudgeServer's inline test_case support.
+    """
+    @login_required
+    def post(self, request):
+        import hashlib
+        import requests
+        from urllib.parse import urljoin
+        from conf.models import JudgeServer
+        from options.options import SysOptions
+        
+        data = request.data
+        problem_id = data.get("problem_id")
+        code = data.get("code", "")
+        language = data.get("language")
+        input_data = data.get("input", "")
+        
+        if not problem_id or not code or not language:
+            return self.error("problem_id, code, and language are required")
+        
+        try:
+            problem = Problem.objects.get(id=problem_id, visible=True)
+        except Problem.DoesNotExist:
+            return self.error("Problem not exist")
+        
+        if language not in problem.languages:
+            return self.error(f"{language} is not allowed for this problem")
+        
+        # Get language config
+        sub_config = None
+        for lang_config in SysOptions.languages:
+            if lang_config["name"] == language:
+                sub_config = lang_config
+                break
+        
+        if not sub_config:
+            return self.error(f"Language {language} not supported")
+        
+        # Find an available judge server
+        servers = JudgeServer.objects.filter(is_disabled=False).order_by("task_number")
+        server = None
+        for s in servers:
+            if s.status == "normal":
+                server = s
+                break
+        
+        if not server:
+            return self.error("No available judge server")
+        
+        # Prepare request to JudgeServer
+        token = hashlib.sha256(SysOptions.judge_server_token.encode("utf-8")).hexdigest()
+        
+        judge_data = {
+            "language_config": sub_config["config"],
+            "src": code,
+            "max_cpu_time": problem.time_limit,
+            "max_memory": 1024 * 1024 * problem.memory_limit,
+            "test_case": [{"input": input_data, "output": ""}],  # Inline test case!
+            "output": True,  # Request stdout in response
+            "io_mode": problem.io_mode
+        }
+        
+        try:
+            resp = requests.post(
+                urljoin(server.service_url, "/judge"),
+                json=judge_data,
+                headers={"X-Judge-Server-Token": token},
+                timeout=max(problem.time_limit * 3 / 1000 + 5, 10)  # Generous timeout
+            )
+            result = resp.json()
+        except Exception as e:
+            return self.error(f"Judge server error: {str(e)}")
+        
+        if result.get("err"):
+            # Compile error or other issue
+            return self.success({
+                "status": "error",
+                "error": result.get("data", "Unknown error")
+            })
+        
+        # Process result
+        run_data = result.get("data", [])
+        if run_data and len(run_data) > 0:
+            run_result = run_data[0]
+            return self.success({
+                "status": "success",
+                "result": run_result.get("result", -1),
+                "cpu_time": run_result.get("cpu_time", 0),
+                "memory": run_result.get("memory", 0),
+                "output": run_result.get("output", ""),
+                "error": run_result.get("error")
+            })
+        
+        return self.error("No result from judge server")

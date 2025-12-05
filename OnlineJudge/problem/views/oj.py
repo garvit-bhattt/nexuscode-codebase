@@ -54,6 +54,13 @@ class ProblemAPI(APIView):
                     .get(_id=problem_id, contest_id__isnull=True, visible=True)
                 problem_data = ProblemSerializer(problem).data
                 self._add_problem_status(request, problem_data)
+                
+                # Navigation logic
+                prev_problem = Problem.objects.filter(contest_id__isnull=True, visible=True, _id__lt=problem._id).order_by('-_id').first()
+                next_problem = Problem.objects.filter(contest_id__isnull=True, visible=True, _id__gt=problem._id).order_by('_id').first()
+                problem_data["prev_id"] = prev_problem._id if prev_problem else None
+                problem_data["next_id"] = next_problem._id if next_problem else None
+                
                 return self.success(problem_data)
             except Problem.DoesNotExist:
                 return self.error("Problem does not exist")

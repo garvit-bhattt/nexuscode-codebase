@@ -6,7 +6,18 @@
         <Tabs value="description" :animated="false">
           <TabPane :label="$t('m.Description')" name="description">
             <div id="problem-content" class="markdown-body" v-katex>
-              <div class="header-title">{{ problem.title }}</div>
+              <div class="header-title">
+                <span>{{ problem.title }}</span>
+                <div class="nav-btns" v-if="!this.contestID">
+                  <span class="nav-btn" v-if="problem.prev_id" @click="handleRoute('/problem/' + problem.prev_id)">
+                    <Icon type="chevron-left"></Icon> Prev
+                  </span>
+                  <span class="nav-divider" v-if="problem.prev_id && problem.next_id">|</span>
+                  <span class="nav-btn" v-if="problem.next_id" @click="handleRoute('/problem/' + problem.next_id)">
+                    Next <Icon type="chevron-right"></Icon>
+                  </span>
+                </div>
+              </div>
               <p class="title">{{ $t('m.Description') }}</p>
               <p class="content" v-html=problem.description></p>
 
@@ -188,6 +199,34 @@
             </Col>
           </Row>
         </div>
+
+        <!-- Console Panel (Test Case Runner) -->
+        <div class="console-panel" :class="{ expanded: consoleExpanded }">
+          <div class="console-header" @click="consoleExpanded = !consoleExpanded">
+            <span>Console</span>
+            <Icon :type="consoleExpanded ? 'chevron-down' : 'chevron-up'"></Icon>
+          </div>
+          <div class="console-body" v-show="consoleExpanded">
+            <div class="console-input">
+              <label>Custom Input</label>
+              <textarea v-model="customInput" placeholder="Enter your test input here..."></textarea>
+            </div>
+            <div class="console-actions">
+              <Button type="success" icon="play" :loading="runningCode" @click="runCode">
+                <span v-if="runningCode">Running...</span>
+                <span v-else>Run Code</span>
+              </Button>
+            </div>
+            <div class="console-output" v-if="runOutput !== null">
+              <label>Output</label>
+              <pre :class="{ error: runError }">{{ runOutput || '(No output)' }}</pre>
+              <div class="run-stats" v-if="!runError && runStats">
+                <span>Time: {{ runStats.cpu_time }}ms</span>
+                <span>Memory: {{ (runStats.memory / 1024 / 1024).toFixed(2) }}MB</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </Card>
     </div>
 
@@ -250,7 +289,9 @@ export default {
           username: ''
         },
         tags: [],
-        io_mode: { 'io_mode': 'Standard IO' }
+        io_mode: { 'io_mode': 'Standard IO' },
+        prev_id: null,
+        next_id: null
       },
       pie: pie,
       largePie: largePie,
@@ -266,7 +307,14 @@ export default {
       discussionMessage: '',
       hintLoading: false,
       hintVisible: false,
-      hintContent: ''
+      hintContent: '',
+      // Console / Test Runner
+      consoleExpanded: false,
+      customInput: '',
+      runningCode: false,
+      runOutput: null,
+      runError: false,
+      runStats: null
     }
   },
   beforeRouteEnter(to, from, next) {
@@ -628,6 +676,55 @@ export default {
       }, _ => {
         this.hintLoading = false
       })
+    },
+    runCode() {
+      if (this.code.trim() === '') {
+        this.$error('Please write some code first!')
+        return
+      }
+      this.runningCode = true
+      this.runOutput = null
+      this.runError = false
+      this.runStats = null
+
+      let data = {
+        problem_id: this.problem.id,
+        code: this.code,
+        language: this.language,
+        input: this.customInput
+      }
+
+      api.runCode(data).then(res => {
+        this.runningCode = false
+        const result = res.data.data
+
+        if (result.status === 'error') {
+          this.runOutput = result.error
+          this.runError = true
+        } else {
+          this.runOutput = result.output
+          this.runStats = {
+            cpu_time: result.cpu_time,
+            memory: result.memory
+          }
+          if (result.result !== 0) {
+            this.runError = true
+            // Map result codes to messages
+            const resultMap = {
+              1: 'Time Limit Exceeded',
+              2: 'Time Limit Exceeded',
+              3: 'Memory Limit Exceeded',
+              4: 'Runtime Error',
+              5: 'System Error'
+            }
+            this.runOutput = resultMap[result.result] || this.runOutput
+          }
+        }
+      }, err => {
+        this.runningCode = false
+        this.runOutput = err.data?.error || 'Failed to run code'
+        this.runError = true
+      })
     }
   },
   computed: {
@@ -764,6 +861,27 @@ export default {
   font-weight: bold;
   margin-bottom: 20px;
   color: #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .nav-btns {
+    font-size: 14px;
+    font-weight: normal;
+    color: #409EFF;
+    cursor: pointer;
+    user-select: none;
+
+    .nav-btn:hover {
+      text-decoration: underline;
+    }
+
+    .nav-divider {
+      margin: 0 10px;
+      color: #999;
+      cursor: default;
+    }
+  }
 }
 
 #problem-content {
@@ -851,6 +969,130 @@ export default {
     p:first-child {
       color: #aaa;
     }
+  }
+}
+
+/* Console Panel Styles */
+.console-panel {
+  border-top: 1px solid #eee;
+  background: #fafafa;
+}
+
+.console-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 15px;
+  cursor: pointer;
+  font-weight: bold;
+  color: #666;
+  font-size: 13px;
+  user-select: none;
+
+  &:hover {
+    background: #f0f0f0;
+  }
+}
+
+.console-body {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.console-input {
+  label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #666;
+    font-size: 12px;
+  }
+
+  textarea {
+    width: 100%;
+    height: 80px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 13px;
+    resize: vertical;
+  }
+}
+
+.console-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.console-output {
+  label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #666;
+    font-size: 12px;
+  }
+
+  pre {
+    padding: 10px;
+    background: #1e1e1e;
+    color: #0f0;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    max-height: 150px;
+    overflow-y: auto;
+
+    &.error {
+      color: #f55;
+    }
+  }
+
+  .run-stats {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #888;
+
+    span {
+      margin-right: 15px;
+    }
+  }
+}
+
+:global(.dark-mode) {
+  .console-panel {
+    background: #2d2d2d;
+    border-color: #444;
+  }
+
+  .console-header {
+    color: #ccc;
+
+    &:hover {
+      background: #3d3d3d;
+    }
+  }
+
+  .console-input {
+    label {
+      color: #aaa;
+    }
+
+    textarea {
+      background: #1e1e1e;
+      border-color: #444;
+      color: #eee;
+    }
+  }
+
+  .console-output label {
+    color: #aaa;
   }
 }
 </style>
