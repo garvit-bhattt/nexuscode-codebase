@@ -264,7 +264,7 @@ export default {
   components: {
     SubmissionHeatmap
   },
-  data() {
+  data () {
     return {
       username: '',
       profile: {},
@@ -282,12 +282,12 @@ export default {
       solvedHard: '-'
     }
   },
-  mounted() {
+  mounted () {
     this.init()
   },
   methods: {
     ...mapActions(['changeDomTitle']),
-    init() {
+    init () {
       this.username = this.$route.query.username || this.$store.getters.user.username
       api.getUserInfo(this.username).then(res => {
         this.changeDomTitle({ title: res.data.data.user.username })
@@ -297,7 +297,7 @@ export default {
         this.getProblemStats()
       })
     },
-    getSolvedProblems() {
+    getSolvedProblems () {
       let ACMProblems = this.profile.acm_problems_status.problems || {}
       let OIProblems = this.profile.oi_problems_status.problems || {}
       let ACProblems = []
@@ -311,7 +311,7 @@ export default {
       ACProblems.sort()
       this.problems = ACProblems
     },
-    getRecentSubmissions() {
+    getRecentSubmissions () {
       const params = {
         myself: 1,
         username: this.username || this.$store.getters.user.username
@@ -320,7 +320,7 @@ export default {
         this.submissions = res.data.data.results
       })
     },
-    getProblemStats() {
+    getProblemStats () {
       // Fetch all problems to calculate stats
       // Using a large limit to ensure we get all problems for accurate stats
       api.getProblemList(0, 1000).then(res => {
@@ -360,16 +360,16 @@ export default {
         this.solvedHard = sHard
       })
     },
-    goProblem(problemID) {
+    goProblem (problemID) {
       this.$router.push({ name: 'problem-details', params: { problemID: problemID } })
     },
-    freshProblemDisplayID() {
+    freshProblemDisplayID () {
       api.freshDisplayID().then(res => {
         this.$success('Update successfully')
         this.init()
       })
     },
-    showSubmissionCode(submission) {
+    showSubmissionCode (submission) {
       this.currentSubmission = submission
       this.codeModalVisible = true
       this.loadingSubmission = true
@@ -382,23 +382,23 @@ export default {
         this.loadingSubmission = false
       })
     },
-    goToSettings() {
+    goToSettings () {
       this.$router.push('/setting/profile')
     },
-    goToAccount() {
+    goToAccount () {
       this.$router.push('/setting/account')
     },
-    goToSecurity() {
+    goToSecurity () {
       this.$router.push('/setting/security')
     },
-    handleLogout() {
+    handleLogout () {
       api.logout().then(() => {
         this.$success('Logged out successfully')
         this.$router.push('/')
         location.reload()
       })
     },
-    getStatusColor(status) {
+    getStatusColor (status) {
       const statusColors = {
         0: '#19be6b',   // Accepted - Green
         '-1': '#ed4014', // Wrong Answer - Red
@@ -415,7 +415,7 @@ export default {
       }
       return statusColors[status] || '#808695'
     },
-    getStatusText(status) {
+    getStatusText (status) {
       const statusTexts = {
         '-2': 'Compile Error',
         '-1': 'Wrong Answer',
@@ -432,15 +432,15 @@ export default {
       }
       return statusTexts[status] || 'Unknown'
     },
-    getStatusClass(status) {
+    getStatusClass (status) {
       if (status === 0) return 'status-accepted'
       if (status === 6 || status === 7 || status === 9) return 'status-pending'
       return 'status-error'
     },
-    formatTime(timestamp) {
+    formatTime (timestamp) {
       return time.utcToLocal(timestamp, 'YYYY-MM-DD HH:mm')
     },
-    formatMemory(bytes) {
+    formatMemory (bytes) {
       if (!bytes) return '0KB'
       const kb = bytes / 1024
       if (kb < 1024) {
@@ -448,37 +448,37 @@ export default {
       }
       return (kb / 1024).toFixed(2) + 'MB'
     },
-    getGithubUsername(url) {
+    getGithubUsername (url) {
       if (!url) return ''
       const cleanUrl = url.endsWith('/') ? url.slice(0, -1) : url
       return cleanUrl.split('/').pop()
     },
-    goToAdmin() {
+    goToAdmin () {
       window.open('/admin/')
     }
   },
   computed: {
     ...mapGetters(['user', 'isAdminRole']),
-    refreshVisible() {
+    refreshVisible () {
       if (!this.username) return true
       if (this.username && this.username === this.$store.getters.user.username) return true
       return false
     },
-    level() {
+    level () {
       if (!this.profile.xp) return 1
       return Math.floor(Math.sqrt(this.profile.xp / 10)) + 1
     },
-    nextLevelXp() {
+    nextLevelXp () {
       return 10 * Math.pow(this.level, 2)
     },
-    xpPercent() {
+    xpPercent () {
       if (!this.profile.xp) return 0
       let currentLevelStart = 10 * Math.pow(this.level - 1, 2)
       let nextLevelStart = 10 * Math.pow(this.level, 2)
       let progress = (this.profile.xp - currentLevelStart) / (nextLevelStart - currentLevelStart) * 100
       return Math.min(Math.max(progress, 0), 100)
     },
-    currentSubmissionStatus() {
+    currentSubmissionStatus () {
       if (!this.currentSubmission.result) return 'default'
       const color = this.getStatusColor(this.currentSubmission.result)
       if (color === '#19be6b') return 'success'
@@ -487,17 +487,17 @@ export default {
       if (color === '#ff9900') return 'warning'
       return 'default'
     },
-    solvedPercentage() {
+    solvedPercentage () {
       if (!this.totalProblems) return 0
       return (this.profile.accepted_number / this.totalProblems) * 100
     },
-    acceptanceRate() {
+    acceptanceRate () {
       if (!this.profile.submission_number) return 0
       return ((this.profile.accepted_number / this.profile.submission_number) * 100).toFixed(2)
     }
   },
   watch: {
-    '$route'(newVal, oldVal) {
+    '$route' (newVal, oldVal) {
       if (newVal !== oldVal) {
         this.init()
       }

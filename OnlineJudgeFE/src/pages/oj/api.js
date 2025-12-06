@@ -1,335 +1,335 @@
-import Vue from "vue";
-import store from "@/store";
-import axios from "axios";
+import Vue from 'vue'
+import store from '@/store'
+import axios from 'axios'
 
-Vue.prototype.$http = axios;
-axios.defaults.baseURL = "/api";
-axios.defaults.xsrfHeaderName = "X-CSRFToken";
-axios.defaults.xsrfCookieName = "csrftoken";
+Vue.prototype.$http = axios
+axios.defaults.baseURL = '/api'
+axios.defaults.xsrfHeaderName = 'X-CSRFToken'
+axios.defaults.xsrfCookieName = 'csrftoken'
 
 export default {
-  getWebsiteConf(params) {
-    return ajax("website", "get", {
-      params,
-    });
+  getWebsiteConf (params) {
+    return ajax('website', 'get', {
+      params
+    })
   },
-  getAnnouncementList(offset, limit) {
+  getAnnouncementList (offset, limit) {
     let params = {
       offset: offset,
-      limit: limit,
-    };
-    return ajax("announcement", "get", {
-      params,
-    });
+      limit: limit
+    }
+    return ajax('announcement', 'get', {
+      params
+    })
   },
-  login(data) {
-    return ajax("login", "post", {
-      data,
-    });
+  login (data) {
+    return ajax('login', 'post', {
+      data
+    })
   },
-  checkUsernameOrEmail(username, email) {
-    return ajax("check_username_or_email", "post", {
+  checkUsernameOrEmail (username, email) {
+    return ajax('check_username_or_email', 'post', {
       data: {
         username,
-        email,
-      },
-    });
+        email
+      }
+    })
   },
   // 注册
-  register(data) {
-    return ajax("register", "post", {
-      data,
-    });
+  register (data) {
+    return ajax('register', 'post', {
+      data
+    })
   },
-  logout() {
-    return ajax("logout", "get");
+  logout () {
+    return ajax('logout', 'get')
   },
-  getCaptcha() {
-    return ajax("captcha", "get");
+  getCaptcha () {
+    return ajax('captcha', 'get')
   },
-  getUserInfo(username = undefined) {
-    return ajax("profile", "get", {
+  getUserInfo (username = undefined) {
+    return ajax('profile', 'get', {
       params: {
-        username,
-      },
-    });
+        username
+      }
+    })
   },
-  updateProfile(profile) {
-    return ajax("profile", "put", {
-      data: profile,
-    });
+  updateProfile (profile) {
+    return ajax('profile', 'put', {
+      data: profile
+    })
   },
-  getSubmissionHeatmap(username) {
-    return ajax("submission_heatmap", "get", {
+  getSubmissionHeatmap (username) {
+    return ajax('submission_heatmap', 'get', {
       params: {
-        username,
-      },
-    });
+        username
+      }
+    })
   },
-  getProblemHint(data) {
-    return ajax("problem/hint", "post", {
-      data,
-    });
+  getProblemHint (data) {
+    return ajax('problem/hint', 'post', {
+      data
+    })
   },
-  getDailyChallenge() {
-    return ajax("problem/daily_challenge", "get");
+  getDailyChallenge () {
+    return ajax('problem/daily_challenge', 'get')
   },
-  runCode(data) {
-    return ajax("code_run", "post", {
-      data,
-    });
+  runCode (data) {
+    return ajax('code_run', 'post', {
+      data
+    })
   },
-  freshDisplayID(userID) {
-    return ajax("profile/fresh_display_id", "get", {
+  freshDisplayID (userID) {
+    return ajax('profile/fresh_display_id', 'get', {
       params: {
-        user_id: userID,
-      },
-    });
+        user_id: userID
+      }
+    })
   },
-  twoFactorAuth(method, data) {
-    return ajax("two_factor_auth", method, {
-      data,
-    });
+  twoFactorAuth (method, data) {
+    return ajax('two_factor_auth', method, {
+      data
+    })
   },
-  tfaRequiredCheck(username) {
-    return ajax("tfa_required", "post", {
+  tfaRequiredCheck (username) {
+    return ajax('tfa_required', 'post', {
       data: {
-        username,
-      },
-    });
+        username
+      }
+    })
   },
-  getSessions() {
-    return ajax("sessions", "get");
+  getSessions () {
+    return ajax('sessions', 'get')
   },
-  deleteSession(sessionKey) {
-    return ajax("sessions", "delete", {
+  deleteSession (sessionKey) {
+    return ajax('sessions', 'delete', {
       params: {
-        session_key: sessionKey,
-      },
-    });
+        session_key: sessionKey
+      }
+    })
   },
-  applyResetPassword(data) {
-    return ajax("apply_reset_password", "post", {
-      data,
-    });
+  applyResetPassword (data) {
+    return ajax('apply_reset_password', 'post', {
+      data
+    })
   },
-  resetPassword(data) {
-    return ajax("reset_password", "post", {
-      data,
-    });
+  resetPassword (data) {
+    return ajax('reset_password', 'post', {
+      data
+    })
   },
-  changePassword(data) {
-    return ajax("change_password", "post", {
-      data,
-    });
+  changePassword (data) {
+    return ajax('change_password', 'post', {
+      data
+    })
   },
-  changeEmail(data) {
-    return ajax("change_email", "post", {
-      data,
-    });
+  changeEmail (data) {
+    return ajax('change_email', 'post', {
+      data
+    })
   },
-  getLanguages() {
-    return ajax("languages", "get");
+  getLanguages () {
+    return ajax('languages', 'get')
   },
-  getProblemTagList() {
-    return ajax("problem/tags", "get");
+  getProblemTagList () {
+    return ajax('problem/tags', 'get')
   },
-  getProblemList(offset, limit, searchParams) {
+  getProblemList (offset, limit, searchParams) {
     let params = {
       paging: true,
       offset,
-      limit,
-    };
+      limit
+    }
     Object.keys(searchParams).forEach((element) => {
       if (searchParams[element]) {
-        params[element] = searchParams[element];
+        params[element] = searchParams[element]
       }
-    });
-    return ajax("problem", "get", {
-      params: params,
-    });
+    })
+    return ajax('problem', 'get', {
+      params: params
+    })
   },
-  pickone() {
-    return ajax("pickone", "get");
+  pickone () {
+    return ajax('pickone', 'get')
   },
-  getProblem(problemID) {
-    return ajax("problem", "get", {
+  getProblem (problemID) {
+    return ajax('problem', 'get', {
       params: {
-        problem_id: problemID,
-      },
-    });
+        problem_id: problemID
+      }
+    })
   },
-  getProblemEditorial(problemID) {
-    return ajax("problem/editorial", "get", {
+  getProblemEditorial (problemID) {
+    return ajax('problem/editorial', 'get', {
       params: {
-        problem_id: problemID,
-      },
-    });
+        problem_id: problemID
+      }
+    })
   },
-  getContestList(offset, limit, searchParams) {
+  getContestList (offset, limit, searchParams) {
     let params = {
       offset,
-      limit,
-    };
+      limit
+    }
     if (searchParams !== undefined) {
       Object.keys(searchParams).forEach((element) => {
         if (searchParams[element]) {
-          params[element] = searchParams[element];
+          params[element] = searchParams[element]
         }
-      });
+      })
     }
-    return ajax("contests", "get", {
-      params,
-    });
+    return ajax('contests', 'get', {
+      params
+    })
   },
-  getContest(id) {
-    return ajax("contest", "get", {
+  getContest (id) {
+    return ajax('contest', 'get', {
       params: {
-        id,
-      },
-    });
+        id
+      }
+    })
   },
-  contestStart(contestID) {
-    return ajax("contest/start", "post", { data: { contest_id: contestID } });
+  contestStart (contestID) {
+    return ajax('contest/start', 'post', { data: { contest_id: contestID } })
   },
-  contestStop(attemptId) {
-    return ajax("contest/stop", "post", { data: { attempt_id: attemptId } });
+  contestStop (attemptId) {
+    return ajax('contest/stop', 'post', { data: { attempt_id: attemptId } })
   },
-  contestProctor(attemptId, payload = {}) {
-    return ajax("contest/proctor", "post", {
-      data: { attempt_id: attemptId, ...payload },
-    });
+  contestProctor (attemptId, payload = {}) {
+    return ajax('contest/proctor', 'post', {
+      data: { attempt_id: attemptId, ...payload }
+    })
   },
-  getContestUserOverview(contestID) {
-    return ajax("contest/user_overview", "get", {
-      params: { contest_id: contestID },
-    });
+  getContestUserOverview (contestID) {
+    return ajax('contest/user_overview', 'get', {
+      params: { contest_id: contestID }
+    })
   },
-  getContestUserAttempts() {
-    return ajax("contest/user_attempts", "get");
+  getContestUserAttempts () {
+    return ajax('contest/user_attempts', 'get')
   },
-  getContestProctoringMonitor(contestID = null) {
-    const params = {};
+  getContestProctoringMonitor (contestID = null) {
+    const params = {}
     if (contestID) {
-      params.contest_id = contestID;
+      params.contest_id = contestID
     }
-    return ajax("contest/proctoring_monitor", "get", { params });
+    return ajax('contest/proctoring_monitor', 'get', { params })
   },
-  getContestAccess(contestID) {
-    return ajax("contest/access", "get", {
+  getContestAccess (contestID) {
+    return ajax('contest/access', 'get', {
       params: {
-        contest_id: contestID,
-      },
-    });
+        contest_id: contestID
+      }
+    })
   },
-  checkContestPassword(contestID, password) {
-    return ajax("contest/password", "post", {
+  checkContestPassword (contestID, password) {
+    return ajax('contest/password', 'post', {
       data: {
         contest_id: contestID,
-        password,
-      },
-    });
+        password
+      }
+    })
   },
-  getContestAnnouncementList(contestId) {
-    return ajax("contest/announcement", "get", {
+  getContestAnnouncementList (contestId) {
+    return ajax('contest/announcement', 'get', {
       params: {
-        contest_id: contestId,
-      },
-    });
+        contest_id: contestId
+      }
+    })
   },
-  getContestProblemList(contestId) {
-    return ajax("contest/problem", "get", {
+  getContestProblemList (contestId) {
+    return ajax('contest/problem', 'get', {
       params: {
-        contest_id: contestId,
-      },
-    });
+        contest_id: contestId
+      }
+    })
   },
-  getContestProblem(problemID, contestID) {
-    return ajax("contest/problem", "get", {
+  getContestProblem (problemID, contestID) {
+    return ajax('contest/problem', 'get', {
       params: {
         contest_id: contestID,
-        problem_id: problemID,
-      },
-    });
+        problem_id: problemID
+      }
+    })
   },
-  submitCode(data) {
-    return ajax("submission", "post", {
-      data,
-    });
+  submitCode (data) {
+    return ajax('submission', 'post', {
+      data
+    })
   },
-  getSubmissionList(offset, limit, params) {
-    params.limit = limit;
-    params.offset = offset;
-    return ajax("submissions", "get", {
-      params,
-    });
+  getSubmissionList (offset, limit, params) {
+    params.limit = limit
+    params.offset = offset
+    return ajax('submissions', 'get', {
+      params
+    })
   },
-  getContestSubmissionList(offset, limit, params) {
-    params.limit = limit;
-    params.offset = offset;
-    return ajax("contest_submissions", "get", {
-      params,
-    });
+  getContestSubmissionList (offset, limit, params) {
+    params.limit = limit
+    params.offset = offset
+    return ajax('contest_submissions', 'get', {
+      params
+    })
   },
-  getSubmission(id) {
-    return ajax("submission", "get", {
+  getSubmission (id) {
+    return ajax('submission', 'get', {
       params: {
-        id,
-      },
-    });
+        id
+      }
+    })
   },
-  submissionExists(problemID) {
-    return ajax("submission_exists", "get", {
+  submissionExists (problemID) {
+    return ajax('submission_exists', 'get', {
       params: {
-        problem_id: problemID,
-      },
-    });
+        problem_id: problemID
+      }
+    })
   },
-  submissionRejudge(id) {
-    return ajax("admin/submission/rejudge", "get", {
+  submissionRejudge (id) {
+    return ajax('admin/submission/rejudge', 'get', {
       params: {
-        id,
-      },
-    });
+        id
+      }
+    })
   },
-  updateSubmission(data) {
-    return ajax("submission", "put", {
-      data,
-    });
+  updateSubmission (data) {
+    return ajax('submission', 'put', {
+      data
+    })
   },
-  getUserRank(offset, limit, rule = "acm") {
+  getUserRank (offset, limit, rule = 'acm') {
     let params = {
       offset,
       limit,
-      rule,
-    };
-    return ajax("user_rank", "get", {
-      params,
-    });
+      rule
+    }
+    return ajax('user_rank', 'get', {
+      params
+    })
   },
-  getContestRank(params) {
-    return ajax("contest_rank", "get", {
-      params,
-    });
+  getContestRank (params) {
+    return ajax('contest_rank', 'get', {
+      params
+    })
   },
-  getACMACInfo(params) {
-    return ajax("admin/contest/acm_helper", "get", {
-      params,
-    });
+  getACMACInfo (params) {
+    return ajax('admin/contest/acm_helper', 'get', {
+      params
+    })
   },
-  updateACInfoCheckedStatus(data) {
-    return ajax("admin/contest/acm_helper", "put", {
-      data,
-    });
+  updateACInfoCheckedStatus (data) {
+    return ajax('admin/contest/acm_helper', 'put', {
+      data
+    })
   },
   // Discussions
-  getDiscussions(params = {}) {
-    return ajax("discussion", "get", { params });
+  getDiscussions (params = {}) {
+    return ajax('discussion', 'get', { params })
   },
-  createDiscussion(data) {
-    return ajax("discussion", "post", { data });
-  },
-};
+  createDiscussion (data) {
+    return ajax('discussion', 'post', { data })
+  }
+}
 
 /**
  * @param url
@@ -338,33 +338,33 @@ export default {
  * @param data post data, use for method put|post
  * @returns {Promise}
  */
-function ajax(url, method, options) {
+function ajax (url, method, options) {
   if (options !== undefined) {
-    var { params = {}, data = {} } = options;
+    var { params = {}, data = {} } = options
   } else {
-    params = data = {};
+    params = data = {}
   }
   return new Promise((resolve, reject) => {
     axios({
       url,
       method,
       params,
-      data,
+      data
     }).then(
       (res) => {
         // API正常返回(status=20x), 是否错误通过有无error判断
         if (res.data.error !== null) {
-          Vue.prototype.$error(res.data.data);
-          reject(res);
+          Vue.prototype.$error(res.data.data)
+          reject(res)
           // 若后端返回为登录，则为session失效，应退出当前登录用户
-          if (res.data.data.startsWith("Please login")) {
-            store.dispatch("changeModalStatus", {
-              mode: "login",
-              visible: true,
-            });
+          if (res.data.data.startsWith('Please login')) {
+            store.dispatch('changeModalStatus', {
+              mode: 'login',
+              visible: true
+            })
           }
         } else {
-          resolve(res);
+          resolve(res)
           // if (method !== 'get') {
           //   Vue.prototype.$success('Succeeded')
           // }
@@ -372,9 +372,9 @@ function ajax(url, method, options) {
       },
       (res) => {
         // API请求异常，一般为Server error 或 network error
-        reject(res);
-        Vue.prototype.$error(res.data.data);
+        reject(res)
+        Vue.prototype.$error(res.data.data)
       }
-    );
-  });
+    )
+  })
 }

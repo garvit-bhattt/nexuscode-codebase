@@ -448,14 +448,20 @@ class ProfileProblemDisplayIDRefreshAPI(APIView):
 
 class OpenAPIAppkeyAPI(APIView):
     @login_required
+    def get(self, request):
+        # We store the hash, so we can't return the original key.
+        # Return a masked version to indicate one exists.
+        return self.success(request.user.open_api_appkey and "******")
     def post(self, request):
         user = request.user
         if not user.open_api:
             return self.error("OpenAPI function is truned off for you")
-        api_appkey = rand_str()
-        user.open_api_appkey = api_appkey
+        import hashlib
+        raw_key = rand_str()
+        hashed_key = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
+        user.open_api_appkey = hashed_key
         user.save()
-        return self.success({"appkey": api_appkey})
+        return self.success({"appkey": raw_key})
 
 
 class SSOAPI(CSRFExemptAPIView):

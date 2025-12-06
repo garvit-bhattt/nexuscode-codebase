@@ -94,53 +94,52 @@ import api from '@oj/api'
 
 export default {
   name: 'Settings',
-  data() {
+  data () {
     return {
       username: ''
     }
   },
-  mounted() {
+  mounted () {
     this.init()
   },
   methods: {
     ...mapActions(['changeDomTitle']),
-    init() {
+    init () {
       this.username = this.$store.getters.user.username
       this.changeDomTitle({ title: 'Settings' })
     },
-    goRoute(route) {
+    goRoute (route) {
       this.$router.push(route)
     },
-    isRoute(name) {
+    isRoute (name) {
       return this.$route.name === name
     },
-    handleLogout() {
-
+    handleLogout () {
       api.logout().then(() => {
         this.$success('Logged out successfully')
         this.$router.push('/')
         location.reload()
       })
     },
-    getGithubUsername(url) {
+    getGithubUsername (url) {
       if (!url) return ''
       const cleanUrl = url.endsWith('/') ? url.slice(0, -1) : url
       return cleanUrl.split('/').pop()
     },
-    goToAdmin() {
+    goToAdmin () {
       window.open('/admin/')
     }
   },
   computed: {
     ...mapGetters(['user', 'profile', 'isAdminRole']),
-    level() {
+    level () {
       if (!this.profile.xp) return 1
       return Math.floor(Math.sqrt(this.profile.xp / 10)) + 1
     },
-    nextLevelXp() {
+    nextLevelXp () {
       return 10 * Math.pow(this.level, 2)
     },
-    xpPercent() {
+    xpPercent () {
       if (!this.profile.xp) return 0
       let currentLevelStart = 10 * Math.pow(this.level - 1, 2)
       let nextLevelStart = 10 * Math.pow(this.level, 2)

@@ -57,7 +57,7 @@ export default {
       required: true
     }
   },
-  data() {
+  data () {
     return {
       loading: true,
       error: null,
@@ -74,11 +74,11 @@ export default {
       }
     }
   },
-  mounted() {
+  mounted () {
     this.fetchData()
   },
   methods: {
-    fetchData() {
+    fetchData () {
       this.loading = true
       this.error = null
 
@@ -103,7 +103,7 @@ export default {
       })
     },
 
-    generateCalendar() {
+    generateCalendar () {
       const weeks = []
       const today = moment()
       const currentYear = today.year()
@@ -149,7 +149,7 @@ export default {
       this.weeks = weeks
     },
 
-    getContributionLevel(count) {
+    getContributionLevel (count) {
       if (count === null || count === 0) return 'level-0'
       if (count <= 2) return 'level-1'
       if (count <= 5) return 'level-2'
@@ -157,14 +157,14 @@ export default {
       return 'level-4'
     },
 
-    getTooltip(day) {
+    getTooltip (day) {
       if (!day.date) return ''
       const count = day.count || 0
       const dateStr = day.moment.format('MMM D, YYYY')
       return `${count} submission${count !== 1 ? 's' : ''} on ${dateStr}`
     },
 
-    showTooltip(day, event) {
+    showTooltip (day, event) {
       if (!day.date) return
 
       const rect = event.target.getBoundingClientRect()
@@ -177,12 +177,12 @@ export default {
       this.tooltip.y = rect.top - container.top - 10
     },
 
-    hideTooltip() {
+    hideTooltip () {
       this.tooltip.visible = false
     }
   },
   watch: {
-    username() {
+    username () {
       this.fetchData()
     }
   }

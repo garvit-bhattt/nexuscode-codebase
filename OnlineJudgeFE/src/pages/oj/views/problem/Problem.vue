@@ -3,7 +3,7 @@
     <!-- Left Column: Problem Description & Info -->
     <div id="problem-left">
       <Card :padding="20" dis-hover class="full-height-card">
-        <Tabs value="description" :animated="false">
+        <Tabs value="description" :animated="false" @on-click="handleTabClick">
           <TabPane :label="$t('m.Description')" name="description">
             <div id="problem-content" class="markdown-body" v-katex>
               <div class="header-title">
@@ -61,170 +61,267 @@
                 <p class="content">{{ problem.source }}</p>
               </div>
 
-              <div class="editorial-section">
-                <p class="title">Editorial</p>
-                <div v-if="editorialLoading">
-                  <Spin size="large"></Spin>
-                </div>
-                <div v-else-if="editorialError">
-                  <Alert type="warning" show-icon>{{ editorialError }}</Alert>
-                </div>
-                <div v-else-if="editorial">
-                  <Card dis-hover>
-                    <div class="content" v-html="editorial"></div>
-                  </Card>
-                </div>
-                <div v-else>
-                  <Button type="primary" @click="loadEditorial" :loading="editorialLoading">
-                    View Editorial
-                  </Button>
-                </div>
-              </div>
+              <!-- Editorial Section Removed from Description (Moved to Tab) -->
             </div>
           </TabPane>
 
           <TabPane :label="$t('m.Information')" name="info">
-            <div class="info-content">
-              <ul>
-                <li>
-                  <p>ID</p>
-                  <p>{{ problem._id }}</p>
-                </li>
-                <li>
-                  <p>{{ $t('m.Time_Limit') }}</p>
-                  <p>{{ problem.time_limit }}MS</p>
-                </li>
-                <li>
-                  <p>{{ $t('m.Memory_Limit') }}</p>
-                  <p>{{ problem.memory_limit }}MB</p>
-                </li>
-                <li>
-                  <p>{{ $t('m.IOMode') }}</p>
-                  <p>{{ problem.io_mode.io_mode }}</p>
-                </li>
-                <li>
-                  <p>{{ $t('m.Created') }}</p>
-                  <p>{{ problem.created_by.username }}</p>
-                </li>
-                <li v-if="problem.difficulty">
-                  <p>{{ $t('m.Level') }}</p>
-                  <p>{{ $t('m.' + problem.difficulty) }}</p>
-                </li>
-                <li v-if="problem.total_score">
-                  <p>{{ $t('m.Score') }}</p>
-                  <p>{{ problem.total_score }}</p>
-                </li>
-                <li>
-                  <p>{{ $t('m.Tags') }}</p>
-                  <p>
-                    <Tag v-for="tag in problem.tags" :key="tag">{{ tag }}</Tag>
-                  </p>
-                </li>
-              </ul>
+            <div class="info-grid-container">
+              <!-- Row 1: Key Status & Difficulty (Priority) -->
+              <div class="info-grid-row">
+                <div class="info-item"
+                  :class="{ 'status-success': submissionExists, 'status-default': !submissionExists }">
+                  <div class="info-label">{{ $t('m.Status') }}</div>
+                  <div class="info-value">
+                    <span v-if="submissionExists" class="status-text status-attempted">
+                      <Icon type="checkmark-circled"></Icon> {{ $t('m.Submitted') || 'Submitted' }}
+                    </span>
+                    <span v-else class="status-text status-todo">
+                      <Icon type="minus-circled"></Icon> To Do
+                    </span>
+                  </div>
+                </div>
+                <div class="info-item" v-if="problem.difficulty">
+                  <div class="info-label">{{ $t('m.Level') }}</div>
+                  <div class="info-value">
+                    <Tag
+                      :color="problem.difficulty === 'Low' ? 'green' : (problem.difficulty === 'Mid' ? 'orange' : 'red')">
+                      {{ $t('m.' + problem.difficulty) }}</Tag>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">{{ $t('m.AC_Rate') }}</div>
+                  <div class="info-value">
+                    {{ getAcRate(problem.accepted_number, problem.submission_number) }}
+                  </div>
+                  <div class="rate-progress-bar">
+                    <div class="rate-progress-fill"
+                      :style="{ width: getAcRate(problem.accepted_number, problem.submission_number) }"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-divider"></div>
+
+              <!-- Row 2: Constraints (Critical for solving) -->
+              <div class="info-grid-row">
+                <div class="info-item">
+                  <div class="info-label">{{ $t('m.Time_Limit') }}</div>
+                  <div class="info-value">
+                    <Icon type="android-time" class="info-icon"></Icon> {{ problem.time_limit }}MS
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">{{ $t('m.Memory_Limit') }}</div>
+                  <div class="info-value">
+                    <Icon type="android-hardware" class="info-icon"></Icon> {{ problem.memory_limit }}MB
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">{{ $t('m.IOMode') }}</div>
+                  <div class="info-value">
+                    <Icon type="ios-cloud-upload" class="info-icon"></Icon> {{ problem.io_mode.io_mode }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-divider"></div>
+
+              <!-- Row 3: Submission Stats -->
+              <div class="info-grid-row">
+                <div class="info-item">
+                  <div class="info-label">{{ $t('m.Accepted') }}</div>
+                  <div class="info-value">{{ problem.accepted_number }}</div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">My Submissions</div>
+                  <div class="info-value text-mono">{{ mySubmissionCount }}</div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">All Submissions</div>
+                  <div class="info-value text-mono">{{ problem.submission_number }}</div>
+                </div>
+              </div>
+
+              <div class="info-divider"></div>
+
+              <!-- Row 4: Meta Info -->
+              <div class="info-grid-row">
+                <div class="info-item">
+                  <div class="info-label">ID</div>
+                  <div class="info-value text-mono">{{ problem._id }}</div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">{{ $t('m.Created') }}</div>
+                  <div class="info-value">
+                    <Icon type="person" class="info-icon"></Icon> {{ problem.created_by.username }}
+                  </div>
+                </div>
+                <div class="info-item" v-if="problem.total_score">
+                  <div class="info-label">{{ $t('m.Score') }}</div>
+                  <div class="info-value">{{ problem.total_score }}</div>
+                </div>
+              </div>
+
+              <div class="info-divider"></div>
+
+              <div class="info-tags-section">
+                <div class="info-label">{{ $t('m.Tags') }}</div>
+                <div class="info-tags-list">
+                  <Tag v-for="tag in problem.tags" :key="tag" type="border" color="primary">{{ tag }}</Tag>
+                </div>
+              </div>
+
+              <div class="info-divider"></div>
+              <!-- Moved Graph Here -->
+              <div class="echarts">
+                <ECharts :options="pie"></ECharts>
+              </div>
             </div>
           </TabPane>
 
-          <TabPane :label="$t('m.Statistic')" name="statistics">
-            <div class="echarts">
-              <ECharts :options="pie"></ECharts>
+
+          <TabPane label="Editorial" name="editorial">
+            <div class="editorial-section" style="padding: 20px;">
+              <div v-if="editorialLoading">
+                <Spin size="large"></Spin>
+              </div>
+              <div v-else-if="editorialError">
+                <Alert type="warning" show-icon>{{ editorialError }}</Alert>
+              </div>
+              <div v-else-if="editorial">
+                <div class="markdown-body" v-html="editorial"></div>
+              </div>
+              <div v-else>
+                <Button type="primary" @click="loadEditorial" :loading="editorialLoading" long>
+                  View Editorial
+                </Button>
+              </div>
+            </div>
+          </TabPane>
+
+          <TabPane label="My Submissions" name="my-submissions">
+            <div style="padding: 10px;">
+              <Table stripe :columns="mySubmissionColumns" :data="mySubmissions" @on-row-click="showSolution"
+                :show-header="true" size="small"></Table>
+            </div>
+          </TabPane>
+
+          <TabPane label="All Submissions" name="all-submissions">
+            <div style="padding: 10px;">
+              <Table stripe :columns="allSubmissionColumns" :data="allSubmissions" @on-row-click="showSolution"
+                :show-header="true" size="small"></Table>
             </div>
           </TabPane>
         </Tabs>
       </Card>
+
+      <!-- Code Modal -->
+      <Modal v-model="codeModalVisible" title="Submission Code" width="800" footer-hide>
+        <div v-if="submissionModalLoading" style="text-align:center; padding: 20px;">
+          <Spin size="large"></Spin>
+        </div>
+        <div v-else style="height: 500px; position: relative;">
+          <div style="position: absolute; top: 10px; right: 25px; z-index: 10;">
+            <Button type="primary" size="small" icon="clipboard" v-clipboard:copy="submissionCode"
+              v-clipboard:success="onCopy" v-clipboard:error="onCopyError">Copy Code</Button>
+          </div>
+          <MonacoEditor v-model="submissionCode" :language="language" theme="vs"
+            :options="{ readOnly: true, automaticLayout: true }" style="width: 100%; height: 100%;">
+          </MonacoEditor>
+        </div>
+      </Modal>
     </div>
 
     <!-- Right Column: Code Editor -->
     <div id="problem-right">
-      <Card :padding="0" dis-hover class="full-height-card editor-card">
-        <div class="editor-header">
-          <span class="lang-select">
-            <span>Language: </span>
-            <Select :value="language" @on-change="onChangeLang" size="small" style="width: 100px">
+      <!-- Card 2: Editor Area -->
+      <Card :padding="0" dis-hover class="right-card editor-card">
+        <div class="editor-header-simple"
+          style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-bottom: 1px solid #eee;">
+          <div class="header-left" style="display: flex; align-items: center; gap: 10px;">
+            <!-- Language Selector -->
+            <Select :value="language" @on-change="onChangeLang" size="small" style="width: 120px;" prefix="md-code">
               <Option v-for="item in problem.languages" :value="item" :key="item">{{ item }}</Option>
             </Select>
-          </span>
-          <span class="theme-select">
-            <span>Theme: </span>
-            <Select :value="theme" @on-change="onChangeTheme" size="small" style="width: 100px">
-              <Option value="solarized">Solarized</Option>
-              <Option value="monokai">Monokai</Option>
-              <Option value="material">Material</Option>
+            <!-- Theme Selector (New) -->
+            <Select :value="theme" @on-change="onChangeTheme" size="small" style="width: 100px; margin-left: 5px;"
+              prefix="md-color-palette">
+              <Option value="solarized">Light</Option>
+              <Option value="monokai">Dark</Option>
             </Select>
-          </span>
-          <Button type="text" icon="refresh" @click="onResetToTemplate">{{ $t('m.Reset_to_default_code_definition')
-          }}</Button>
+          </div>
+          <div class="header-right">
+            <Button type="text" icon="code-working" @click="formatCode" title="Format Code">Format</Button>
+            <Button type="text" icon="refresh" @click="onResetToTemplate" title="Reset to Template">Reset</Button>
+          </div>
         </div>
-
         <div class="editor-container">
-          <CodeMirror :value.sync="code" :languages="problem.languages" :language="language" :theme="theme"
-            @resetCode="onResetToTemplate" @changeTheme="onChangeTheme" @changeLang="onChangeLang"></CodeMirror>
+          <MonacoEditor ref="monacoEditor" v-model="code" :language="language"
+            :theme="theme === 'solarized' ? 'vs' : (theme === 'monokai' ? 'vs-dark' : 'hc-black')"
+            style="width:100%;height:100%;"></MonacoEditor>
+        </div>
+      </Card>
+
+      <!-- Card 3: Terminal & Actions -->
+      <Card :padding="0" dis-hover class="right-card terminal-card">
+        <div class="terminal-wrapper">
+          <div class="terminal-logs" ref="terminalLogs">
+            <div class="log-entry system">NexusCode Terminal v2.0 [Online]</div>
+            <div class="log-entry system">Type input below and click Run...</div>
+
+            <div v-for="(log, index) in logs" :key="index" :class="'log-entry ' + log.type">
+              <span class="prompt" v-if="log.type !== 'output'">&gt;&gt;</span>
+              <span v-html="log.message"></span>
+            </div>
+            <!-- Blinking cursor effect for running state -->
+            <div class="log-entry system" v-if="runningCode || submitting">
+              <span class="typing-cursor">...</span>
+            </div>
+          </div>
+
+          <div class="terminal-input-area">
+            <span class="prompt-sign">$</span>
+            <textarea v-model="customInput" class="cli-input" placeholder="Custom Input (stdin)..."></textarea>
+          </div>
         </div>
 
         <div class="editor-footer">
-          <Row type="flex" justify="space-between" align="middle">
-            <Col :span="12">
-            <div class="status" v-if="statusVisible">
+          <div class="footer-left">
+            <template v-if="statusVisible">
               <template v-if="!this.contestID || (this.contestID && OIContestRealTimePermission)">
                 <Tag type="dot" :color="submissionStatus.color" @click.native="handleRoute('/status/' + submissionId)">
                   {{ $t('m.' + submissionStatus.text.replace(/ /g, "_")) }}
                 </Tag>
               </template>
               <template v-else-if="this.contestID && !OIContestRealTimePermission">
-                <Alert type="success" show-icon>{{ $t('m.Submitted_successfully') }}</Alert>
+                <Alert type="success" show-icon>Submitted Successfully</Alert>
               </template>
-            </div>
-            <div v-else-if="problem.my_status === 0">
-              <Alert type="success" show-icon>{{ $t('m.You_have_solved_the_problem') }}</Alert>
-            </div>
-            </Col>
-            <Col :span="12" style="text-align: right;">
-            <template v-if="captchaRequired">
-              <div class="captcha-container">
-                <Tooltip v-if="captchaRequired" content="Click to refresh" placement="top">
-                  <img :src="captchaSrc" @click="getCaptchaSrc" />
-                </Tooltip>
-                <Input v-model="captchaCode" class="captcha-code" />
-              </div>
             </template>
+          </div>
+          <div class="footer-right">
+            <div class="captcha-container" v-if="captchaRequired">
+              <Tooltip content="Click to refresh" placement="top">
+                <img :src="captchaSrc" @click="getCaptchaSrc" />
+              </Tooltip>
+              <Input v-model="captchaCode" class="captcha-code" />
+            </div>
+
+            <Button type="success" icon="play" :loading="runningCode" @click="runCode" class="action-btn run-btn">
+              <span v-if="runningCode">...</span>
+              <span v-else>Run</span>
+            </Button>
+
             <Button type="warning" icon="edit" :loading="submitting" @click="submitCode"
-              :disabled="problemSubmitDisabled || submitted">
+              :disabled="problemSubmitDisabled || submitted" class="action-btn submit-btn">
               <span v-if="submitting">{{ $t('m.Submitting') }}</span>
               <span v-else>{{ $t('m.Submit') }}</span>
             </Button>
-            <Button type="primary" icon="help-buoy" :loading="hintLoading" @click="getAIHint"
-              style="margin-left: 10px;">
-              <span v-if="hintLoading">Thinking...</span>
-              <span v-else>AI Hint</span>
-            </Button>
-            </Col>
-          </Row>
-        </div>
 
-        <!-- Console Panel (Test Case Runner) -->
-        <div class="console-panel" :class="{ expanded: consoleExpanded }">
-          <div class="console-header" @click="consoleExpanded = !consoleExpanded">
-            <span>Console</span>
-            <Icon :type="consoleExpanded ? 'chevron-down' : 'chevron-up'"></Icon>
-          </div>
-          <div class="console-body" v-show="consoleExpanded">
-            <div class="console-input">
-              <label>Custom Input</label>
-              <textarea v-model="customInput" placeholder="Enter your test input here..."></textarea>
-            </div>
-            <div class="console-actions">
-              <Button type="success" icon="play" :loading="runningCode" @click="runCode">
-                <span v-if="runningCode">Running...</span>
-                <span v-else>Run Code</span>
-              </Button>
-            </div>
-            <div class="console-output" v-if="runOutput !== null">
-              <label>Output</label>
-              <pre :class="{ error: runError }">{{ runOutput || '(No output)' }}</pre>
-              <div class="run-stats" v-if="!runError && runStats">
-                <span>Time: {{ runStats.cpu_time }}ms</span>
-                <span>Memory: {{ (runStats.memory / 1024 / 1024).toFixed(2) }}MB</span>
-              </div>
-            </div>
+            <Button type="primary" icon="help-buoy" :loading="hintLoading" @click="getAIHint"
+              class="action-btn hint-btn">
+              <span>Hint</span>
+            </Button>
           </div>
         </div>
       </Card>
@@ -243,11 +340,12 @@
 <script>
 import { mapGetters, mapActions } from 'vuex'
 import { types } from '../../../../store'
-import CodeMirror from '@oj/components/CodeMirror.vue'
+import MonacoEditor from '@oj/components/MonacoEditor.vue'
 import storage from '@/utils/storage'
 import { FormMixin } from '@oj/components/mixins'
 import { JUDGE_STATUS, CONTEST_STATUS, buildProblemCodeKey } from '@/utils/constants'
 import api from '@oj/api'
+import ojUtils from '@/utils/utils'
 import { pie, largePie } from './chartData'
 
 // 只显示这些状态的图形占用
@@ -256,7 +354,7 @@ const filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8']
 export default {
   name: 'Problem',
   components: {
-    CodeMirror
+    MonacoEditor
   },
   mixins: [FormMixin],
   data() {
@@ -264,8 +362,88 @@ export default {
       statusVisible: false,
       captchaRequired: false,
       graphVisible: false,
-      submissionExists: false,
-      captchaCode: '',
+
+      // ...
+      mySubmissionCount: 0,
+      mySubmissions: [],
+      allSubmissions: [],
+      codeModalVisible: false,
+      submissionCode: '',
+      submissionModalLoading: false,
+      mySubmissionColumns: [
+        {
+          title: 'Status',
+          align: 'center',
+          render: (h, params) => {
+            return h('Tag', {
+              props: {
+                color: JUDGE_STATUS[params.row.result].color
+              }
+            }, JUDGE_STATUS[params.row.result].name)
+          }
+        },
+        {
+          title: 'Time',
+          align: 'center',
+          render: (h, params) => {
+            return h('span', params.row.statistic_info ? utils.submissionTimeFormat(params.row.statistic_info.time_cost) : '--')
+          }
+        },
+        {
+          title: 'Memory',
+          align: 'center',
+          render: (h, params) => {
+            return h('span', params.row.statistic_info ? utils.submissionMemoryFormat(params.row.statistic_info.memory_cost) : '--')
+          }
+        },
+        {
+          title: 'Language',
+          align: 'center',
+          key: 'language'
+        }
+      ],
+      allSubmissionColumns: [
+        {
+          title: 'User',
+          align: 'center',
+          render: (h, params) => {
+            return h('span', params.row.username)
+          }
+        },
+        {
+          title: 'Status',
+          align: 'center',
+          render: (h, params) => {
+            return h('Tag', {
+              props: {
+                color: JUDGE_STATUS[params.row.result].color
+              }
+            }, JUDGE_STATUS[params.row.result].name)
+          }
+        },
+        {
+          title: 'Time',
+          align: 'center',
+          render: (h, params) => {
+            return h('span', params.row.statistic_info ? utils.submissionTimeFormat(params.row.statistic_info.time_cost) : '--')
+          }
+        },
+        {
+          title: 'Memory',
+          align: 'center',
+          render: (h, params) => {
+            return h('span', params.row.statistic_info ? utils.submissionMemoryFormat(params.row.statistic_info.memory_cost) : '--')
+          }
+        },
+        {
+          title: 'Language',
+          align: 'center',
+          key: 'language'
+        }
+      ],
+      // ...
+
+      // ...
       captchaSrc: '',
       contestID: '',
       problemID: '',
@@ -314,9 +492,11 @@ export default {
       runningCode: false,
       runOutput: null,
       runError: false,
-      runStats: null
+      runStats: null,
+      logs: []
     }
   },
+  // ...
   beforeRouteEnter(to, from, next) {
     let problemCode = storage.get(buildProblemCodeKey(to.params.problemID, to.params.contestID))
     if (problemCode) {
@@ -331,11 +511,10 @@ export default {
   },
   mounted() {
     this.$store.commit(types.CHANGE_CONTEST_ITEM_VISIBLE, { menu: false })
-    // Ensure scrolling works in fullscreen during contest
-    if (this.$store.state.contest && this.$store.state.contest.started) {
-      document.documentElement.style.overflow = 'auto'
-      document.body.style.overflow = 'auto'
-    }
+    // Ensure scrolling works in fullscreen during contest? No, user wants disabled scrolling for the page.
+    // We enforce hidden overflow on the body to let the split-container handle internal scrolling.
+    document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
 
     // Set default editor theme based on global theme
     this.updateThemeFromGlobal()
@@ -353,11 +532,51 @@ export default {
     this.init()
   },
   beforeDestroy() {
+    document.documentElement.style.overflow = ''
+    document.body.style.overflow = ''
     if (this.themeObserver) {
       this.themeObserver.disconnect()
     }
   },
   methods: {
+    handleTabClick(name) {
+      if (name === 'my-submissions') {
+        this.fetchSubmissions(true)
+      } else if (name === 'all-submissions') {
+        this.fetchSubmissions(false)
+      }
+    },
+    fetchSubmissions(myself) {
+      let params = {
+        problem_id: this.problemID,
+        myself: myself ? '1' : '0',
+        limit: 20,
+        offset: 0
+      }
+      api.getSubmissionList(0, 20, params).then(res => {
+        if (myself) {
+          this.mySubmissions = res.data.data.results
+        } else {
+          this.allSubmissions = res.data.data.results
+        }
+      })
+    },
+    showSolution(row) {
+      this.submissionCode = ''
+      this.codeModalVisible = true
+      this.submissionModalLoading = true
+      api.getSubmission(row.id).then(res => {
+        this.submissionModalLoading = false
+        if (res.data.data && res.data.data.code) {
+          this.submissionCode = res.data.data.code
+        } else {
+          this.submissionCode = '// Code not available or access denied.'
+        }
+      }).catch(() => {
+        this.submissionModalLoading = false
+        this.submissionCode = '// Error fetching code. You may not have permission.'
+      })
+    },
     ...mapActions(['changeDomTitle']),
     updateThemeFromGlobal() {
       if (document.body.classList.contains('dark-mode')) {
@@ -411,6 +630,7 @@ export default {
       this.$Loading.start()
       this.contestID = this.$route.params.contestID
       this.problemID = this.$route.params.problemID
+      this.fetchMySubmissionCount()
       let func = this.$route.name === 'problem-details' ? 'getProblem' : 'getContestProblem'
       api[func](this.problemID, this.contestID).then(res => {
         this.$Loading.finish()
@@ -489,6 +709,12 @@ export default {
     onChangeTheme(newTheme) {
       this.theme = newTheme
     },
+    renderSubmissionTime(h, params) {
+      return h('span', params.row.statistic_info ? ojUtils.submissionTimeFormat(params.row.statistic_info.time_cost) : '--')
+    },
+    renderSubmissionMemory(h, params) {
+      return h('span', params.row.statistic_info ? ojUtils.submissionMemoryFormat(params.row.statistic_info.memory_cost) : '--')
+    },
     onResetToTemplate() {
       this.$Modal.confirm({
         content: this.$i18n.t('m.Are_you_sure_you_want_to_reset_your_code'),
@@ -500,6 +726,61 @@ export default {
             this.code = ''
           }
         }
+      })
+    },
+    formatCode() {
+      this.$refs.monacoEditor.formatCode()
+    },
+
+    // ... (previous methods)
+    fetchMySubmissionCount() {
+      if (!this.$store.getters.isAuthenticated) {
+        this.mySubmissionCount = 0
+        return
+      }
+      api.getSubmissionList(0, 1, {
+        problem_id: this.problemID,
+        myself: '1'
+      }).then(res => {
+        this.mySubmissionCount = res.data.data.total
+      })
+    },
+    handleTabClick(name) {
+      if (name === 'my-submissions') {
+        this.fetchSubmissions(true)
+      } else if (name === 'all-submissions') {
+        this.fetchSubmissions(false)
+      }
+    },
+    fetchSubmissions(myself) {
+      let params = {
+        problem_id: this.problemID,
+        myself: myself ? '1' : '0',
+        limit: 20,
+        offset: 0
+      }
+      api.getSubmissionList(0, 20, params).then(res => {
+        if (myself) {
+          this.mySubmissions = res.data.data.results
+        } else {
+          this.allSubmissions = res.data.data.results
+        }
+      })
+    },
+    showSolution(row) {
+      this.submissionCode = ''
+      this.codeModalVisible = true
+      this.submissionModalLoading = true
+      api.getSubmission(row.id).then(res => {
+        this.submissionModalLoading = false
+        if (res.data.data && res.data.data.code) {
+          this.submissionCode = res.data.data.code
+        } else {
+          this.submissionCode = '// Code not available or access denied.'
+        }
+      }).catch(() => {
+        this.submissionModalLoading = false
+        this.submissionCode = '// Error fetching code. You may not have permission.'
       })
     },
     checkSubmissionStatus() {
@@ -516,6 +797,33 @@ export default {
             this.submitting = false
             this.submitted = false
             clearTimeout(this.refreshStatus)
+
+            const finalStatus = JUDGE_STATUS[this.result.result]
+            const msgType = this.result.result === 0 ? 'success' : 'error' // 0 is Accepted
+            this.logs.push({ type: msgType, message: `Result: ${finalStatus.name}` })
+
+            // Update Realtime Metrics
+            this.mySubmissionCount++
+            this.problem.submission_number++
+            if (this.result.result === 0) {
+              this.problem.accepted_number++
+            }
+            // Realtime Update of Submission Lists
+            this.fetchSubmissions(true) // Update "My Submissions"
+            this.fetchSubmissions(false) // Update "All Submissions"
+
+            // Log details
+            if (this.result.result === 0) {
+              this.logs.push({ type: 'info', message: `Time: ${this.result.statistic_info.time_cost}ms | Memory: ${(this.result.statistic_info.memory_cost / 1024 / 1024).toFixed(2)}MB` })
+            } else {
+              if (this.result.statistic_info.err_info) {
+                this.logs.push({ type: 'error', message: 'Error Info:' })
+                this.logs.push({ type: 'output', message: this.result.statistic_info.err_info })
+              }
+            }
+            this.logs.push({ type: 'info', message: new Date().toLocaleString() })
+            this.scrollToBottom()
+
 
             // Update problem stats in localStorage if in contest
             if (this.contestID && this.$store.state.contest.started) {
@@ -540,11 +848,15 @@ export default {
 
             this.init()
           } else {
+            // Still judging
+            // Avoid spamming logs, maybe just update a status line? For now, we wait.
+            // this.logs.push({ type: 'info', message: 'Judging...' }) // Can be too spammy
             this.refreshStatus = setTimeout(checkStatus, 2000)
           }
         }, res => {
           this.submitting = false
           clearTimeout(this.refreshStatus)
+          this.logs.push({ type: 'error', message: 'Error checking status: ' + (res.data.data || 'Unknown') })
         })
       }
       this.refreshStatus = setTimeout(checkStatus, 2000)
@@ -568,8 +880,14 @@ export default {
       }
       const submitFunc = (data, detailsVisible) => {
         this.statusVisible = true
+        // Initialize Console for Submission
+        this.consoleExpanded = true
+        this.logs = []
+        this.logs.push({ type: 'info', message: 'Submitting code...' })
+
         api.submitCode(data).then(res => {
           this.submissionId = res.data.data && res.data.data.submission_id
+          this.logs.push({ type: 'success', message: `Submission ID: ${this.submissionId}` })
 
           // Save submission to localStorage if in contest
           if (this.contestID && this.$store.state.contest.started) {
@@ -605,6 +923,7 @@ export default {
           }
           this.submitting = false
           this.statusVisible = false
+          this.logs.push({ type: 'error', message: 'Submission Failed: ' + (res.data.data || 'Unknown error') })
         })
       }
 
@@ -677,21 +996,35 @@ export default {
         this.hintLoading = false
       })
     },
+    scrollToBottom() {
+      this.$nextTick(() => {
+        const logsDiv = this.$refs.terminalLogs
+        if (logsDiv) {
+          logsDiv.scrollTop = logsDiv.scrollHeight
+        }
+      })
+    },
+    getAcRate(ac, total) {
+      if (!total) return '0.0%'
+      return (ac / total * 100).toFixed(1) + '%'
+    },
     runCode() {
       if (this.code.trim() === '') {
         this.$error('Please write some code first!')
         return
       }
       this.runningCode = true
-      this.runOutput = null
+      this.runOutput = '' // reset
       this.runError = false
-      this.runStats = null
+      this.logs = []
+      this.logs.push({ type: 'info', message: 'Running...' })
+      this.scrollToBottom()
 
       let data = {
         problem_id: this.problem.id,
         code: this.code,
         language: this.language,
-        input: this.customInput
+        input: this.customInput || '' // Ensure not null
       }
 
       api.runCode(data).then(res => {
@@ -699,31 +1032,61 @@ export default {
         const result = res.data.data
 
         if (result.status === 'error') {
-          this.runOutput = result.error
+          this.logs.push({ type: 'error', message: 'Error encountered:' })
+          this.logs.push({ type: 'error', message: result.error })
           this.runError = true
         } else {
-          this.runOutput = result.output
-          this.runStats = {
-            cpu_time: result.cpu_time,
-            memory: result.memory
-          }
-          if (result.result !== 0) {
+          // Check execution result
+          // For Run Test, -1 (Wrong Answer) is fine, we just want output.
+          // 0 is Accepted. Anything strictly > 0 is TLE/MLE/RE/SE. -2 is CE.
+          if (result.result !== 0 && result.result !== -1) {
             this.runError = true
-            // Map result codes to messages
             const resultMap = {
-              1: 'Time Limit Exceeded',
-              2: 'Time Limit Exceeded',
-              3: 'Memory Limit Exceeded',
-              4: 'Runtime Error',
-              5: 'System Error'
+              '-2': 'Compile Error',
+              '1': 'Time Limit Exceeded',
+              '2': 'Time Limit Exceeded',
+              '3': 'Memory Limit Exceeded',
+              '4': 'Runtime Error',
+              '5': 'System Error'
             }
-            this.runOutput = resultMap[result.result] || this.runOutput
+            const errorMsg = resultMap[result.result] || 'Unknown Error'
+            this.logs.push({ type: 'error', message: `Execution Failed (Code ${result.result}): ${errorMsg}` })
+            if (result.error) {
+              this.logs.push({ type: 'error', message: result.error })
+            }
+          } else {
+            // Success (0) or Wrong Answer (-1) -> Both mean code ran and produced output
+            if (result.result === 0) {
+              this.logs.push({ type: 'success', message: 'Success! (Matches Expected)' })
+            } else {
+              this.logs.push({ type: 'warning', message: 'Executed (Output Generated)' })
+            }
+
+            // Show stats
+            const memoryMB = (result.memory / 1024 / 1024).toFixed(2)
+            this.logs.push({ type: 'info', message: `Time: ${result.cpu_time}ms | Memory: ${memoryMB}MB` })
+
+            // Show output
+            if (result.output) {
+              this.logs.push({ type: 'info', message: 'Output:' })
+              this.logs.push({ type: 'output', message: result.output.replace(/\n/g, '<br>') })
+              this.runOutput = result.output
+            } else {
+              this.logs.push({ type: 'info', message: 'Output: (None)' })
+              this.runOutput = ''
+            }
           }
         }
+        // Timestamp
+        this.logs.push({ type: 'info', message: new Date().toLocaleString() })
+        this.scrollToBottom()
       }, err => {
         this.runningCode = false
-        this.runOutput = (err.data && err.data.error) || 'Failed to run code'
+        this.logs.push({ type: 'error', message: 'Failed to run code (Network/Server Error)' })
+        this.logs.push({ type: 'error', message: (err.data && err.data.error) || err.message })
         this.runError = true
+        this.logs.push({ type: 'info', message: new Date().toLocaleString() })
+        this.scrollToBottom()
       })
     }
   },
@@ -772,327 +1135,715 @@ export default {
 </script>
 
 <style lang="less" scoped>
+/* Modern UI Variables & Base */
+:deep(*) {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:deep(.CodeMirror),
+:deep(pre),
+:deep(code) {
+  font-family: 'JetBrains Mono', 'Consolas', monospace !important;
+}
+
 .split-container {
-  background-color: red;
   display: flex;
   flex-direction: row;
   height: calc(100vh - 80px);
-  /* Occupy full height minus navbar */
   width: 100%;
   overflow: hidden;
-  padding: 10px;
-  gap: 10px;
+  padding: 20px;
+  /* Increased padding */
+  gap: 20px;
+  /* Increased gap */
+  box-sizing: border-box;
+  background-color: #f9f9f9;
+  /* Subtle background */
 }
 
-#problem-left {
-  flex: 0 0 40%;
-  /* 40% width */
-  height: 100%;
-  overflow-y: auto;
-  min-width: 350px;
+/* Dark Mode Background Override */
+:global(.dark-mode) .split-container {
+  background-color: #121212;
 }
 
-#problem-right {
-  flex: 1;
-  /* Remaining space */
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
+/* Glassmorphism / Soft Card Style */
 .full-height-card {
   height: 100%;
+  overflow: hidden;
+  border: none !important;
+  /* Remove default border */
+  border-radius: 16px !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04) !important;
+  transition: all 0.3s ease;
+  background: #ffffff;
   display: flex;
   flex-direction: column;
 
   /deep/ .ivu-card-body {
     flex: 1;
     overflow-y: auto;
-    padding: 16px;
+    padding: 25px !important;
   }
 }
 
-.editor-card {
+:global(.dark-mode) .full-height-card {
+  background: #1e1e1e;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Left Column Styling */
+#problem-left {
+  flex: 0 0 50%;
+  /* 50% width */
+  height: 100%;
+  overflow-y: auto;
+  min-width: 300px;
+
   /deep/ .ivu-card-body {
-    padding: 0;
-    display: flex;
-    flex-direction: column;
+    padding: 25px !important;
   }
 }
 
-.editor-header {
-  padding: 10px 15px;
-  border-bottom: 1px solid #eee;
-  background: #f8f9fa;
+/* Content Typography */
+.header-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+:global(.dark-mode) .header-title {
+  color: #ededed;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 20px 0 10px;
+  color: #333;
   display: flex;
   align-items: center;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    background: #2d8cf0;
+    margin-right: 8px;
+    border-radius: 2px;
+  }
+}
+
+:global(.dark-mode) .title {
+  color: #ddd;
+}
+
+.content {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #444;
+}
+
+:global(.dark-mode) .content {
+  color: #bbb;
+}
+
+/* Sample IO Modernization */
+.sample {
+  margin-bottom: 15px;
+
+  pre {
+    background: #f5f7fa;
+    border: 1px solid #eef2f5;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    color: #333;
+  }
+}
+
+:global(.dark-mode) .sample pre {
+  background: #252526;
+  border-color: #333;
+  color: #ddd;
+}
+
+/* Right Column: Editor & Terminal */
+#problem-right {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* Space between Editor Code and Terminal */
+}
+
+.right-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: none !important;
+  border-radius: 16px !important;
+  background: #ffffff;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04) !important;
+
+  /deep/ .ivu-card-body {
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+:global(.dark-mode) .right-card {
+  background: #1e1e1e;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Card 2: Editor (Upper) */
+.editor-card {
+  flex: 55;
+  /* 55% height */
+  min-height: 250px;
+}
+
+/* Card 3: Terminal (Lower) */
+.terminal-card {
+  flex: 45;
+  /* 45% height */
+  min-height: 180px;
+}
+
+.editor-header-simple {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #e8e8e8;
+
+  .lang-label {
+    font-weight: 600;
+    font-size: 13px;
+    color: #333;
+  }
+}
+
+:global(.dark-mode) .editor-header-simple {
+  background: #252526;
+  border-bottom: 1px solid #333;
+
+  .lang-label {
+    color: #ccc;
+  }
+}
+
+/* Editor Area */
+.editor-container {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.basic-editor {
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 15px;
+  font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  background: #fafafa;
+  color: #333;
+  tab-size: 4;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+:global(.dark-mode) .basic-editor {
+  background: #1e1e1e;
+  color: #d4d4d4;
+}
+
+/* Modern Editor Header */
+.editor-header {
+  height: 50px;
+  background: #f0f2f5;
+  border-bottom: 1px solid #e1e4e8;
+  display: flex;
   justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+  flex-shrink: 0;
 
-  .lang-select,
-  .theme-select {
-    margin-right: 15px;
+  .header-left {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+  }
 
-    span {
-      margin-right: 5px;
-      font-weight: bold;
+  .control-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+  }
+
+  .modern-select {
+    width: 110px;
+  }
+
+  .icon-btn {
+    color: #666;
+    font-size: 16px;
+    cursor: pointer;
+
+    &:hover {
+      color: #2d8cf0;
     }
   }
 }
 
+:global(.dark-mode) .editor-header {
+  background: #252526;
+  border-bottom: 1px solid #333;
+
+  .control-item .label {
+    color: #999;
+  }
+
+  .icon-btn {
+    color: #aaa;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+}
+
+/* Editor Area */
 .editor-container {
   flex: 1;
   overflow: hidden;
   position: relative;
 
-  /* Force CodeMirror to take full height */
+  /* CodeMirror scrolling fix */
   /deep/ .CodeMirror {
     height: 100% !important;
   }
 }
 
-.editor-footer {
-  padding: 10px 15px;
-  border-top: 1px solid #eee;
-  background: #fff;
-}
+/* ------------------------------------------- */
+/* Card 3: TERMINAL Styles */
+/* ------------------------------------------- */
 
-.header-title {
-  font-size: 22px;
-  font-weight: bold;
-  margin-bottom: 20px;
-  color: #333;
+.terminal-wrapper {
+  flex: 1;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  .nav-btns {
-    font-size: 14px;
-    font-weight: normal;
-    color: #409EFF;
-    cursor: pointer;
-    user-select: none;
-
-    .nav-btn:hover {
-      text-decoration: underline;
-    }
-
-    .nav-divider {
-      margin: 0 10px;
-      color: #999;
-      cursor: default;
-    }
-  }
-}
-
-#problem-content {
-  .title {
-    font-size: 16px;
-    font-weight: 600;
-    margin: 20px 0 10px 0;
-    color: #409EFF;
-  }
-
-  .content {
-    // background-color: red;
-    font-size: 14px;
-    line-height: 1.6;
-  }
-}
-
-.sample {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 15px;
-  align-items: stretch;
-
-  &-input,
-  &-output {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  pre {
-    flex: 1;
-    padding: 10px;
-    background: #f7f7f7;
-    border-radius: 4px;
-    font-family: monospace;
-    white-space: pre-wrap;
-  }
-}
-
-.info-content {
-  ul {
-    list-style: none;
-    padding: 0;
-
-    li {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px dashed #eee;
-
-      &:last-child {
-        border-bottom: none;
-      }
-
-      p:first-child {
-        font-weight: bold;
-        color: #666;
-      }
-    }
-  }
-}
-
-/* Dark mode overrides */
-:global(.dark-mode) {
-
-  .editor-header,
-  .editor-footer {
-    background: #2d2d2d;
-    border-color: #444;
-  }
-
-  .header-title {
-    color: #eee;
-  }
-
-  .sample pre {
-    background: #333;
-    color: #eee;
-  }
-
-  .info-content li {
-    border-bottom-color: #444;
-
-    p:first-child {
-      color: #aaa;
-    }
-  }
-}
-
-/* Console Panel Styles */
-.console-panel {
-  border-top: 1px solid #eee;
-  background: #fafafa;
-}
-
-.console-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 15px;
-  cursor: pointer;
-  font-weight: bold;
-  color: #666;
+  flex-direction: column;
+  padding: 15px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
   font-size: 13px;
-  user-select: none;
+  overflow: hidden;
+
+  /* LIGHT MODE TERMINAL (White Background) */
+  background: #ffffff;
+  color: #333;
+}
+
+/* DARK MODE TERMINAL (Dark Background) */
+:global(.dark-mode) .terminal-wrapper {
+  background: #1e1e1e;
+  /* Match card bg or slightly lighter/darker? */
+  color: #d4d4d4;
+}
+
+.terminal-logs {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 10px;
+
+  .log-entry {
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+
+  .system {
+    color: #666;
+    font-style: italic;
+  }
+
+  /* Light Mode Log Colors */
+  .info {
+    color: #333;
+  }
+
+  .success {
+    color: #008000;
+    font-weight: bold;
+  }
+
+  .error {
+    color: #d32f2f;
+  }
+
+  .output {
+    color: #0984e3;
+    display: block;
+    white-space: pre-wrap;
+    margin-left: 20px;
+  }
+
+  .prompt {
+    color: #2980b9;
+    margin-right: 8px;
+    font-weight: bold;
+  }
+}
+
+:global(.dark-mode) .terminal-logs {
+  .system {
+    color: #666;
+  }
+
+  .info {
+    color: #d4d4d4;
+  }
+
+  .success {
+    color: #4ec9b0;
+    font-weight: normal;
+  }
+
+  .error {
+    color: #f44336;
+  }
+
+  .output {
+    color: #ce9178;
+  }
+
+  .prompt {
+    color: #569cd6;
+  }
+}
+
+.terminal-input-area {
+  height: 40px;
+  border-top: 1px solid #e8e8e8;
+  display: flex;
+  align-items: center;
+  padding-top: 5px;
+  flex-shrink: 0;
+
+  .prompt-sign {
+    color: #00b894;
+    margin-right: 8px;
+    font-weight: bold;
+  }
+
+  .cli-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #333;
+    /* Dark text for light mode */
+    font-family: inherit;
+    font-size: 13px;
+    resize: none;
+    height: 100%;
+    padding-top: 8px;
+    /* Alignment */
+
+    &:focus {
+      outline: none;
+    }
+
+    &::placeholder {
+      color: #999;
+    }
+  }
+}
+
+:global(.dark-mode) .terminal-input-area {
+  border-top: 1px solid #333;
+
+  .cli-input {
+    color: #fff;
+
+    &::placeholder {
+      color: #444;
+    }
+  }
+}
+
+/* FOOTER (Bottom of Terminal Card) */
+.editor-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  background: #f8f9fa;
+  /* Slight contrast from white terminal */
+  border-top: 1px solid #eee;
+}
+
+:global(.dark-mode) .editor-footer {
+  background: #252526;
+  border-top: 1px solid #333;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+}
+
+.footer-right {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.action-btn {
+  font-weight: 600;
+  padding: 0 15px;
+  height: 32px;
+  /* Slightly smaller button */
+  border-radius: 6px;
+
+  &.submit-btn {
+    background: linear-gradient(135deg, #f0932b 0%, #eb4d4b 100%);
+    border: none;
+    color: white;
+    box-shadow: 0 4px 10px rgba(235, 77, 75, 0.3);
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 15px rgba(235, 77, 75, 0.5);
+    }
+  }
+
+  &.run-btn {
+    background: #e2e6ea;
+    color: #333;
+    border: none;
+
+    &:hover {
+      background: #dbe1e6;
+    }
+  }
+
+  &.hint-btn {
+    background: transparent;
+    border: 1px solid #6c5ce7;
+    color: #6c5ce7;
+
+    &:hover {
+      background: #6c5ce7;
+      color: white;
+    }
+  }
+}
+
+:global(.dark-mode) .action-btn.run-btn {
+  background: #333;
+  color: #eee;
 
   &:hover {
-    background: #f0f0f0;
+    background: #444;
   }
 }
 
-.console-body {
+.captcha-container {
+  display: inline-block;
+  margin-right: 15px;
+
+  .captcha-code {
+    width: 60px;
+    margin-left: 5px;
+  }
+}
+
+/* INFO TAB STYLES */
+/* INFO TAB STYLES */
+.info-grid-container {
   padding: 15px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  max-height: 300px;
-  overflow-y: auto;
+  gap: 20px;
 }
 
-.console-input {
-  label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 5px;
-    color: #666;
-    font-size: 12px;
-  }
-
-  textarea {
-    width: 100%;
-    height: 80px;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    font-family: monospace;
-    font-size: 13px;
-    resize: vertical;
-  }
-}
-
-.console-actions {
+.info-grid-row {
   display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  width: 100%;
+}
+
+.info-item {
+  flex: 1;
+  min-width: 140px;
+  background: #ffffff;
+  border: 1px solid #eaeaea;
+  padding: 18px 20px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
+  min-height: 90px;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.06);
+    border-color: #e0e0e0;
+  }
+}
+
+:global(.dark-mode) .info-item {
+  background: #252526;
+  border-color: #333;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+
+  &:hover {
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
+    border-color: #444;
+  }
+}
+
+/* Specific styling for the Status Card */
+.status-success {
+  border-left: 4px solid #19be6b !important;
+}
+
+.status-default {
+  border-left: 4px solid #999 !important;
+}
+
+
+.info-label {
+  font-size: 11px;
+  color: #999;
+  margin-bottom: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+:global(.dark-mode) .info-label {
+  color: #888;
+}
+
+.info-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.2;
+}
+
+:global(.dark-mode) .info-value {
+  color: #e0e0e0;
+}
+
+.info-sub-value {
+  color: #888;
+  font-size: 13px;
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+.status-text {
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-attempted {
+  color: #19be6b;
+  /* Green for Success/Attempted */
+}
+
+.status-todo {
+  color: #999;
+}
+
+.rate-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: #f0f0f0;
+  border-radius: 3px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+:global(.dark-mode) .rate-progress-bar {
+  background: #333;
+}
+
+.rate-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #19be6b, #2ed573);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.text-mono {
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-size: 20px;
+  /* Make numbers pop */
+}
+
+.info-icon {
+  color: #2d8cf0;
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+.info-divider {
+  display: none;
+  /* Hidden in favor of grid gap */
+}
+
+.info-tags-section {
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
 
-.console-output {
-  label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 5px;
-    color: #666;
-    font-size: 12px;
-  }
-
-  pre {
-    padding: 10px;
-    background: #1e1e1e;
-    color: #0f0;
-    border-radius: 4px;
-    font-family: monospace;
-    font-size: 13px;
-    white-space: pre-wrap;
-    max-height: 150px;
-    overflow-y: auto;
-
-    &.error {
-      color: #f55;
-    }
-  }
-
-  .run-stats {
-    margin-top: 8px;
-    font-size: 12px;
-    color: #888;
-
-    span {
-      margin-right: 15px;
-    }
-  }
+.info-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-:global(.dark-mode) {
-  .console-panel {
-    background: #2d2d2d;
-    border-color: #444;
-  }
+:global(.dark-mode) .info-divider {
+  background: #333;
+}
 
-  .console-header {
-    color: #ccc;
-
-    &:hover {
-      background: #3d3d3d;
-    }
-  }
-
-  .console-input {
-    label {
-      color: #aaa;
-    }
-
-    textarea {
-      background: #1e1e1e;
-      border-color: #444;
-      color: #eee;
-    }
-  }
-
-  .console-output label {
-    color: #aaa;
-  }
+.info-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 5px;
 }
 </style>

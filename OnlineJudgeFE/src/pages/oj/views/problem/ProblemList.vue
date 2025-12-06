@@ -151,7 +151,7 @@ export default {
   components: {
     Pagination
   },
-  data() {
+  data () {
     return {
       tagList: [],
       problemTableColumns: [
@@ -252,12 +252,12 @@ export default {
       submissionDates: new Set()
     }
   },
-  mounted() {
+  mounted () {
     this.init()
     this.initCalendar()
   },
   methods: {
-    init(simulate = false) {
+    init (simulate = false) {
       this.routeName = this.$route.name
       let query = this.$route.query
       this.query.difficulty = query.difficulty || ''
@@ -273,13 +273,13 @@ export default {
       }
       this.getProblemList()
     },
-    pushRouter() {
+    pushRouter () {
       this.$router.push({
         name: 'problem-list',
         query: utils.filterEmptyValue(this.query)
       })
     },
-    getProblemList() {
+    getProblemList () {
       let offset = (this.query.page - 1) * this.query.limit
       this.loadings.table = true
       api.getProblemList(offset, this.limit, this.query).then(res => {
@@ -291,7 +291,7 @@ export default {
         this.loadings.table = false
       })
     },
-    getTagList() {
+    getTagList () {
       api.getProblemTagList().then(res => {
         this.tagList = res.data.data
         this.loadings.tag = false
@@ -299,21 +299,21 @@ export default {
         this.loadings.tag = false
       })
     },
-    filterByTag(tagName) {
+    filterByTag (tagName) {
       this.query.tag = tagName
       this.query.page = 1
       this.pushRouter()
     },
-    filterByDifficulty(difficulty) {
+    filterByDifficulty (difficulty) {
       this.query.difficulty = difficulty
       this.query.page = 1
       this.pushRouter()
     },
-    filterByKeyword() {
+    filterByKeyword () {
       this.query.page = 1
       this.pushRouter()
     },
-    handleTagsVisible(value) {
+    handleTagsVisible (value) {
       if (value) {
         this.problemTableColumns.push(
           {
@@ -346,25 +346,25 @@ export default {
         this.problemTableColumns.splice(this.problemTableColumns.length - 1, 1)
       }
     },
-    onReset() {
+    onReset () {
       this.$router.push({ name: 'problem-list' })
     },
-    pickone() {
+    pickone () {
       api.pickone().then(res => {
         this.$success('Good Luck')
         this.$router.push({ name: 'problem-details', params: { problemID: res.data.data } })
       })
     },
-    toProblem(problemID) {
+    toProblem (problemID) {
       this.$router.push({ name: 'problem-details', params: { problemID: problemID } })
     },
-    getDifficultyColor(difficulty) {
+    getDifficultyColor (difficulty) {
       if (difficulty === 'Low') return 'green'
       if (difficulty === 'Mid') return 'orange'
       if (difficulty === 'High') return 'red'
       return 'default'
     },
-    initCalendar() {
+    initCalendar () {
       // Generate calendar for the current month
       const today = new Date()
       const year = today.getFullYear()
@@ -386,7 +386,7 @@ export default {
         this.fetchSubmissionActivity()
       }
     },
-    fetchSubmissionActivity() {
+    fetchSubmissionActivity () {
       // Fetch user's recent submissions to mark active days
       const params = {
         myself: 1,
@@ -421,7 +421,7 @@ export default {
         console.error('Failed to fetch submission activity:', err)
       })
     },
-    calculateStreak(submissions) {
+    calculateStreak (submissions) {
       // Sort submissions by date (newest first)
       const sortedSubs = submissions
         .filter(sub => sub.result === 0) // Only accepted
@@ -473,7 +473,7 @@ export default {
   },
   computed: {
     ...mapGetters(['isAuthenticated']),
-    filteredProblemList() {
+    filteredProblemList () {
       if (this.filterStatus === 'all') {
         return this.problemList
       }
@@ -491,12 +491,12 @@ export default {
     }
   },
   watch: {
-    '$route'(newVal, oldVal) {
+    '$route' (newVal, oldVal) {
       if (newVal !== oldVal) {
         this.init(true)
       }
     },
-    'isAuthenticated'(newVal) {
+    'isAuthenticated' (newVal) {
       if (newVal === true) {
         this.init()
       }

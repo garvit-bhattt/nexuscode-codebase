@@ -51,7 +51,7 @@ import { FormMixin } from '@oj/components/mixins'
 
 export default {
   mixins: [FormMixin],
-  data() {
+  data () {
     const oldPasswordCheck = [{ required: true, trigger: 'blur', min: 6, max: 20 }]
     const tfaCheck = [{ required: true, trigger: 'change' }]
     const CheckAgainPassword = (rule, value, callback) => {
@@ -111,11 +111,11 @@ export default {
       }
     }
   },
-  mounted() {
+  mounted () {
     this.formEmail.old_email = this.$store.getters.user.email || ''
   },
   methods: {
-    changePassword() {
+    changePassword () {
       this.validateForm('formPassword').then(valid => {
         this.loading.btnPassword = true
         let data = Object.assign({}, this.formPassword)
@@ -139,7 +139,7 @@ export default {
         })
       })
     },
-    changeEmail() {
+    changeEmail () {
       this.validateForm('formEmail').then(valid => {
         this.loading.btnEmail = true
         let data = Object.assign({}, this.formEmail)

@@ -311,7 +311,7 @@
               if (params.row[problem.id]) {
                 let status = params.row[problem.id]
                 let acTime, errorNumber, score
-                
+  
                 // Check if this submission should be frozen
                 if (this.isFrozen && !this.isContestAdmin && status.is_after_freeze) {
                   // Show pending/frozen indicator
@@ -328,7 +328,7 @@
                     })
                   ])
                 }
-                
+  
                 if (status.is_ac) {
                   acTime = h('span', status.ac_time)
                   // Show score if available or assume 100 for AC

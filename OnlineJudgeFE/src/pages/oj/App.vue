@@ -22,18 +22,18 @@ export default {
     NavBar,
     ContestNavBar
   },
-  data() {
+  data () {
     return {
       version: process.env.VERSION
     }
   },
-  created() {
+  created () {
     try {
       document.body.removeChild(document.getElementById('app-loader'))
     } catch (e) {
     }
   },
-  mounted() {
+  mounted () {
     this.getWebsiteConfig()
   },
   methods: {
@@ -47,12 +47,12 @@ export default {
       'isContestAdmin',
       'contestRuleType'
     ]),
-    isContestRoute() {
+    isContestRoute () {
       // Only show ContestNavBar for contest-details and its children, not for contest-list
       const name = this.$route.name
       return name === 'contest-details' || (name && name.startsWith('contest-') && name !== 'contest-list')
     },
-    contestNavBarProps() {
+    contestNavBarProps () {
       if (!this.isContestRoute) return {}
       return {
         contestTitle: (this.contest && this.contest.title) ? this.contest.title : '',
@@ -63,10 +63,10 @@ export default {
     }
   },
   watch: {
-    'website'() {
+    'website' () {
       this.changeDomTitle()
     },
-    '$route'() {
+    '$route' () {
       this.changeDomTitle()
     }
   }

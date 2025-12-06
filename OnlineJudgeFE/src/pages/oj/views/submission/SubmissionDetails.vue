@@ -50,7 +50,7 @@ export default {
   components: {
     Highlight
   },
-  data() {
+  data () {
     return {
       columns: [
         {
@@ -100,17 +100,17 @@ export default {
       websocket: null
     }
   },
-  mounted() {
+  mounted () {
     this.getSubmission()
     this.handleWebSocket()
   },
-  beforeDestroy() {
+  beforeDestroy () {
     if (this.websocket) {
       this.websocket.close()
     }
   },
   methods: {
-    getSubmission() {
+    getSubmission () {
       this.loading = true
       api.getSubmission(this.$route.params.id).then(res => {
         this.loading = false
@@ -151,7 +151,7 @@ export default {
         this.loading = false
       })
     },
-    shareSubmission(shared) {
+    shareSubmission (shared) {
       let data = { id: this.submission.id, shared: shared }
       api.updateSubmission(data).then(res => {
         this.getSubmission()
@@ -159,7 +159,7 @@ export default {
       }, () => {
       })
     },
-    handleWebSocket() {
+    handleWebSocket () {
       const id = this.$route.params.id
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
       const url = `${protocol}//${window.location.host}/ws/submission/${id}/`
@@ -178,17 +178,17 @@ export default {
     }
   },
   computed: {
-    status() {
+    status () {
       return {
         type: JUDGE_STATUS[this.submission.result].type,
         statusName: JUDGE_STATUS[this.submission.result].name,
         color: JUDGE_STATUS[this.submission.result].color
       }
     },
-    isCE() {
+    isCE () {
       return this.submission.result === -2
     },
-    isAdminRole() {
+    isAdminRole () {
       return this.$store.getters.isAdminRole
     }
   }

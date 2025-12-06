@@ -330,7 +330,7 @@ const actions = {
     const contestState = storage.get(key)
     const submissions = storage.get(`${key}_submissions`) || []
     const problemStats = storage.get(`${key}_problem_stats`) || {}
-    
+
     if (!contestState || !contestState.started) {
       throw new Error('No active contest state found')
     }

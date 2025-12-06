@@ -142,166 +142,166 @@
 </template>
 
 <script>
-import api from "@oj/api";
-import { mapGetters } from "vuex";
-import utils from "@/utils/utils";
-import Pagination from "@/pages/oj/components/Pagination";
-import time from "@/utils/time";
-import { CONTEST_STATUS_REVERSE, CONTEST_TYPE } from "@/utils/constants";
+import api from '@oj/api'
+import { mapGetters } from 'vuex'
+import utils from '@/utils/utils'
+import Pagination from '@/pages/oj/components/Pagination'
+import time from '@/utils/time'
+import { CONTEST_STATUS_REVERSE, CONTEST_TYPE } from '@/utils/constants'
 
-const limit = 10;
+const limit = 10
 
 export default {
-  name: "contest-list",
+  name: 'contest-list',
   components: {
-    Pagination,
+    Pagination
   },
-  data() {
+  data () {
     return {
       page: 1,
       query: {
-        status: "",
-        keyword: "",
-        rule_type: "",
+        status: '',
+        keyword: '',
+        rule_type: ''
       },
       limit: limit,
       total: 0,
-      rows: "",
+      rows: '',
       contests: [],
       CONTEST_STATUS_REVERSE: CONTEST_STATUS_REVERSE,
       //      for password modal use
-      cur_contest_id: "",
-    };
+      cur_contest_id: ''
+    }
   },
-  beforeRouteEnter(to, from, next) {
+  beforeRouteEnter (to, from, next) {
     api.getContestList(0, limit).then(
       (res) => {
         next((vm) => {
-          vm.contests = res.data.data.results;
-          vm.total = res.data.data.total;
-        });
+          vm.contests = res.data.data.results
+          vm.total = res.data.data.total
+        })
       },
       (res) => {
-        next();
+        next()
       }
-    );
+    )
   },
   methods: {
-    init() {
-      let route = this.$route.query;
-      this.query.status = route.status || "";
-      this.query.rule_type = route.rule_type || "";
-      this.query.keyword = route.keyword || "";
-      this.page = parseInt(route.page) || 1;
-      this.limit = parseInt(route.limit) || 10;
-      this.getContestList(this.page);
+    init () {
+      let route = this.$route.query
+      this.query.status = route.status || ''
+      this.query.rule_type = route.rule_type || ''
+      this.query.keyword = route.keyword || ''
+      this.page = parseInt(route.page) || 1
+      this.limit = parseInt(route.limit) || 10
+      this.getContestList(this.page)
     },
-    getContestList(page = 1) {
-      let offset = (page - 1) * this.limit;
+    getContestList (page = 1) {
+      let offset = (page - 1) * this.limit
       api.getContestList(offset, this.limit, this.query).then((res) => {
-        let contests = res.data.data.results;
+        let contests = res.data.data.results
         // Inject dummy contests for UI/UX validation as requested
-        contests = contests.concat(this.generateDummyContests());
+        contests = contests.concat(this.generateDummyContests())
         // Sort: Running (0) first, Scheduled (1) in middle, Completed (-1) last
         this.contests = contests.sort((a, b) => {
-          const order = { 0: 0, 1: 1, "-1": 2 };
+          const order = { 0: 0, 1: 1, '-1': 2 }
           return (
             (order[String(a.status)] || 999) - (order[String(b.status)] || 999)
-          );
-        });
-        this.total = res.data.data.total;
-      });
+          )
+        })
+        this.total = res.data.data.total
+      })
     },
-    changeRoute() {
-      let query = Object.assign({}, this.query);
-      query.page = this.page;
-      query.limit = this.limit;
+    changeRoute () {
+      let query = Object.assign({}, this.query)
+      query.page = this.page
+      query.limit = this.limit
 
       this.$router.push({
-        name: "contest-list",
-        query: utils.filterEmptyValue(query),
-      });
+        name: 'contest-list',
+        query: utils.filterEmptyValue(query)
+      })
     },
-    onRuleChange(rule) {
-      this.query.rule_type = rule;
-      this.page = 1;
-      this.changeRoute();
+    onRuleChange (rule) {
+      this.query.rule_type = rule
+      this.page = 1
+      this.changeRoute()
     },
-    onStatusChange(status) {
-      this.query.status = status;
-      this.page = 1;
-      this.changeRoute();
+    onStatusChange (status) {
+      this.query.status = status
+      this.page = 1
+      this.changeRoute()
     },
-    goContest(contest) {
-      this.cur_contest_id = contest.id;
+    goContest (contest) {
+      this.cur_contest_id = contest.id
       if (
         contest.contest_type !== CONTEST_TYPE.PUBLIC &&
         !this.isAuthenticated
       ) {
-        this.$error(this.$i18n.t("m.Please_login_first"));
-        this.$store.dispatch("changeModalStatus", { visible: true });
+        this.$error(this.$i18n.t('m.Please_login_first'))
+        this.$store.dispatch('changeModalStatus', { visible: true })
       } else {
         this.$router.push({
-          name: "contest-details",
-          params: { contestID: contest.id },
-        });
+          name: 'contest-details',
+          params: { contestID: contest.id }
+        })
       }
     },
 
-    getDuration(startTime, endTime) {
-      return time.duration(startTime, endTime);
+    getDuration (startTime, endTime) {
+      return time.duration(startTime, endTime)
     },
-    statusLabel(statusCode) {
+    statusLabel (statusCode) {
       // Map internal statuses to requested wording
       // 0 -> Running, 1 -> Scheduled, -1 -> Completed
       const map = {
-        0: "Running",
-        1: "Scheduled",
-        "-1": "Completed",
-      };
-      return map[String(statusCode)] || "Scheduled";
+        0: 'Running',
+        1: 'Scheduled',
+        '-1': 'Completed'
+      }
+      return map[String(statusCode)] || 'Scheduled'
     },
-    generateDummyContests() {
+    generateDummyContests () {
       // Create 6 dummy contests with question id cb102 to test UI
-      const now = new Date();
-      const pad = (n) => (n < 10 ? "0" + n : "" + n);
-      const addDays = (d, days) => new Date(d.getTime() + days * 86400000);
+      const now = new Date()
+      const pad = (n) => (n < 10 ? '0' + n : '' + n)
+      const addDays = (d, days) => new Date(d.getTime() + days * 86400000)
       const mkTime = (d) =>
         `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(
           d.getHours()
-        )}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-      const statuses = ["0", "1", "-1", "1", "0", "-1"];
-      const rules = ["ACM", "OI"];
-      const list = [];
+        )}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+      const statuses = ['0', '1', '-1', '1', '0', '-1']
+      const rules = ['ACM', 'OI']
+      const list = []
       for (let i = 0; i < 6; i++) {
-        const start = addDays(now, -i);
-        const end = addDays(start, 3);
+        const start = addDays(now, -i)
+        const end = addDays(start, 3)
         list.push({
           id: `dummy-${i}`,
           title: `CB102 Practice Contest #${i + 1}`,
-          contest_type: "Public",
+          contest_type: 'Public',
           status: statuses[i % statuses.length],
           start_time: mkTime(start),
           end_time: mkTime(end),
           rule_type: rules[i % rules.length],
-          created_by: { username: "cb102-author" },
-          question_id: "CB102",
-        });
+          created_by: { username: 'cb102-author' },
+          question_id: 'CB102'
+        })
       }
-      return list;
-    },
+      return list
+    }
   },
   computed: {
-    ...mapGetters(["isAuthenticated", "user"]),
+    ...mapGetters(['isAuthenticated', 'user'])
   },
   watch: {
-    $route(newVal, oldVal) {
+    $route (newVal, oldVal) {
       if (newVal !== oldVal) {
-        this.init();
+        this.init()
       }
-    },
-  },
-};
+    }
+  }
+}
 </script>
 <style lang="less" scoped>
 #contest-card {

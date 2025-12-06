@@ -89,12 +89,12 @@ export default {
     login,
     register
   },
-  data() {
+  data () {
     return {
       isDarkMode: false
     }
   },
-  mounted() {
+  mounted () {
     this.getProfile()
     // Load theme preference from localStorage
     const savedTheme = localStorage.getItem('theme')
@@ -106,7 +106,7 @@ export default {
   },
   methods: {
     ...mapActions(['getProfile', 'changeModalStatus']),
-    handleRoute(route) {
+    handleRoute (route) {
       // Block status and most navigation during active contest
       if (this.$store.state.contest && this.$store.state.contest.started) {
         if (route && route.indexOf('/status') === 0) {
@@ -125,13 +125,13 @@ export default {
         window.open('/admin/')
       }
     },
-    handleBtnClick(mode) {
+    handleBtnClick (mode) {
       this.changeModalStatus({
         visible: true,
         mode: mode
       })
     },
-    toggleTheme() {
+    toggleTheme () {
       this.isDarkMode = !this.isDarkMode
       if (this.isDarkMode) {
         document.documentElement.classList.add('dark-mode')
@@ -147,17 +147,17 @@ export default {
   computed: {
     ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole']),
     // Follow route changes
-    activeMenu() {
+    activeMenu () {
       return '/' + this.$route.path.split('/')[1]
     },
-    contestLocked() {
+    contestLocked () {
       return this.$store.state.contest && this.$store.state.contest.started
     },
     modalVisible: {
-      get() {
+      get () {
         return this.modalStatus.visible
       },
-      set(value) {
+      set (value) {
         this.changeModalStatus({ visible: value })
       }
     }

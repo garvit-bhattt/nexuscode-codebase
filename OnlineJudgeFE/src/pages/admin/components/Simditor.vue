@@ -33,7 +33,7 @@
     mounted () {
       // Force English locale
       Simditor.locale = 'en-US'
-      
+  
       this.editor = new Simditor({
         textarea: this.$refs.editor,
         toolbar: this.toolbar,
@@ -52,7 +52,7 @@
           span: ['color']
         }
       })
-      
+  
       // Override any remaining Chinese text after initialization
       setTimeout(() => {
         const dropdowns = this.$el.querySelectorAll('.simditor-toolbar .toolbar-item-title .toolbar-item-list')
@@ -70,7 +70,7 @@
           })
         })
       }, 100)
-      
+  
       this.editor.on('valuechanged', (e, src) => {
         this.currentValue = this.editor.getValue()
       })

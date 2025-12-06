@@ -77,6 +77,11 @@ chown -R server:spj $DATA 2>/dev/null || true
 find $DATA/test_case -type d -exec chmod 710 {} \; 2>/dev/null || true
 find $DATA/test_case -type f -exec chmod 640 {} \; 2>/dev/null || true
 
-# Start daphne ASGI server for WebSocket support
-echo "Starting daphne ASGI server on 0.0.0.0:8000..."
-exec daphne -b 0.0.0.0 -p 8000 oj.asgi:application
+# Start the command passed to docker (or default to daphne)
+if [ $# -eq 0 ]; then
+    echo "Starting daphne ASGI server on 0.0.0.0:8000..."
+    exec daphne -b 0.0.0.0 -p 8000 oj.asgi:application
+else
+    echo "Running command: $@"
+    exec "$@"
+fi

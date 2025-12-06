@@ -99,7 +99,7 @@ export default {
   components: {
     VueCropper
   },
-  data() {
+  data () {
     return {
       loadingSaveBtn: false,
       loadingUploadBtn: false,
@@ -123,7 +123,7 @@ export default {
       }
     }
   },
-  mounted() {
+  mounted () {
     let profile = this.$store.state.user.profile
     Object.keys(this.formProfile).forEach(element => {
       if (profile[element] !== undefined) {
@@ -132,7 +132,7 @@ export default {
     })
   },
   methods: {
-    checkFileType(file) {
+    checkFileType (file) {
       if (!/\.(gif|jpg|jpeg|png|bmp|GIF|JPG|PNG)$/.test(file.name)) {
         this.$Notice.warning({
           title: 'File type not support',
@@ -142,7 +142,7 @@ export default {
       }
       return true
     },
-    checkFileSize(file) {
+    checkFileSize (file) {
       // max size is 2MB
       if (file.size > 2 * 1024 * 1024) {
         this.$Notice.warning({
@@ -153,7 +153,7 @@ export default {
       }
       return true
     },
-    handleSelectFile(file) {
+    handleSelectFile (file) {
       let isOk = this.checkFileType(file) && this.checkFileSize(file)
       if (!isOk) {
         return false
@@ -165,17 +165,17 @@ export default {
       reader.readAsDataURL(file)
       return false
     },
-    realTime(data) {
+    realTime (data) {
       this.preview = data
     },
-    rotate(direction) {
+    rotate (direction) {
       if (direction === 'left') {
         this.$refs.cropper.rotateLeft()
       } else {
         this.$refs.cropper.rotateRight()
       }
     },
-    reselect() {
+    reselect () {
       this.$Modal.confirm({
         content: 'Are you sure to disgard the changes?',
         onOk: () => {
@@ -183,13 +183,13 @@ export default {
         }
       })
     },
-    finishCrop() {
+    finishCrop () {
       this.$refs.cropper.getCropData(data => {
         this.uploadImgSrc = data
         this.uploadModalVisible = true
       })
     },
-    uploadAvatar() {
+    uploadAvatar () {
       this.$refs.cropper.getCropBlob(blob => {
         let form = new window.FormData()
         let file = new window.File([blob], 'avatar.' + this.avatarOption.outputType)
@@ -211,7 +211,7 @@ export default {
         })
       })
     },
-    updateProfile() {
+    updateProfile () {
       this.loadingSaveBtn = true
       let updateData = utils.filterEmptyValue(Object.assign({}, this.formProfile))
       api.updateProfile(updateData).then(res => {
@@ -224,7 +224,7 @@ export default {
     }
   },
   computed: {
-    previewStyle() {
+    previewStyle () {
       return {
         'width': this.preview.w + 'px',
         'height': this.preview.h + 'px',

@@ -22,5 +22,6 @@ REDIS_URL = f"redis://{REDIS_CONF['host']}:{REDIS_CONF['port']}"
 DEBUG = False
 
 ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "*").split(",")
+CSRF_TRUSTED_ORIGINS = get_env("TRUSTED_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080,http://localhost:8000").split(",")
 
 DATA_DIR = "/data"
