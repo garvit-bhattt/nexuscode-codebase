@@ -1,13 +1,12 @@
 <template>
   <div>
-    <component :is="isContestRoute ? 'ContestNavBar' : 'NavBar'" v-bind="contestNavBarProps" />
-    <div class="content-app">
+    <component :is="navBarComponent" v-bind="navBarProps" />
+    <div class="content-app" :class="{ 'content-app-problem': isProblemRoute, 'content-app-home': isHomeRoute }">
+
       <transition name="fadeInUp" mode="out-in">
         <router-view></router-view>
       </transition>
-      <div class="footer"></div>
     </div>
-    <BackTop></BackTop>
   </div>
 </template>
 
@@ -15,25 +14,27 @@
 import { mapActions, mapState, mapGetters } from 'vuex'
 import NavBar from '@oj/components/NavBar.vue'
 import ContestNavBar from '@oj/components/ContestNavBar.vue'
+import ProblemNavBar from '@oj/components/ProblemNavBar.vue'
 
 export default {
   name: 'app',
   components: {
     NavBar,
-    ContestNavBar
+    ContestNavBar,
+    ProblemNavBar
   },
-  data () {
+  data() {
     return {
       version: process.env.VERSION
     }
   },
-  created () {
+  created() {
     try {
       document.body.removeChild(document.getElementById('app-loader'))
     } catch (e) {
     }
   },
-  mounted () {
+  mounted() {
     this.getWebsiteConfig()
   },
   methods: {
@@ -47,26 +48,45 @@ export default {
       'isContestAdmin',
       'contestRuleType'
     ]),
-    isContestRoute () {
+    isContestRoute() {
       // Only show ContestNavBar for contest-details and its children, not for contest-list
       const name = this.$route.name
       return name === 'contest-details' || (name && name.startsWith('contest-') && name !== 'contest-list')
     },
-    contestNavBarProps () {
-      if (!this.isContestRoute) return {}
-      return {
-        contestTitle: (this.contest && this.contest.title) ? this.contest.title : '',
-        showSubmissions: this.OIContestRealTimePermission,
-        showRank: this.OIContestRealTimePermission,
-        showAdminHelper: this.isContestAdmin && this.contestRuleType === 'ACM'
+    isProblemRoute() {
+      const name = this.$route.name
+      return name === 'problem-details' || name === 'contest-problem-details'
+    },
+
+    isHomeRoute() {
+      return this.$route.name === 'home'
+    },
+    navBarComponent() {
+
+      if (this.isProblemRoute) return 'ProblemNavBar'
+      if (this.isContestRoute) return 'ContestNavBar'
+      return 'NavBar'
+    },
+    navBarProps() {
+      if (this.isContestRoute) {
+        return {
+          contestTitle: (this.contest && this.contest.title) ? this.contest.title : '',
+          showSubmissions: this.OIContestRealTimePermission,
+          showRank: this.OIContestRealTimePermission,
+          showAdminHelper: this.isContestAdmin && this.contestRuleType === 'ACM'
+        }
       }
+      return {}
+    },
+    contestNavBarProps() { // Deprecated but keeping for reference if needed
+      return this.navBarProps
     }
   },
   watch: {
-    'website' () {
+    'website'() {
       this.changeDomTitle()
     },
-    '$route' () {
+    '$route'() {
       this.changeDomTitle()
     }
   }
@@ -124,6 +144,16 @@ a {
   width: 100%;
   margin: 0;
   min-height: calc(100vh - 150px);
+
+  &.content-app-problem {
+    padding-top: 80px;
+    /* Reduced from 100px */
+    margin-top: 0;
+  }
+
+  &.content-app-home {
+    padding-top: 0;
+  }
 }
 
 .footer {

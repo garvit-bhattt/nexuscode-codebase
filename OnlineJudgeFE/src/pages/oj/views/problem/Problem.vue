@@ -4,7 +4,7 @@
     <div id="problem-left">
       <Card :padding="20" dis-hover class="full-height-card">
         <Tabs value="description" :animated="false" @on-click="handleTabClick">
-          <TabPane :label="$t('m.Description')" name="description">
+          <TabPane :label="$t('m.Description')" icon="document-text" name="description">
             <div id="problem-content" class="markdown-body" v-katex>
               <div class="header-title">
                 <span>{{ problem.title }}</span>
@@ -27,7 +27,7 @@
               <p class="content" v-html=problem.input_description></p>
 
               <p class="title">{{ $t('m.Output') }} <span v-if="problem.io_mode.io_mode == 'File IO'">({{ $t('m.ToFile')
-              }}:
+                  }}:
                   {{ problem.io_mode.output }})</span></p>
               <p class="content" v-html=problem.output_description></p>
 
@@ -65,7 +65,7 @@
             </div>
           </TabPane>
 
-          <TabPane :label="$t('m.Information')" name="info">
+          <TabPane :label="$t('m.Information')" icon="information-circled" name="info">
             <div class="info-grid-container">
               <!-- Row 1: Key Status & Difficulty (Priority) -->
               <div class="info-grid-row">
@@ -181,7 +181,7 @@
           </TabPane>
 
 
-          <TabPane label="Editorial" name="editorial">
+          <TabPane label="Editorial" icon="ios-lightbulb" name="editorial">
             <div class="editorial-section" style="padding: 20px;">
               <div v-if="editorialLoading">
                 <Spin size="large"></Spin>
@@ -200,14 +200,14 @@
             </div>
           </TabPane>
 
-          <TabPane label="My Submissions" name="my-submissions">
+          <TabPane label="My Submissions" icon="person" name="my-submissions">
             <div style="padding: 10px;">
               <Table stripe :columns="mySubmissionColumns" :data="mySubmissions" @on-row-click="showSolution"
                 :show-header="true" size="small"></Table>
             </div>
           </TabPane>
 
-          <TabPane label="All Submissions" name="all-submissions">
+          <TabPane label="All Submissions" icon="navicon-round" name="all-submissions">
             <div style="padding: 10px;">
               <Table stripe :columns="allSubmissionColumns" :data="allSubmissions" @on-row-click="showSolution"
                 :show-header="true" size="small"></Table>
@@ -241,19 +241,20 @@
           style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-bottom: 1px solid #eee;">
           <div class="header-left" style="display: flex; align-items: center; gap: 10px;">
             <!-- Language Selector -->
-            <Select :value="language" @on-change="onChangeLang" size="small" style="width: 120px;" prefix="md-code">
+            <Select :value="language" @on-change="onChangeLang" size="small" class="modern-select" style="width: 120px;"
+              prefix="md-code">
               <Option v-for="item in problem.languages" :value="item" :key="item">{{ item }}</Option>
             </Select>
             <!-- Theme Selector (New) -->
-            <Select :value="theme" @on-change="onChangeTheme" size="small" style="width: 100px; margin-left: 5px;"
-              prefix="md-color-palette">
+            <Select :value="theme" @on-change="onChangeTheme" size="small" class="modern-select"
+              style="width: 100px; margin-left: 5px;" prefix="md-color-palette">
               <Option value="solarized">Light</Option>
               <Option value="monokai">Dark</Option>
             </Select>
           </div>
           <div class="header-right">
-            <Button type="text" icon="code-working" @click="formatCode" title="Format Code">Format</Button>
-            <Button type="text" icon="refresh" @click="onResetToTemplate" title="Reset to Template">Reset</Button>
+            <Button type="text" icon="code-working" @click="formatCode" title="Format Code"></Button>
+            <Button type="text" icon="refresh" @click="onResetToTemplate" title="Reset to Template"></Button>
           </div>
         </div>
         <div class="editor-container">
@@ -338,6 +339,7 @@
 </template>
 
 <script>
+// Rebuild trigger 2025-12-07
 import { mapGetters, mapActions } from 'vuex'
 import { types } from '../../../../store'
 import MonacoEditor from '@oj/components/MonacoEditor.vue'
@@ -386,14 +388,19 @@ export default {
           title: 'Time',
           align: 'center',
           render: (h, params) => {
-            return h('span', params.row.statistic_info ? utils.submissionTimeFormat(params.row.statistic_info.time_cost) : '--')
+            if (!params.row.statistic_info) {
+              console.log('Missing statistic_info for row:', params.row)
+            }
+            const time = params.row.statistic_info && params.row.statistic_info.time_cost
+            return h('span', time !== undefined ? time + 'ms' : '--')
           }
         },
         {
           title: 'Memory',
           align: 'center',
           render: (h, params) => {
-            return h('span', params.row.statistic_info ? utils.submissionMemoryFormat(params.row.statistic_info.memory_cost) : '--')
+            const memory = params.row.statistic_info && params.row.statistic_info.memory_cost
+            return h('span', memory !== undefined ? (parseInt(memory) / 1024 / 1024).toFixed(0) + 'MB' : '--')
           }
         },
         {
@@ -425,14 +432,16 @@ export default {
           title: 'Time',
           align: 'center',
           render: (h, params) => {
-            return h('span', params.row.statistic_info ? utils.submissionTimeFormat(params.row.statistic_info.time_cost) : '--')
+            const time = params.row.statistic_info && params.row.statistic_info.time_cost
+            return h('span', time !== undefined ? time + 'ms' : '--')
           }
         },
         {
           title: 'Memory',
           align: 'center',
           render: (h, params) => {
-            return h('span', params.row.statistic_info ? utils.submissionMemoryFormat(params.row.statistic_info.memory_cost) : '--')
+            const memory = params.row.statistic_info && params.row.statistic_info.memory_cost
+            return h('span', memory !== undefined ? (parseInt(memory) / 1024 / 1024).toFixed(0) + 'MB' : '--')
           }
         },
         {
@@ -546,37 +555,7 @@ export default {
         this.fetchSubmissions(false)
       }
     },
-    fetchSubmissions(myself) {
-      let params = {
-        problem_id: this.problemID,
-        myself: myself ? '1' : '0',
-        limit: 20,
-        offset: 0
-      }
-      api.getSubmissionList(0, 20, params).then(res => {
-        if (myself) {
-          this.mySubmissions = res.data.data.results
-        } else {
-          this.allSubmissions = res.data.data.results
-        }
-      })
-    },
-    showSolution(row) {
-      this.submissionCode = ''
-      this.codeModalVisible = true
-      this.submissionModalLoading = true
-      api.getSubmission(row.id).then(res => {
-        this.submissionModalLoading = false
-        if (res.data.data && res.data.data.code) {
-          this.submissionCode = res.data.data.code
-        } else {
-          this.submissionCode = '// Code not available or access denied.'
-        }
-      }).catch(() => {
-        this.submissionModalLoading = false
-        this.submissionCode = '// Error fetching code. You may not have permission.'
-      })
-    },
+
     ...mapActions(['changeDomTitle']),
     updateThemeFromGlobal() {
       if (document.body.classList.contains('dark-mode')) {
@@ -1147,18 +1126,22 @@ export default {
 }
 
 .split-container {
+  padding-top: 0px !important;
   display: flex;
   flex-direction: row;
   height: calc(100vh - 80px);
   width: 100%;
   overflow: hidden;
   padding: 20px;
+  // padding: 0 20px 20px 20px;
   /* Increased padding */
-  gap: 20px;
+  gap: 10px;
   /* Increased gap */
   box-sizing: border-box;
+  // background-color: #f9f9f9;
   background-color: #f9f9f9;
   /* Subtle background */
+  // border-radius: 160px;
 }
 
 /* Dark Mode Background Override */
@@ -1220,10 +1203,13 @@ export default {
 }
 
 .title {
-  font-size: 16px;
-  font-weight: 600;
-  margin: 20px 0 10px;
-  color: #333;
+  font-size: 18px;
+  font-weight: 800; /* Extra Bold */
+  margin: 25px 0 12px;
+  color: #2c3e50; /* Darker for better contrast, or primary? User said "good colors". */
+  /* User requested Uppercase */
+  text-transform: uppercase;
+  letter-spacing: 1px;
   display: flex;
   align-items: center;
 
@@ -1231,25 +1217,27 @@ export default {
     content: '';
     display: inline-block;
     width: 4px;
-    height: 16px;
+    height: 18px;
     background: #2d8cf0;
-    margin-right: 8px;
-    border-radius: 2px;
+    margin-right: 12px;
+    border-radius: 4px; /* Rounded pill */
   }
 }
 
 :global(.dark-mode) .title {
-  color: #ddd;
+  color: #eee; /* Lighter in dark mode */
 }
 
 .content {
-  font-size: 15px;
-  line-height: 1.6;
-  color: #444;
+  font-size: 16px; /* Slightly larger readability */
+  line-height: 1.7; /* Better breathing room */
+  color: #2c3e50;
+  font-family: 'Inter', sans-serif;
+  margin-bottom: 20px;
 }
 
 :global(.dark-mode) .content {
-  color: #bbb;
+  color: #b0b0b0;
 }
 
 /* Sample IO Modernization */
@@ -1845,5 +1833,50 @@ export default {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 5px;
+}
+
+/* Modern Select Styles */
+.modern-select {
+  /* Override iView styles */
+}
+
+.modern-select ::v-deep .ivu-select-selection {
+  border: none;
+  background-color: #f1f3f5;
+  border-radius: 8px;
+  box-shadow: none;
+  height: 28px;
+  line-height: 28px;
+  transition: all 0.2s ease;
+}
+
+.modern-select:hover ::v-deep .ivu-select-selection {
+  background-color: #e9ecef;
+}
+
+.modern-select ::v-deep .ivu-select-selected-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: #495057;
+  height: 28px;
+  line-height: 28px;
+}
+
+.modern-select ::v-deep .ivu-icon-arrow-down-b:before {
+  content: "\F10B";
+  /* Use chevron down if needed, or keep default */
+}
+
+/* Dark Mode Overrides for Select */
+:global(.dark-mode) .modern-select ::v-deep .ivu-select-selection {
+  background-color: #333;
+}
+
+:global(.dark-mode) .modern-select:hover ::v-deep .ivu-select-selection {
+  background-color: #444;
+}
+
+:global(.dark-mode) .modern-select ::v-deep .ivu-select-selected-value {
+  color: #eee;
 }
 </style>

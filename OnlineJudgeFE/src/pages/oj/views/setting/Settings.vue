@@ -94,52 +94,52 @@ import api from '@oj/api'
 
 export default {
   name: 'Settings',
-  data () {
+  data() {
     return {
       username: ''
     }
   },
-  mounted () {
+  mounted() {
     this.init()
   },
   methods: {
     ...mapActions(['changeDomTitle']),
-    init () {
+    init() {
       this.username = this.$store.getters.user.username
       this.changeDomTitle({ title: 'Settings' })
     },
-    goRoute (route) {
+    goRoute(route) {
       this.$router.push(route)
     },
-    isRoute (name) {
+    isRoute(name) {
       return this.$route.name === name
     },
-    handleLogout () {
+    handleLogout() {
       api.logout().then(() => {
         this.$success('Logged out successfully')
         this.$router.push('/')
         location.reload()
       })
     },
-    getGithubUsername (url) {
+    getGithubUsername(url) {
       if (!url) return ''
       const cleanUrl = url.endsWith('/') ? url.slice(0, -1) : url
       return cleanUrl.split('/').pop()
     },
-    goToAdmin () {
+    goToAdmin() {
       window.open('/admin/')
     }
   },
   computed: {
     ...mapGetters(['user', 'profile', 'isAdminRole']),
-    level () {
+    level() {
       if (!this.profile.xp) return 1
       return Math.floor(Math.sqrt(this.profile.xp / 10)) + 1
     },
-    nextLevelXp () {
+    nextLevelXp() {
       return 10 * Math.pow(this.level, 2)
     },
-    xpPercent () {
+    xpPercent() {
       if (!this.profile.xp) return 0
       let currentLevelStart = 10 * Math.pow(this.level - 1, 2)
       let nextLevelStart = 10 * Math.pow(this.level, 2)
@@ -159,55 +159,61 @@ export default {
 
 // Secondary Navbar
 .secondary-navbar {
-  // border-top: 1px solid #d0d7de;
-  background: #F3F4F6;
   margin-bottom: 32px;
-  margin-top: 10px;
   border: none !important;
-  position: sticky;
-  top: 66px;
-  z-index: 100;
-  width: 100%;
-  left: 0;
-  right: 0;
+  position: fixed;
+  top: 72px;
+  z-index: 999;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  background: var(--nexus-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--nexus-radius-full);
+  padding: 4px 8px;
+  box-shadow: var(--nexus-shadow-sm);
 
   .nav-content {
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 32px;
+    width: auto;
     display: flex;
-    gap: 8px;
+    gap: 4px;
 
     .nav-item {
       text-transform: uppercase;
-      padding: 16px 28px;
-      font-size: 14px;
-      color: #24292f;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: var(--nexus-text-secondary);
+      font-weight: 500;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       border-bottom: 2px solid transparent;
+      border-radius: 20px;
       transition: all 0.2s;
 
       &:hover {
         background: rgba(208, 215, 222, 0.32);
-        border-radius: 20px;
+        color: var(--nexus-primary);
       }
 
       &.active {
-        font-weight: 600;
-        border-bottom-color: #fd8c73;
+        font-weight: 700;
+        background: transparent;
+        color: var(--nexus-primary);
 
         i {
-          color: #57606a;
+          color: var(--nexus-primary);
         }
       }
 
       &.logout {
-        margin-left: auto;
+        margin-left: 8px;
         color: #cf222e;
+        border-left: 1px solid var(--nexus-border);
+        padding-left: 16px;
+        border-radius: 0 20px 20px 0;
 
         &:hover {
           background: #ffebe9;
@@ -225,13 +231,14 @@ export default {
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 32px;
+  margin-top: 80px;
 }
 
 // Left Column: Profile Sidebar
 .col-left {
   .profile-sidebar {
     position: sticky;
-    top: 80px;
+    top: 140px;
 
     .avatar-section {
       position: relative;
