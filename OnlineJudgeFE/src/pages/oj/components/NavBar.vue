@@ -63,11 +63,33 @@
       </div>
     </div>
 
-    <Modal v-model="modalVisible" :width="400">
-      <div slot="header" class="modal-title">{{ $t('m.Welcome_to') }} {{ website.website_name_shortcut }}</div>
-      <component :is="modalStatus.mode" v-if="modalVisible"></component>
-      <div slot="footer" style="display: none"></div>
-    </Modal>
+    <!-- Custom Auth Overlay -->
+    <transition name="fade">
+      <div v-if="modalVisible" class="auth-overlay" @click.self="closeModal">
+        <!-- Circuit Background Aesthetics -->
+        <div class="circuit-bg">
+          <div class="circuit-line c1"></div>
+          <div class="circuit-line c2"></div>
+          <div class="circuit-line c3"></div>
+          <div class="circuit-line c4"></div>
+          <div class="circuit-node n1"></div>
+          <div class="circuit-node n2"></div>
+          <div class="circuit-node n3"></div>
+          <div class="circuit-node n4"></div>
+        </div>
+
+        <div class="auth-card-wrapper">
+          <div class="auth-card">
+            <!-- Close Button -->
+            <div class="close-btn" @click="closeModal">
+              <Icon type="close-round"></Icon>
+            </div>
+            <!-- Dynamic Form Component -->
+            <component :is="modalStatus.mode"></component>
+          </div>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -102,6 +124,9 @@ export default {
   },
   methods: {
     ...mapActions(['getProfile', 'changeModalStatus']),
+    closeModal() {
+      this.changeModalStatus({ visible: false })
+    },
     calculateStreak() {
       api.getSubmissionList(0, 500, { myself: 1, result: 0 }).then(res => {
         const submissions = res.data.data.results
@@ -212,6 +237,150 @@ export default {
 
 <style lang="less" scoped>
 @import '../../../styles/nexus-theme.less';
+
+.auth-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  .circuit-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+
+    .circuit-line {
+      position: absolute;
+      background: linear-gradient(90deg, transparent, rgba(74, 222, 128, 0.2), transparent);
+    }
+
+    .circuit-node {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: @nexus-green;
+      border-radius: 50%;
+      box-shadow: 0 0 10px @nexus-green;
+    }
+
+    // Top Right
+    .c1 {
+      top: 20%;
+      right: 0;
+      width: 300px;
+      height: 1px;
+    }
+
+    .n1 {
+      top: 20%;
+      right: 300px;
+    }
+
+    // Bottom Left
+    .c2 {
+      bottom: 20%;
+      left: 0;
+      width: 300px;
+      height: 1px;
+    }
+
+    .n2 {
+      bottom: 20%;
+      left: 300px;
+    }
+
+    // Top Left
+    .c3 {
+      top: 30%;
+      left: 0;
+      width: 200px;
+      height: 1px;
+    }
+
+    .n3 {
+      top: 30%;
+      left: 200px;
+    }
+
+    // Bottom Right
+    .c4 {
+      bottom: 30%;
+      right: 0;
+      width: 200px;
+      height: 1px;
+    }
+
+    .n4 {
+      bottom: 30%;
+      right: 200px;
+    }
+  }
+
+  .auth-card-wrapper {
+    position: relative;
+    z-index: 10;
+  }
+
+  .auth-card {
+    width: 420px;
+    /* Fixed width for the card aesthetics */
+    background: #09090b;
+    /* Zinc 950 */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      color: #71717a;
+      cursor: pointer;
+      font-size: 20px;
+      transition: color 0.2s;
+      z-index: 20;
+
+      &:hover {
+        color: white;
+      }
+    }
+  }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s;
+}
+
+.fade-enter,
+.fade-leave-to {
+  opacity: 0;
+}
 
 #header {
   display: contents;

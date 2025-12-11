@@ -36,3 +36,164 @@
 @code-tag: #7ee787;
 @code-str: #A5D6FF;
 @code-const: #ff7b72;
+
+/* =========================================
+   Auth Redesign Global Styles
+   ========================================= */
+
+.dark-input .ivu-input {
+  background-color: #0f172a !important; /* Slate 900 */
+  border: 1px solid #1e293b !important; /* Slate 800 */
+  color: #f8fafc !important; /* Slate 50 */
+  border-radius: 8px !important;
+  height: 48px !important;
+  padding-left: 20px !important; /* Removed Icon padding space initially, will add back if icons used */
+  transition: all 0.3s;
+  font-family: 'Inter', sans-serif;
+
+  &:focus {
+    border-color: #3b82f6 !important; /* Blue 500 */
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+  }
+
+  &::placeholder {
+    color: #94a3b8; /* Slate 400 */
+    text-transform: capitalize; /* Ensure capital P for Password */
+  }
+}
+
+.dark-input .ivu-input-group-prepend {
+  display: none !important; /* Hide icons per screenshot request (implied by just text fields) */
+}
+
+/* Animations */
+/* =========================================
+   Auth Component Styles (Login & Register)
+   ========================================= */
+
+.auth-content {
+  text-align: center;
+  padding: 10px 10px;
+}
+
+.auth-header {
+  margin-bottom: 30px;
+
+  .auth-logo {
+    display: none; /* Hide old graphical logo */
+  }
+
+  .auth-text-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: white;
+    margin-bottom: 20px;
+    text-shadow: 0 0 20px rgba(59, 130, 246, 0.5); /* Blue Glow */
+  }
+
+  h2 {
+    color: white;
+    font-size: 20px; /* Slightly smaller to let logo shine */
+    font-weight: 500;
+    margin-bottom: 8px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  p {
+    color: #a1a1aa;
+    font-size: 14px;
+
+    a {
+      color: #e4e4e7;
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        color: white;
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.auth-form {
+  .auth-btn {
+    height: 48px;
+    font-size: 16px;
+    font-weight: 600;
+    background: #3b82f6; /* Blue 500 */
+    border-color: #3b82f6;
+    border-radius: 8px;
+    margin-top: 10px;
+
+    &:hover {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+  }
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  margin: 24px 0;
+  gap: 15px;
+
+  .line {
+    flex: 1;
+    height: 1px;
+    background: #27272a;
+  }
+}
+
+.auth-footer-links {
+  margin-top: 20px;
+  text-align: center;
+
+  a {
+    color: #71717a;
+    font-size: 14px;
+
+    &:hover {
+      color: #a1a1aa;
+    }
+  }
+}
+
+.auth-term-text {
+  margin-top: 15px;
+  color: #71717a;
+  font-size: 12px;
+
+  a {
+    color: #a1a1aa;
+    text-decoration: underline;
+  }
+}
+
+/* Captcha & Form Row Utils */
+.form-row {
+  display: flex;
+  gap: 10px;
+  .half-width { flex: 1; }
+}
+
+.oj-captcha-flex {
+  display: flex;
+  gap: 10px;
+  .captcha-input { flex: 1; }
+  .captcha-box {
+    width: 100px;
+    height: 48px;
+    background: #27272a;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    .captcha-img { width: 100%; height: 100%; object-fit: cover; }
+  }
+}
