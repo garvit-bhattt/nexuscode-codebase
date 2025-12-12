@@ -2,98 +2,99 @@
   <div class="problem-list-container">
     <div class="page-content">
       <!-- Left Column: Problem List & Filters -->
-      <div class="main-column">
-        <!-- Top Topic Pills -->
-        <div class="topic-bar">
-          <div class="topic-scroll-container">
-            <button :class="['topic-pill', { active: query.tag === '' }]" @click="filterByTag('')">
-              All Topics
-            </button>
-            <button v-for="tag in tagList" :key="tag.name" :class="['topic-pill', { active: query.tag === tag.name }]"
-              @click="filterByTag(tag.name)">
-              {{ tag.name }}
-            </button>
-          </div>
-        </div>
-
-        <!-- Filter Controls -->
-        <div class="filter-row">
-          <div class="left-filters">
-            <Select v-model="query.difficulty" @on-change="filterByDifficulty" class="filter-select"
-              placeholder="Difficulty" style="width: 120px">
-              <Option value="">Difficulty</Option>
-              <Option value="Low" style="color: #00AF9B">Easy</Option>
-              <Option value="Mid" style="color: #FFB800">Medium</Option>
-              <Option value="High" style="color: #FF2D55">Hard</Option>
-            </Select>
-
-            <Select v-model="filterStatus" class="filter-select" placeholder="Status" style="width: 120px">
-              <Option value="all">Status</Option>
-              <Option value="solved">Solved</Option>
-              <Option value="unsolved">Unsolved</Option>
-            </Select>
-
-            <Input v-model="query.keyword" @on-enter="filterByKeyword" placeholder="Search questions" icon="ios-search"
-              class="search-input" />
+      <div class="main-column nexus-glass-card">
+        <div class="glass-inner-padding">
+          <!-- Top Topic Pills -->
+          <div class="topic-bar">
+            <div class="topic-scroll-container">
+              <button :class="['topic-pill', { active: query.tag === '' }]" @click="filterByTag('')">
+                All Topics
+              </button>
+              <button v-for="tag in tagList" :key="tag.name" :class="['topic-pill', { active: query.tag === tag.name }]"
+                @click="filterByTag(tag.name)">
+                {{ tag.name }}
+              </button>
+            </div>
           </div>
 
-          <div class="right-controls">
-            <ButtonGroup class="view-toggle" style="margin-right: 10px">
-              <Button :type="viewMode === 'list' ? 'primary' : 'default'" @click="viewMode = 'list'"
-                icon="navicon-round"></Button>
-              <Button :type="viewMode === 'card' ? 'primary' : 'default'" @click="viewMode = 'card'"
-                icon="grid"></Button>
-            </ButtonGroup>
+          <!-- Filter Controls -->
+          <div class="filter-row">
+            <div class="left-filters">
+              <Select v-model="query.difficulty" @on-change="filterByDifficulty" class="filter-select"
+                placeholder="Difficulty" style="width: 120px">
+                <Option value="">Difficulty</Option>
+                <Option value="Low" style="color: #4ade80">Easy</Option>
+                <Option value="Mid" style="color: #fbbf24">Medium</Option>
+                <Option value="High" style="color: #f87171">Hard</Option>
+              </Select>
 
-            <Button type="primary" @click="pickone" class="pick-one-btn">
-              <Icon type="shuffle"></Icon> Pick One
-            </Button>
+              <Select v-model="filterStatus" class="filter-select" placeholder="Status" style="width: 120px">
+                <Option value="all">Status</Option>
+                <Option value="solved">Solved</Option>
+                <Option value="unsolved">Unsolved</Option>
+              </Select>
+
+              <Input v-model="query.keyword" @on-enter="filterByKeyword" placeholder="Search questions"
+                icon="ios-search" class="search-input dark-input" />
+            </div>
+
+            <div class="right-controls">
+              <ButtonGroup class="view-toggle" style="margin-right: 10px">
+                <Button :type="viewMode === 'list' ? 'primary' : 'dashed'" @click="viewMode = 'list'"
+                  icon="navicon-round" class="nexus-icon-btn"></Button>
+                <Button :type="viewMode === 'card' ? 'primary' : 'dashed'" @click="viewMode = 'card'" icon="grid"
+                  class="nexus-icon-btn"></Button>
+              </ButtonGroup>
+
+              <Button type="primary" @click="pickone" class="nexus-btn-primary pick-one-btn">
+                <Icon type="shuffle"></Icon> Pick One
+              </Button>
+            </div>
           </div>
-        </div>
 
-        <!-- List View -->
-        <div v-if="viewMode === 'list'" class="problem-list-view">
-          <Table :columns="problemTableColumns" :data="filteredProblemList" :loading="loadings.table"
-            class="problem-table" disabled-hover></Table>
-        </div>
+          <!-- List View -->
+          <div v-if="viewMode === 'list'" class="problem-list-view nexus-table-container">
+            <Table :columns="problemTableColumns" :data="filteredProblemList" :loading="loadings.table"
+              class="problem-table" disabled-hover></Table>
+          </div>
 
-        <!-- Card View -->
-        <div v-else class="problem-card-view">
-          <div class="card-grid">
-            <div v-for="problem in filteredProblemList" :key="problem._id" class="problem-card"
-              @click="toProblem(problem._id)">
-              <div class="card-header">
-                <h3 class="problem-title">{{ problem.title }}</h3>
-                <Tag :color="getDifficultyColor(problem.difficulty)" class="difficulty-tag">
-                  {{ problem.difficulty === 'Low' ? 'Easy' : problem.difficulty === 'Mid' ? 'Medium' : 'Hard' }}
-                </Tag>
-              </div>
-              <div class="card-tags">
-                <Tag v-for="tag in problem.tags.slice(0, 3)" :key="tag" class="tag-pill">{{ tag }}</Tag>
-              </div>
-              <div class="card-footer">
-                <div class="acceptance">
-                  <span class="label">Acceptance:</span>
-                  <span class="value">{{ getACRate(problem.accepted_number, problem.submission_number) }}</span>
+          <!-- Card View -->
+          <div v-else class="problem-card-view">
+            <div class="card-grid">
+              <div v-for="problem in filteredProblemList" :key="problem._id" class="problem-card"
+                @click="toProblem(problem._id)">
+                <div class="card-header">
+                  <h3 class="problem-title">{{ problem.title }}</h3>
+                  <Tag :color="getDifficultyColor(problem.difficulty)" class="difficulty-tag">
+                    {{ problem.difficulty === 'Low' ? 'Easy' : problem.difficulty === 'Mid' ? 'Medium' : 'Hard' }}
+                  </Tag>
                 </div>
-                <Button type="primary" size="small" class="solve-btn">Solve Now</Button>
+                <div class="card-tags">
+                  <Tag v-for="tag in problem.tags.slice(0, 3)" :key="tag" class="tag-pill">{{ tag }}</Tag>
+                </div>
+                <div class="card-footer">
+                  <div class="acceptance">
+                    <span class="label">Acceptance:</span>
+                    <span class="value">{{ getACRate(problem.accepted_number, problem.submission_number) }}</span>
+                  </div>
+                  <Button type="primary" size="small" class="solve-btn">Solve Now</Button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Pagination -->
-        <div class="pagination-wrapper">
-          <Pagination :total="total" :page-size.sync="query.limit" @on-change="pushRouter"
-            @on-page-size-change="pushRouter" :current.sync="query.page" :show-sizer="true"></Pagination>
+          <!-- Pagination -->
+          <div class="pagination-wrapper">
+            <Pagination :total="total" :page-size.sync="query.limit" @on-change="pushRouter"
+              @on-page-size-change="pushRouter" :current.sync="query.page" :show-sizer="true"></Pagination>
+          </div>
         </div>
       </div>
 
       <!-- Right Column: Sidebar -->
       <div class="sidebar-column">
         <!-- Daily Coding Streak Calendar -->
-        <!-- This tracks your daily problem-solving activity, similar to GitHub's contribution graph -->
-        <div class="sidebar-widget calendar-widget">
+        <div class="sidebar-widget calendar-widget nexus-glass-card">
           <div class="widget-header">
             <div class="header-content">
               <h3>Daily Streak</h3>
@@ -107,8 +108,6 @@
             <span class="streak-count">🔥 {{ currentStreak }} {{ currentStreak === 1 ? 'day' : 'days' }}</span>
           </div>
           <div class="calendar-placeholder">
-            <!-- Calendar grid showing daily activity -->
-            <!-- Active days (with dots) represent days when you solved problems -->
             <div class="calendar-grid">
               <div v-for="dayData in calendarDays" :key="dayData.day"
                 :class="['day-cell', { 'current': dayData.isToday, 'active': dayData.hasActivity }]">
@@ -119,16 +118,16 @@
         </div>
 
         <!-- Trending Companies -->
-        <div class="sidebar-widget trending-widget">
+        <div class="sidebar-widget trending-widget nexus-glass-card">
           <div class="widget-header">
             <h3>Trending Companies</h3>
           </div>
           <div class="search-company">
-            <Input placeholder="Search for a company..." icon="ios-search" />
+            <Input placeholder="Search for a company..." icon="ios-search" class="dark-input" />
           </div>
           <div class="company-tags">
             <Tag v-for="company in ['Google', 'Meta', 'Amazon', 'Microsoft', 'Apple', 'Uber']" :key="company"
-              class="company-tag">
+              class="company-tag nexus-tag">
               {{ company }}
             </Tag>
           </div>
@@ -151,7 +150,7 @@ export default {
   components: {
     Pagination
   },
-  data () {
+  data() {
     return {
       tagList: [],
       problemTableColumns: [
@@ -165,16 +164,16 @@ export default {
             let color = ''
             if (status === 0) {
               icon = 'checkmark-circled'
-              color = '#00AF9B' // Green
+              color = '#4ade80' // Nexus Green
             } else if (status > 0) {
               icon = 'minus-circled'
-              color = '#FFB800' // Yellow/Orange
+              color = '#fbbf24' // Yellow
             } else {
               return h('div', '') // No status
             }
             return h('Icon', {
-              props: { type: icon, size: 18 },
-              style: { color: color }
+              props: { type: icon, size: 20 },
+              style: { color: color, textShadow: `0 0 10px ${color}` }
             })
           }
         },
@@ -183,14 +182,17 @@ export default {
           minWidth: 250,
           render: (h, params) => {
             return h('div', {
+              class: 'problem-title-cell',
               style: { display: 'flex', alignItems: 'center', cursor: 'pointer' },
               on: { click: () => this.toProblem(params.row._id) }
             }, [
               h('span', {
-                style: { marginRight: '10px', color: 'var(--nexus-text-secondary)' }
+                class: 'id-num',
+                style: { marginRight: '12px', color: '#94a3b8', fontFamily: 'monospace' }
               }, params.row._id + '.'),
               h('span', {
-                style: { fontWeight: '500', color: 'var(--nexus-text-primary)', fontSize: '14px' }
+                class: 'title-txt',
+                style: { fontWeight: '600', color: '#f8fafc', fontSize: '15px', fontFamily: '"Inter", sans-serif' }
               }, params.row.title)
             ])
           }
@@ -200,7 +202,7 @@ export default {
           width: 120,
           render: (h, params) => {
             return h('span', {
-              style: { color: 'var(--nexus-text-secondary)' }
+              style: { color: '#cbd5e1', fontSize: '14px' }
             }, this.getACRate(params.row.accepted_number, params.row.submission_number))
           }
         },
@@ -209,20 +211,32 @@ export default {
           width: 120,
           render: (h, params) => {
             let t = params.row.difficulty
-            let color = '#00AF9B' // Easy
+            let className = 'low'
             let text = 'Easy'
             if (t === 'Mid') {
-              color = '#FFB800' // Medium
+              className = 'mid'
               text = 'Medium'
             } else if (t === 'High') {
-              color = '#FF2D55' // Hard
+              className = 'high'
               text = 'Hard'
+            }
+
+            // Map to theme colors
+            const colorMap = {
+              low: '#4ade80',
+              mid: '#a78bfa', // Purple for Medium/Mid to match theme (or use Orange if preferred)
+              high: '#f87171'
             }
 
             return h('span', {
               style: {
-                color: color,
-                fontWeight: '500'
+                color: colorMap[className],
+                fontWeight: '600',
+                background: `rgba(${className === 'low' ? '74, 222, 128' : className === 'mid' ? '167, 139, 250' : '248, 113, 113'}, 0.1)`,
+                padding: '4px 12px',
+                borderRadius: '99px',
+                fontSize: '12px',
+                border: `1px solid ${colorMap[className]}33`
               }
             }, text)
           }
@@ -252,12 +266,12 @@ export default {
       submissionDates: new Set()
     }
   },
-  mounted () {
+  mounted() {
     this.init()
     this.initCalendar()
   },
   methods: {
-    init (simulate = false) {
+    init(simulate = false) {
       this.routeName = this.$route.name
       let query = this.$route.query
       this.query.difficulty = query.difficulty || ''
@@ -273,13 +287,13 @@ export default {
       }
       this.getProblemList()
     },
-    pushRouter () {
+    pushRouter() {
       this.$router.push({
         name: 'problem-list',
         query: utils.filterEmptyValue(this.query)
       })
     },
-    getProblemList () {
+    getProblemList() {
       let offset = (this.query.page - 1) * this.query.limit
       this.loadings.table = true
       api.getProblemList(offset, this.limit, this.query).then(res => {
@@ -291,7 +305,7 @@ export default {
         this.loadings.table = false
       })
     },
-    getTagList () {
+    getTagList() {
       api.getProblemTagList().then(res => {
         this.tagList = res.data.data
         this.loadings.tag = false
@@ -299,21 +313,21 @@ export default {
         this.loadings.tag = false
       })
     },
-    filterByTag (tagName) {
+    filterByTag(tagName) {
       this.query.tag = tagName
       this.query.page = 1
       this.pushRouter()
     },
-    filterByDifficulty (difficulty) {
+    filterByDifficulty(difficulty) {
       this.query.difficulty = difficulty
       this.query.page = 1
       this.pushRouter()
     },
-    filterByKeyword () {
+    filterByKeyword() {
       this.query.page = 1
       this.pushRouter()
     },
-    handleTagsVisible (value) {
+    handleTagsVisible(value) {
       if (value) {
         this.problemTableColumns.push(
           {
@@ -346,25 +360,25 @@ export default {
         this.problemTableColumns.splice(this.problemTableColumns.length - 1, 1)
       }
     },
-    onReset () {
+    onReset() {
       this.$router.push({ name: 'problem-list' })
     },
-    pickone () {
+    pickone() {
       api.pickone().then(res => {
         this.$success('Good Luck')
         this.$router.push({ name: 'problem-details', params: { problemID: res.data.data } })
       })
     },
-    toProblem (problemID) {
+    toProblem(problemID) {
       this.$router.push({ name: 'problem-details', params: { problemID: problemID } })
     },
-    getDifficultyColor (difficulty) {
+    getDifficultyColor(difficulty) {
       if (difficulty === 'Low') return 'green'
       if (difficulty === 'Mid') return 'orange'
       if (difficulty === 'High') return 'red'
       return 'default'
     },
-    initCalendar () {
+    initCalendar() {
       // Generate calendar for the current month
       const today = new Date()
       const year = today.getFullYear()
@@ -386,7 +400,7 @@ export default {
         this.fetchSubmissionActivity()
       }
     },
-    fetchSubmissionActivity () {
+    fetchSubmissionActivity() {
       // Fetch user's recent submissions to mark active days
       const params = {
         myself: 1,
@@ -421,7 +435,7 @@ export default {
         console.error('Failed to fetch submission activity:', err)
       })
     },
-    calculateStreak (submissions) {
+    calculateStreak(submissions) {
       // Sort submissions by date (newest first)
       const sortedSubs = submissions
         .filter(sub => sub.result === 0) // Only accepted
@@ -473,7 +487,7 @@ export default {
   },
   computed: {
     ...mapGetters(['isAuthenticated']),
-    filteredProblemList () {
+    filteredProblemList() {
       if (this.filterStatus === 'all') {
         return this.problemList
       }
@@ -491,12 +505,12 @@ export default {
     }
   },
   watch: {
-    '$route' (newVal, oldVal) {
+    '$route'(newVal, oldVal) {
       if (newVal !== oldVal) {
         this.init(true)
       }
     },
-    'isAuthenticated' (newVal) {
+    'isAuthenticated'(newVal) {
       if (newVal === true) {
         this.init()
       }
@@ -506,94 +520,91 @@ export default {
 </script>
 
 <style scoped lang="less">
+@import '../../../../styles/nexus-theme.less';
+
 .problem-list-container {
   width: 100%;
-  padding: 20px 40px;
-  background-color: var(--nexus-background);
-  min-height: 100vh;
+  padding: 40px;
+  /* background is handled by global body class */
 }
 
 .page-content {
   display: flex;
-  gap: 24px;
-  width: 100%;
+  gap: 30px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
 .main-column {
   flex: 1;
   min-width: 0;
-  /* Prevent flex overflow */
+  display: flex;
+  flex-direction: column;
 }
 
+.glass-inner-padding {
+  padding: 24px;
+}
+
+/* Sidebar Column */
 .sidebar-column {
-  width: 320px;
+  width: 340px;
   flex-shrink: 0;
-  display: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   position: sticky;
-  top: 120px;
+  top: 100px;
   align-self: flex-start;
-  max-height: calc(100vh - 140px);
-  overflow-y: auto;
+  max-height: calc(100vh - 120px);
 
-  /* Hidden on small screens */
-  @media (min-width: 1100px) {
-    display: block;
-  }
-
-  /* Custom scrollbar */
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--nexus-border);
-    border-radius: 3px;
-
-    &:hover {
-      background: var(--nexus-text-secondary);
-    }
+  @media (max-width: 1100px) {
+    display: none;
   }
 }
 
 /* Topic Pills */
 .topic-bar {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 
   .topic-scroll-container {
     display: flex;
     overflow-x: auto;
-    gap: 10px;
-    padding-bottom: 5px;
-    scrollbar-width: none;
+    gap: 12px;
+    padding-bottom: 8px;
 
+    /* Hide scrollbar */
     &::-webkit-scrollbar {
       display: none;
     }
 
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+
     .topic-pill {
-      background: rgba(0, 0, 0, 0.05);
-      border: none;
-      border-radius: 20px;
-      padding: 6px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      padding: 6px 18px;
       font-size: 13px;
-      color: var(--nexus-text-secondary);
+      color: @nexus-text-secondary;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.3s;
       white-space: nowrap;
 
       &:hover {
-        background: rgba(0, 0, 0, 0.1);
-        color: var(--nexus-text-primary);
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
       }
 
       &.active {
-        background: var(--nexus-primary); // User's signature color
-        color: #fff;
+        background: @nexus-primary;
+        color: #000;
+        border-color: @nexus-primary;
+        font-weight: 600;
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
       }
     }
   }
@@ -604,58 +615,59 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
+  gap: 20px;
+  flex-wrap: wrap;
 
   .left-filters {
     display: flex;
-    gap: 12px;
+    gap: 16px;
     align-items: center;
+    flex-wrap: wrap;
     flex: 1;
 
     .filter-select {
-      width: 120px;
+      width: 140px;
     }
 
     .search-input {
-      width: 240px;
+      width: 250px;
+      margin-left: auto;
+      /* Push search to right of filters */
     }
+  }
+
+  .right-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
   }
 }
 
 /* Sidebar Widgets */
 .sidebar-widget {
-  background: var(--nexus-surface);
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 20px;
-  border: 1px solid var(--nexus-border);
+  padding: 20px;
 
   .widget-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
-
-    .header-content {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    margin-bottom: 20px;
 
     h3 {
       font-size: 16px;
-      font-weight: 600;
-      color: var(--nexus-text-primary);
-      margin: 0;
+      color: #fff;
+      font-family: 'Playfair Display', serif;
     }
 
     .streak-count {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--nexus-primary);
-      background: rgba(var(--nexus-primary-rgb), 0.1);
+      font-size: 12px;
+      font-weight: 700;
+      color: @nexus-orange;
+      background: rgba(245, 158, 11, 0.1);
       padding: 4px 10px;
       border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.2);
     }
   }
 }
@@ -671,32 +683,20 @@ export default {
     align-items: center;
     justify-content: center;
     font-size: 12px;
-    color: var(--nexus-text-secondary);
+    color: @nexus-text-disabled;
     border-radius: 4px;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--nexus-surface-hover);
-    }
+    background: rgba(255, 255, 255, 0.02);
 
     &.current {
-      color: var(--nexus-primary);
+      color: #fff;
       font-weight: bold;
-      background: rgba(var(--nexus-primary-rgb), 0.1);
+      background: rgba(59, 130, 246, 0.3);
     }
 
     &.active {
-      position: relative;
-
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: 2px;
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: var(--nexus-primary);
-      }
+      background: @nexus-green;
+      color: #000;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
     }
   }
 }
@@ -705,45 +705,36 @@ export default {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
-
-  .company-tag {
-    margin: 0;
-    cursor: pointer;
-
-    &:hover {
-      color: var(--nexus-primary);
-      border-color: var(--nexus-primary);
-    }
-  }
+  margin-top: 15px;
 }
 
 /* Card View */
 .problem-card-view {
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
 }
 
 .problem-card {
-  background: var(--nexus-surface);
-  border: 1px solid var(--nexus-border);
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
   padding: 20px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
   height: 100%;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border-color: var(--nexus-primary);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: @nexus-primary;
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   }
 
   .card-header {
@@ -756,14 +747,11 @@ export default {
     .problem-title {
       font-size: 16px;
       font-weight: 600;
-      color: var(--nexus-text-primary);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
       margin: 0;
       line-height: 1.4;
       flex: 1;
-    }
-
-    .difficulty-tag {
-      flex-shrink: 0;
     }
   }
 
@@ -775,8 +763,9 @@ export default {
     flex: 1;
 
     .tag-pill {
-      margin: 0;
-      font-size: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: none;
+      color: @nexus-text-secondary;
     }
   }
 
@@ -784,154 +773,45 @@ export default {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
     padding-top: 12px;
-    border-top: 1px solid var(--nexus-border);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
 
     .acceptance {
-      font-size: 13px;
-      color: var(--nexus-text-secondary);
-
-      .label {
-        margin-right: 4px;
-      }
+      font-size: 12px;
+      color: @nexus-text-disabled;
 
       .value {
+        color: #fff;
         font-weight: 600;
-        color: var(--nexus-text-primary);
+        margin-left: 4px;
       }
-    }
-
-    .solve-btn {
-      flex-shrink: 0;
     }
   }
 }
 </style>
 
 <style lang="less">
-/* Global Overrides */
-.problem-list-view {
-  .ivu-table-wrapper {
-    border: none;
-  }
+/* Global Overrides for ProblemList Components */
 
-  .ivu-table {
-    background-color: transparent !important;
-
-    &::before,
-    &::after {
-      display: none;
-    }
-
-    th {
-      background: transparent;
-      border-bottom: 1px solid var(--nexus-border);
-      color: var(--nexus-text-secondary);
-      font-weight: 500;
-    }
-
-    td {
-      border-bottom: none;
-      height: 50px;
-    }
-
-    /* Alternating Row Colors - Light Mode */
-    .ivu-table-row:nth-child(odd) td {
-      background-color: #ffffff;
-    }
-
-    .ivu-table-row:nth-child(even) td {
-      background-color: #f9fafb;
-    }
-
-    .ivu-table-row:hover td {
-      background-color: #f3f4f6 !important;
-    }
-  }
-}
-
-/* Dark Mode Specifics */
-.dark-mode {
-  .problem-list-container {
-    background-color: #000000;
-    /* Deep black background */
-  }
-
-  .topic-pill {
-    background: #2d2d2d;
-    color: #a0a0a0;
-
-    &:hover {
-      background: #3d3d3d;
-      color: #fff;
-    }
-
-    &.active {
-      background: var(--nexus-primary);
-      color: #fff;
-    }
-  }
-
-  .sidebar-widget {
-    background: #1a1a1a;
-    border-color: #333;
-  }
-
-  .problem-list-view .ivu-table {
-    .ivu-table-row:nth-child(odd) td {
-      background-color: #1a1a1a;
-      /* Dark gray */
-    }
-
-    .ivu-table-row:nth-child(even) td {
-      background-color: #000000;
-      /* Black */
-    }
-
-    .ivu-table-row:hover td {
-      background-color: #2d2d2d !important;
-    }
-
-    th {
-      border-bottom-color: #333;
-      color: #888;
-    }
-  }
-
-  /* Card View Dark Mode */
-  .problem-card {
-    background: #1a1a1a;
-    border-color: #333;
-
-    &:hover {
-      background: #161b22;
-      border-color: var(--nexus-primary);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
-
-    .card-footer {
-      border-top-color: #333;
-    }
-  }
-
-  /* Input/Select Dark Mode Overrides */
-  .ivu-input,
+/* Override iView Select/Input for Dark Theme within this page context */
+.problem-list-container {
   .ivu-select-selection {
-    background-color: #2d2d2d;
-    border-color: #444;
-    color: #fff;
+    background-color: #0f172a !important;
+    /* Midnight Blue */
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #cbd5e1 !important;
   }
 
   .ivu-select-dropdown {
-    background-color: #2d2d2d;
+    background-color: #0f172a !important;
 
     .ivu-select-item {
-      color: #ccc;
+      color: #94a3b8 !important;
 
       &:hover,
       &.ivu-select-item-selected {
-        background-color: #444;
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        color: #fff !important;
       }
     }
   }

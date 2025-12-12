@@ -107,7 +107,8 @@ services:
       - oj-backend
     volumes:
       - ./OnlineJudge/data:/data
-      - ./OnlineJudgeFE/dist:/app/dist # Enable serving local build artifacts
+      - ./OnlineJudgeFE/dist:/app/dist
+
     networks:
       - oj-network
 

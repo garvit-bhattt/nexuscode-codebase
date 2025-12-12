@@ -13,6 +13,7 @@
 @nexus-pink: #E65C9C;       // Gradient Start
 @nexus-purple: #8B5CF6;     // Gradient End
 @nexus-red: #F87171;        // Error / Combat
+@nexus-orange: #F59E0B;     // Warning / Streak
 @nexus-blue: #60A5FA;       // Info / Security
 @nexus-gradient: linear-gradient(90deg, @nexus-pink 0%, @nexus-purple 100%);
 
@@ -30,6 +31,7 @@
 @nexus-text-primary: #ffffff;
 @nexus-text-secondary: #9CA3AF;
 @nexus-text-muted: #6B7280;
+@nexus-text-disabled: #4B5563; // Gray 600
 
 // Code Syntax (Mockup Colors)
 @code-kwd: #79c0ff;
@@ -196,4 +198,141 @@
     justify-content: center;
     .captcha-img { width: 100%; height: 100%; object-fit: cover; }
   }
+}
+/* =========================================
+   Global Theme Foundation (Phase 1)
+   ========================================= */
+
+/* 1. The Void Background */
+.nexus-global-bg {
+  background-color: #030712; /* Deep Void */
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(74, 222, 128, 0.05), transparent 70%), /* Subtle Top Glow */
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 50px 50px, 50px 50px;
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: @nexus-text-primary;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 2. Glassmorphism Cards */
+.nexus-glass-card {
+  background: rgba(13, 17, 23, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08); /* Subtle border */
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden; /* For inner content clipping */
+  position: relative;
+
+  /* Circuit Corner Accent (Optional: can be added via ::after) */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  }
+
+  &:hover {
+    border-color: rgba(74, 222, 128, 0.2); /* Neon Green Hint */
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(74, 222, 128, 0.05);
+    transform: translateY(-2px);
+  }
+}
+
+/* 3. Typography System */
+.nexus-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+
+  /* Optional: Silver Gradient for extra class */
+  background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+
+.nexus-subtitle {
+  font-family: 'Inter', sans-serif;
+  color: @nexus-text-secondary;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* 4. Interactive Elements */
+.nexus-btn-primary {
+  background: @nexus-green;
+  color: #000;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 20px;
+  transition: all 0.2s;
+  cursor: pointer;
+
+  &:hover {
+    background: @nexus-green-dark;
+    box-shadow: 0 0 15px rgba(74, 222, 128, 0.4);
+  }
+}
+
+/* 5. Data Visualization (Tables/Lists) */
+.nexus-table-container {
+  /* Override iView Table styles manually if needed, or wrap them */
+  /* This is a wrapper class to scope table styles */
+
+  .ivu-table-wrapper {
+    border: none !important;
+  }
+
+  .ivu-table {
+    background: transparent !important;
+    color: @nexus-text-primary !important;
+
+    th {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+      color: @nexus-text-secondary !important;
+      font-weight: 500;
+    }
+
+    td {
+      background: transparent !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+      transition: background 0.2s;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02) !important;
+    }
+  }
+
+  /* Remove lines */
+  .ivu-table:before, .ivu-table:after {
+    display: none !important;
+  }
+}
+
+/* 6. Tags/Badges */
+.nexus-tag {
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03);
+  color: @nexus-text-secondary;
+
+  &.green { border-color: @nexus-green; color: @nexus-green; background: rgba(74, 222, 128, 0.1); }
+  &.purple { border-color: @nexus-purple; color: @nexus-purple; background: rgba(139, 92, 246, 0.1); }
+  &.red { border-color: @nexus-red; color: @nexus-red; background: rgba(248, 113, 113, 0.1); }
 }

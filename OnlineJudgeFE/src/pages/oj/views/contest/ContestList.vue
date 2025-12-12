@@ -1,144 +1,110 @@
 <template>
-  <Row type="flex">
-    <Col :span="24">
-      <Panel id="contest-card" shadow>
-        <div slot="title">
-          {{
-            query.rule_type === "" ? this.$i18n.t("m.All") : query.rule_type
-          }}
+  <div class="contest-list-wrapper">
+    <div class="nexus-glass-card main-list-container">
+      <!-- Header Section -->
+      <div class="list-header">
+        <h1 class="nexus-title">
+          {{ query.rule_type === "" ? $t("m.All") : query.rule_type }}
           {{ $t("m.Contests") }}
+        </h1>
+
+        <!-- Filters -->
+        <div class="filter-controls">
+          <!-- Rule Type Dropdown -->
+          <Dropdown @on-click="onRuleChange" trigger="click" class="nexus-dropdown">
+            <span class="nexus-filter-btn">
+              {{ query.rule_type === "" ? $t("m.Rule") : $t("m." + query.rule_type) }}
+              <Icon type="arrow-down-b"></Icon>
+            </span>
+            <Dropdown-menu slot="list" class="nexus-dropdown-menu">
+              <Dropdown-item name="">{{ $t("m.All") }}</Dropdown-item>
+              <Dropdown-item name="OI">{{ $t("m.OI") }}</Dropdown-item>
+              <Dropdown-item name="ACM">{{ $t("m.ACM") }}</Dropdown-item>
+            </Dropdown-menu>
+          </Dropdown>
+
+          <!-- Status Dropdown -->
+          <Dropdown @on-click="onStatusChange" trigger="click" class="nexus-dropdown">
+            <span class="nexus-filter-btn">
+              {{ query.status === "" ? $t("m.Status") : getContestStatusLabel(query.status) }}
+              <Icon type="arrow-down-b"></Icon>
+            </span>
+            <Dropdown-menu slot="list" class="nexus-dropdown-menu">
+              <Dropdown-item name="">{{ $t("m.All") }}</Dropdown-item>
+              <Dropdown-item name="0">{{ $t("m.Underway") }}</Dropdown-item>
+              <Dropdown-item name="1">{{ $t("m.Not_Started") }}</Dropdown-item>
+              <Dropdown-item name="-1">{{ $t("m.Ended") }}</Dropdown-item>
+            </Dropdown-menu>
+          </Dropdown>
+
+          <!-- Search Input -->
+          <Input v-model="query.keyword" @on-enter="changeRoute" @on-click="changeRoute" icon="ios-search-strong"
+            placeholder="Search Contests..." class="dark-input search-input" />
         </div>
-        <div slot="extra">
-          <ul class="filter">
-            <li>
-              <Dropdown @on-click="onRuleChange">
-                <span
-                  >{{
-                    query.rule_type === ""
-                      ? this.$i18n.t("m.Rule")
-                      : this.$i18n.t("m." + query.rule_type)
-                  }}
-                  <Icon type="arrow-down-b"></Icon>
+      </div>
+
+      <!-- Content Section -->
+      <div class="list-content">
+        <p v-if="contests.length == 0" class="no-data-msg">{{ $t("m.No_contest") }}</p>
+
+        <div class="contest-grid">
+          <div v-for="contest in contests" :key="contest.title" class="contest-row" @click="goContest(contest)">
+            <!-- Status Indicator Line -->
+            <div class="status-indicator" :class="'status-' + contest.status"></div>
+
+            <Row type="flex" justify="space-between" align="middle" class="row-inner">
+              <!-- Trophy Icon -->
+              <Col :span="2" class="icon-col">
+              <div class="trophy-box">
+                <img src="../../../../assets/Cup.png" alt="trophy" />
+              </div>
+              </Col>
+
+              <!-- Main Info -->
+              <Col :span="14" class="info-col">
+              <h3 class="contest-title">
+                {{ contest.title }}
+                <Icon v-if="contest.contest_type != 'Public'" type="ios-locked-outline" class="lock-icon"></Icon>
+              </h3>
+
+              <div class="meta-info">
+                <span class="meta-item">
+                  <Icon type="calendar"></Icon>
+                  {{ contest.start_time | localtime("DD-MM-YYYY HH:mm") }}
                 </span>
-                <Dropdown-menu slot="list">
-                  <Dropdown-item name="">{{ $t("m.All") }}</Dropdown-item>
-                  <Dropdown-item name="OI">{{ $t("m.OI") }}</Dropdown-item>
-                  <Dropdown-item name="ACM">{{ $t("m.ACM") }}</Dropdown-item>
-                </Dropdown-menu>
-              </Dropdown>
-            </li>
-            <li>
-              <Dropdown @on-click="onStatusChange">
-                <span
-                  >{{
-                    query.status === ""
-                      ? this.$i18n.t("m.Status")
-                      : this.$i18n.t(
-                          "m." +
-                            CONTEST_STATUS_REVERSE[query.status].name.replace(
-                              / /g,
-                              "_"
-                            )
-                        )
-                  }}
-                  <Icon type="arrow-down-b"></Icon>
+                <span class="meta-item">
+                  <Icon type="android-time"></Icon>
+                  {{ getDuration(contest.start_time, contest.end_time) }}
                 </span>
-                <Dropdown-menu slot="list">
-                  <Dropdown-item name="">{{ $t("m.All") }}</Dropdown-item>
-                  <Dropdown-item name="0">{{ $t("m.Underway") }}</Dropdown-item>
-                  <Dropdown-item name="1">{{
-                    $t("m.Not_Started")
-                  }}</Dropdown-item>
-                  <Dropdown-item name="-1">{{ $t("m.Ended") }}</Dropdown-item>
-                </Dropdown-menu>
-              </Dropdown>
-            </li>
-            <li>
-              <Input
-                id="keyword"
-                @on-enter="changeRoute"
-                @on-click="changeRoute"
-                v-model="query.keyword"
-                icon="ios-search-strong"
-                placeholder="Keyword"
-              />
-            </li>
-          </ul>
+                <span class="meta-item">
+                  <Icon type="person"></Icon>
+                  {{ contest.created_by && contest.created_by.username ? contest.created_by.username : "Unknown" }}
+                </span>
+              </div>
+              </Col>
+
+              <!-- Tags/Action -->
+              <Col :span="8" class="action-col">
+              <div class="tags-group">
+                <span class="nexus-tag purple">{{ contest.rule_type }}</span>
+                <span class="nexus-tag" :class="getStatusColor(contest.status)">
+                  {{ statusLabel(contest.status) }}
+                </span>
+              </div>
+              <Button class="enter-btn">ENTER</Button>
+              </Col>
+            </Row>
+          </div>
         </div>
-        <p id="no-contest" v-if="contests.length == 0">
-          {{ $t("m.No_contest") }}
-        </p>
-        <ol id="contest-list">
-          <li v-for="contest in contests" :key="contest.title">
-            <Card
-              class="contest-card"
-              :padding="12"
-              dis-hover
-              @click.native="goContest(contest)"
-            >
-              <Row type="flex" justify="space-between" align="top">
-                <Col :span="2" class="trophy-col">
-                  <img class="trophy" src="../../../../assets/Cup.png" />
-                </Col>
-                <Col :span="16" class="contest-main">
-                  <p class="title">
-                    <a class="entry" @click.stop="goContest(contest)">
-                      {{ contest.title }}
-                    </a>
-                    <template v-if="contest.contest_type != 'Public'">
-                      <Icon type="ios-locked-outline" size="20"></Icon>
-                    </template>
-                  </p>
-                  <ul class="detail vertical">
-                    <li>
-                      <Icon type="calendar" color="#3091f2"></Icon>
-                      {{ contest.start_time | localtime("DD-MM-YYYY HH:mm") }}
-                    </li>
-                    <li>
-                      <Icon type="android-time" color="#3091f2"></Icon>
-                      {{ getDuration(contest.start_time, contest.end_time) }}
-                    </li>
-                    <li>
-                      <Icon type="person" color="#3091f2"></Icon>
-                      {{
-                        contest.created_by && contest.created_by.username
-                          ? contest.created_by.username
-                          : "Unknown"
-                      }}
-                    </li>
-                    <li>
-                      <Button
-                        size="small"
-                        shape="circle"
-                        @click.stop="onRuleChange(contest.rule_type)"
-                      >
-                        {{ contest.rule_type }}
-                      </Button>
-                    </li>
-                  </ul>
-                </Col>
-                <Col :span="6" class="status-col">
-                  <Tag
-                    type="dot"
-                    :color="CONTEST_STATUS_REVERSE[contest.status].color"
-                    >{{ statusLabel(contest.status) }}</Tag
-                  >
-                </Col>
-              </Row>
-            </Card>
-          </li>
-        </ol>
-      </Panel>
-      <Pagination
-        :total="total"
-        :page-size.sync="limit"
-        @on-change="changeRoute"
-        :current.sync="page"
-        :show-sizer="true"
-        @on-page-size-change="changeRoute"
-      ></Pagination>
-    </Col>
-  </Row>
+      </div>
+
+      <!-- Footer -->
+      <div class="list-footer">
+        <Pagination :total="total" :page-size.sync="limit" @on-change="changeRoute" :current.sync="page"
+          :show-sizer="true" @on-page-size-change="changeRoute"></Pagination>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -156,7 +122,7 @@ export default {
   components: {
     Pagination
   },
-  data () {
+  data() {
     return {
       page: 1,
       query: {
@@ -173,7 +139,7 @@ export default {
       cur_contest_id: ''
     }
   },
-  beforeRouteEnter (to, from, next) {
+  beforeRouteEnter(to, from, next) {
     api.getContestList(0, limit).then(
       (res) => {
         next((vm) => {
@@ -187,7 +153,7 @@ export default {
     )
   },
   methods: {
-    init () {
+    init() {
       let route = this.$route.query
       this.query.status = route.status || ''
       this.query.rule_type = route.rule_type || ''
@@ -196,7 +162,7 @@ export default {
       this.limit = parseInt(route.limit) || 10
       this.getContestList(this.page)
     },
-    getContestList (page = 1) {
+    getContestList(page = 1) {
       let offset = (page - 1) * this.limit
       api.getContestList(offset, this.limit, this.query).then((res) => {
         let contests = res.data.data.results
@@ -212,7 +178,7 @@ export default {
         this.total = res.data.data.total
       })
     },
-    changeRoute () {
+    changeRoute() {
       let query = Object.assign({}, this.query)
       query.page = this.page
       query.limit = this.limit
@@ -222,17 +188,17 @@ export default {
         query: utils.filterEmptyValue(query)
       })
     },
-    onRuleChange (rule) {
+    onRuleChange(rule) {
       this.query.rule_type = rule
       this.page = 1
       this.changeRoute()
     },
-    onStatusChange (status) {
+    onStatusChange(status) {
       this.query.status = status
       this.page = 1
       this.changeRoute()
     },
-    goContest (contest) {
+    goContest(contest) {
       this.cur_contest_id = contest.id
       if (
         contest.contest_type !== CONTEST_TYPE.PUBLIC &&
@@ -248,10 +214,10 @@ export default {
       }
     },
 
-    getDuration (startTime, endTime) {
+    getDuration(startTime, endTime) {
       return time.duration(startTime, endTime)
     },
-    statusLabel (statusCode) {
+    statusLabel(statusCode) {
       // Map internal statuses to requested wording
       // 0 -> Running, 1 -> Scheduled, -1 -> Completed
       const map = {
@@ -261,7 +227,16 @@ export default {
       }
       return map[String(statusCode)] || 'Scheduled'
     },
-    generateDummyContests () {
+    getContestStatusLabel(status) {
+      return this.$t('m.' + this.CONTEST_STATUS_REVERSE[status].name.replace(/ /g, '_'))
+    },
+    getStatusColor(status) {
+      if (status == '0') return 'green'
+      if (status == '1') return 'purple'
+      if (status == '-1') return 'red'
+      return ''
+    },
+    generateDummyContests() {
       // Create 6 dummy contests with question id cb102 to test UI
       const now = new Date()
       const pad = (n) => (n < 10 ? '0' + n : '' + n)
@@ -295,7 +270,7 @@ export default {
     ...mapGetters(['isAuthenticated', 'user'])
   },
   watch: {
-    $route (newVal, oldVal) {
+    $route(newVal, oldVal) {
       if (newVal !== oldVal) {
         this.init()
       }
@@ -304,122 +279,248 @@ export default {
 }
 </script>
 <style lang="less" scoped>
-#contest-card {
-  #keyword {
-    width: 80%;
-    margin-right: 30px;
+@import '../../../../styles/nexus-theme.less';
+
+.contest-list-wrapper {
+  padding: 20px;
+  min-height: 80vh;
+  display: flex;
+  justify-content: center;
+}
+
+.main-list-container {
+  width: 100%;
+  max-width: 1200px;
+  /* Constrain width for elegance */
+  padding: 30px;
+}
+
+/* --- Header Section --- */
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 20px;
+
+  h1 {
+    font-size: 28px;
+    margin: 0;
   }
-  #no-contest {
-    text-align: center;
+
+  .filter-controls {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+  }
+}
+
+.nexus-filter-btn {
+  color: @nexus-text-secondary;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.2s;
+
+  &:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  i {
+    margin-left: 6px;
+  }
+}
+
+.search-input {
+  width: 200px;
+}
+
+/* --- Contest List --- */
+.contest-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.contest-row {
+  position: relative;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  overflow: hidden;
+
+  /* Status Indicator Line */
+  .status-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: @nexus-text-disabled;
+
+    &.status-0 {
+      background: @nexus-green;
+      box-shadow: 0 0 10px @nexus-green;
+    }
+
+    /* Running */
+    &.status-1 {
+      background: @nexus-purple;
+    }
+
+    /* Scheduled */
+    &.status--1 {
+      background: @nexus-red;
+    }
+
+    /* Ended */
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateX(4px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+
+    .enter-btn {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+.row-inner {
+  padding-left: 12px;
+  /* Space for status line */
+}
+
+/* Trophy Icon */
+.trophy-box {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+  border-radius: 50%;
+
+  img {
+    height: 32px;
+    filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5));
+  }
+}
+
+/* Info Column */
+.contest-title {
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .lock-icon {
+    color: @nexus-red;
     font-size: 16px;
-    padding: 20px;
   }
-  #contest-list {
-    /* Grid layout for contest cards */
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-gap: 12px;
-    padding: 0;
+}
 
-    @media (max-width: 1200px) {
-      grid-template-columns: repeat(2, 1fr);
+.meta-info {
+  display: flex;
+  gap: 20px;
+  font-size: 13px;
+  color: @nexus-text-secondary;
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    i {
+      color: @nexus-primary;
+      opacity: 0.8;
     }
-    @media (max-width: 768px) {
-      grid-template-columns: 1fr;
+  }
+}
+
+/* Action Column */
+.action-col {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+}
+
+.tags-group {
+  display: flex;
+  gap: 8px;
+}
+
+.enter-btn {
+  opacity: 0;
+  transform: translateX(10px);
+  transition: all 0.3s ease;
+  background: transparent;
+  border: 1px solid @nexus-green;
+  color: @nexus-green;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border-radius: 4px;
+
+  &:hover {
+    background: @nexus-green;
+    color: #000;
+    box-shadow: 0 0 15px rgba(74, 222, 128, 0.4);
+  }
+}
+
+/* Responsive */
+@media screen and (max-width: 768px) {
+  .list-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+
+    .filter-controls {
+      flex-wrap: wrap;
+      width: 100%;
     }
 
-    > li {
-      list-style: none;
-      padding: 0;
-
-      .contest-card {
-        border-radius: 8px;
-        overflow: hidden;
-        cursor: pointer;
-        transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
-        will-change: transform, box-shadow;
-        min-height: 150px;
-        display: flex;
-        flex-direction: column;
-
-        /deep/ .ivu-card-body {
-          flex: 1 1 auto;
-          display: flex;
-          flex-direction: column;
-          padding: 12px; /* Ensure padding is contained */
-        }
-        /* subtle lift */
-        &:hover {
-          transform: translateY(-2px) scale(1.03);
-          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
-        }
-      }
-
-      .trophy-col {
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-      }
-      .trophy {
-        height: 40px;
-        margin: 4px 8px 0 0;
-      }
-      .contest-main {
-        .title {
-          font-size: 18px;
-          a.entry {
-            color: #495060;
-            display: -webkit-box;
-            line-clamp: 2;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            &:hover {
-              color: #2d8cf0;
-              border-bottom: 1px solid #2d8cf0;
-            }
-          }
-        }
-        .detail.vertical {
-          display: block;
-          padding-top: 4px;
-          li {
-            list-style: none;
-            padding: 4px 0 0 0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            white-space: nowrap;
-            overflow: hidden; /* Prevent spillover */
-            text-overflow: ellipsis;
-          }
-        }
-      }
-      .status-col {
-        display: flex;
-        align-items: flex-start;
-        justify-content: flex-end;
-        padding-top: 4px;
-
-        /deep/ .ivu-tag {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center; /* Center text */
-          padding: 0 8px; /* Reduce padding */
-          font-size: 12px;
-          white-space: nowrap;
-          line-height: 24px;
-          height: 24px;
-          min-width: 60px; /* Reduce min-width */
-          max-width: 100%; /* Prevent overflow */
-        }
-
-        /deep/ .ivu-tag-dot-inner {
-          flex-shrink: 0;
-          margin-right: 4px;
-        }
-      }
+    .search-input {
+      width: 100%;
     }
+  }
+
+  .row-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .icon-col {
+    display: none;
+  }
+
+  .info-col,
+  .action-col {
+    width: 100%;
+    margin-bottom: 15px;
+  }
+
+  .action-col {
+    justify-content: space-between;
+  }
+
+  .enter-btn {
+    opacity: 1;
+    transform: none;
   }
 }
 </style>

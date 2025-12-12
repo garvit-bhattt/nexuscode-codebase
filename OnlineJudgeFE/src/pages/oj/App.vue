@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="nexus-global-bg">
     <component :is="navBarComponent" v-bind="navBarProps" />
     <div class="content-app" :class="{ 'content-app-problem': isProblemRoute, 'content-app-home': isHomeRoute }">
 

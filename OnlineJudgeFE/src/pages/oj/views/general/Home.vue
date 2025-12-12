@@ -1415,7 +1415,12 @@ export default {
     color: @nexus-text-primary;
     letter-spacing: 2px;
     margin-bottom: 20px;
-    text-shadow: 0 0 30px fade(@nexus-purple, 30%);
+
+    /* FIX: Force solid fill to prevent blurry gradient edge */
+    background: none !important;
+    -webkit-text-fill-color: @nexus-text-primary !important;
+    text-shadow: 0 0 15px fade(@nexus-purple, 60%);
+
     cursor: pointer;
     user-select: none;
     line-height: 1;
@@ -1428,8 +1433,9 @@ export default {
       transition: color 0.3s;
 
       &:hover {
-        color: @nexus-green;
+        color: @nexus-green !important;
         text-shadow: 0 0 20px @nexus-green;
+        -webkit-text-fill-color: @nexus-green !important;
       }
     }
   }

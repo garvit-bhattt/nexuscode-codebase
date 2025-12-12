@@ -6,6 +6,27 @@ set -e
 
 echo "🚀 Starting OnlineJudge System..."
 
+# Frontend Build
+echo "🎨 Building Frontend Assets..."
+cd OnlineJudgeFE
+
+# Ensure dependencies are installed (fast check)
+if [ ! -d "node_modules" ]; then
+    echo "📦 Installing frontend dependencies..."
+    npm install
+fi
+
+# Build for production with legacy provider for Node 17+ compatibility
+echo "🔨 Compiling Vue application..."
+export NODE_OPTIONS=--openssl-legacy-provider
+if npm run build; then
+    echo "✅ Frontend build successful"
+else
+    echo "❌ Frontend build failed"
+    exit 1
+fi
+cd ..
+
 # Ensure test_case permissions
 echo "📁 Setting test case permissions..."
 chmod -R 755 OnlineJudge/data/test_case 2>/dev/null || true
@@ -22,24 +43,24 @@ lsof -ti:8000 | xargs kill -9 2>/dev/null || true
 echo "🐳 Starting Docker containers..."
 docker compose up -d --build
 
-# Wait for services to be healthy
-echo "⏳ Waiting for services to start..."
-sleep 10
+# Wait for services to be healthy (Retry loop)
+echo "⏳ Waiting for services to initialize..."
 
-# Check container status
-echo ""
-echo "📊 Container Status:"
-docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}' | grep -E 'NAMES|oj-'
-
-# Verify backend API
-echo ""
+# Retry loop for Backend API
+MAX_RETRIES=30
+COUNT=0
 echo "🔍 Verifying backend API..."
-if curl -s -f http://localhost:8000/api/website > /dev/null; then
-    echo "✅ Backend API is responding"
-else
-    echo "❌ Backend API is not responding"
-    exit 1
-fi
+until curl -s -f http://localhost:8000/api/website > /dev/null; do
+    COUNT=$((COUNT+1))
+    if [ $COUNT -ge $MAX_RETRIES ]; then
+        echo "❌ Backend API failed to respond after $((MAX_RETRIES*2)) seconds"
+        docker logs --tail 20 oj-backend
+        exit 1
+    fi
+    echo "   ...waiting for backend ($COUNT/$MAX_RETRIES)"
+    sleep 2
+done
+echo "✅ Backend API is responding"
 
 # Verify frontend
 echo ""
