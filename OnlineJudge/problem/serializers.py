@@ -74,9 +74,10 @@ class CreateOrEditProblemSerializer(serializers.Serializer):
     share_submission = serializers.BooleanField()
 
     def validate(self, attrs):
+        allowed_tags = list(bleach.sanitizer.ALLOWED_TAGS) + ['p', 'img', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'ul', 'ol', 'li', 'br', 'hr', 'strong', 'em', 'u', 's', 'a', 'b', 'i']
         for field in ["description", "input_description", "output_description", "hint", "editorial"]:
             if field in attrs and attrs[field]:
-                attrs[field] = bleach.clean(attrs[field], tags=bleach.sanitizer.ALLOWED_TAGS + ['p', 'img', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'ul', 'ol', 'li', 'br', 'hr', 'strong', 'em', 'u', 's', 'a', 'b', 'i'], attributes={'*': ['class', 'style'], 'a': ['href', 'title', 'target'], 'img': ['src', 'alt', 'width', 'height']})
+                attrs[field] = bleach.clean(attrs[field], tags=allowed_tags, attributes={'*': ['class', 'style'], 'a': ['href', 'title', 'target'], 'img': ['src', 'alt', 'width', 'height']})
         return attrs
 
 

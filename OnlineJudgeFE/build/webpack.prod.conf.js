@@ -44,12 +44,12 @@ const webpackConfig = merge(baseWebpackConfig, {
         safe: true,
       },
     }),
-    new UglifyJSPlugin({
-      exclude: /\.min\.js$/,
-      cache: true,
-      parallel: true,
-      sourceMap: true,
-    }),
+    // new UglifyJSPlugin({
+    //   exclude: /\.min\.js$/,
+    //   cache: true,
+    //   parallel: true,
+    //   sourceMap: true,
+    // }),
 
     // keep module.id stable when vender modules does not change
     new webpack.HashedModuleIdsPlugin(),

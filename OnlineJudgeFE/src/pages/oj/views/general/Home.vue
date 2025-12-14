@@ -43,8 +43,9 @@
           </svg>
         </div>
 
-        <h1 class="nexus-title glitched" ref="titleContainer" @click="triggerFall">
-          <span v-for="(char, index) in titleChars" :key="index" ref="titleChars" class="title-char">{{ char }}</span>
+        <h1 class="nexus-hero-title" @click="triggerFall">
+          <span v-for="(char, index) in titleChars" :key="index" ref="heroTitleChars" class="hero-char">{{ char
+          }}</span>
         </h1>
         <div class="typewriter-container">
           <span class="code-symbol">> </span>
@@ -716,7 +717,7 @@ export default {
     // 1. Entrance Animation (Scatter -> Center)
     initHeroAnimation() {
       // Set Initial Random Positions (Simulate they fell)
-      this.$refs.titleChars.forEach(char => {
+      this.$refs.heroTitleChars.forEach(char => {
         const direction = Math.floor(Math.random() * 4) // 0-3
         let startX = 0
         let startY = 0
@@ -739,7 +740,7 @@ export default {
       })
 
       // Animate In (Assemble)
-      gsap.to(this.$refs.titleChars, {
+      gsap.to(this.$refs.heroTitleChars, {
         x: 0,
         y: 0,
         rotation: 0,
@@ -769,7 +770,7 @@ export default {
     // 2. Click Interaction (Center -> Scatter -> Reassemble)
     triggerFall() {
       // Scatter Out
-      gsap.to(this.$refs.titleChars, {
+      gsap.to(this.$refs.heroTitleChars, {
         y: () => Math.random() * 300 + 100, // Fall down
         x: () => (Math.random() - 0.5) * 500, // Scatter Left/Right
         rotation: () => Math.random() * 720 - 360,
@@ -1408,34 +1409,37 @@ export default {
     }
   }
 
-  .nexus-title {
+  .nexus-hero-title {
     font-family: 'Playfair Display', serif;
     font-size: 196px;
     font-weight: 900;
     color: @nexus-text-primary;
     letter-spacing: 2px;
     margin-bottom: 20px;
-
-    /* FIX: Force solid fill to prevent blurry gradient edge */
-    background: none !important;
-    -webkit-text-fill-color: @nexus-text-primary !important;
-    text-shadow: 0 0 15px fade(@nexus-purple, 60%);
-
+    text-shadow: 0 0 10px fade(@nexus-purple, 40%);
+    /* Sharpened Shadow */
     cursor: pointer;
     user-select: none;
     line-height: 1;
     display: block;
-    /* Ensure spans work */
+    position: relative;
+    z-index: 20;
+    /* Ensure above blurry blobs */
+    transform: translateZ(0);
+    /* Force GPU */
 
-    .title-char {
+    .hero-char {
       display: inline-block;
       position: relative;
       transition: color 0.3s;
+      backface-visibility: hidden;
+      /* Crisp rendering */
+      -webkit-font-smoothing: antialiased;
 
       &:hover {
-        color: @nexus-green !important;
-        text-shadow: 0 0 20px @nexus-green;
-        -webkit-text-fill-color: @nexus-green !important;
+        color: @nexus-green;
+        text-shadow: 0 0 15px @nexus-green;
+        /* Sharpened Hover Glow */
       }
     }
   }

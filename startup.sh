@@ -6,34 +6,26 @@ set -e
 
 echo "🚀 Starting OnlineJudge System..."
 
-# Frontend Build
-echo "🎨 Building Frontend Assets..."
-cd OnlineJudgeFE
+## Frontend build handled inside Docker; ensure local dist exists for nginx mount
+echo "🎨 Ensuring frontend dist is up to date via Docker build..."
 
-# Ensure dependencies are installed (fast check)
-if [ ! -d "node_modules" ]; then
-    echo "📦 Installing frontend dependencies..."
-    npm install
-fi
+# Stop any running stack first to avoid mount conflicts
+docker compose down --remove-orphans 2>/dev/null || true
 
-# Build for production with legacy provider for Node 17+ compatibility
-echo "🔨 Compiling Vue application..."
-export NODE_OPTIONS=--openssl-legacy-provider
-if npm run build; then
-    echo "✅ Frontend build successful"
-else
-    echo "❌ Frontend build failed"
-    exit 1
-fi
-cd ..
+# Build nginx image (which builds OnlineJudgeFE inside the builder stage)
+echo "🔨 Building oj-nginx (includes FE build)"
+docker compose build --no-cache oj-nginx
+
+# Export built dist from image to local mount path
+echo "📦 Exporting built dist from image to local folder..."
+mkdir -p OnlineJudgeFE/dist
+docker run --rm -v "$(pwd)/OnlineJudgeFE/dist:/out" oj-nginx:latest sh -c 'cp -r /app/dist/* /out/'
 
 # Ensure test_case permissions
 echo "📁 Setting test case permissions..."
 chmod -R 755 OnlineJudge/data/test_case 2>/dev/null || true
 
-# Cleanup: Stop existing containers and free ports
-echo "🧹 Cleaning up existing containers..."
-docker compose down --remove-orphans 2>/dev/null || true
+echo "🧹 Cleaning up residual processes..."
 
 # Kill any process using port 8000 (leftover from previous runs)
 echo "🔪 Freeing port 8000..."
@@ -41,7 +33,7 @@ lsof -ti:8000 | xargs kill -9 2>/dev/null || true
 
 # Start all services
 echo "🐳 Starting Docker containers..."
-docker compose up -d --build
+docker compose up -d
 
 # Wait for services to be healthy (Retry loop)
 echo "⏳ Waiting for services to initialize..."
@@ -65,7 +57,7 @@ echo "✅ Backend API is responding"
 # Verify frontend
 echo ""
 echo "🔍 Verifying frontend..."
-if curl -s -f http://localhost:8080 > /dev/null; then
+if curl -s -f http://localhost:8080/admin/index.html > /dev/null; then
     echo "✅ Frontend is responding"
 else
     echo "❌ Frontend is not responding"

@@ -14,7 +14,7 @@
           <Menu-item name="/contest">
             <Icon type="trophy"></Icon> {{ $t('m.Contests') }}
           </Menu-item>
-          <Menu-item name="/status" :disabled="contestLocked">
+          <Menu-item v-if="isAdminRole" name="/status" :disabled="contestLocked">
             <Icon type="ios-pulse-strong"></Icon> {{ $t('m.NavStatus') }}
           </Menu-item>
           <Menu-item name="/discussions" :disabled="contestLocked">
