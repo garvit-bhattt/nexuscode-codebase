@@ -111,15 +111,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['website', 'modalStatus']),
-    visible: {
-      get() {
-        return this.modalStatus.visible
-      },
-      set(value) {
-        this.changeModalStatus({ visible: value })
-      }
-    }
+    ...mapGetters(['website', 'modalStatus'])
   }
 }
 </script>

@@ -1,48 +1,44 @@
 <template>
-  <div id="header">
-    <div class="glass-nav">
-      <div class="logo"><span>NEXUSCODE</span></div>
+  <div class="nav-bar-wrapper">
+    <div id="header">
+      <div class="glass-nav">
+        <div class="logo"><span>NEXUSCODE</span></div>
 
-      <div class="nav-links">
-        <Menu mode="horizontal" :active-name="activeMenu" @on-select="handleRoute" class="custom-menu">
-          <Menu-item name="/">
-            <Icon type="home"></Icon> {{ $t('m.Home') }}
-          </Menu-item>
-          <Menu-item name="/problem">
-            <Icon type="ios-keypad"></Icon> {{ $t('m.NavProblems') }}
-          </Menu-item>
-          <Menu-item name="/contest">
-            <Icon type="trophy"></Icon> {{ $t('m.Contests') }}
-          </Menu-item>
-          <Menu-item v-if="isAdminRole" name="/status" :disabled="contestLocked">
-            <Icon type="ios-pulse-strong"></Icon> {{ $t('m.NavStatus') }}
-          </Menu-item>
-          <Menu-item name="/discussions" :disabled="contestLocked">
-            <Icon type="chatbubble-working"></Icon> Discussions
-          </Menu-item>
-          <template v-if="isAdminRole">
-            <Submenu name="rank">
-              <template slot="title">
-                <Icon type="podium"></Icon> {{ $t('m.Rank') }}
-              </template>
-              <Menu-item name="/acm-rank">{{ $t('m.ACM_Rank') }}</Menu-item>
-              <Menu-item name="/oi-rank">{{ $t('m.OI_Rank') }}</Menu-item>
-            </Submenu>
-            <Submenu name="about">
-              <template slot="title">
-                <Icon type="information-circled"></Icon> {{ $t('m.About') }}
-              </template>
-              <Menu-item name="/about">{{ $t('m.Judger') }}</Menu-item>
-              <Menu-item name="/FAQ">{{ $t('m.FAQ') }}</Menu-item>
-            </Submenu>
-          </template>
-        </Menu>
-      </div>
-
-      <div class="user-section">
-        <Button type="ghost" class="theme-toggle-btn" shape="circle" @click="toggleTheme"
-          :icon="isDarkMode ? 'ios-sunny' : 'ios-moon'" :title="isDarkMode ? 'Light Mode' : 'Dark Mode'">
-        </Button>
+        <div class="nav-links">
+          <Menu mode="horizontal" :active-name="activeMenu" @on-select="handleRoute" class="custom-menu">
+            <Menu-item name="/">
+              <Icon type="home"></Icon> {{ $t('m.Home') }}
+            </Menu-item>
+            <Menu-item name="/problem">
+              <FlameIcon :size="20" style="vertical-align: middle; margin-right: 4px;" /> {{ $t('m.NavProblems') }}
+            </Menu-item>
+            <Menu-item name="/contest">
+              <TrophyIcon :size="22" style="vertical-align: middle; margin-right: 4px;" /> {{ $t('m.Contests') }}
+            </Menu-item>
+            <Menu-item v-if="isAdminRole" name="/status" :disabled="contestLocked">
+              <Icon type="ios-pulse-strong"></Icon> {{ $t('m.NavStatus') }}
+            </Menu-item>
+            <Menu-item name="/discussions" :disabled="contestLocked">
+              <Icon type="chatbubble-working"></Icon> Discussions
+            </Menu-item>
+            <template v-if="isAdminRole">
+              <Submenu name="rank">
+                <template slot="title">
+                  <Icon type="podium"></Icon> {{ $t('m.Rank') }}
+                </template>
+                <Menu-item name="/acm-rank">{{ $t('m.ACM_Rank') }}</Menu-item>
+                <Menu-item name="/oi-rank">{{ $t('m.OI_Rank') }}</Menu-item>
+              </Submenu>
+              <Submenu name="about">
+                <template slot="title">
+                  <Icon type="information-circled"></Icon> {{ $t('m.About') }}
+                </template>
+                <Menu-item name="/about">{{ $t('m.Judger') }}</Menu-item>
+                <Menu-item name="/FAQ">{{ $t('m.FAQ') }}</Menu-item>
+              </Submenu>
+            </template>
+          </Menu>
+        </div>
 
         <template v-if="isAuthenticated">
           <NotificationBell />
@@ -58,7 +54,8 @@
           <div class="auth-buttons">
             <Button type="primary" class="login-btn" @click="handleBtnClick('login')">{{ $t('m.Login') }}</Button>
             <Button v-if="website.allow_register" type="ghost" class="register-btn"
-              @click="handleBtnClick('register')">{{ $t('m.Register') }}</Button>
+              @click="handleBtnClick('register')">{{
+                $t('m.Register') }}</Button>
           </div>
         </template>
       </div>
@@ -105,22 +102,19 @@ export default {
   components: {
     login,
     register,
-    NotificationBell
+    NotificationBell,
+    TrophyIcon: () => import('@oj/components/TrophyIcon.vue'),
+    FlameIcon: () => import('@oj/components/FlameIcon.vue')
   },
   data() {
     return {
-      isDarkMode: false,
       streak: 0
     }
   },
   mounted() {
     this.getProfile()
-    const savedTheme = localStorage.getItem('theme')
-    if (savedTheme === 'dark') {
-      this.isDarkMode = true
-      document.documentElement.classList.add('dark-mode')
-      document.body.classList.add('dark-mode')
-    }
+    localStorage.setItem('theme', 'dark')
+
     if (this.isAuthenticated) {
       this.calculateStreak()
     }
@@ -197,18 +191,6 @@ export default {
         visible: true,
         mode: mode
       })
-    },
-    toggleTheme() {
-      this.isDarkMode = !this.isDarkMode
-      if (this.isDarkMode) {
-        document.documentElement.classList.add('dark-mode')
-        document.body.classList.add('dark-mode')
-        localStorage.setItem('theme', 'dark')
-      } else {
-        document.documentElement.classList.remove('dark-mode')
-        document.body.classList.remove('dark-mode')
-        localStorage.setItem('theme', 'light')
-      }
     }
   },
   computed: {
@@ -239,7 +221,7 @@ export default {
 </script>
 
 <style lang="less" scoped>
-@import '../../../styles/nexus-theme.less';
+@import '../../../styles/theme.less';
 
 .auth-overlay {
   position: fixed;
@@ -448,15 +430,6 @@ export default {
     align-items: center;
     gap: 12px;
 
-    .theme-toggle-btn {
-      color: @nexus-text-secondary;
-      margin-right: 8px;
-
-      &:hover {
-        color: @nexus-accent;
-        transform: rotate(360deg);
-      }
-    }
 
     .streak-badge {
       display: flex;
@@ -525,7 +498,7 @@ export default {
 </style>
 
 <style lang="less">
-@import '../../../styles/nexus-theme.less';
+@import '../../../styles/theme.less';
 
 /* Override iview menu styles to fit the glass pill */
 .custom-menu.ivu-menu-horizontal {
@@ -536,12 +509,12 @@ export default {
 .custom-menu .ivu-menu-item,
 .custom-menu .ivu-menu-submenu-title {
   padding: 0 16px !important;
-  font-family: 'Space Mono', monospace;
-  /* Developer Tech Font */
-  font-size: 13px !important;
-  font-weight: 500;
-  color: #94A3B8;
-  /* Muted Slate */
+  font-family: 'Playfair Display', serif;
+  /* Legendary Header Font */
+  font-size: 14px !important;
+  font-weight: 600;
+  color: #FFFFFF !important;
+  /* Pure White */
   transition: all 0.2s;
 }
 

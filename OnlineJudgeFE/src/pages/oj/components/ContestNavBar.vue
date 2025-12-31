@@ -1,75 +1,68 @@
 <template>
   <div id="contest-navbar">
-    <Menu :key="isDarkMode ? 'dark' : 'light'" :theme="isDarkMode ? 'dark' : 'light'" mode="horizontal" @on-select="handleMenuSelect" :active-name="activeMenu" class="oj-menu">
+    <Menu theme="dark" mode="horizontal" @on-select="handleMenuSelect" :active-name="activeMenu" class="oj-menu">
       <div class="logo"><span>{{ contestTitle }}</span></div>
       <Menu-item name="contest-details">
         <Icon type="home"></Icon>
-        {{$t('m.Overview')}}
+        {{ $t('m.Overview') }}
       </Menu-item>
       <Menu-item name="contest-announcement-list">
         <Icon type="chatbubble-working"></Icon>
-        {{$t('m.Announcements')}}
+        {{ $t('m.Announcements') }}
       </Menu-item>
       <Menu-item name="contest-problem-list">
         <Icon type="ios-photos"></Icon>
-        {{$t('m.Problems')}}
+        {{ $t('m.Problems') }}
       </Menu-item>
       <Menu-item v-if="showSubmissions" name="contest-submission-list">
         <Icon type="navicon-round"></Icon>
-        {{$t('m.Submissions')}}
+        {{ $t('m.Submissions') }}
       </Menu-item>
       <Menu-item v-if="showRank" name="contest-rank">
         <Icon type="stats-bars"></Icon>
-        {{$t('m.Rankings')}}
+        {{ $t('m.Rankings') }}
       </Menu-item>
       <Menu-item v-if="showAdminHelper" name="acm-helper">
         <Icon type="ios-paw"></Icon>
-        {{$t('m.Admin_Helper')}}
+        {{ $t('m.Admin_Helper') }}
       </Menu-item>
       <template v-if="isAdminRole">
         <Submenu name="rank-admin">
           <template slot="title">
             <Icon type="podium"></Icon>
-            {{$t('m.Rank')}}
+            {{ $t('m.Rank') }}
           </template>
           <Menu-item name="/acm-rank">
-            {{$t('m.ACM_Rank')}}
+            {{ $t('m.ACM_Rank') }}
           </Menu-item>
           <Menu-item name="/oi-rank">
-            {{$t('m.OI_Rank')}}
+            {{ $t('m.OI_Rank') }}
           </Menu-item>
         </Submenu>
         <Submenu name="about-admin">
           <template slot="title">
             <Icon type="information-circled"></Icon>
-            {{$t('m.About')}}
+            {{ $t('m.About') }}
           </template>
           <Menu-item name="/about">
-            {{$t('m.Judger')}}
+            {{ $t('m.Judger') }}
           </Menu-item>
           <Menu-item name="/FAQ">
-            {{$t('m.FAQ')}}
+            {{ $t('m.FAQ') }}
           </Menu-item>
         </Submenu>
       </template>
       <div class="user-section">
-        <Button type="ghost"
-                class="theme-toggle-btn"
-                shape="circle"
-                @click="toggleTheme"
-                :icon="isDarkMode ? 'ios-sunny' : 'ios-moon'"
-                :title="isDarkMode ? 'Light Mode' : 'Dark Mode'">
-        </Button>
         <Dropdown class="drop-menu" @on-click="handleRoute" placement="bottom" trigger="click">
           <Button type="text" class="drop-menu-title">{{ user.username }}
             <Icon type="arrow-down-b"></Icon>
           </Button>
           <Dropdown-menu slot="list">
-            <Dropdown-item name="/user-home">{{$t('m.MyHome')}}</Dropdown-item>
-            <Dropdown-item name="/status?myself=1">{{$t('m.MySubmissions')}}</Dropdown-item>
-            <Dropdown-item name="/setting/profile">{{$t('m.Settings')}}</Dropdown-item>
-            <Dropdown-item v-if="isAdminRole" name="/admin">{{$t('m.Management')}}</Dropdown-item>
-            <Dropdown-item divided name="/logout">{{$t('m.Logout')}}</Dropdown-item>
+            <Dropdown-item name="/user-home">{{ $t('m.MyHome') }}</Dropdown-item>
+            <Dropdown-item name="/status?myself=1">{{ $t('m.MySubmissions') }}</Dropdown-item>
+            <Dropdown-item name="/setting/profile">{{ $t('m.Settings') }}</Dropdown-item>
+            <Dropdown-item v-if="isAdminRole" name="/admin">{{ $t('m.Management') }}</Dropdown-item>
+            <Dropdown-item divided name="/logout">{{ $t('m.Logout') }}</Dropdown-item>
           </Dropdown-menu>
         </Dropdown>
       </div>
@@ -86,34 +79,24 @@ export default {
     showRank: Boolean,
     showAdminHelper: Boolean
   },
-  data () {
+  data() {
     return {
-      darkModeActive: false
     }
   },
   computed: {
     ...mapGetters(['user', 'isAdminRole']),
-    isDarkMode () {
-      return this.darkModeActive
-    },
-    activeMenu () {
+    activeMenu() {
       // Highlight current contest subpage
       const name = this.$route.name
       // Return the route name directly to match Menu-item names
       return name || ''
     }
   },
-  mounted () {
-    // Load theme preference from localStorage on mount
-    const savedTheme = localStorage.getItem('theme')
-    if (savedTheme === 'dark') {
-      document.documentElement.classList.add('dark-mode')
-      document.body.classList.add('dark-mode')
-      this.darkModeActive = true
-    }
+  mounted() {
+    localStorage.setItem('theme', 'dark')
   },
   methods: {
-    handleMenuSelect (routeName) {
+    handleMenuSelect(routeName) {
       // Allow navigation to Overview (contest-details) at any time to see stats
       // Restrict other pages during contest lock
       if (this.$store.state.contest && this.$store.state.contest.started) {
@@ -132,30 +115,16 @@ export default {
         this.$router.push({ name: routeName, params: { contestID: this.$route.params.contestID } })
       }
     },
-    handleRoute (route) {
+    handleRoute(route) {
       if (route && route.indexOf('admin') < 0) {
         this.$router.push(route)
       } else {
         window.open('/admin/')
       }
-    },
-    toggleTheme () {
-      const isDark = document.documentElement.classList.contains('dark-mode')
-      if (!isDark) {
-        document.documentElement.classList.add('dark-mode')
-        document.body.classList.add('dark-mode')
-        localStorage.setItem('theme', 'dark')
-        this.darkModeActive = true
-      } else {
-        document.documentElement.classList.remove('dark-mode')
-        document.body.classList.remove('dark-mode')
-        localStorage.setItem('theme', 'light')
-        this.darkModeActive = false
-      }
     }
   },
   watch: {
-    '$route' () {
+    '$route'() {
       // Update active menu on route change
     }
   }
@@ -163,7 +132,7 @@ export default {
 </script>
 
 <style scoped lang="less">
- #contest-navbar {
+#contest-navbar {
   position: sticky;
   top: 16px;
   left: 0;
@@ -184,7 +153,7 @@ export default {
     border-radius: 9999px;
     border: 1px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  padding: 8px 24px;
+    padding: 8px 24px;
     transition: all 0.3s ease;
     will-change: transform;
     transform: translateZ(0);
@@ -195,6 +164,7 @@ export default {
     height: auto;
     line-height: normal;
     overflow: visible;
+
     &:hover {
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     }
@@ -208,6 +178,7 @@ export default {
     line-height: 48px;
     color: #e78a53;
     flex-shrink: 0;
+
     span {
       background: linear-gradient(135deg, #e78a53 0%, #d4693f 100%);
       -webkit-background-clip: text;
@@ -220,6 +191,7 @@ export default {
     margin-left: auto;
     position: relative;
     flex-shrink: 0;
+
     &-title {
       font-size: 14px;
       font-weight: 500;
@@ -229,6 +201,7 @@ export default {
       background: rgba(255, 255, 255, 0.6);
       backdrop-filter: blur(12px);
       transition: all 0.2s ease;
+
       &:hover {
         background: rgba(255, 255, 255, 0.9);
         border-color: rgba(0, 0, 0, 0.12);
@@ -248,6 +221,7 @@ export default {
     margin-left: 0;
     transition: all 0.2s ease;
     flex-shrink: 0;
+
     &:hover {
       transform: translateY(-1px);
     }
@@ -256,12 +230,13 @@ export default {
   // Menu item styles
   :deep(.ivu-menu-item),
   :deep(.ivu-menu-submenu-title) {
-    font-size: 14px;
-    font-weight: 500;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 600;
     padding: 8px 16px;
     border-radius: 12px;
     transition: all 0.2s ease;
-    color: rgba(0, 0, 0, 0.6);
+    color: #ffffff !important;
     float: none !important;
     display: inline-flex;
     align-items: center;
@@ -269,11 +244,13 @@ export default {
     height: auto;
     text-transform: uppercase; // uppercase navbar menu text
     border-bottom: 2px solid transparent;
+
     &:hover {
       background: rgba(0, 0, 0, 0.04);
       color: rgba(0, 0, 0, 0.9);
       border-bottom-color: #ffffff !important;
     }
+
     .ivu-icon {
       margin-right: 6px;
       font-size: 16px;
@@ -285,9 +262,11 @@ export default {
     background: rgba(231, 138, 83, 0.1);
     color: #e78a53;
     border-bottom: none !important;
+
     &:after {
       display: none !important;
     }
+
     &:before {
       display: none !important;
     }
@@ -300,17 +279,21 @@ export default {
     flex-wrap: nowrap;
     height: auto;
     line-height: normal;
+
     &:after {
       display: none !important;
     }
+
     &:before {
       display: none !important;
     }
+
     .ivu-menu-item,
     .ivu-menu-submenu {
       float: none;
       position: relative;
       border-bottom: none !important;
+
       &:after {
         display: none !important;
       }
@@ -333,16 +316,20 @@ export default {
     margin-top: 8px;
     z-index: 10000 !important;
   }
+
   :deep(.ivu-dropdown) {
     z-index: 10000 !important;
   }
+
   :deep(.ivu-select-dropdown) {
     z-index: 10000 !important;
   }
+
   :deep(.ivu-dropdown-item) {
     font-size: 14px;
     padding: 10px 16px;
     transition: all 0.2s ease;
+
     &:hover {
       background: rgba(0, 0, 0, 0.04);
       color: rgba(0, 0, 0, 0.9);
@@ -355,18 +342,22 @@ export default {
       background: rgba(14, 23, 42, 0.8) !important;
       border-color: rgba(255, 255, 255, 0.1);
     }
+
     :deep(.ivu-menu-horizontal) {
       background: rgba(14, 23, 42, 0.8) !important;
     }
+
     :deep(.ivu-menu-dark) {
       background: rgba(14, 23, 42, 0.8) !important;
     }
+
     :deep(.ivu-menu.ivu-menu-dark.ivu-menu-horizontal) {
       background: rgba(14, 23, 42, 0.8) !important;
     }
+
     .logo {
       color: #e78a53;
-      
+
       span {
         background: linear-gradient(135deg, #e78a53 0%, #d4693f 100%);
         -webkit-background-clip: text;
@@ -374,43 +365,53 @@ export default {
         background-clip: text;
       }
     }
+
     .drop-menu-title {
       background: rgba(12, 18, 34, 0.8);
       border-color: rgba(255, 255, 255, 0.1);
       color: #ffffff !important;
+
       &:hover {
         background: rgba(12, 18, 34, 0.95);
         color: #ffffff !important;
       }
     }
+
     :deep(.ivu-menu-item),
     :deep(.ivu-menu-submenu-title) {
       color: #ffffff !important;
+
       &:hover {
         background: rgba(255, 255, 255, 0.08);
         color: #ffffff !important;
       }
     }
+
     :deep(.ivu-menu-item-active),
     :deep(.ivu-menu-item-selected) {
       background: rgba(231, 138, 83, 0.2);
       color: #ffffff !important;
     }
+
     :deep(.ivu-select-dropdown),
     :deep(.ivu-dropdown-menu) {
       background: rgba(15, 23, 42, 0.95);
       border-color: rgba(255, 255, 255, 0.1);
     }
+
     :deep(.ivu-dropdown-item) {
       color: #ffffff !important;
+
       &:hover {
         background: rgba(255, 255, 255, 0.08);
         color: #ffffff !important;
       }
     }
+
     .theme-toggle-btn {
       color: #ffffff !important;
       border-color: rgba(255, 255, 255, 0.1);
+
       &:hover {
         color: #ffffff !important;
         border-color: rgba(255, 255, 255, 0.2);
@@ -423,16 +424,17 @@ export default {
 <style lang="less">
 // Unscoped styles to override iView Menu dark theme background
 .dark-mode #contest-navbar {
+
   .ivu-menu-dark,
   .ivu-menu-horizontal.ivu-menu-dark,
   .oj-menu.ivu-menu-dark {
     background: rgba(14, 23, 42, 0.8) !important;
   }
-  
+
   .drop-menu-title {
     background: rgba(12, 18, 34, 0.8) !important;
     border-color: rgba(255, 255, 255, 0.1) !important;
-    
+
     &:hover {
       background: rgba(12, 18, 34, 0.95) !important;
     }
@@ -474,4 +476,3 @@ export default {
   color: #ffffff !important;
 }
 </style>
-

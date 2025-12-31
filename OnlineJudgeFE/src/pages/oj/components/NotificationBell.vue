@@ -2,7 +2,8 @@
   <div class="notification-bell">
     <Dropdown trigger="click" placement="bottom-end" @on-visible-change="handleDropdownChange">
       <div class="bell-container">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0e0e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0e0e0" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
           <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
         </svg>
@@ -13,24 +14,19 @@
           <span class="title">Notifications</span>
           <a v-if="unreadCount > 0" class="mark-read" @click.stop="markAllRead">Mark all read</a>
         </div>
-        
+
         <div v-if="loading" class="notification-loading">
           <Spin />
         </div>
-        
+
         <div v-else-if="notifications.length === 0" class="notification-empty">
           <Icon type="ios-notifications-off-outline" size="40" />
           <p>No notifications</p>
         </div>
-        
+
         <div v-else class="notification-list">
-          <div
-            v-for="notification in notifications"
-            :key="notification.id"
-            class="notification-item"
-            :class="{ unread: !notification.is_read }"
-            @click="handleNotificationClick(notification)"
-          >
+          <div v-for="notification in notifications" :key="notification.id" class="notification-item"
+            :class="{ unread: !notification.is_read }" @click="handleNotificationClick(notification)">
             <div class="notification-icon">
               <span v-if="notification.notification_type === 'contest_scheduled'" class="icon-emoji">🏆</span>
               <span v-else-if="notification.notification_type === 'discussion_reply'" class="icon-emoji">💬</span>
@@ -45,16 +41,12 @@
               <span class="notification-time">{{ formatTime(notification.created_at) }}</span>
             </div>
             <div class="notification-actions" @click.stop>
-              <Icon
-                type="ios-close-circle-outline"
-                size="18"
-                class="delete-btn"
-                @click="deleteNotification(notification.id)"
-              />
+              <Icon type="ios-close-circle-outline" size="18" class="delete-btn"
+                @click="deleteNotification(notification.id)" />
             </div>
           </div>
         </div>
-        
+
         <div v-if="hasMore" class="notification-footer">
           <a @click.stop="loadMore">Load more</a>
         </div>
@@ -84,7 +76,7 @@ export default {
   mounted: function () {
     this.fetchNotificationCount()
     this.setupWebSocket()
-    
+
     // Poll for count every minute
     var self = this
     this.pollInterval = setInterval(function () {
@@ -109,7 +101,7 @@ export default {
         self.notifications.unshift(data.data)
         self.unreadCount++
         self.unseenCount++
-        
+
         // Show a notification toast
         self.$Notice.info({
           title: 'New Notification',
@@ -130,7 +122,7 @@ export default {
     fetchNotifications: function () {
       var self = this
       self.loading = true
-      
+
       api.getNotifications({
         offset: self.offset,
         limit: self.limit
@@ -153,7 +145,7 @@ export default {
       if (visible) {
         this.offset = 0
         this.fetchNotifications()
-        
+
         // Mark as seen
         if (this.unseenCount > 0) {
           api.markNotificationsSeen()
@@ -170,7 +162,7 @@ export default {
           self.unreadCount = Math.max(0, self.unreadCount - 1)
         })
       }
-      
+
       // Navigate to action URL
       if (notification.action_url) {
         this.$router.push(notification.action_url)
@@ -206,16 +198,16 @@ export default {
     },
     formatTime: function (timestamp) {
       if (!timestamp) return ''
-      
+
       var date = new Date(timestamp)
       var now = new Date()
       var diff = now - date
-      
+
       var seconds = Math.floor(diff / 1000)
       var minutes = Math.floor(seconds / 60)
       var hours = Math.floor(minutes / 60)
       var days = Math.floor(hours / 24)
-      
+
       if (days > 7) {
         return date.toLocaleDateString()
       } else if (days > 0) {
@@ -232,7 +224,9 @@ export default {
 }
 </script>
 
-<style lang="less" scoped>@import '../../../styles/nexus-theme.less';
+<style lang="less" scoped>
+@import '../../../styles/theme.less';
+
 .notification-bell {
   position: relative;
   cursor: pointer;
@@ -245,16 +239,16 @@ export default {
   align-items: center;
   padding: 5px;
   color: #e0e0e0;
-  
+
   :deep(.ivu-icon) {
     color: #e0e0e0 !important;
     font-size: 22px !important;
   }
-  
+
   &:hover {
     opacity: 0.8;
     color: #4fc3f7;
-    
+
     :deep(.ivu-icon) {
       color: #4fc3f7 !important;
     }
@@ -292,19 +286,19 @@ export default {
   padding: 12px 16px;
   border-bottom: 1px solid #1F2937;
   background: transparent;
-  
+
   .title {
     font-weight: 600;
     color: #ffffff;
     font-size: 14px;
   }
-  
+
   .mark-read {
     font-size: 12px;
     color: #4ADE80;
     cursor: pointer;
     transition: all 0.2s;
-    
+
     &:hover {
       text-decoration: underline;
       color: #2ea043;
@@ -320,7 +314,7 @@ export default {
   justify-content: center;
   padding: 40px 20px;
   color: #888;
-  
+
   p {
     margin-top: 10px;
     font-size: 14px;
@@ -330,15 +324,15 @@ export default {
 .notification-list {
   max-height: 350px;
   overflow-y: auto;
-  
+
   &::-webkit-scrollbar {
     width: 6px;
   }
-  
+
   &::-webkit-scrollbar-track {
     background: #1a1a2e;
   }
-  
+
   &::-webkit-scrollbar-thumb {
     background: #4d4d6a;
     border-radius: 3px;
@@ -352,14 +346,14 @@ export default {
   cursor: pointer;
   transition: background 0.2s;
   border-bottom: 1px solid #1F2937;
-  
+
   &:hover {
     background: rgba(74, 222, 128, 0.06);
   }
-  
+
   &.unread {
     background: rgba(74, 222, 128, 0.08);
-    
+
     &:hover {
       background: rgba(74, 222, 128, 0.12);
     }
@@ -369,7 +363,7 @@ export default {
 .notification-icon {
   flex-shrink: 0;
   margin-right: 12px;
-  
+
   .icon-emoji {
     font-size: 20px;
   }
@@ -378,7 +372,7 @@ export default {
 .notification-content {
   flex: 1;
   min-width: 0;
-  
+
   .notification-message {
     color: #ffffff;
     font-size: 13px;
@@ -386,7 +380,7 @@ export default {
     margin: 0;
     word-break: break-word;
   }
-  
+
   .notification-time {
     color: #9CA3AF;
     font-size: 11px;
@@ -400,12 +394,12 @@ export default {
   margin-left: 8px;
   opacity: 0;
   transition: opacity 0.2s;
-  
+
   .delete-btn {
     color: #6B7280;
     cursor: pointer;
     transition: color 0.2s;
-    
+
     &:hover {
       color: #F87171;
     }
@@ -421,13 +415,13 @@ export default {
   text-align: center;
   border-top: 1px solid #1F2937;
   background: rgba(3, 7, 18, 0.3);
-  
+
   a {
     color: #4ADE80;
     font-size: 13px;
     cursor: pointer;
     transition: all 0.2s;
-    
+
     &:hover {
       text-decoration: underline;
       color: #2ea043;

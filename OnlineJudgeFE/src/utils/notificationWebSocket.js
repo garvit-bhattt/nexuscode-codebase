@@ -1,74 +1,30 @@
-/**
- * WebSocket utility for real-time notifications
- */
+import Vue from 'vue'
 
 class NotificationWebSocket {
   constructor () {
     this.ws = null
     this.reconnectAttempts = 0
     this.maxReconnectAttempts = 5
-    this.reconnectDelay = 3000
-    this.listeners = []
+    this.reconnectDelay = 5000
     this.isConnected = false
+    this.listeners = []
   }
 
   connect () {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      return
-    }
+    if (this.isConnected) return
 
-    var protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    var host = window.location.host
-    var url = protocol + '//' + host + '/ws/notifications/'
+    // Use relative path to leverage the webpack-dev-server proxy
+    // Browser will automatically use the current host and protocol
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const host = window.location.host
+    const url = protocol + '//' + host + '/ws/notifications/'
 
-    try {
-      this.ws = new WebSocket(url)
+    this.ws = new WebSocket(url)
 
-      this.ws.onopen = this.handleOpen.bind(this)
-      this.ws.onmessage = this.handleMessage.bind(this)
-      this.ws.onclose = this.handleClose.bind(this)
-      this.ws.onerror = this.handleError.bind(this)
-    } catch (error) {
-      console.error('WebSocket connection failed:', error)
-    }
-  }
-
-  handleOpen () {
-    console.log('Notification WebSocket connected')
-    this.isConnected = true
-    this.reconnectAttempts = 0
-  }
-
-  handleMessage (event) {
-    try {
-      var data = JSON.parse(event.data)
-      
-      // Notify all listeners
-      this.listeners.forEach(function (listener) {
-        listener(data)
-      })
-    } catch (error) {
-      console.error('Error parsing notification:', error)
-    }
-  }
-
-  handleClose (event) {
-    console.log('Notification WebSocket closed:', event.code, event.reason)
-    this.isConnected = false
-    
-    // Attempt to reconnect
-    if (this.reconnectAttempts < this.maxReconnectAttempts) {
-      this.reconnectAttempts++
-      var self = this
-      setTimeout(function () {
-        console.log('Attempting to reconnect... (' + self.reconnectAttempts + '/' + self.maxReconnectAttempts + ')')
-        self.connect()
-      }, this.reconnectDelay)
-    }
-  }
-
-  handleError (error) {
-    console.error('Notification WebSocket error:', error)
+    this.ws.onopen = this.handleOpen.bind(this)
+    this.ws.onmessage = this.handleMessage.bind(this)
+    this.ws.onclose = this.handleClose.bind(this)
+    this.ws.onerror = this.handleError.bind(this)
   }
 
   addListener (callback) {
@@ -78,29 +34,76 @@ class NotificationWebSocket {
   }
 
   removeListener (callback) {
-    var index = this.listeners.indexOf(callback)
-    if (index > -1) {
-      this.listeners.splice(index, 1)
+    this.listeners = this.listeners.filter(l => l !== callback)
+  }
+
+  handleOpen () {
+    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      console.log('Notification WebSocket connected')
+    }
+    this.isConnected = true
+    this.reconnectAttempts = 0
+  }
+
+  handleMessage (event) {
+    try {
+      const data = JSON.parse(event.data)
+
+      // Notify internal listeners (like NotificationBell.vue)
+      this.listeners.forEach(listener => listener(data))
+
+      // Global notification toast for generic messages
+      if (data.type === 'notification') {
+        Vue.prototype.$notify({
+          title: data.title,
+          message: data.message,
+          type: 'info',
+          duration: 5000
+        })
+      }
+    } catch (e) {
+      if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        console.error('Error parsing WebSocket message:', e)
+      }
     }
   }
 
-  disconnect () {
+  handleClose (event) {
+    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      console.log('Notification WebSocket closed:', event.code, event.reason)
+    }
+    this.isConnected = false
+
+    // Attempt to reconnect
+    if (this.reconnectAttempts < this.maxReconnectAttempts) {
+      this.reconnectAttempts++
+      var self = this
+      setTimeout(function () {
+        if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+          console.log(
+            'Attempting to reconnect... (' +
+              self.reconnectAttempts +
+              '/' +
+              self.maxReconnectAttempts +
+              ')'
+          )
+        }
+        self.connect()
+      }, this.reconnectDelay)
+    }
+  }
+
+  handleError (error) {
+    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      console.error('Notification WebSocket error:', error)
+    }
+  }
+
+  close () {
     if (this.ws) {
       this.ws.close()
-      this.ws = null
-      this.isConnected = false
-      this.reconnectAttempts = this.maxReconnectAttempts // Prevent reconnect
-    }
-  }
-
-  send (data) {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify(data))
     }
   }
 }
 
-// Singleton instance
-var notificationWS = new NotificationWebSocket()
-
-export default notificationWS
+export default new NotificationWebSocket()

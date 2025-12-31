@@ -1,4 +1,4 @@
-version: '3'
+version: "3"
 services:
   # Redis cache & message broker
   redis:
@@ -12,25 +12,25 @@ services:
     networks:
       - oj-network
 
-  # MySQL Database
-  mysql:
-    image: mysql:8.0
-    container_name: oj-mysql-dev
+  # PostgreSQL Database
+  db:
+    image: postgres:14-alpine
+    container_name: oj-postgres-dev
     environment:
-      MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_DATABASE: oj
-      MYSQL_USER: oj_user
-      MYSQL_PASSWORD: oj_password
+      POSTGRES_DB: oj
+      POSTGRES_USER: oj_user
+      POSTGRES_PASSWORD: oj_password
     ports:
-      - "3306:3306"
+      - "5432:5432"
     volumes:
-      - mysql_data_dev:/var/lib/mysql
+      - postgres_data_dev:/var/lib/postgresql/data
     networks:
       - oj-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      timeout: 20s
-      retries: 10
+      test: ["CMD-SHELL", "pg_isready -U oj_user -d oj"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   # Backend Django Development Server
   backend:
@@ -42,8 +42,10 @@ services:
     environment:
       - DEBUG=True
       - ALLOWED_HOSTS=*
-      - DATABASE_URL=mysql://oj_user:oj_password@mysql:3306/oj
+      - DATABASE_URL=postgres://oj_user:oj_password@db:5432/oj
       - REDIS_URL=redis://redis:6379/0
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
       - PYTHONUNBUFFERED=1
     ports:
       - "8000:8000"
@@ -51,7 +53,7 @@ services:
       - ./OnlineJudge:/app
       - /app/node_modules
     depends_on:
-      mysql:
+      db:
         condition: service_healthy
       redis:
         condition: service_started
@@ -64,10 +66,11 @@ services:
       context: ./OnlineJudgeFE
       dockerfile: Dockerfile.dev
     container_name: oj-frontend-dev
-    command: npm run serve
+    command: npm run dev
     environment:
       - NODE_ENV=development
       - VUE_APP_API_HOST=http://localhost:8000
+      - TARGET=http://oj-backend-dev:8000
     ports:
       - "8080:8080"
     volumes:
@@ -103,22 +106,24 @@ services:
       context: ./OnlineJudge
       dockerfile: Dockerfile.dev
     container_name: oj-worker-dev
-    command: dramatiq submission.tasks -p 1 -t 4 -w 1
+    command: python manage.py rundramatiq
     environment:
       - DEBUG=True
-      - DATABASE_URL=mysql://oj_user:oj_password@mysql:3306/oj
+      - DATABASE_URL=postgres://oj_user:oj_password@db:5432/oj
       - REDIS_URL=redis://redis:6379/0
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
       - PYTHONUNBUFFERED=1
     volumes:
       - ./OnlineJudge:/app
     depends_on:
       - redis
-      - mysql
+      - db
     networks:
       - oj-network
 
 volumes:
-  mysql_data_dev:
+  postgres_data_dev:
   redis_data_dev:
   judge_log_dev:
 

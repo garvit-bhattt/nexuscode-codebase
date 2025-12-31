@@ -1192,7 +1192,7 @@ export default {
 </script>
 
 <style lang="less" scoped>
-@import '../../../../styles/nexus-theme.less';
+@import '../../../../styles/theme.less';
 
 .home-wrapper {
   background-color: @nexus-bg;

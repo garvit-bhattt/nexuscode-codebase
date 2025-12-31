@@ -13,16 +13,17 @@
                 <Button type="default" icon="ios-search" class="icon-btn" title="Search"></Button>
                 <div slot="content">
                   <Input v-model="filters.search" @on-enter="doSearch" placeholder="Search discussions..." autofocus>
-                    <Icon type="ios-search" slot="suffix" @click="doSearch" style="cursor: pointer" />
+                  <Icon type="ios-search" slot="suffix" @click="doSearch" style="cursor: pointer" />
                   </Input>
                 </div>
               </Poptip>
-              
+
               <!-- Sort Dropdown -->
               <div class="sort-dropdown-wrapper">
                 <Dropdown trigger="click" @on-click="handleSortChange">
                   <Button type="default" class="icon-btn" title="Sort">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e0e0e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e0e0e0" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
                       <line x1="12" y1="5" x2="12" y2="19"></line>
                       <polyline points="19 12 12 19 5 12"></polyline>
                     </svg>
@@ -43,7 +44,7 @@
                   </DropdownMenu>
                 </Dropdown>
               </div>
-              
+
               <Button type="primary" icon="md-add" @click="showCreateModal = true" class="nexus-btn-primary">
                 New Discussion
               </Button>
@@ -66,8 +67,10 @@
                 <div class="thread-main">
                   <h3 class="thread-title">{{ thread.title }}</h3>
                   <div class="thread-tags">
-                    <span v-for="(tag, idx) in thread.tags" :key="tag.id" class="custom-tag" :class="'tag-color-' + (idx % 5)">{{ tag.name }}</span>
-                    <span class="custom-tag" :class="'type-' + thread.discussion_type">{{ thread.discussion_type }}</span>
+                    <span v-for="(tag, idx) in thread.tags" :key="tag.id" class="custom-tag"
+                      :class="'tag-color-' + (idx % 5)">{{ tag.name }}</span>
+                    <span class="custom-tag" :class="'type-' + thread.discussion_type">{{ thread.discussion_type
+                      }}</span>
                   </div>
                   <div class="thread-meta">
                     <span class="author">
@@ -106,8 +109,10 @@
           </div>
 
           <!-- Pagination -->
-          <div class="pagination-container" v-if="total > 0">
-            <Page :total="total" :page-size="limit" :current="page" @on-change="onPageChange" show-total />
+          <div class="pagination-wrapper" v-if="total > limit">
+            <Button type="primary" @click="handleNextPage" :disabled="(page * limit) >= total" class="next-page-btn">
+              Next Page <Icon type="md-arrow-round-forward"></Icon>
+            </Button>
           </div>
         </div>
       </div>
@@ -144,7 +149,8 @@
           <div class="glass-inner-padding">
             <h3 class="sidebar-title">Popular Tags</h3>
             <div class="tag-cloud">
-              <span v-for="(tag, index) in tags" :key="tag.id" @click="toggleTag(tag.name)" class="custom-tag clickable" :class="'tag-color-' + (index % 5)">
+              <span v-for="(tag, index) in tags" :key="tag.id" @click="toggleTag(tag.name)" class="custom-tag clickable"
+                :class="'tag-color-' + (index % 5)">
                 {{ tag.name }}
               </span>
             </div>
@@ -171,9 +177,10 @@
     <Modal v-model="showCreateModal" title="Create New Discussion" width="700" :footer-hide="true">
       <Form ref="createForm" :model="createForm" :rules="createRules" label-position="top">
         <FormItem label="Title" prop="title">
-          <Input v-model="createForm.title" placeholder="Enter a clear, descriptive title" maxlength="256" show-word-limit />
+          <Input v-model="createForm.title" placeholder="Enter a clear, descriptive title" maxlength="256"
+            show-word-limit />
         </FormItem>
-        
+
         <FormItem label="Type" prop="discussion_type">
           <RadioGroup v-model="createForm.discussion_type">
             <Radio label="general">General</Radio>
@@ -185,7 +192,8 @@
         </FormItem>
 
         <FormItem label="Content" prop="content">
-          <Input v-model="createForm.content" type="textarea" :rows="8" placeholder="Describe your discussion... (Markdown supported)" />
+          <Input v-model="createForm.content" type="textarea" :rows="8"
+            placeholder="Describe your discussion... (Markdown supported)" />
         </FormItem>
 
         <FormItem label="Tags">
@@ -213,7 +221,7 @@ import moment from 'moment'
 
 export default {
   name: 'DiscussionThreadList',
-  data () {
+  data() {
     return {
       loading: false,
       submitting: false,
@@ -222,7 +230,7 @@ export default {
       reputation: {},
       total: 0,
       page: 1,
-      limit: 20,
+      limit: 70,
       showSearchPopup: false,
       filters: {
         type: '',
@@ -256,7 +264,7 @@ export default {
   computed: {
     ...mapGetters(['user', 'isAuthenticated'])
   },
-  mounted () {
+  mounted() {
     this.fetchThreads()
     this.fetchTags()
     if (this.isAuthenticated && this.user) {
@@ -264,7 +272,7 @@ export default {
     }
   },
   watch: {
-    showCreateModal (val) {
+    showCreateModal(val) {
       if (val) {
         document.body.classList.add('modal-open')
       } else {
@@ -273,7 +281,7 @@ export default {
     }
   },
   methods: {
-    async fetchThreads () {
+    async fetchThreads() {
       this.loading = true
       try {
         const params = {
@@ -281,7 +289,7 @@ export default {
           offset: (this.page - 1) * this.limit,
           sort: this.filters.sort
         }
-        
+
         if (this.filters.type) params.type = this.filters.type
         if (this.filters.tag) params.tag = this.filters.tag
         if (this.filters.search) params.search = this.filters.search
@@ -296,7 +304,7 @@ export default {
         this.loading = false
       }
     },
-    async fetchTags () {
+    async fetchTags() {
       try {
         const res = await api.getDiscussionTags()
         this.tags = res.data.data
@@ -304,7 +312,7 @@ export default {
         console.error('Failed to load tags:', err)
       }
     },
-    async fetchReputation () {
+    async fetchReputation() {
       try {
         const res = await api.getUserReputation(this.user.id)
         this.reputation = res.data.data
@@ -312,7 +320,7 @@ export default {
         console.error('Failed to load reputation:', err)
       }
     },
-    async handleCreateThread () {
+    async handleCreateThread() {
       this.$refs.createForm.validate(async (valid) => {
         if (!valid) return
 
@@ -320,7 +328,7 @@ export default {
         try {
           const data = { ...this.createForm }
           if (data.problem_id) data.problem_id = parseInt(data.problem_id)
-          
+
           await api.createDiscussionThread(data)
           this.$Message.success('Discussion created successfully!')
           this.showCreateModal = false
@@ -334,32 +342,32 @@ export default {
         }
       })
     },
-    filterByType (type) {
+    filterByType(type) {
       this.filters.type = type
       this.page = 1
       this.fetchThreads()
     },
-    toggleTag (tagName) {
+    toggleTag(tagName) {
       this.filters.tag = this.filters.tag === tagName ? '' : tagName
       this.page = 1
       this.fetchThreads()
     },
-    handleSortChange (name) {
+    handleSortChange(name) {
       this.filters.sort = name
       this.page = 1
       this.fetchThreads()
     },
-    doSearch () {
+    doSearch() {
       this.showSearchPopup = false
       this.page = 1
       this.fetchThreads()
     },
-    clearSort () {
+    clearSort() {
       this.filters.sort = 'newest'
       this.page = 1
       this.fetchThreads()
     },
-    getSortIcon (sort) {
+    getSortIcon(sort) {
       var icons = {
         newest: 'md-time',
         popular: 'md-trending-up',
@@ -368,7 +376,7 @@ export default {
       }
       return icons[sort] || 'md-funnel'
     },
-    getSortLabel (sort) {
+    getSortLabel(sort) {
       var labels = {
         newest: 'Newest',
         popular: 'Most Popular',
@@ -377,17 +385,21 @@ export default {
       }
       return labels[sort] || sort
     },
-    onPageChange (page) {
+    onPageChange(page) {
       this.page = page
       this.fetchThreads()
     },
-    goToThread (id) {
+    handleNextPage() {
+      this.page++
+      this.fetchThreads()
+    },
+    goToThread(id) {
       this.$router.push({ name: 'discussion-detail', params: { id } })
     },
-    formatTime (time) {
+    formatTime(time) {
       return moment(time).fromNow()
     },
-    getTypeColor (type) {
+    getTypeColor(type) {
       const colors = {
         general: 'default',
         question: 'blue',
@@ -468,17 +480,17 @@ export default {
   border-radius: 8px;
   color: #e0e0e0;
   transition: all 0.2s;
-  
+
   :deep(.ivu-icon) {
     color: #e0e0e0 !important;
     font-size: 18px !important;
   }
-  
+
   &:hover {
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.2);
     color: #4fc3f7;
-    
+
     :deep(.ivu-icon) {
       color: #4fc3f7 !important;
     }
@@ -500,7 +512,8 @@ export default {
   flex-wrap: wrap;
 }
 
-.left-filters, .right-filters {
+.left-filters,
+.right-filters {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -518,12 +531,12 @@ export default {
   font-size: 13px;
   margin-bottom: 16px;
   width: fit-content;
-  
+
   .clear-sort {
     cursor: pointer;
     opacity: 0.7;
     transition: all 0.2s;
-    
+
     &:hover {
       opacity: 1;
       color: #ff6b81;
@@ -541,7 +554,7 @@ export default {
 .tag-chip {
   cursor: pointer;
   transition: all 0.2s;
-  
+
   &:hover {
     transform: translateY(-2px);
   }
@@ -568,7 +581,7 @@ export default {
     background: rgba(255, 255, 255, 0.05);
     border-color: rgba(64, 158, 255, 0.5);
     transform: translateY(-2px);
-    
+
     .thread-rank {
       border-color: rgba(79, 195, 247, 0.6);
       background: rgba(79, 195, 247, 0.15);
@@ -586,7 +599,7 @@ export default {
   background: rgba(100, 120, 150, 0.1);
   border: 1px solid rgba(100, 120, 150, 0.3);
   transition: all 0.2s;
-  
+
   .rank-number {
     font-size: 14px;
     font-weight: 600;
@@ -598,22 +611,28 @@ export default {
 .thread-item:nth-child(1) .thread-rank {
   background: rgba(255, 215, 0, 0.15);
   border-color: rgba(255, 215, 0, 0.5);
-  
-  .rank-number { color: #ffd700; }
+
+  .rank-number {
+    color: #ffd700;
+  }
 }
 
 .thread-item:nth-child(2) .thread-rank {
   background: rgba(192, 192, 192, 0.15);
   border-color: rgba(192, 192, 192, 0.5);
-  
-  .rank-number { color: #c0c0c0; }
+
+  .rank-number {
+    color: #c0c0c0;
+  }
 }
 
 .thread-item:nth-child(3) .thread-rank {
   background: rgba(205, 127, 50, 0.15);
   border-color: rgba(205, 127, 50, 0.5);
-  
-  .rank-number { color: #cd7f32; }
+
+  .rank-number {
+    color: #cd7f32;
+  }
 }
 
 .thread-header {
@@ -626,10 +645,18 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  
-  .pinned-icon { color: #ff9800; }
-  .locked-icon { color: #f44336; }
-  .solved-icon { color: #4caf50; }
+
+  .pinned-icon {
+    color: #ff9800;
+  }
+
+  .locked-icon {
+    color: #f44336;
+  }
+
+  .solved-icon {
+    color: #4caf50;
+  }
 }
 
 .thread-main {
@@ -643,7 +670,7 @@ export default {
   margin: 0 0 8px 0;
   color: #4fc3f7;
   transition: color 0.2s;
-  
+
   &:hover {
     color: #81d4fa;
   }
@@ -664,10 +691,10 @@ export default {
   border-radius: 12px;
   font-weight: 500;
   transition: all 0.2s;
-  
+
   &.clickable {
     cursor: pointer;
-    
+
     &:hover {
       transform: translateY(-1px);
       filter: brightness(1.2);
@@ -753,15 +780,15 @@ export default {
     align-items: center;
     gap: 4px;
   }
-  
+
   .author {
     color: #b39ddb;
   }
-  
+
   .stats {
     color: rgba(160, 170, 190, 0.7);
   }
-  
+
   .time {
     color: rgba(140, 150, 170, 0.6);
   }
@@ -831,11 +858,22 @@ export default {
     color: rgba(160, 170, 190, 0.7);
     margin-top: 4px;
   }
-  
-  &:nth-child(1) .stat-value { color: #4fc3f7; }
-  &:nth-child(2) .stat-value { color: #69f0ae; }
-  &:nth-child(3) .stat-value { color: #ffab40; }
-  &:nth-child(4) .stat-value { color: #ff6b81; }
+
+  &:nth-child(1) .stat-value {
+    color: #4fc3f7;
+  }
+
+  &:nth-child(2) .stat-value {
+    color: #69f0ae;
+  }
+
+  &:nth-child(3) .stat-value {
+    color: #ffab40;
+  }
+
+  &:nth-child(4) .stat-value {
+    color: #ff6b81;
+  }
 }
 
 .tag-cloud {
@@ -874,7 +912,7 @@ export default {
   background: rgba(79, 195, 247, 0.15) !important;
   border: 1px solid rgba(79, 195, 247, 0.4) !important;
   color: #4fc3f7 !important;
-  
+
   &:hover {
     background: rgba(79, 195, 247, 0.25) !important;
   }
@@ -952,7 +990,7 @@ export default {
   background: rgba(20, 30, 50, 0.6) !important;
   border-color: @nexus-border !important;
   color: @nexus-text !important;
-  
+
   &::placeholder {
     color: @nexus-text-muted !important;
   }
@@ -972,7 +1010,7 @@ export default {
   background: rgba(40, 50, 70, 0.8) !important;
   border-color: @nexus-border !important;
   color: @nexus-text !important;
-  
+
   &:hover {
     border-color: @nexus-accent !important;
     color: @nexus-accent !important;
@@ -1027,8 +1065,8 @@ export default {
 }
 
 /* Blur navbar and header when modal is open */
-body.modal-open > nav,
-body.modal-open > header,
+body.modal-open>nav,
+body.modal-open>header,
 body.modal-open .navbar,
 body.modal-open .nav-bar {
   filter: blur(4px) !important;
@@ -1112,7 +1150,7 @@ body.modal-open .discussion-container {
   color: #e0e0e0 !important;
 }
 
-.ivu-radio-input:checked + .ivu-radio-inner {
+.ivu-radio-input:checked+.ivu-radio-inner {
   border-color: #4ADE80 !important;
   background: #4ADE80 !important;
 }

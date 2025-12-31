@@ -20,42 +20,79 @@
           <!-- Filter Controls -->
           <div class="filter-row">
             <div class="left-filters">
-              <Select v-model="query.difficulty" @on-change="filterByDifficulty" class="filter-select"
-                placeholder="Difficulty" style="width: 120px">
-                <Option value="">Difficulty</Option>
-                <Option value="Low" style="color: #4ade80">Easy</Option>
-                <Option value="Mid" style="color: #fbbf24">Medium</Option>
-                <Option value="High" style="color: #f87171">Hard</Option>
-              </Select>
-
-              <Select v-model="filterStatus" class="filter-select" placeholder="Status" style="width: 120px">
-                <Option value="all">Status</Option>
-                <Option value="solved">Solved</Option>
-                <Option value="unsolved">Unsolved</Option>
-              </Select>
-
-              <Input v-model="query.keyword" @on-enter="filterByKeyword" placeholder="Search questions"
-                icon="ios-search" class="search-input dark-input" />
-            </div>
-
-            <div class="right-controls">
-              <ButtonGroup class="view-toggle" style="margin-right: 10px">
-                <Button :type="viewMode === 'list' ? 'primary' : 'dashed'" @click="viewMode = 'list'"
-                  icon="navicon-round" class="nexus-icon-btn"></Button>
-                <Button :type="viewMode === 'card' ? 'primary' : 'dashed'" @click="viewMode = 'card'" icon="grid"
-                  class="nexus-icon-btn"></Button>
-              </ButtonGroup>
+              <Dropdown trigger="click" @on-click="handleSortCommand" placement="bottom-start">
+                <div class="sort-trigger">
+                  <SortIcon :size="20" class="sort-icon" />
+                  <span class="sort-label">Sort By</span>
+                </div>
+                <DropdownMenu slot="list" class="nexus-dropdown-menu">
+                  <DropdownItem name="difficulty" :class="{ active: currentSort === 'difficulty' }">Difficulty
+                  </DropdownItem>
+                  <DropdownItem name="solved" :class="{ active: currentSort === 'solved' }">Solved</DropdownItem>
+                  <DropdownItem name="unsolved" :class="{ active: currentSort === 'unsolved' }">Unsolved</DropdownItem>
+                  <DropdownItem name="default" :class="{ active: currentSort === 'default' }">Default</DropdownItem>
+                </DropdownMenu>
+              </Dropdown>
 
               <Button type="primary" @click="pickone" class="nexus-btn-primary pick-one-btn">
                 <Icon type="shuffle"></Icon> Pick One
+              </Button>
+            </div>
+
+            <div class="right-controls">
+              <Button :icon="viewMode === 'list' ? 'grid' : 'navicon-round'"
+                @click="viewMode = viewMode === 'list' ? 'card' : 'list'" class="nexus-icon-button view-toggle-btn">
               </Button>
             </div>
           </div>
 
           <!-- List View -->
           <div v-if="viewMode === 'list'" class="problem-list-view nexus-table-container">
-            <Table :columns="problemTableColumns" :data="filteredProblemList" :loading="loadings.table"
-              class="problem-table" disabled-hover></Table>
+            <div class="nexus-grid-table">
+              <!-- Header -->
+              <div class="nexus-grid-header">
+                <div class="col-status">Status</div>
+                <div class="col-title">Title</div>
+                <div class="col-acceptance">Acceptance</div>
+                <div class="col-difficulty">Difficulty</div>
+              </div>
+
+              <!-- Rows -->
+              <div class="nexus-grid-body">
+                <div v-for="problem in filteredProblemList" :key="problem._id" class="nexus-grid-row"
+                  @click="toProblem(problem._id)">
+
+                  <!-- Status -->
+                  <div class="col-status cell-center">
+                    <Icon v-if="problem.my_status === 0" type="checkmark-circled" size="20" class="status-icon success">
+                    </Icon>
+                    <Icon v-else-if="problem.my_status > 0" type="minus-circled" size="20" class="status-icon warning">
+                    </Icon>
+                  </div>
+
+                  <!-- Title -->
+                  <div class="col-title cell-title">
+                    <span class="id-num">{{ problem._id }}.</span>
+                    <span class="title-txt">{{ problem.title }}</span>
+                    <div v-if="problem.tags && problem.tags.length" class="row-tags">
+                      <Tag v-for="tag in problem.tags.slice(0, 3)" :key="tag" class="mini-tag">{{ tag }}</Tag>
+                    </div>
+                  </div>
+
+                  <!-- Acceptance -->
+                  <div class="col-acceptance cell-center">
+                    <span class="acc-value">{{ getACRate(problem.accepted_number, problem.submission_number) }}</span>
+                  </div>
+
+                  <!-- Difficulty -->
+                  <div class="col-difficulty cell-center">
+                    <div class="diff-badge" :class="getDifficultyClass(problem.difficulty)">
+                      {{ getDifficultyLetter(problem.difficulty) }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Card View -->
@@ -84,9 +121,11 @@
           </div>
 
           <!-- Pagination -->
-          <div class="pagination-wrapper">
-            <Pagination :total="total" :page-size.sync="query.limit" @on-change="pushRouter"
-              @on-page-size-change="pushRouter" :current.sync="query.page" :show-sizer="true"></Pagination>
+          <div class="pagination-wrapper" v-if="total > query.limit">
+            <Button type="primary" @click="handleNextPage" :disabled="(query.page * query.limit) >= total"
+              class="next-page-btn">
+              Next Page <Icon type="chevron-right"></Icon>
+            </Button>
           </div>
         </div>
       </div>
@@ -126,8 +165,8 @@
             <Input placeholder="Search for a company..." icon="ios-search" class="dark-input" />
           </div>
           <div class="company-tags">
-            <Tag v-for="company in ['Google', 'Meta', 'Amazon', 'Microsoft', 'Apple', 'Uber']" :key="company"
-              class="company-tag nexus-tag">
+            <Tag v-for="(company, index) in ['Google', 'Meta', 'Amazon', 'Microsoft', 'Apple', 'Uber']" :key="company"
+              class="trend-tag" :class="'trend-color-' + (index % 5)">
               {{ company }}
             </Tag>
           </div>
@@ -148,7 +187,8 @@ export default {
   name: 'ProblemList',
   mixins: [ProblemMixin],
   components: {
-    Pagination
+    Pagination,
+    SortIcon: () => import('@oj/components/SortIcon.vue')
   },
   data() {
     return {
@@ -164,7 +204,7 @@ export default {
             let color = ''
             if (status === 0) {
               icon = 'checkmark-circled'
-              color = '#4ade80' // Nexus Green
+              color = '#f97316' // Flame Orange
             } else if (status > 0) {
               icon = 'minus-circled'
               color = '#fbbf24' // Yellow
@@ -173,7 +213,7 @@ export default {
             }
             return h('Icon', {
               props: { type: icon, size: 20 },
-              style: { color: color, textShadow: `0 0 10px ${color}` }
+              style: { color: color, textShadow: `0 0 12px ${color}` }
             })
           }
         },
@@ -212,38 +252,52 @@ export default {
           render: (h, params) => {
             let t = params.row.difficulty
             let className = 'low'
-            let text = 'Easy'
+            let text = 'E'
             if (t === 'Mid') {
               className = 'mid'
-              text = 'Medium'
+              text = 'M'
             } else if (t === 'High') {
               className = 'high'
-              text = 'Hard'
+              text = 'H'
             }
 
-            // Map to theme colors
+            // Neon colors from theme
             const colorMap = {
-              low: '#4ade80',
-              mid: '#a78bfa', // Purple for Medium/Mid to match theme (or use Orange if preferred)
-              high: '#f87171'
+              low: '#4ADE80',  // Nexus Green
+              mid: '#F59E0B',  // Nexus Orange
+              high: '#F87171'  // Nexus Red
             }
 
-            return h('span', {
+            return h('div', {
               style: {
-                color: colorMap[className],
-                fontWeight: '600',
-                background: `rgba(${className === 'low' ? '74, 222, 128' : className === 'mid' ? '167, 139, 250' : '248, 113, 113'}, 0.1)`,
-                padding: '4px 12px',
-                borderRadius: '99px',
-                fontSize: '12px',
-                border: `1px solid ${colorMap[className]}33`
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                width: '100%'
               }
-            }, text)
+            }, [
+              h('div', {
+                style: {
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '50%',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  color: colorMap[className],
+                  fontWeight: '700',
+                  background: `rgba(${className === 'low' ? '74, 222, 128' : className === 'mid' ? '245, 158, 11' : '248, 113, 113'}, 0.15)`,
+                  fontSize: '14px',
+                  border: `1px solid ${colorMap[className]}66`,
+                  boxShadow: `0 0 10px ${colorMap[className]}33`
+                }
+              }, text)
+            ])
           }
         }
       ],
       problemList: [],
-      limit: 20,
+      limit: 70,
       total: 0,
       loadings: {
         table: true,
@@ -252,13 +306,14 @@ export default {
       routeName: '',
       viewMode: 'list',
       sortBy: 'default',
+      currentSort: 'default',
       filterStatus: 'all',
       query: {
         keyword: '',
         difficulty: '',
         tag: '',
         page: 1,
-        limit: 20
+        limit: 70
       },
       // Calendar data
       calendarDays: [],
@@ -281,7 +336,7 @@ export default {
       if (this.query.page < 1) {
         this.query.page = 1
       }
-      this.query.limit = parseInt(query.limit) || 20
+      this.query.limit = parseInt(query.limit) || 70
       if (!simulate) {
         this.getTagList()
       }
@@ -318,8 +373,30 @@ export default {
       this.query.page = 1
       this.pushRouter()
     },
-    filterByDifficulty(difficulty) {
-      this.query.difficulty = difficulty
+    handleSortCommand(command) {
+      this.currentSort = command
+      if (command === 'solved') {
+        this.filterStatus = 'solved'
+        this.query.difficulty = ''
+      } else if (command === 'unsolved') {
+        this.filterStatus = 'unsolved'
+        this.query.difficulty = ''
+      } else if (command === 'difficulty') {
+        this.filterStatus = 'all'
+        // Cycle: Default -> Low -> Mid -> High -> Default
+        if (this.query.difficulty === '') {
+          this.query.difficulty = 'Low'
+        } else if (this.query.difficulty === 'Low') {
+          this.query.difficulty = 'Mid'
+        } else if (this.query.difficulty === 'Mid') {
+          this.query.difficulty = 'High'
+        } else {
+          this.query.difficulty = ''
+        }
+      } else {
+        this.filterStatus = 'all'
+        this.query.difficulty = ''
+      }
       this.query.page = 1
       this.pushRouter()
     },
@@ -483,10 +560,30 @@ export default {
       }
 
       this.currentStreak = streak
+    },
+    getACRate(acCount, subCount) {
+      if (subCount === 0) return '0.00%'
+      return ((acCount / subCount) * 100).toFixed(2) + '%'
+    },
+    getDifficultyClass(difficulty) {
+      if (difficulty === 'Low') return 'low'
+      if (difficulty === 'Mid') return 'mid'
+      if (difficulty === 'High') return 'high'
+      return ''
+    },
+    getDifficultyLetter(difficulty) {
+      if (difficulty === 'Low') return 'E'
+      if (difficulty === 'Mid') return 'M'
+      if (difficulty === 'High') return 'H'
+      return '?'
     }
   },
   computed: {
     ...mapGetters(['isAuthenticated']),
+    handleNextPage() {
+      this.query.page++
+      this.pushRouter()
+    },
     filteredProblemList() {
       if (this.filterStatus === 'all') {
         return this.problemList
@@ -520,12 +617,22 @@ export default {
 </script>
 
 <style scoped lang="less">
-@import '../../../../styles/nexus-theme.less';
+@import '../../../../styles/theme.less';
+
+
+/* ==============================================
+   NEXUS PROBLEM LIST - CLEAN IMPLEMENTATION
+   ============================================== */
 
 .problem-list-container {
   width: 100%;
+  min-height: 100vh;
   padding: 40px;
-  /* background is handled by global body class */
+  background: transparent !important;
+  /* Nexus Void */
+  color: #f8fafc;
+  position: relative;
+  z-index: 1;
 }
 
 .page-content {
@@ -538,15 +645,250 @@ export default {
 .main-column {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+}
+
+/* Glass Card Base */
+.nexus-glass-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
 }
 
 .glass-inner-padding {
   padding: 24px;
 }
 
-/* Sidebar Column */
+/* ==================== TOPIC PILLS ==================== */
+.topic-bar {
+  margin-bottom: 24px;
+
+  .topic-scroll-container {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .topic-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      padding: 6px 18px;
+      font-size: 13px;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+
+      &:hover {
+        background: rgba(249, 115, 22, 0.1);
+        color: #fff;
+        border-color: rgba(249, 115, 22, 0.3);
+      }
+
+      &.active {
+        background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+        color: #fff;
+        border-color: transparent;
+        font-weight: 600;
+        box-shadow: 0 0 15px rgba(249, 115, 22, 0.4);
+      }
+    }
+  }
+}
+
+/* ==================== FILTER ROW ==================== */
+.filter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  gap: 20px;
+
+  .left-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .sort-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #94a3b8;
+
+      &:hover {
+        background: rgba(249, 115, 22, 0.05);
+        border-color: rgba(249, 115, 22, 0.4);
+        color: #f97316;
+        box-shadow: 0 0 15px rgba(249, 115, 22, 0.1);
+      }
+
+      .sort-label {
+        font-weight: 600;
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+/* ==================== NEXUS GRID TABLE ==================== */
+.nexus-grid-table {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.nexus-grid-header {
+  display: grid;
+  grid-template-columns: 80px 1fr 120px 120px;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 16px;
+
+  div {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+.nexus-grid-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 120px 120px;
+  padding: 14px 16px;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  background: transparent;
+
+  &:hover {
+    background: rgba(249, 115, 22, 0.1);
+    transform: translateX(4px);
+    border-left: 2px solid #f97316;
+  }
+}
+
+/* Column Utilities */
+.cell-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Status Icons */
+.status-icon {
+  &.success {
+    color: #f97316 !important;
+    text-shadow: 0 0 12px rgba(249, 115, 22, 0.4);
+  }
+
+  &.warning {
+    color: #fbbf24 !important;
+  }
+}
+
+/* Title Column */
+.cell-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .id-num {
+    color: #94a3b8;
+    font-family: monospace;
+    font-size: 14px;
+  }
+
+  .title-txt {
+    color: #f8fafc;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .row-tags {
+    display: flex;
+    gap: 6px;
+    margin-left: 12px;
+    opacity: 0;
+    transition: opacity 0.2s;
+
+    .mini-tag {
+      font-size: 10px;
+      padding: 0 6px;
+      height: 20px;
+      line-height: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #94a3b8;
+    }
+  }
+}
+
+.nexus-grid-row:hover .row-tags {
+  opacity: 1;
+}
+
+/* Acceptance */
+.acc-value {
+  color: #cbd5e1;
+  font-size: 13px;
+  font-family: monospace;
+}
+
+/* Difficulty Badges */
+.diff-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  border-width: 1px;
+  border-style: solid;
+
+  &.low {
+    color: #4ADE80;
+    background: rgba(74, 222, 128, 0.15);
+    border-color: rgba(74, 222, 128, 0.4);
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.2);
+  }
+
+  &.mid {
+    color: #F59E0B;
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.4);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+  }
+
+  &.high {
+    color: #F87171;
+    background: rgba(248, 113, 113, 0.15);
+    border-color: rgba(248, 113, 113, 0.4);
+    box-shadow: 0 0 10px rgba(248, 113, 113, 0.2);
+  }
+}
+
+/* ==================== SIDEBAR ==================== */
 .sidebar-column {
   width: 340px;
   flex-shrink: 0;
@@ -563,88 +905,6 @@ export default {
   }
 }
 
-/* Topic Pills */
-.topic-bar {
-  margin-bottom: 24px;
-
-  .topic-scroll-container {
-    display: flex;
-    overflow-x: auto;
-    gap: 12px;
-    padding-bottom: 8px;
-
-    /* Hide scrollbar */
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-
-    .topic-pill {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 99px;
-      padding: 6px 18px;
-      font-size: 13px;
-      color: @nexus-text-secondary;
-      cursor: pointer;
-      transition: all 0.3s;
-      white-space: nowrap;
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: #fff;
-        border-color: rgba(255, 255, 255, 0.2);
-        box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
-      }
-
-      &.active {
-        background: @nexus-primary;
-        color: #000;
-        border-color: @nexus-primary;
-        font-weight: 600;
-        box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
-      }
-    }
-  }
-}
-
-/* Filter Row */
-.filter-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-  gap: 20px;
-  flex-wrap: wrap;
-
-  .left-filters {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    flex-wrap: wrap;
-    flex: 1;
-
-    .filter-select {
-      width: 140px;
-    }
-
-    .search-input {
-      width: 250px;
-      margin-left: auto;
-      /* Push search to right of filters */
-    }
-  }
-
-  .right-controls {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-}
-
-/* Sidebar Widgets */
 .sidebar-widget {
   padding: 20px;
 
@@ -663,7 +923,7 @@ export default {
     .streak-count {
       font-size: 12px;
       font-weight: 700;
-      color: @nexus-orange;
+      color: #f97316;
       background: rgba(245, 158, 11, 0.1);
       padding: 4px 10px;
       border-radius: 12px;
@@ -672,6 +932,7 @@ export default {
   }
 }
 
+/* Calendar */
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -683,7 +944,7 @@ export default {
     align-items: center;
     justify-content: center;
     font-size: 12px;
-    color: @nexus-text-disabled;
+    color: #475569;
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.02);
 
@@ -694,13 +955,15 @@ export default {
     }
 
     &.active {
-      background: @nexus-green;
-      color: #000;
-      box-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
+      background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.5);
+      border: 1px solid rgba(249, 115, 22, 0.5);
     }
   }
 }
 
+/* Company Tags */
 .company-tags {
   display: flex;
   flex-wrap: wrap;
@@ -708,11 +971,7 @@ export default {
   margin-top: 15px;
 }
 
-/* Card View */
-.problem-card-view {
-  margin-top: 10px;
-}
-
+/* ==================== CARD VIEW ==================== */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -726,65 +985,69 @@ export default {
   padding: 20px;
   cursor: pointer;
   transition: all 0.3s ease;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
 
   &:hover {
     background: rgba(255, 255, 255, 0.05);
-    border-color: @nexus-primary;
+    border-color: #f97316;
     transform: translateY(-4px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(249, 115, 22, 0.2);
   }
 
   .card-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
     margin-bottom: 12px;
-    gap: 12px;
 
     .problem-title {
       font-size: 16px;
       font-weight: 600;
       color: #f8fafc;
-      font-family: 'Inter', sans-serif;
-      margin: 0;
-      line-height: 1.4;
       flex: 1;
-    }
-  }
-
-  .card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 16px;
-    flex: 1;
-
-    .tag-pill {
-      background: rgba(255, 255, 255, 0.05);
-      border: none;
-      color: @nexus-text-secondary;
     }
   }
 
   .card-footer {
     display: flex;
     justify-content: space-between;
-    align-items: center;
     padding-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.05);
 
     .acceptance {
       font-size: 12px;
-      color: @nexus-text-disabled;
+      color: #64748b;
 
       .value {
         color: #fff;
         font-weight: 600;
         margin-left: 4px;
       }
+    }
+  }
+}
+
+/* ==================== DROPDOWNS ==================== */
+.nexus-dropdown-menu {
+  background: #0f172a !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  padding: 8px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+
+  .ivu-dropdown-item {
+    color: #94a3b8 !important;
+    border-radius: 8px !important;
+    margin: 2px 0 !important;
+    font-weight: 500 !important;
+    transition: all 0.2s !important;
+
+    &:hover {
+      background: rgba(249, 115, 22, 0.1) !important;
+      color: #f97316 !important;
+    }
+
+    &.active {
+      background: rgba(249, 115, 22, 0.2) !important;
+      color: #fff !important;
     }
   }
 }
@@ -815,5 +1078,64 @@ export default {
       }
     }
   }
+}
+</style>
+
+<style scoped>
+/* Trending Tags (Discussion Style) */
+.trend-tag {
+  display: inline-block;
+  height: auto !important;
+  /* Override iView fixed height */
+  line-height: 1.5 !important;
+  /* Allow growing */
+  padding: 6px 16px !important;
+  /* Capsule padding */
+  font-size: 13px;
+  border-radius: 99px;
+  font-weight: 500;
+  transition: all 0.2s;
+  cursor: pointer;
+  background: transparent;
+
+  /* Reset iView Tag defaults */
+  .ivu-tag-text {
+    color: inherit;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.2);
+  }
+}
+
+.trend-color-0 {
+  background: rgba(255, 107, 129, 0.15) !important;
+  border: 1px solid rgba(255, 107, 129, 0.5) !important;
+  color: #ff6b81 !important;
+}
+
+.trend-color-1 {
+  background: rgba(79, 195, 247, 0.15) !important;
+  border: 1px solid rgba(79, 195, 247, 0.5) !important;
+  color: #4fc3f7 !important;
+}
+
+.trend-color-2 {
+  background: rgba(105, 240, 174, 0.15) !important;
+  border: 1px solid rgba(105, 240, 174, 0.5) !important;
+  color: #69f0ae !important;
+}
+
+.trend-color-3 {
+  background: rgba(255, 171, 64, 0.15) !important;
+  border: 1px solid rgba(255, 171, 64, 0.5) !important;
+  color: #ffab40 !important;
+}
+
+.trend-color-4 {
+  background: rgba(179, 157, 219, 0.15) !important;
+  border: 1px solid rgba(179, 157, 219, 0.5) !important;
+  color: #b39ddb !important;
 }
 </style>

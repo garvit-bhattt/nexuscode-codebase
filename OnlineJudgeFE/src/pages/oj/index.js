@@ -1,4 +1,8 @@
 import 'babel-polyfill'
+
+// Silence Monaco Web Worker warnings by providing a no-op environment
+window.MonacoEnvironment = { getWorkerUrl: () => '' }
+
 import Vue from 'vue'
 import App from './App.vue'
 import router from './router'
@@ -36,7 +40,7 @@ import 'echarts/lib/component/calendar'
 import 'echarts/lib/component/visualMap'
 
 // register global utility filters.
-Object.keys(filters).forEach(key => {
+Object.keys(filters).forEach((key) => {
   Vue.filter(key, filters[key])
 })
 
@@ -66,4 +70,4 @@ Vue.prototype.$error = (s) => Vue.prototype.$Message.error(s)
 Vue.prototype.$info = (s) => Vue.prototype.$Message.info(s)
 Vue.prototype.$success = (s) => Vue.prototype.$Message.success(s)
 
-new Vue(Vue.util.extend({router, store, i18n}, App)).$mount('#app')
+new Vue(Vue.util.extend({ router, store, i18n }, App)).$mount('#app')

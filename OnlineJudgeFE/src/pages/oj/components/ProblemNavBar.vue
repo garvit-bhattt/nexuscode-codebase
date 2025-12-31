@@ -1,36 +1,59 @@
 <template>
-  <div id="header">
-    <div class="problem-menu">
-      <div class="logo"><span>NEXUSCODE</span></div>
+  <div class="problem-nav-container">
+    <div class="nav-bar-wrapper">
+      <div id="header">
+        <div class="glass-nav">
+          <div class="logo" @click="handleRoute('/')"><span>NEXUSCODE</span></div>
 
-      <div class="problem-controls">
-        <Tooltip content="Previous Problem" placement="bottom">
-          <Button type="text" shape="circle" icon="chevron-left" @click="goPrevious"></Button>
-        </Tooltip>
-        <Tooltip content="Random Problem" placement="bottom">
-          <Button type="text" shape="circle" icon="shuffle" @click="goRandom"></Button>
-        </Tooltip>
-        <Tooltip content="Next Problem" placement="bottom">
-          <Button type="text" shape="circle" icon="chevron-right" @click="goNext"></Button>
-        </Tooltip>
-      </div>
+          <div class="problem-controls">
+            <Tooltip content="Previous Problem" placement="bottom">
+              <button class="control-btn" @click="goPrevious">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+            </Tooltip>
+            <Tooltip content="Shuffle" placement="bottom">
+              <button class="control-btn shuffle" @click="goRandom">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
+                  <path d="m18 2 4 4-4 4" />
+                  <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
+                  <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
+                  <path d="m18 14 4 4-4 4" />
+                </svg>
+              </button>
+            </Tooltip>
+            <Tooltip content="Next Problem" placement="bottom">
+              <button class="control-btn" @click="goNext">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </Tooltip>
+          </div>
 
-      <div class="user-section">
-        <Button type="ghost" class="theme-toggle-btn" shape="circle" @click="toggleTheme"
-          :icon="isDarkMode ? 'ios-sunny' : 'ios-moon'" :title="isDarkMode ? 'Light Mode' : 'Dark Mode'">
-        </Button>
-        <template v-if="isAuthenticated">
-          <div class="streak-badge" title="Current Streak">
-            🔥 {{ streak }}
+          <div class="user-section">
+            <template v-if="isAuthenticated">
+              <NotificationBell />
+              <div class="streak-badge" title="Current Streak">
+                🔥 {{ streak }}
+              </div>
+              <div class="user-dropdown" @click="handleRoute('/user-home')">
+                <Avatar :src="profile.avatar" icon="person" size="small" class="nav-avatar"></Avatar>
+                <span class="username">{{ user.username }}</span>
+              </div>
+            </template>
+            <template v-else>
+              <div class="auth-buttons">
+                <Button type="primary" class="login-btn" @click="handleBtnClick('login')">{{ $t('m.Login') }}</Button>
+              </div>
+            </template>
           </div>
-          <div class="user-dropdown" @click="handleRoute('/user-home')">
-            <Avatar :src="profile.avatar" icon="person" size="small" class="nav-avatar"></Avatar>
-            <span class="username">{{ user.username }}</span>
-          </div>
-        </template>
-        <template v-else>
-          <Button type="ghost" shape="circle" @click="handleBtnClick('login')">{{ $t('m.Login') }}</Button>
-        </template>
+        </div>
       </div>
     </div>
     <Modal v-model="modalVisible" :width="400">
@@ -46,29 +69,25 @@ import { mapGetters, mapActions } from 'vuex'
 import api from '@oj/api'
 import login from '@oj/views/user/Login'
 import register from '@oj/views/user/Register'
+import NotificationBell from './NotificationBell.vue'
 
 export default {
   components: {
     login,
-    register
+    register,
+    NotificationBell
   },
   data() {
     return {
-      isDarkMode: false,
-      problemList: [], // Stores problem IDs for navigation
+      problemList: [],
       loadingProblems: false,
       streak: 0
     }
   },
   mounted() {
     this.getProfile()
-    const savedTheme = localStorage.getItem('theme')
-    if (savedTheme === 'dark') {
-      this.isDarkMode = true
-    }
-    // Fetch problem list for navigation context
+    localStorage.setItem('theme', 'dark')
     this.fetchProblemList()
-    // Calculate Streak
     if (this.isAuthenticated) {
       this.calculateStreak()
     }
@@ -76,50 +95,35 @@ export default {
   methods: {
     ...mapActions(['getProfile', 'changeModalStatus']),
     calculateStreak() {
-      // Fetch recent accepted submissions to calculate streak
       api.getSubmissionList(0, 500, { myself: 1, result: 0 }).then(res => {
         const submissions = res.data.data.results
         if (!submissions || submissions.length === 0) {
           this.streak = 0
           return
         }
-
-        // Extract unique dates (YYYY-MM-DD)
         const dates = new Set()
         submissions.forEach(s => {
           const d = new Date(s.create_time)
-          const dateStr = d.toISOString().split('T')[0]
-          dates.add(dateStr)
+          dates.add(d.toISOString().split('T')[0])
         })
-
-        const sortedDates = Array.from(dates).sort().reverse() // Newest first
+        const sortedDates = Array.from(dates).sort().reverse()
         if (sortedDates.length === 0) return
-
         const today = new Date().toISOString().split('T')[0]
         const dRequest = new Date()
         dRequest.setDate(dRequest.getDate() - 1)
         const yesterday = dRequest.toISOString().split('T')[0]
-
         let streak = 0
         let currentCheck = today
-
-        // If most recent is not today/yesterday, streak is broken
         const mostRecent = sortedDates[0]
         if (mostRecent !== today && mostRecent !== yesterday) {
-          // Try setting currentCheck to mostRecent ONLY if it matches specific logic?
-          // No, if user didn't solve today or yesterday, streak is 0.
           this.streak = 0
           return
         }
-
-        // Align start point
         if (mostRecent === yesterday) {
           currentCheck = yesterday
         }
-
         for (let i = 0; i < sortedDates.length; i++) {
-          const date = sortedDates[i]
-          if (date === currentCheck) {
+          if (sortedDates[i] === currentCheck) {
             streak++
             const d = new Date(currentCheck)
             d.setDate(d.getDate() - 1)
@@ -144,26 +148,11 @@ export default {
         mode: mode
       })
     },
-    toggleTheme() {
-      this.isDarkMode = !this.isDarkMode
-      if (this.isDarkMode) {
-        document.documentElement.classList.add('dark-mode')
-        document.body.classList.add('dark-mode')
-        localStorage.setItem('theme', 'dark')
-      } else {
-        document.documentElement.classList.remove('dark-mode')
-        document.body.classList.remove('dark-mode')
-        localStorage.setItem('theme', 'light')
-      }
-    },
     fetchProblemList() {
       this.loadingProblems = true
-      // Fetch a large batch to cover most recent problems or standard set
-      // Assuming typical OJ size, 1000 might be enough for typical contest/practice context
-      // If we are in a contest, we should fetch contest problems instead, but for now assuming global
       api.getProblemList(0, 5000, {}).then(res => {
         this.loadingProblems = false
-        this.problemList = res.data.data.results.map(p => p._id) // Store only IDs
+        this.problemList = res.data.data.results.map(p => p._id)
       }).catch(() => {
         this.loadingProblems = false
       })
@@ -172,7 +161,6 @@ export default {
       if (this.problemList.length === 0) return
       const currentId = this.$route.params.problemID
       const currentIndex = this.problemList.indexOf(currentId)
-
       if (currentIndex > 0) {
         const prevId = this.problemList[currentIndex - 1]
         this.$router.push({ name: 'problem-details', params: { problemID: prevId } })
@@ -184,7 +172,6 @@ export default {
       if (this.problemList.length === 0) return
       const currentId = this.$route.params.problemID
       const currentIndex = this.problemList.indexOf(currentId)
-
       if (currentIndex !== -1 && currentIndex < this.problemList.length - 1) {
         const nextId = this.problemList[currentIndex + 1]
         this.$router.push({ name: 'problem-details', params: { problemID: nextId } })
@@ -226,56 +213,70 @@ export default {
 #header {
   display: contents;
 
-  .problem-menu {
+  .glass-nav {
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
     z-index: 9999;
     width: calc(100% - 32px);
-    background: var(--nexus-surface);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: var(--nexus-radius-full);
-    padding: 8px 24px;
-    transition: var(--nexus-transition);
-    display: flex;
+    background: rgba(2, 4, 8, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 100px;
+    padding: 8px 32px;
+    transition: all 0.3s ease;
+    display: flex !important;
     align-items: center;
     justify-content: space-between;
-    height: 60px;
-    box-shadow: var(--nexus-shadow-sm);
+    height: 70px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.05);
   }
 
   .logo {
     display: flex;
     align-items: center;
-    margin-right: 20px;
-    font-size: 20px;
+    cursor: pointer;
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--nexus-primary);
+    color: white;
 
     span {
-      background: linear-gradient(135deg, var(--nexus-primary) 0%, var(--nexus-secondary) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
     }
   }
 
   .problem-controls {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 8px;
 
-    button {
-      font-size: 20px;
-      color: var(--nexus-text-secondary);
-      transition: all 0.2s ease;
+    .control-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.2s;
 
       &:hover {
-        color: var(--nexus-primary);
-        background: rgba(var(--nexus-primary-rgb), 0.1);
-        transform: scale(1.1);
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateY(-1px);
+      }
+
+      svg {
+        transition: transform 0.2s;
+      }
+
+      &.shuffle:hover svg {
+        transform: rotate(180deg);
       }
     }
   }
@@ -284,16 +285,6 @@ export default {
     display: flex;
     align-items: center;
     gap: 12px;
-
-    .theme-toggle-btn {
-      color: var(--nexus-text-secondary);
-      margin-right: 8px;
-
-      &:hover {
-        color: var(--nexus-accent);
-        transform: rotate(360deg);
-      }
-    }
 
     .streak-badge {
       display: flex;
@@ -304,7 +295,6 @@ export default {
       background: rgba(255, 149, 0, 0.1);
       padding: 4px 10px;
       border-radius: 12px;
-      margin-right: 12px;
       cursor: help;
       transition: all 0.2s;
 
@@ -324,22 +314,28 @@ export default {
       transition: all 0.2s;
 
       &:hover {
-        background: var(--nexus-hover);
+        background: rgba(255, 255, 255, 0.05);
       }
 
       .nav-avatar {
-        background-color: var(--nexus-primary);
+        background-color: #2d8cf0;
       }
 
       .username {
         font-size: 14px;
         font-weight: 600;
-        color: var(--nexus-text-primary);
+        color: white;
+      }
+    }
+
+    .auth-buttons {
+      .login-btn {
+        border-radius: 20px;
+        padding: 6px 18px;
       }
     }
   }
 }
-
 
 .modal-title {
   font-size: 18px;
