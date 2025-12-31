@@ -1,0 +1,127 @@
+version: '3'
+services:
+  # Redis cache & message broker
+  redis:
+    image: redis:7-alpine
+    container_name: oj-redis-dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data_dev:/data
+    command: redis-server --appendonly yes
+    networks:
+      - oj-network
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: oj-mysql-dev
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: oj
+      MYSQL_USER: oj_user
+      MYSQL_PASSWORD: oj_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data_dev:/var/lib/mysql
+    networks:
+      - oj-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Backend Django Development Server
+  backend:
+    build:
+      context: ./OnlineJudge
+      dockerfile: Dockerfile.dev
+    container_name: oj-backend-dev
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      - DEBUG=True
+      - ALLOWED_HOSTS=*
+      - DATABASE_URL=mysql://oj_user:oj_password@mysql:3306/oj
+      - REDIS_URL=redis://redis:6379/0
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./OnlineJudge:/app
+      - /app/node_modules
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - oj-network
+
+  # Frontend Vue Development Server (Hot Module Reload)
+  frontend:
+    build:
+      context: ./OnlineJudgeFE
+      dockerfile: Dockerfile.dev
+    container_name: oj-frontend-dev
+    command: npm run serve
+    environment:
+      - NODE_ENV=development
+      - VUE_APP_API_HOST=http://localhost:8000
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./OnlineJudgeFE/src:/app/src
+      - ./OnlineJudgeFE/public:/app/public
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - oj-network
+
+  # Judge Server (can be restarted separately if needed)
+  judge-server:
+    build:
+      context: .
+      dockerfile: JudgeServer/Dockerfile
+    container_name: oj-judge-dev
+    environment:
+      - JUDGE_SERVER_TOKEN=my_token
+      - SERVER_LOG_PATH=/var/log/judge_server
+    ports:
+      - "5050:5050"
+    volumes:
+      - judge_log_dev:/var/log/judge_server
+    depends_on:
+      - redis
+    networks:
+      - oj-network
+
+  # Dramatiq Worker for async tasks
+  worker:
+    build:
+      context: ./OnlineJudge
+      dockerfile: Dockerfile.dev
+    container_name: oj-worker-dev
+    command: dramatiq submission.tasks -p 1 -t 4 -w 1
+    environment:
+      - DEBUG=True
+      - DATABASE_URL=mysql://oj_user:oj_password@mysql:3306/oj
+      - REDIS_URL=redis://redis:6379/0
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./OnlineJudge:/app
+    depends_on:
+      - redis
+      - mysql
+    networks:
+      - oj-network
+
+volumes:
+  mysql_data_dev:
+  redis_data_dev:
+  judge_log_dev:
+
+networks:
+  oj-network:
+    driver: bridge

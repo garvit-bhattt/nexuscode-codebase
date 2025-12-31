@@ -5,6 +5,8 @@ from ipaddress import ip_network
 
 import dateutil.parser
 from django.http import FileResponse
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 
 from account.decorators import check_contest_permission, ensure_created_by
 from account.models import User
@@ -20,6 +22,33 @@ from ..serializers import (ContestAnnouncementSerializer, ContestAdminSerializer
                            CreateConetestSeriaizer, CreateContestAnnouncementSerializer,
                            EditConetestSeriaizer, EditContestAnnouncementSerializer,
                            ACMContesHelperSerializer, )
+
+
+def broadcast_contest_notification(contest):
+    """Notify all users about new contest"""
+    from notification.models import Notification
+    from notification.serializers import NotificationSerializer
+    
+    # Get all active users
+    users = User.objects.filter(is_disabled=False)
+    channel_layer = get_channel_layer()
+    
+    for user in users:
+        notification = Notification.objects.create(
+            recipient=user,
+            notification_type='contest_scheduled',
+            message=f'New contest "{contest.title}" scheduled for {contest.start_time.strftime("%b %d, %Y at %I:%M %p")}',
+            contest=contest
+        )
+        
+        serializer = NotificationSerializer(notification)
+        async_to_sync(channel_layer.group_send)(
+            f'notifications_{user.id}',
+            {
+                'type': 'new_notification',
+                'data': serializer.data
+            }
+        )
 
 
 class ContestAPI(APIView):
@@ -39,6 +68,11 @@ class ContestAPI(APIView):
             except ValueError:
                 return self.error(f"{ip_range} is not a valid cidr network")
         contest = Contest.objects.create(**data)
+        
+        # Notify all users about the new contest
+        if contest.visible:
+            broadcast_contest_notification(contest)
+        
         return self.success(ContestAdminSerializer(contest).data)
 
     @validate_serializer(EditConetestSeriaizer)

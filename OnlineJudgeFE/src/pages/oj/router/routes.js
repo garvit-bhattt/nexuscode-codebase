@@ -31,7 +31,13 @@ export default [
     name: 'discussion-list',
     path: '/discussions',
     meta: {title: 'Discussions'},
-    component: () => import(/* webpackChunkName: "discussion" */ '@oj/views/discussion/DiscussionList.vue')
+    component: () => import(/* webpackChunkName: "discussion" */ '@oj/views/discussion/DiscussionThreadList.vue')
+  },
+  {
+    name: 'discussion-detail',
+    path: '/discussion/:id',
+    meta: {title: 'Discussion'},
+    component: () => import(/* webpackChunkName: "discussion" */ '@oj/views/discussion/DiscussionThreadDetail.vue')
   },
   {
     name: 'logout',

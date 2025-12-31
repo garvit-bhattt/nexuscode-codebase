@@ -19,6 +19,8 @@ const ResetPassword = () => import(/* webpackChunkName: "password" */ '@oj/views
 
 const Problem = () => import(/* webpackChunkName: "Problem" */ '@oj/views/problem/Problem.vue')
 const DiscussionList = () => import(/* webpackChunkName: "discussion" */ '@oj/views/discussion/DiscussionList.vue')
+const DiscussionThreadList = () => import(/* webpackChunkName: "discussion" */ '@oj/views/discussion/DiscussionThreadList.vue')
+const DiscussionThreadDetail = () => import(/* webpackChunkName: "discussion" */ '@oj/views/discussion/DiscussionThreadDetail.vue')
 
 export {
   Home, NotFound, Announcements,
@@ -27,7 +29,9 @@ export {
   ACMRank, OIRank,
   SubmissionList, SubmissionDetails,
   ApplyResetPassword, ResetPassword,
-  DiscussionList
+  DiscussionList,
+  DiscussionThreadList,
+  DiscussionThreadDetail
 }
 /* 组件导出分为两类, 一类常用的直接导出，另一类诸如Login, Logout等用懒加载,懒加载不在此处导出
  *   在对应的route内加载

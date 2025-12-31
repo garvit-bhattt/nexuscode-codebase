@@ -17,10 +17,20 @@
                 <Tag type="dot" :color="countdownColor">
                   <span id="countdown">{{ countdown }}</span>
                 </Tag>
-                <Button v-if="!contestStarted" class="start-btn" @click="handleStartContest">Start Contest</Button>
-                <Button v-else type="error" ghost class="stop-btn" @click="handleStopContest">Stop</Button>
+                <!-- Practice Mode for ended contests -->
+                <template v-if="isContestEnded">
+                  <Button v-if="!practiceMode" class="practice-btn" @click="handleStartPractice">
+                    <Icon type="ios-play" /> Practice Mode
+                  </Button>
+                  <Button v-else type="warning" ghost class="stop-btn" @click="handleStopPractice">Exit Practice</Button>
+                </template>
+                <!-- Regular contest buttons -->
+                <template v-else>
+                  <Button v-if="!contestStarted" class="start-btn" @click="handleStartContest">Start Contest</Button>
+                  <Button v-else type="error" ghost class="stop-btn" @click="handleStopContest">Stop</Button>
+                </template>
               </div>
-              <div v-if="contestStarted" class="proctoring-banner">
+              <div v-if="contestStarted && !isContestEnded" class="proctoring-banner">
                 <Icon type="alert-circled" /> Proctoring active. Fullscreen
                 required. Exits: {{ fullscreenExitCount }}/5
               </div>
@@ -146,12 +156,19 @@ export default {
       ],
       overviewRows: [],
       overviewLoading: false,
-      attemptId: null
+      attemptId: null,
+      practiceMode: false
     }
   },
   mounted() {
     this.contestID = this.$route.params.contestID
     this.route_name = this.$route.name
+    
+    // Check if practice mode is active from localStorage
+    const practiceState = localStorage.getItem(`practice_mode_${this.contestID}`)
+    if (practiceState) {
+      this.practiceMode = true
+    }
 
     // Restore contest state from localStorage if exists
     this.$store.dispatch('restoreContestState')
@@ -249,6 +266,31 @@ export default {
             this.onFullscreenChange
           )
         }
+      })
+    },
+    handleStartPractice() {
+      this.$Modal.confirm({
+        title: 'Practice Mode',
+        content: 'You are about to practice on this ended contest. Your submissions will be judged but won\'t affect rankings. Continue?',
+        onOk: () => {
+          this.practiceMode = true
+          localStorage.setItem(`practice_mode_${this.contestID}`, 'true')
+          this.$store.commit(types.CONTEST_ACCESS, { access: true })
+          this.$Message.success('Practice mode activated!')
+          this.$router.push({
+            name: 'contest-problem-list',
+            params: { contestID: this.contestID }
+          })
+        }
+      })
+    },
+    handleStopPractice() {
+      this.practiceMode = false
+      localStorage.removeItem(`practice_mode_${this.contestID}`)
+      this.$Message.info('Practice mode ended')
+      this.$router.push({
+        name: 'contest-details',
+        params: { contestID: this.contestID }
       })
     },
     handleStopContest() {
@@ -450,6 +492,9 @@ export default {
     fullscreenExitCount() {
       return this.$store.state.contest.fullscreenExitCount
     },
+    isContestEnded() {
+      return this.contestStatus === CONTEST_STATUS.ENDED
+    },
     isFullscreen() {
       return !!(
         document.fullscreenElement ||
@@ -495,6 +540,20 @@ export default {
   box-shadow: 0 0 8px #39ff14;
   white-space: nowrap;
   /* Prevent text wrapping inside button */
+}
+
+.practice-btn {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+  color: #fff !important;
+  border: none !important;
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
+  white-space: nowrap;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.7);
+    transform: translateY(-1px);
+  }
 }
 
 .stop-btn {

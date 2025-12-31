@@ -848,12 +848,22 @@ export default {
       this.submissionId = ''
       this.result = { result: 9 }
       this.submitting = true
+      
+      // Check if in practice mode (for ended contests)
+      const isPracticeMode = this.contestID && localStorage.getItem(`practice_mode_${this.contestID}`)
+      
       let data = {
         problem_id: this.problem.id,
         language: this.language,
         code: this.code,
         contest_id: this.contestID
       }
+      
+      // Add practice_mode flag if practicing on ended contest
+      if (isPracticeMode) {
+        data.practice_mode = true
+      }
+      
       if (this.captchaRequired) {
         data.captcha = this.captchaCode
       }

@@ -6,6 +6,7 @@ Vue.prototype.$http = axios
 axios.defaults.baseURL = '/api'
 axios.defaults.xsrfHeaderName = 'X-CSRFToken'
 axios.defaults.xsrfCookieName = 'csrftoken'
+axios.defaults.withCredentials = true
 
 export default {
   getWebsiteConf (params) {
@@ -322,12 +323,81 @@ export default {
       data
     })
   },
-  // Discussions
+  // Discussions - Legacy
   getDiscussions (params = {}) {
     return ajax('discussion', 'get', { params })
   },
   createDiscussion (data) {
     return ajax('discussion', 'post', { data })
+  },
+  
+  // Discussion System - New API
+  getDiscussionThreads (params = {}) {
+    return ajax('discussion/threads/', 'get', { params })
+  },
+  getDiscussionThread (id) {
+    return ajax(`discussion/threads/${id}/`, 'get')
+  },
+  createDiscussionThread (data) {
+    return ajax('discussion/threads/create/', 'post', { data })
+  },
+  updateDiscussionThread (id, data) {
+    return ajax(`discussion/threads/${id}/`, 'put', { data })
+  },
+  deleteDiscussionThread (id) {
+    return ajax(`discussion/threads/${id}/`, 'delete')
+  },
+  createDiscussionReply (threadId, data) {
+    return ajax(`discussion/threads/${threadId}/replies/`, 'post', { data })
+  },
+  updateDiscussionReply (id, data) {
+    return ajax(`discussion/replies/${id}/`, 'put', { data })
+  },
+  deleteDiscussionReply (id) {
+    return ajax(`discussion/replies/${id}/`, 'delete')
+  },
+  voteDiscussion (data) {
+    return ajax('discussion/vote/', 'post', { data })
+  },
+  toggleBookmark (threadId) {
+    return ajax(`discussion/threads/${threadId}/bookmark/`, 'post')
+  },
+  toggleSubscription (threadId) {
+    return ajax(`discussion/threads/${threadId}/subscribe/`, 'post')
+  },
+  getDiscussionTags () {
+    return ajax('discussion/tags/', 'get')
+  },
+  getUserReputation (userId) {
+    return ajax(`discussion/users/${userId}/reputation/`, 'get')
+  },
+  getDiscussionNotifications (params = {}) {
+    return ajax('discussion/notifications/', 'get', { params })
+  },
+  markNotificationsRead (data) {
+    return ajax('discussion/notifications/', 'post', { data })
+  },
+  // ========== NOTIFICATION APIs ==========
+  getNotifications (params = {}) {
+    return ajax('notification/', 'get', { params })
+  },
+  getNotificationCount () {
+    return ajax('notification/count/', 'get')
+  },
+  markNotificationRead (data) {
+    return ajax('notification/mark-read/', 'post', { data })
+  },
+  markNotificationsSeen () {
+    return ajax('notification/mark-seen/', 'post', { data: {} })
+  },
+  deleteNotification (data) {
+    return ajax('notification/delete/', 'post', { data })
+  },
+  getNotificationPreferences () {
+    return ajax('notification/preferences/', 'get')
+  },
+  updateNotificationPreferences (data) {
+    return ajax('notification/preferences/', 'put', { data })
   }
 }
 
@@ -357,7 +427,7 @@ function ajax (url, method, options) {
           Vue.prototype.$error(res.data.data)
           reject(res)
           // 若后端返回为登录，则为session失效，应退出当前登录用户
-          if (res.data.data.startsWith('Please login')) {
+          if (typeof res.data.data === 'string' && res.data.data.startsWith('Please login')) {
             store.dispatch('changeModalStatus', {
               mode: 'login',
               visible: true
@@ -373,7 +443,11 @@ function ajax (url, method, options) {
       (res) => {
         // API请求异常，一般为Server error 或 network error
         reject(res)
-        Vue.prototype.$error(res.data.data)
+        if (res && res.data && res.data.data) {
+          Vue.prototype.$error(res.data.data)
+        } else {
+          Vue.prototype.$error('Network error')
+        }
       }
     )
   })

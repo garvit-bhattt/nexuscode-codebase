@@ -37,7 +37,9 @@ class SubmissionAPI(APIView):
     @check_contest_permission(check_type="problems")
     def check_contest_permission(self, request):
         contest = self.contest
-        if contest.status == ContestStatus.CONTEST_ENDED:
+        # Allow practice mode for ended contests
+        practice_mode = request.data.get("practice_mode", False)
+        if contest.status == ContestStatus.CONTEST_ENDED and not practice_mode:
             return self.error("The contest have ended")
         if not request.user.is_contest_admin(contest):
             user_ip = ipaddress.ip_address(request.session.get("ip"))

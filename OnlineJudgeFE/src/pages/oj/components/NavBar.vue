@@ -45,6 +45,7 @@
         </Button>
 
         <template v-if="isAuthenticated">
+          <NotificationBell />
           <div class="streak-badge" title="Current Streak">
             🔥 {{ streak }}
           </div>
@@ -97,12 +98,14 @@
 import { mapGetters, mapActions } from 'vuex'
 import login from '@oj/views/user/Login'
 import register from '@oj/views/user/Register'
+import NotificationBell from './NotificationBell.vue'
 import api from '@oj/api'
 
 export default {
   components: {
     login,
-    register
+    register,
+    NotificationBell
   },
   data() {
     return {

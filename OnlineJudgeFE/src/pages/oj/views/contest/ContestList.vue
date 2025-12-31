@@ -1,107 +1,180 @@
 <template>
-  <div class="contest-list-wrapper">
-    <div class="nexus-glass-card main-list-container">
-      <!-- Header Section -->
-      <div class="list-header">
-        <h1 class="nexus-title">
-          {{ query.rule_type === "" ? $t("m.All") : query.rule_type }}
-          {{ $t("m.Contests") }}
-        </h1>
+  <div class="contest-page">
+    <!-- Hero Section with Trophy -->
+    <div class="hero-section">
+      <div class="hero-trophy">
+        <img src="../../../../assets/Cup.png" alt="trophy" class="trophy-img" />
+      </div>
+      <h1 class="hero-title">
+        <span class="gradient-text">NexusCode</span> Contests
+      </h1>
+      <p class="hero-subtitle">Compete weekly. Improve your skills. See your ranking!</p>
+    </div>
+
+    <!-- Featured Contests (Running & Upcoming) -->
+    <div class="featured-section" v-if="featuredContests.length > 0">
+      <div class="featured-grid">
+        <div 
+          v-for="(contest, index) in featuredContests" 
+          :key="'featured-' + contest.id"
+          class="featured-card"
+          :class="{ 'running': contest.status == 0, 'upcoming': contest.status == 1 }"
+          @click="goContest(contest)"
+        >
+          <!-- Background Pattern -->
+          <div class="card-pattern" :class="'pattern-' + (index % 3)"></div>
+          
+          <!-- Card Content -->
+          <div class="card-content">
+            <!-- Status Badge -->
+            <div class="card-status">
+              <span v-if="contest.status == 0" class="live-badge">
+                <span class="live-dot"></span> LIVE
+              </span>
+              <span v-else class="countdown-badge">
+                <Icon type="ios-time-outline" /> {{ getCountdown(contest.start_time) }}
+              </span>
+            </div>
+
+            <!-- Contest Info -->
+            <h3 class="card-title">{{ contest.title }}</h3>
+            <p class="card-time">
+              {{ formatContestTime(contest.start_time) }}
+            </p>
+
+            <!-- Tags -->
+            <div class="card-tags">
+              <span class="tag rule-tag">{{ contest.rule_type }}</span>
+              <span v-if="isParticipated(contest.id)" class="tag participated-tag">
+                <Icon type="ios-checkmark-circle" /> Joined
+              </span>
+            </div>
+          </div>
+
+          <!-- Calendar Icon -->
+          <div class="calendar-icon" @click.stop="addToCalendar(contest)">
+            <Icon type="ios-calendar-outline" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs Section -->
+    <div class="tabs-section">
+      <div class="tabs-header">
+        <div class="tabs-nav">
+          <button 
+            class="tab-btn" 
+            :class="{ active: activeTab === 'all' }"
+            @click="activeTab = 'all'"
+          >
+            All Contests
+          </button>
+          <button 
+            class="tab-btn" 
+            :class="{ active: activeTab === 'my' }"
+            @click="activeTab = 'my'"
+            v-if="isAuthenticated"
+          >
+            My Contests
+          </button>
+        </div>
 
         <!-- Filters -->
-        <div class="filter-controls">
-          <!-- Rule Type Dropdown -->
-          <Dropdown @on-click="onRuleChange" trigger="click" class="nexus-dropdown">
-            <span class="nexus-filter-btn">
-              {{ query.rule_type === "" ? $t("m.Rule") : $t("m." + query.rule_type) }}
-              <Icon type="arrow-down-b"></Icon>
-            </span>
-            <Dropdown-menu slot="list" class="nexus-dropdown-menu">
-              <Dropdown-item name="">{{ $t("m.All") }}</Dropdown-item>
-              <Dropdown-item name="OI">{{ $t("m.OI") }}</Dropdown-item>
-              <Dropdown-item name="ACM">{{ $t("m.ACM") }}</Dropdown-item>
+        <div class="filter-group">
+          <Dropdown @on-click="onRuleChange" trigger="click" class="filter-dropdown">
+            <button class="filter-btn">
+              {{ query.rule_type || 'Rule' }}
+              <Icon type="ios-arrow-down" />
+            </button>
+            <Dropdown-menu slot="list">
+              <Dropdown-item name="">All</Dropdown-item>
+              <Dropdown-item name="OI">OI</Dropdown-item>
+              <Dropdown-item name="ACM">ACM</Dropdown-item>
             </Dropdown-menu>
           </Dropdown>
 
-          <!-- Status Dropdown -->
-          <Dropdown @on-click="onStatusChange" trigger="click" class="nexus-dropdown">
-            <span class="nexus-filter-btn">
-              {{ query.status === "" ? $t("m.Status") : getContestStatusLabel(query.status) }}
-              <Icon type="arrow-down-b"></Icon>
-            </span>
-            <Dropdown-menu slot="list" class="nexus-dropdown-menu">
-              <Dropdown-item name="">{{ $t("m.All") }}</Dropdown-item>
-              <Dropdown-item name="0">{{ $t("m.Underway") }}</Dropdown-item>
-              <Dropdown-item name="1">{{ $t("m.Not_Started") }}</Dropdown-item>
-              <Dropdown-item name="-1">{{ $t("m.Ended") }}</Dropdown-item>
-            </Dropdown-menu>
-          </Dropdown>
-
-          <!-- Search Input -->
-          <Input v-model="query.keyword" @on-enter="changeRoute" @on-click="changeRoute" icon="ios-search-strong"
-            placeholder="Search Contests..." class="dark-input search-input" />
+          <Input 
+            v-model="query.keyword" 
+            @on-enter="changeRoute" 
+            icon="ios-search"
+            placeholder="Search..." 
+            class="search-box" 
+          />
         </div>
       </div>
 
-      <!-- Content Section -->
-      <div class="list-content">
-        <p v-if="contests.length == 0" class="no-data-msg">{{ $t("m.No_contest") }}</p>
+      <!-- Contest List -->
+      <div class="contests-list">
+        <div v-if="displayedContests.length === 0" class="empty-state">
+          <Icon type="ios-trophy-outline" />
+          <p>No contests found</p>
+        </div>
 
-        <div class="contest-grid">
-          <div v-for="contest in contests" :key="contest.title" class="contest-row" @click="goContest(contest)">
-            <!-- Status Indicator Line -->
-            <div class="status-indicator" :class="'status-' + contest.status"></div>
+        <div 
+          v-for="contest in displayedContests" 
+          :key="contest.id"
+          class="contest-item"
+          :class="{ 'participated': isParticipated(contest.id) }"
+          @click="goContest(contest)"
+        >
+          <!-- Left: Status Indicator -->
+          <div class="status-bar" :class="getStatusClass(contest.status)"></div>
 
-            <Row type="flex" justify="space-between" align="middle" class="row-inner">
-              <!-- Trophy Icon -->
-              <Col :span="2" class="icon-col">
-              <div class="trophy-box">
-                <img src="../../../../assets/Cup.png" alt="trophy" />
-              </div>
-              </Col>
+          <!-- Contest Image/Icon -->
+          <div class="contest-icon">
+            <div class="icon-wrapper" :class="getStatusClass(contest.status)">
+              <img src="../../../../assets/Cup.png" alt="" />
+            </div>
+          </div>
 
-              <!-- Main Info -->
-              <Col :span="14" class="info-col">
-              <h3 class="contest-title">
+          <!-- Contest Details -->
+          <div class="contest-details">
+            <div class="contest-main">
+              <h4 class="contest-name">
                 {{ contest.title }}
-                <Icon v-if="contest.contest_type != 'Public'" type="ios-locked-outline" class="lock-icon"></Icon>
-              </h3>
-
-              <div class="meta-info">
+                <Icon v-if="contest.contest_type !== 'Public'" type="ios-lock" class="lock-icon" />
+              </h4>
+              <div class="contest-meta">
                 <span class="meta-item">
-                  <Icon type="calendar"></Icon>
-                  {{ contest.start_time | localtime("DD-MM-YYYY HH:mm") }}
+                  <Icon type="ios-calendar-outline" />
+                  {{ contest.start_time | localtime("MMM DD, YYYY") }}
                 </span>
                 <span class="meta-item">
-                  <Icon type="android-time"></Icon>
+                  <Icon type="ios-time-outline" />
                   {{ getDuration(contest.start_time, contest.end_time) }}
                 </span>
-                <span class="meta-item">
-                  <Icon type="person"></Icon>
-                  {{ contest.created_by && contest.created_by.username ? contest.created_by.username : "Unknown" }}
-                </span>
               </div>
-              </Col>
+            </div>
 
-              <!-- Tags/Action -->
-              <Col :span="8" class="action-col">
-              <div class="tags-group">
-                <span class="nexus-tag purple">{{ contest.rule_type }}</span>
-                <span class="nexus-tag" :class="getStatusColor(contest.status)">
-                  {{ statusLabel(contest.status) }}
-                </span>
-              </div>
-              <Button class="enter-btn">ENTER</Button>
-              </Col>
-            </Row>
+            <!-- Right Side: Tags & Status -->
+            <div class="contest-actions">
+              <span class="tag" :class="contest.rule_type.toLowerCase()">{{ contest.rule_type }}</span>
+              <span class="status-tag" :class="getStatusClass(contest.status)">
+                {{ getStatusLabel(contest.status) }}
+              </span>
+              <span v-if="isParticipated(contest.id)" class="participated-badge">
+                <Icon type="ios-checkmark-circle" /> Participated
+              </span>
+              <!-- Practice button for ended contests -->
+              <button v-if="contest.status == -1" class="practice-btn-small" @click.stop="goContest(contest)">
+                <Icon type="ios-play" /> Practice
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Footer -->
-      <div class="list-footer">
-        <Pagination :total="total" :page-size.sync="limit" @on-change="changeRoute" :current.sync="page"
-          :show-sizer="true" @on-page-size-change="changeRoute"></Pagination>
+      <!-- Pagination -->
+      <div class="pagination-wrapper">
+        <Pagination 
+          :total="total" 
+          :page-size.sync="limit" 
+          @on-change="changeRoute" 
+          :current.sync="page"
+          :show-sizer="true" 
+          @on-page-size-change="changeRoute"
+        />
       </div>
     </div>
   </div>
@@ -113,44 +186,74 @@ import { mapGetters } from 'vuex'
 import utils from '@/utils/utils'
 import Pagination from '@/pages/oj/components/Pagination'
 import time from '@/utils/time'
-import { CONTEST_STATUS_REVERSE, CONTEST_TYPE } from '@/utils/constants'
-
-const limit = 10
+import { CONTEST_TYPE } from '@/utils/constants'
 
 export default {
-  name: 'contest-list',
-  components: {
-    Pagination
-  },
+  name: 'ContestList',
+  components: { Pagination },
   data() {
     return {
+      activeTab: 'all',
       page: 1,
+      limit: 10,
+      total: 0,
       query: {
         status: '',
         keyword: '',
         rule_type: ''
       },
-      limit: limit,
-      total: 0,
-      rows: '',
       contests: [],
-      CONTEST_STATUS_REVERSE: CONTEST_STATUS_REVERSE,
-      //      for password modal use
-      cur_contest_id: ''
+      userAttempts: [], // Contest IDs user has participated in
+      countdownTimers: {}
+    }
+  },
+  computed: {
+    ...mapGetters(['isAuthenticated', 'user']),
+    
+    // Featured = Running (0) + Upcoming (1), max 4
+    featuredContests() {
+      return this.contests
+        .filter(c => c.status == 0 || c.status == 1)
+        .sort((a, b) => a.status - b.status) // Running first
+        .slice(0, 4)
+    },
+    
+    // Display based on active tab
+    displayedContests() {
+      let list = this.contests
+      
+      // If "My Contests" tab, filter to participated only
+      if (this.activeTab === 'my') {
+        list = list.filter(c => this.isParticipated(c.id))
+      }
+      
+      // For All tab, show past contests (exclude featured which are shown above)
+      if (this.activeTab === 'all') {
+        list = list.filter(c => c.status == -1)
+      }
+      
+      return list
     }
   },
   beforeRouteEnter(to, from, next) {
-    api.getContestList(0, limit).then(
-      (res) => {
-        next((vm) => {
+    api.getContestList(0, 50).then(
+      res => {
+        next(vm => {
           vm.contests = res.data.data.results
           vm.total = res.data.data.total
+          vm.loadUserAttempts()
         })
       },
-      (res) => {
-        next()
-      }
+      () => next()
     )
+  },
+  mounted() {
+    this.startCountdownUpdater()
+  },
+  beforeDestroy() {
+    if (this.countdownInterval) {
+      clearInterval(this.countdownInterval)
+    }
   },
   methods: {
     init() {
@@ -160,50 +263,49 @@ export default {
       this.query.keyword = route.keyword || ''
       this.page = parseInt(route.page) || 1
       this.limit = parseInt(route.limit) || 10
-      this.getContestList(this.page)
+      this.getContestList()
     },
-    getContestList(page = 1) {
-      let offset = (page - 1) * this.limit
-      api.getContestList(offset, this.limit, this.query).then((res) => {
-        let contests = res.data.data.results
-        // Inject dummy contests for UI/UX validation as requested
-        contests = contests.concat(this.generateDummyContests())
-        // Sort: Running (0) first, Scheduled (1) in middle, Completed (-1) last
-        this.contests = contests.sort((a, b) => {
-          const order = { 0: 0, 1: 1, '-1': 2 }
-          return (
-            (order[String(a.status)] || 999) - (order[String(b.status)] || 999)
-          )
-        })
+    
+    getContestList() {
+      let offset = (this.page - 1) * this.limit
+      api.getContestList(offset, this.limit, this.query).then(res => {
+        this.contests = res.data.data.results
         this.total = res.data.data.total
       })
     },
+    
+    loadUserAttempts() {
+      if (!this.isAuthenticated) return
+      api.getContestUserAttempts().then(res => {
+        // Extract contest IDs from attempts
+        if (res.data.data) {
+          this.userAttempts = res.data.data.map(a => a.contest_id || a.contest)
+        }
+      }).catch(() => {})
+    },
+    
+    isParticipated(contestId) {
+      return this.userAttempts.includes(contestId)
+    },
+    
     changeRoute() {
       let query = Object.assign({}, this.query)
       query.page = this.page
       query.limit = this.limit
-
       this.$router.push({
         name: 'contest-list',
         query: utils.filterEmptyValue(query)
       })
     },
+    
     onRuleChange(rule) {
       this.query.rule_type = rule
       this.page = 1
       this.changeRoute()
     },
-    onStatusChange(status) {
-      this.query.status = status
-      this.page = 1
-      this.changeRoute()
-    },
+    
     goContest(contest) {
-      this.cur_contest_id = contest.id
-      if (
-        contest.contest_type !== CONTEST_TYPE.PUBLIC &&
-        !this.isAuthenticated
-      ) {
+      if (contest.contest_type !== CONTEST_TYPE.PUBLIC && !this.isAuthenticated) {
         this.$error(this.$i18n.t('m.Please_login_first'))
         this.$store.dispatch('changeModalStatus', { visible: true })
       } else {
@@ -213,314 +315,640 @@ export default {
         })
       }
     },
-
-    getDuration(startTime, endTime) {
-      return time.duration(startTime, endTime)
+    
+    getDuration(start, end) {
+      return time.duration(start, end)
     },
-    statusLabel(statusCode) {
-      // Map internal statuses to requested wording
-      // 0 -> Running, 1 -> Scheduled, -1 -> Completed
-      const map = {
-        0: 'Running',
-        1: 'Scheduled',
-        '-1': 'Completed'
-      }
-      return map[String(statusCode)] || 'Scheduled'
+    
+    getStatusLabel(status) {
+      const labels = { 0: 'Running', 1: 'Upcoming', '-1': 'Ended' }
+      return labels[String(status)] || 'Unknown'
     },
-    getContestStatusLabel(status) {
-      return this.$t('m.' + this.CONTEST_STATUS_REVERSE[status].name.replace(/ /g, '_'))
+    
+    getStatusClass(status) {
+      const classes = { 0: 'running', 1: 'upcoming', '-1': 'ended' }
+      return classes[String(status)] || ''
     },
-    getStatusColor(status) {
-      if (status == '0') return 'green'
-      if (status == '1') return 'purple'
-      if (status == '-1') return 'red'
-      return ''
+    
+    formatContestTime(dateStr) {
+      const d = new Date(dateStr)
+      const options = { weekday: 'long', hour: '2-digit', minute: '2-digit' }
+      return d.toLocaleDateString('en-US', options)
     },
-    generateDummyContests() {
-      // Create 6 dummy contests with question id cb102 to test UI
+    
+    getCountdown(dateStr) {
       const now = new Date()
-      const pad = (n) => (n < 10 ? '0' + n : '' + n)
-      const addDays = (d, days) => new Date(d.getTime() + days * 86400000)
-      const mkTime = (d) =>
-        `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(
-          d.getHours()
-        )}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
-      const statuses = ['0', '1', '-1', '1', '0', '-1']
-      const rules = ['ACM', 'OI']
-      const list = []
-      for (let i = 0; i < 6; i++) {
-        const start = addDays(now, -i)
-        const end = addDays(start, 3)
-        list.push({
-          id: `dummy-${i}`,
-          title: `CB102 Practice Contest #${i + 1}`,
-          contest_type: 'Public',
-          status: statuses[i % statuses.length],
-          start_time: mkTime(start),
-          end_time: mkTime(end),
-          rule_type: rules[i % rules.length],
-          created_by: { username: 'cb102-author' },
-          question_id: 'CB102'
-        })
-      }
-      return list
+      const target = new Date(dateStr)
+      const diff = target - now
+      
+      if (diff <= 0) return 'Starting...'
+      
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+      
+      if (days > 0) return `Starts in ${days}d ${hours}h`
+      if (hours > 0) return `Starts in ${hours}h ${mins}m`
+      return `Starts in ${mins}m`
+    },
+    
+    startCountdownUpdater() {
+      this.countdownInterval = setInterval(() => {
+        this.$forceUpdate()
+      }, 60000) // Update every minute
+    },
+    
+    addToCalendar(contest) {
+      // Create Google Calendar URL
+      const title = encodeURIComponent(contest.title)
+      const start = new Date(contest.start_time).toISOString().replace(/-|:|\.\d+/g, '')
+      const end = new Date(contest.end_time).toISOString().replace(/-|:|\.\d+/g, '')
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}`
+      window.open(url, '_blank')
     }
   },
-  computed: {
-    ...mapGetters(['isAuthenticated', 'user'])
-  },
   watch: {
-    $route(newVal, oldVal) {
-      if (newVal !== oldVal) {
-        this.init()
-      }
+    $route() {
+      this.init()
     }
   }
 }
 </script>
+
 <style lang="less" scoped>
 @import '../../../../styles/nexus-theme.less';
 
-.contest-list-wrapper {
-  padding: 20px;
-  min-height: 80vh;
-  display: flex;
-  justify-content: center;
-}
-
-.main-list-container {
-  width: 100%;
+.contest-page {
+  min-height: 100vh;
+  padding: 0 20px 40px;
   max-width: 1200px;
-  /* Constrain width for elegance */
-  padding: 30px;
+  margin: 0 auto;
 }
 
-/* --- Header Section --- */
-.list-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 30px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  padding-bottom: 20px;
-
-  h1 {
-    font-size: 28px;
-    margin: 0;
-  }
-
-  .filter-controls {
-    display: flex;
-    gap: 15px;
-    align-items: center;
-  }
-}
-
-.nexus-filter-btn {
-  color: @nexus-text-secondary;
-  cursor: pointer;
-  font-size: 14px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  transition: all 0.2s;
-
-  &:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.05);
-  }
-
-  i {
-    margin-left: 6px;
-  }
-}
-
-.search-input {
-  width: 200px;
-}
-
-/* --- Contest List --- */
-.contest-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.contest-row {
-  position: relative;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-  padding: 20px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  overflow: hidden;
-
-  /* Status Indicator Line */
-  .status-indicator {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: @nexus-text-disabled;
-
-    &.status-0 {
-      background: @nexus-green;
-      box-shadow: 0 0 10px @nexus-green;
-    }
-
-    /* Running */
-    &.status-1 {
-      background: @nexus-purple;
-    }
-
-    /* Scheduled */
-    &.status--1 {
-      background: @nexus-red;
-    }
-
-    /* Ended */
-  }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.1);
-    transform: translateX(4px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-
-    .enter-btn {
-      opacity: 1;
-      transform: translateX(0);
+/* ========== Hero Section ========== */
+.hero-section {
+  text-align: center;
+  padding: 60px 0 40px;
+  
+  .hero-trophy {
+    margin-bottom: 20px;
+    
+    .trophy-img {
+      height: 100px;
+      filter: drop-shadow(0 0 30px rgba(255, 193, 7, 0.4));
+      animation: float 3s ease-in-out infinite;
     }
   }
-}
-
-.row-inner {
-  padding-left: 12px;
-  /* Space for status line */
-}
-
-/* Trophy Icon */
-.trophy-box {
-  width: 50px;
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
-  border-radius: 50%;
-
-  img {
-    height: 32px;
-    filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5));
+  
+  .hero-title {
+    font-size: 42px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    
+    .gradient-text {
+      background: linear-gradient(135deg, @nexus-primary, @nexus-green);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
   }
-}
-
-/* Info Column */
-.contest-title {
-  color: #fff;
-  font-family: 'Inter', sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  .lock-icon {
-    color: @nexus-red;
+  
+  .hero-subtitle {
+    color: @nexus-text-secondary;
     font-size: 16px;
   }
 }
 
-.meta-info {
-  display: flex;
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* ========== Featured Cards ========== */
+.featured-section {
+  margin-bottom: 50px;
+}
+
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
-  font-size: 13px;
-  color: @nexus-text-secondary;
+}
 
-  .meta-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-
-    i {
-      color: @nexus-primary;
-      opacity: 0.8;
+.featured-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 24px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  
+  &:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+  
+  &.running {
+    border-color: rgba(74, 222, 128, 0.3);
+    
+    &:hover {
+      box-shadow: 0 20px 40px rgba(74, 222, 128, 0.15);
+    }
+  }
+  
+  &.upcoming {
+    border-color: rgba(99, 102, 241, 0.3);
+    
+    &:hover {
+      box-shadow: 0 20px 40px rgba(99, 102, 241, 0.15);
     }
   }
 }
 
-/* Action Column */
-.action-col {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 20px;
+.card-pattern {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  opacity: 0.1;
+  pointer-events: none;
+  
+  &.pattern-0 {
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234ade80' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  
+  &.pattern-1 {
+    background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%236366f1' fill-opacity='0.4'%3E%3Cpath d='M0 20L20 0v20H0zm20 0v20H0L20 20zm0 0L40 0v20H20zm0 0v20h20L20 20z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  
+  &.pattern-2 {
+    background: url("data:image/svg+xml,%3Csvg width='52' height='26' viewBox='0 0 52 26' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2322d3ee' fill-opacity='0.4'%3E%3Cpath d='M10 10c0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6h2c0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4v2c-3.314 0-6-2.686-6-6 0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6zm25.464-1.95l8.486 8.486-1.414 1.414-8.486-8.486 1.414-1.414z' /%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
 }
 
-.tags-group {
+.card-content {
+  position: relative;
+  z-index: 1;
+}
+
+.card-status {
+  margin-bottom: 16px;
+  
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background: #ef4444;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+  }
+  
+  .countdown-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: @nexus-text-secondary;
+    font-size: 13px;
+    
+    i {
+      font-size: 16px;
+    }
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.card-time {
+  color: @nexus-text-secondary;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.card-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  
+  .tag {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  
+  .rule-tag {
+    background: rgba(99, 102, 241, 0.2);
+    color: #818cf8;
+  }
+  
+  .participated-tag {
+    background: rgba(74, 222, 128, 0.2);
+    color: @nexus-green;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.calendar-icon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  
+  i {
+    font-size: 18px;
+    color: @nexus-text-secondary;
+  }
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    
+    i {
+      color: #fff;
+    }
+  }
+}
+
+/* ========== Tabs Section ========== */
+.tabs-section {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.tabs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.tabs-nav {
   display: flex;
   gap: 8px;
 }
 
-.enter-btn {
-  opacity: 0;
-  transform: translateX(10px);
-  transition: all 0.3s ease;
+.tab-btn {
   background: transparent;
-  border: 1px solid @nexus-green;
-  color: @nexus-green;
-  font-weight: 700;
-  letter-spacing: 1px;
-  border-radius: 4px;
-
+  border: none;
+  color: @nexus-text-secondary;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  
   &:hover {
-    background: @nexus-green;
-    color: #000;
-    box-shadow: 0 0 15px rgba(74, 222, 128, 0.4);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+  
+  &.active {
+    background: @nexus-primary;
+    color: #fff;
   }
 }
 
-/* Responsive */
+.filter-group {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: @nexus-text-secondary;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+  
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+}
+
+.search-box {
+  width: 180px;
+}
+
+/* ========== Contest List ========== */
+.contests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 0;
+  color: @nexus-text-secondary;
+  
+  i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+  
+  p {
+    font-size: 16px;
+  }
+}
+
+.contest-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateX(4px);
+  }
+  
+  &.participated {
+    border-left: 3px solid @nexus-green;
+  }
+}
+
+.status-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  
+  &.running { background: @nexus-green; }
+  &.upcoming { background: @nexus-primary; }
+  &.ended { background: @nexus-text-disabled; }
+}
+
+.contest-icon {
+  flex-shrink: 0;
+  
+  .icon-wrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    
+    img {
+      width: 28px;
+      height: 28px;
+      opacity: 0.8;
+    }
+    
+    &.running {
+      background: rgba(74, 222, 128, 0.1);
+      img { opacity: 1; filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.5)); }
+    }
+    
+    &.upcoming {
+      background: rgba(99, 102, 241, 0.1);
+    }
+  }
+}
+
+.contest-details {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.contest-main {
+  flex: 1;
+}
+
+.contest-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  .lock-icon {
+    color: @nexus-red;
+    font-size: 14px;
+  }
+}
+
+.contest-meta {
+  display: flex;
+  gap: 16px;
+  
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: @nexus-text-secondary;
+    font-size: 13px;
+    
+    i {
+      font-size: 14px;
+      opacity: 0.7;
+    }
+  }
+}
+
+.contest-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  
+  &.acm {
+    background: rgba(168, 85, 247, 0.2);
+    color: #a855f7;
+  }
+  
+  &.oi {
+    background: rgba(34, 211, 238, 0.2);
+    color: #22d3ee;
+  }
+}
+
+.status-tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  
+  &.running {
+    background: rgba(74, 222, 128, 0.2);
+    color: @nexus-green;
+  }
+  
+  &.upcoming {
+    background: rgba(99, 102, 241, 0.2);
+    color: #818cf8;
+  }
+  
+  &.ended {
+    background: rgba(255, 255, 255, 0.05);
+    color: @nexus-text-secondary;
+  }
+}
+
+.participated-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: @nexus-green;
+  font-size: 12px;
+  
+  i {
+    font-size: 14px;
+  }
+}
+
+.practice-btn-small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  i {
+    font-size: 12px;
+  }
+  
+  &:hover {
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    transform: translateY(-1px);
+  }
+}
+
+/* ========== Pagination ========== */
+.pagination-wrapper {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+/* ========== Responsive ========== */
 @media screen and (max-width: 768px) {
-  .list-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-
-    .filter-controls {
-      flex-wrap: wrap;
-      width: 100%;
+  .hero-section {
+    padding: 40px 0 30px;
+    
+    .hero-title {
+      font-size: 28px;
     }
-
-    .search-input {
-      width: 100%;
+    
+    .trophy-img {
+      height: 70px;
     }
   }
-
-  .row-inner {
+  
+  .featured-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .tabs-header {
     flex-direction: column;
     align-items: flex-start;
   }
-
-  .icon-col {
-    display: none;
-  }
-
-  .info-col,
-  .action-col {
+  
+  .filter-group {
     width: 100%;
-    margin-bottom: 15px;
+    
+    .search-box {
+      flex: 1;
+    }
   }
-
-  .action-col {
-    justify-content: space-between;
-  }
-
-  .enter-btn {
-    opacity: 1;
-    transform: none;
+  
+  .contest-item {
+    flex-direction: column;
+    align-items: flex-start;
+    
+    .contest-details {
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+    }
+    
+    .contest-actions {
+      margin-top: 12px;
+    }
   }
 }
 </style>
