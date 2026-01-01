@@ -15,6 +15,7 @@ DISCUSSION_TYPE_CHOICES = [
 # ==================== MAIN DISCUSSION THREAD MODEL ====================
 class DiscussionThread(models.Model):
     """Main discussion/question thread - can be general or tied to a problem"""
+    display_id = models.CharField(max_length=32, unique=True, db_index=True, null=True)
     problem = models.ForeignKey(Problem, on_delete=models.CASCADE, related_name='discussion_threads', null=True, blank=True)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='discussion_threads')
     title = models.CharField(max_length=256)
@@ -37,12 +38,31 @@ class DiscussionThread(models.Model):
     class Meta:
         db_table = 'discussion_thread'
         ordering = ('-is_pinned', '-created_at')
+        unique_together = ('author', 'problem')  # Enforce one post per problem
         indexes = [
             models.Index(fields=['problem', '-created_at']),
             models.Index(fields=['author', '-created_at']),
             models.Index(fields=['discussion_type', '-created_at']),
             models.Index(fields=['is_pinned', '-created_at']),
         ]
+
+    def save(self, *args, **kwargs):
+        if not self.display_id:
+            # Get the next ID for the prefix
+            prefix = 'PRB' if self.problem else 'GEN'
+            # Using count as a simple ID source, or we could use something more robust if needed.
+            # However, for this requirement, a serial number per type is fine.
+            last_thread = DiscussionThread.objects.filter(display_id__startswith=prefix).order_by('-id').first()
+            if last_thread and last_thread.display_id:
+                try:
+                    last_num = int(last_thread.display_id.split('-')[1])
+                    new_num = last_num + 1
+                except:
+                    new_num = 1
+            else:
+                new_num = 1
+            self.display_id = f'{prefix}-{new_num:04d}'
+        super().save(*args, **kwargs)
 
 # ==================== DISCUSSION REPLY MODEL ====================
 class DiscussionReply(models.Model):

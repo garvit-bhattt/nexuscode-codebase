@@ -18,6 +18,8 @@
           <button class="tab-item"
             :class="{ active: activePanel === 'submissions' || activePanel === 'my-submissions' }"
             @click="activePanel = 'submissions'">Submissions</button>
+          <button class="tab-item" :class="{ active: activePanel === 'discussion' }"
+            @click="activePanel = 'discussion'">Discussion</button>
         </div>
 
         <div class="panel-content nexus-scrollbar">
@@ -26,18 +28,31 @@
               <!-- Description Tab -->
               <template v-if="activePanel === 'description'">
                 <section class="content-section">
+                  <div class="section-heading">
+                    <FlameIcon :size="18" color="#f87171" style="margin-right: 8px;"></FlameIcon>
+                    Question
+                  </div>
                   <div class="markdown-body" v-html="problem.description" v-katex></div>
                 </section>
-                <section class="content-section">
-                  <div class="section-heading">Input</div>
+                <section class="content-section" v-if="problem.input_description">
+                  <div class="section-heading">
+                    <FlameIcon :size="18" color="#fb923c" style="margin-right: 8px;"></FlameIcon>
+                    Input
+                  </div>
                   <div class="markdown-body" v-html="problem.input_description"></div>
                 </section>
-                <section class="content-section">
-                  <div class="section-heading">Output</div>
+                <section class="content-section" v-if="problem.output_description">
+                  <div class="section-heading">
+                    <FlameIcon :size="18" color="#fbbf24" style="margin-right: 8px;"></FlameIcon>
+                    Output
+                  </div>
                   <div class="markdown-body" v-html="problem.output_description"></div>
                 </section>
                 <section v-if="problem.samples && problem.samples.length" class="content-section">
-                  <div class="section-heading">Example Cases</div>
+                  <div class="section-heading">
+                    <FlameIcon :size="18" color="#f472b6" style="margin-right: 8px;"></FlameIcon>
+                    Example Cases
+                  </div>
                   <div v-for="(sample, index) in problem.samples" :key="index" class="sample-pair">
                     <div class="sample-box">
                       <header><span class="box-label">Input</span><button class="copy-btn"
@@ -53,7 +68,10 @@
                   </div>
                 </section>
                 <section v-if="problem.hint" class="content-section">
-                  <div class="section-heading">Hint</div>
+                  <div class="section-heading">
+                    <FlameIcon :size="18" color="#a78bfa" style="margin-right: 8px;"></FlameIcon>
+                    Hint
+                  </div>
                   <div class="markdown-body" v-html="problem.hint"></div>
                 </section>
               </template>
@@ -72,6 +90,14 @@
                     <div class="value">{{ getAcRate(problem.accepted_number, problem.submission_number) }}</div>
                   </div>
                   <div class="info-card">
+                    <label>Total Attempts</label>
+                    <div class="value">{{ problem.submission_number }}</div>
+                  </div>
+                  <div class="info-card">
+                    <label>Total Accepted</label>
+                    <div class="value">{{ problem.accepted_number }}</div>
+                  </div>
+                  <div class="info-card">
                     <label>Time Limit</label>
                     <div class="value">{{ problem.time_limit }}ms</div>
                   </div>
@@ -81,18 +107,13 @@
                   </div>
                 </div>
 
-                <!-- Restored Metrics Chart -->
-                <div v-if="problem.statistic_info" class="nexus-metrics-section">
-                  <div class="section-heading">Statistics</div>
-                  <div class="chart-container">
-                    <ECharts :options="largePie" :init-options="largePieInitOpts"></ECharts>
-                  </div>
-                </div>
-
                 <div class="nexus-tags-container">
                   <div class="section-heading">Tags</div>
                   <div class="tags-list">
-                    <span v-for="tag in problem.tags" :key="tag" class="nexus-chip">{{ tag }}</span>
+                    <span v-for="(tag, index) in problem.tags" :key="tag" class="nexus-chip"
+                      :class="'nexus-tag-' + (index % 6 + 1)">
+                      {{ tag }}
+                    </span>
                   </div>
                 </div>
               </template>
@@ -116,14 +137,27 @@
                 <div class="submission-list-view">
                   <div class="inner-tabs">
                     <button class="inner-tab" :class="{ active: !submissionTabMyself }"
-                      @click="submissionTabMyself = false; fetchSubmissions(false)">All Submissions</button>
+                      @click="submissionTabMyself = false; fetchSubmissions(false); showAnalysis = false">All
+                      Submissions</button>
                     <button class="inner-tab" :class="{ active: submissionTabMyself }"
                       @click="submissionTabMyself = true; fetchSubmissions(true)">My Submissions</button>
                   </div>
+
+                  <!-- Post-Submission Analysis Panel -->
+                  <SubmissionAnalysis v-if="submissionTabMyself && showAnalysis && latestSubmission"
+                    :submission="latestSubmission" @on-close="showAnalysis = false">
+                  </SubmissionAnalysis>
+
                   <Table :columns="submissionTabMyself ? mySubmissionColumns : allSubmissionColumns"
                     :data="submissionTabMyself ? mySubmissions : allSubmissions" disabled-hover size="small"
                     class="nexus-table" @on-row-click="showSolution"></Table>
                 </div>
+              </template>
+
+              <!-- Discussion Panel -->
+              <template v-if="activePanel === 'discussion'">
+                <ProblemDiscussion :problemID="problem._id" :contestID="contestID" :currentCode="code">
+                </ProblemDiscussion>
               </template>
             </div>
           </transition>
@@ -252,6 +286,9 @@ import { JUDGE_STATUS, CONTEST_STATUS, buildProblemCodeKey } from '@/utils/const
 import api from '@oj/api'
 import ojUtils from '@/utils/utils'
 import { pie, largePie } from './chartData'
+import FlameIcon from '@oj/components/FlameIcon.vue'
+import ProblemDiscussion from './ProblemDiscussion.vue'
+import SubmissionAnalysis from './SubmissionAnalysis.vue'
 
 // 只显示这些状态的图形占用
 const filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8']
@@ -259,7 +296,10 @@ const filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8']
 export default {
   name: 'Problem',
   components: {
-    MonacoEditor
+    MonacoEditor,
+    FlameIcon,
+    ProblemDiscussion,
+    SubmissionAnalysis
   },
   mixins: [FormMixin],
   data() {
@@ -408,7 +448,9 @@ export default {
       runOutput: null,
       runError: false,
       runStats: null,
-      logs: []
+      logs: [],
+      latestSubmission: null,
+      showAnalysis: false
     }
   },
   // ...
@@ -732,6 +774,12 @@ export default {
             }
 
             this.init()
+
+            // After submission completes, switch to My Submissions tab and show analysis
+            this.activePanel = 'submissions'
+            this.submissionTabMyself = true
+            this.latestSubmission = res.data.data
+            this.showAnalysis = true
           } else {
             // Still judging
             // Avoid spamming logs, maybe just update a status line? For now, we wait.
@@ -1059,7 +1107,8 @@ export default {
 }
 
 .nexus-panel {
-  background: rgba(15, 23, 42, 0.4);
+  // background: rgba(15, 23, 42, 0.4);
+  background: transparent;
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1132,26 +1181,40 @@ export default {
     overflow-y: auto;
     padding: 24px;
 
+    .markdown-body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      color: #cbd5e1;
+
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6 {
+        font-family: 'Playfair Display', serif;
+        color: #fff;
+        margin-bottom: 0.5em;
+      }
+    }
+
     .content-section {
       margin-bottom: 32px;
 
       .section-heading {
-        font-size: 12px;
+        font-family: 'Playfair Display', serif;
+        font-size: 18px;
         font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        color: #94a3b8;
+        text-transform: capitalize;
+        letter-spacing: -0.01em;
+        color: #f8fafc;
         margin-bottom: 16px;
         display: flex;
         align-items: center;
 
         &::before {
-          content: '';
-          width: 3px;
-          height: 14px;
-          background: #3b82f6;
-          margin-right: 12px;
-          border-radius: 2px;
+          display: none;
         }
       }
     }
@@ -1382,15 +1445,59 @@ export default {
 }
 
 .nexus-chip {
-  background: rgba(59, 130, 246, 0.1);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.2);
-  padding: 6px 14px;
-  border-radius: 100px;
-  font-size: 12px;
-  font-weight: 600;
-  margin: 0 8px 8px 0;
+  padding: 6px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 10px 10px 0;
   display: inline-block;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: default;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  &.nexus-tag-1 {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border-color: rgba(59, 130, 246, 0.3);
+  }
+
+  &.nexus-tag-2 {
+    background: rgba(248, 113, 113, 0.15);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.3);
+  }
+
+  &.nexus-tag-3 {
+    background: rgba(251, 146, 60, 0.15);
+    color: #fdba74;
+    border-color: rgba(251, 146, 60, 0.3);
+  }
+
+  &.nexus-tag-4 {
+    background: rgba(244, 114, 182, 0.15);
+    color: #f9a8d4;
+    border-color: rgba(244, 114, 182, 0.3);
+  }
+
+  &.nexus-tag-5 {
+    background: rgba(167, 139, 250, 0.15);
+    color: #c4b5fd;
+    border-color: rgba(167, 139, 250, 0.3);
+  }
+
+  &.nexus-tag-6 {
+    background: rgba(45, 212, 191, 0.15);
+    color: #99f6e4;
+    border-color: rgba(45, 212, 191, 0.3);
+  }
 }
 
 .sample-pair {
@@ -1617,6 +1724,8 @@ export default {
       color: #fca5a5;
       /* "Flamish" Red/Pinkish tint */
       font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      /* Explicitly use Inter */
 
       &::before {
         content: '✦';
@@ -1629,15 +1738,18 @@ export default {
 
       strong,
       b {
-        font-family: 'Playfair Display', serif;
-        font-size: 1.2em;
         font-weight: 700;
         color: #fff;
-        display: inline-block;
-        margin-right: 4px;
-        letter-spacing: -0.01em;
+        /* Removed Playfair from nested strong/b in lists to keep it for actual headers only */
       }
     }
+  }
+
+  p {
+    font-family: 'Inter', sans-serif;
+    color: #cbd5e1;
+    line-height: 1.7;
+    margin-bottom: 16px;
   }
 }
 </style>

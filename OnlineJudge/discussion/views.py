@@ -61,6 +61,7 @@ class DiscussionThreadListAPI(APIView):
     
     def get(self, request):
         problem_id = request.GET.get('problem_id')
+        contest_id = request.GET.get('contest_id')
         search = request.GET.get('search', '').strip()
         discussion_type = request.GET.get('type')
         sort_by = request.GET.get('sort', 'newest')
@@ -69,7 +70,10 @@ class DiscussionThreadListAPI(APIView):
         queryset = DiscussionThread.objects.select_related('author', 'problem').prefetch_related('tags')
         
         if problem_id:
-            queryset = queryset.filter(problem___id=problem_id)
+            if contest_id:
+                queryset = queryset.filter(problem___id=problem_id, problem__contest_id=contest_id)
+            else:
+                queryset = queryset.filter(problem___id=problem_id, problem__contest_id__isnull=True)
         
         if search:
             queryset = queryset.filter(
@@ -137,10 +141,28 @@ class DiscussionThreadCreateAPI(CSRFExemptAPIView):
         
         problem = None
         if problem_id:
+            contest_id = request.data.get('contest_id')
             try:
-                problem = Problem.objects.get(_id=problem_id)
+                if contest_id:
+                    problem = Problem.objects.get(_id=problem_id, contest_id=contest_id)
+                else:
+                    # Try to find a public problem first if no contest_id is provided
+                    problems = Problem.objects.filter(_id=problem_id, contest_id__isnull=True)
+                    if problems.exists():
+                        problem = problems.first()
+                    else:
+                        # Fallback to any problem with this _id if no public one exists
+                        problem = Problem.objects.get(_id=problem_id)
             except Problem.DoesNotExist:
                 return self.error('Problem not found')
+            except Problem.MultipleObjectsReturned:
+                # This should only happen if there are multiple public problems with same _id (unlikely)
+                # or if the fallback get() hits multiple contest problems
+                problem = Problem.objects.filter(_id=problem_id).first()
+            
+            # Check for existing thread by same author for this problem
+            if DiscussionThread.objects.filter(author=request.user, problem=problem).exists():
+                return self.error('You have already shared your thoughts for this problem. Please edit your existing post.')
         
         thread = DiscussionThread.objects.create(
             problem=problem,
@@ -614,8 +636,17 @@ class DiscussionListCreateAPI(CSRFExemptAPIView):
             return self.error('problem_id and message required')
         
         try:
-            problem = Problem.objects.get(_id=problem_id)
-        except Problem.DoesNotExist:
+            if problem_id:
+                # Similar logic for legacy endpoint
+                problems = Problem.objects.filter(_id=problem_id, contest_id__isnull=True)
+                if problems.exists():
+                    problem = problems.first()
+                else:
+                    problem = Problem.objects.filter(_id=problem_id).first()
+                
+                if not problem:
+                    return self.error('Problem does not exist')
+        except Exception:
             return self.error('Problem does not exist')
         
         thread = DiscussionThread.objects.create(

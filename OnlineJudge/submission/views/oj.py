@@ -301,3 +301,108 @@ class CodeRunAPI(APIView):
             })
         
         return self.error("No result from judge server")
+
+class SubmissionAnalysisAPI(APIView):
+    @login_required
+    def get(self, request):
+        submission_id = request.GET.get("id")
+        if not submission_id:
+            return self.error("Parameter id is required")
+            
+        try:
+            submission = Submission.objects.select_related("problem").get(id=submission_id)
+        except Submission.DoesNotExist:
+            return self.error("Submission doesn't exist")
+            
+        if not submission.check_user_permission(request.user):
+            return self.error("No permission for this submission")
+            
+        problem = submission.problem
+        user_id = request.user.id
+        
+        # 1. Calculate total attempts by the user for this problem
+        user_attempts = Submission.objects.filter(problem=problem, user_id=user_id).count()
+        
+        analysis = {
+            "user_attempts": user_attempts,
+            "runtime_beats": 0,
+            "memory_beats": 0,
+        }
+        
+        # 2. Benchmarking (only for AC submissions)
+        if submission.result == 0:
+            stats = submission.statistic_info
+            if isinstance(stats, str):
+                import json
+                try:
+                    stats = json.loads(stats)
+                except:
+                    stats = {}
+            
+            # Helper to safely parse metrics as floats (handles "5", "6.60", etc.)
+            def get_metric(s, key):
+                val = s.get(key)
+                if val is None: return None
+                try: 
+                    return float(val)
+                except (ValueError, TypeError): 
+                    return None
+
+            c_t = get_metric(stats, "time_cost")
+            c_m = get_metric(stats, "memory_cost")
+            
+            if c_t is not None or c_m is not None:
+                # 1. Fetch all AC submissions for this problem
+                all_ac = list(Submission.objects.filter(
+                    problem=problem, 
+                    result=0
+                ).values_list('user_id', 'statistic_info'))
+                
+                # 2. Group by user to find best performance
+                user_best_metrics = {}
+                import json
+                for uid, s_info in all_ac:
+                    try:
+                        if isinstance(s_info, str):
+                            s_info = json.loads(s_info)
+                        
+                        t = get_metric(s_info, "time_cost")
+                        m = get_metric(s_info, "memory_cost")
+                        
+                        if t is None and m is None: continue
+
+                        if uid not in user_best_metrics:
+                            user_best_metrics[uid] = {'time': t, 'memory': m}
+                        else:
+                            if t is not None:
+                                if user_best_metrics[uid]['time'] is None or t < user_best_metrics[uid]['time']:
+                                    user_best_metrics[uid]['time'] = t
+                            if m is not None:
+                                if user_best_metrics[uid]['memory'] is None or m < user_best_metrics[uid]['memory']:
+                                    user_best_metrics[uid]['memory'] = m
+                    except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
+                        continue
+                
+                total_ac_users = len(user_best_metrics)
+                if total_ac_users > 0:
+                    beats_time_count = 0
+                    beats_memory_count = 0
+                    
+                    for metrics in user_best_metrics.values():
+                        # Percentile: count users WHO HAVE A BEST RESULT THAT IS WORSE THAN OR EQUAL to current
+                        # (Lower cost is better)
+                        if c_t is not None and metrics['time'] is not None:
+                            if metrics['time'] >= c_t:
+                                beats_time_count += 1
+                        if c_m is not None and metrics['memory'] is not None:
+                            if metrics['memory'] >= c_m:
+                                beats_memory_count += 1
+                    
+                    # Fallback to at least 1 (self) if something went wrong but we're here
+                    beats_time_count = max(1, beats_time_count)
+                    beats_memory_count = max(1, beats_memory_count)
+                            
+                    analysis["runtime_beats"] = round((beats_time_count / total_ac_users) * 100, 1)
+                    analysis["memory_beats"] = round((beats_memory_count / total_ac_users) * 100, 1)
+        
+        return self.success(analysis)

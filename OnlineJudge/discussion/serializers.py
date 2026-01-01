@@ -129,7 +129,7 @@ class DiscussionThreadListSerializer(serializers.ModelSerializer):
     class Meta:
         model = DiscussionThread
         fields = [
-            'id', 'title', 'discussion_type', 'author_name', 'author_id',
+            'id', 'display_id', 'title', 'content', 'discussion_type', 'author_name', 'author_id',
             'author_reputation', 'problem_id', 'problem_title', 'view_count',
             'reply_count', 'upvote_count', 'downvote_count', 'user_vote', 'is_pinned', 'is_locked',
             'accepted_reply_id', 'created_at', 'updated_at', 'tags',
@@ -199,7 +199,7 @@ class DiscussionThreadDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = DiscussionThread
         fields = [
-            'id', 'title', 'content', 'discussion_type', 'author_name', 'author_id',
+            'id', 'display_id', 'title', 'content', 'discussion_type', 'author_name', 'author_id',
             'author_reputation', 'problem_id', 'problem_title', 'view_count',
             'reply_count', 'upvote_count', 'downvote_count', 'user_vote', 'is_pinned', 'is_locked',
             'accepted_reply_id', 'created_at', 'updated_at', 'tags',
