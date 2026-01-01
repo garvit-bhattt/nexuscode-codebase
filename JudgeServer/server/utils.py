@@ -9,8 +9,9 @@ import psutil
 from config import SERVER_LOG_PATH
 from exception import JudgeClientError
 
+import sys
 logger = logging.getLogger(__name__)
-handler = logging.FileHandler(SERVER_LOG_PATH)
+handler = logging.StreamHandler(sys.stderr)
 formatter = logging.Formatter('%(asctime)s %(levelname)s %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
@@ -27,11 +28,11 @@ def server_info():
 
 
 def get_token():
-    token = os.environ.get("TOKEN")
+    token = os.environ.get("TOKEN") or os.environ.get("JUDGE_SERVER_TOKEN")
     if token:
         return token
     else:
-        raise JudgeClientError("env 'TOKEN' not found")
+        raise JudgeClientError("env 'TOKEN' or 'JUDGE_SERVER_TOKEN' not found")
 
 
 class ProblemIOMode:

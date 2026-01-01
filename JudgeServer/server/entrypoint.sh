@@ -17,4 +17,9 @@ else
     export WORKER_NUM="$CPU_CORE_NUM";
 fi
 
-exec .venv/bin/gunicorn server:app --workers $WORKER_NUM --threads 4 --error-logfile /log/gunicorn.log --bind 0.0.0.0:8080
+# Ensure log directory exists (for other possible logs)
+LOG_PATH="${SERVER_LOG_PATH:-/log}"
+mkdir -p "$LOG_PATH"
+
+# Log gunicorn errors to stdout/stderr for docker logs
+exec .venv/bin/gunicorn server:app --workers $WORKER_NUM --threads 4 --error-logfile - --bind 0.0.0.0:8080

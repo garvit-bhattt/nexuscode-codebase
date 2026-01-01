@@ -4,7 +4,7 @@ import pwd
 import grp
 
 JUDGER_WORKSPACE_BASE = "/judger/run"
-LOG_BASE = "/log"
+LOG_BASE = os.environ.get("SERVER_LOG_PATH", "/log")
 
 COMPILER_LOG_PATH = os.path.join(LOG_BASE, "compile.log")
 JUDGER_RUN_LOG_PATH = os.path.join(LOG_BASE, "judger.log")

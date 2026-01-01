@@ -15,7 +15,8 @@
             @click="activePanel = 'info'">Information</button>
           <button class="tab-item" :class="{ active: activePanel === 'editorial' }"
             @click="activePanel = 'editorial'">Editorial</button>
-          <button class="tab-item" :class="{ active: activePanel === 'submissions' }"
+          <button class="tab-item"
+            :class="{ active: activePanel === 'submissions' || activePanel === 'my-submissions' }"
             @click="activePanel = 'submissions'">Submissions</button>
         </div>
 
@@ -79,6 +80,15 @@
                     <div class="value">{{ problem.memory_limit }}MB</div>
                   </div>
                 </div>
+
+                <!-- Restored Metrics Chart -->
+                <div v-if="problem.statistic_info" class="nexus-metrics-section">
+                  <div class="section-heading">Statistics</div>
+                  <div class="chart-container">
+                    <ECharts :options="largePie" :init-options="largePieInitOpts"></ECharts>
+                  </div>
+                </div>
+
                 <div class="nexus-tags-container">
                   <div class="section-heading">Tags</div>
                   <div class="tags-list">
@@ -101,10 +111,17 @@
                 </div>
               </template>
 
-              <!-- Submissions Panel -->
-              <template v-if="activePanel === 'submissions'">
+              <!-- Submissions Panel with Inner Tabs -->
+              <template v-if="activePanel === 'submissions' || activePanel === 'my-submissions'">
                 <div class="submission-list-view">
-                  <Table :columns="allSubmissionColumns" :data="submissions" disabled-hover size="small"
+                  <div class="inner-tabs">
+                    <button class="inner-tab" :class="{ active: !submissionTabMyself }"
+                      @click="submissionTabMyself = false; fetchSubmissions(false)">All Submissions</button>
+                    <button class="inner-tab" :class="{ active: submissionTabMyself }"
+                      @click="submissionTabMyself = true; fetchSubmissions(true)">My Submissions</button>
+                  </div>
+                  <Table :columns="submissionTabMyself ? mySubmissionColumns : allSubmissionColumns"
+                    :data="submissionTabMyself ? mySubmissions : allSubmissions" disabled-hover size="small"
                     class="nexus-table" @on-row-click="showSolution"></Table>
                 </div>
               </template>
@@ -160,6 +177,31 @@
                 <span>Submit</span>
               </button>
             </div>
+          </div>
+
+          <!-- Status Indicator Bar -->
+          <div v-if="submitting || submitted || runningCode" class="status-indicator-bar"
+            :class="{ 'submitting': submitting, 'running': runningCode, 'accepted': result.result === 0, 'error': result.result !== 0 && result.result !== 9 && !submitting && !runningCode }">
+            <template v-if="submitting">
+              <Icon type="load-c" class="ivu-load-loop"></Icon>
+              <span>Submitting to Judge...</span>
+            </template>
+            <template v-else-if="runningCode">
+              <Icon type="load-c" class="ivu-load-loop"></Icon>
+              <span>Executing Code...</span>
+            </template>
+            <template v-else-if="result.result === 9">
+              <Icon type="load-c" class="ivu-load-loop"></Icon>
+              <span>Pending in Queue...</span>
+            </template>
+            <template v-else-if="result.result === 0">
+              <Icon type="ios-checkmark-circle"></Icon>
+              <span>Accepted</span>
+            </template>
+            <template v-else>
+              <Icon type="ios-close-circle"></Icon>
+              <span>{{ getResultName(result.result) }}</span>
+            </template>
           </div>
 
           <div class="terminal-body nexus-scrollbar" ref="terminalLogs">
@@ -353,7 +395,8 @@ export default {
       editorial: null,
       editorialLoading: false,
       editorialError: null,
-      activePanel: 'info', // default panel
+      activePanel: 'description', // set default to description
+      submissionTabMyself: false,
       discussionMessage: '',
       hintLoading: false,
       hintVisible: false,
@@ -859,6 +902,9 @@ export default {
     getAcRate(ac, total) {
       if (!total) return '0.0%'
       return (ac / total * 100).toFixed(1) + '%'
+    },
+    getResultName(result) {
+      return (JUDGE_STATUS[result] && JUDGE_STATUS[result].name) || 'Unknown'
     },
     runCode() {
       if (this.code.trim() === '') {
@@ -1464,5 +1510,134 @@ export default {
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Submission Inner Tabs */
+.inner-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+
+  .inner-tab {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px 16px;
+    border-radius: 10px;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    &.active {
+      background: #3b82f6;
+      color: #fff;
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+  }
+}
+
+/* Status Indicator Bar Styling */
+.status-indicator-bar {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  background: rgba(15, 23, 42, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  animation: slideDown 0.3s ease-out;
+
+  &.submitting,
+  &.running {
+    color: #fbbf24;
+    /* Yellow */
+  }
+
+  &.accepted {
+    color: #10b981;
+    /* Green */
+  }
+
+  &.error {
+    color: #ef4444;
+    /* Red */
+  }
+
+  i {
+    font-size: 18px;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Restored Metrics Styling */
+.nexus-metrics-section {
+  margin-top: 32px;
+
+  .chart-container {
+    height: 300px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+/* USER REQUESTED: Flamish Styling for Description */
+.markdown-body {
+  ul {
+    list-style-type: none;
+    padding-left: 0;
+
+    li {
+      position: relative;
+      padding-left: 28px;
+      margin-bottom: 12px;
+      color: #fca5a5;
+      /* "Flamish" Red/Pinkish tint */
+      font-size: 15px;
+
+      &::before {
+        content: '✦';
+        position: absolute;
+        left: 0;
+        color: #f87171;
+        /* Brighter Flamish */
+        font-size: 18px;
+      }
+
+      strong,
+      b {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.2em;
+        font-weight: 700;
+        color: #fff;
+        display: inline-block;
+        margin-right: 4px;
+        letter-spacing: -0.01em;
+      }
+    }
+  }
 }
 </style>
