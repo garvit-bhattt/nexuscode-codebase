@@ -40,24 +40,27 @@
           </Menu>
         </div>
 
-        <template v-if="isAuthenticated">
-          <NotificationBell />
-          <div class="streak-badge" title="Current Streak">
-            🔥 {{ streak }}
-          </div>
-          <div class="user-dropdown" @click="handleRoute('/user-home')">
-            <Avatar :src="profile.avatar" icon="person" size="small" class="nav-avatar"></Avatar>
-            <span class="username">{{ user.username }}</span>
-          </div>
-        </template>
-        <template v-else>
-          <div class="auth-buttons">
-            <Button type="primary" class="login-btn" @click="handleBtnClick('login')">{{ $t('m.Login') }}</Button>
-            <Button v-if="website.allow_register" type="ghost" class="register-btn"
-              @click="handleBtnClick('register')">{{
-                $t('m.Register') }}</Button>
-          </div>
-        </template>
+        <div class="user-section">
+          <template v-if="isAuthenticated">
+            <NotificationBell />
+            <div class="streak-badge" title="Current Streak">
+              🔥 {{ streak }}
+            </div>
+            <div class="user-dropdown" @click="handleRoute('/user-home')">
+              <Avatar :src="profile.avatar" icon="person" size="small" class="nav-avatar"></Avatar>
+              <span class="username">{{ user.username }}</span>
+            </div>
+          </template>
+          <template v-else>
+            <div class="auth-buttons">
+              <Button type="primary" class="login-btn" @click="handleBtnClick('login')">{{ $t('m.Login') }}
+              </Button>
+              <Button v-if="website.allow_register" type="ghost" class="register-btn"
+                @click="handleBtnClick('register')">{{
+                  $t('m.Register') }}</Button>
+            </div>
+          </template>
+        </div>
       </div>
     </div>
 
@@ -131,38 +134,39 @@ export default {
           this.streak = 0
           return
         }
-        const dates = new Set()
-        submissions.forEach(s => {
-          const d = new Date(s.create_time)
-          dates.add(d.toISOString().split('T')[0])
+
+        // Get unique days based on local browser time (consistent with ProblemList.vue)
+        const uniqueDays = new Set()
+        submissions.forEach(sub => {
+          const date = new Date(sub.create_time)
+          const dayKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+          uniqueDays.add(dayKey)
         })
-        const sortedDates = Array.from(dates).sort().reverse()
-        if (sortedDates.length === 0) return
 
-        const today = new Date().toISOString().split('T')[0]
-        const dRequest = new Date()
-        dRequest.setDate(dRequest.getDate() - 1)
-        const yesterday = dRequest.toISOString().split('T')[0]
+        const daysArray = Array.from(uniqueDays).map(key => {
+          const parts = key.split('-')
+          return new Date(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]))
+        }).sort((a, b) => b - a)
 
+        // Calculate streak from today backwards
         let streak = 0
-        let currentCheck = today
-        const mostRecent = sortedDates[0]
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
 
-        if (mostRecent !== today && mostRecent !== yesterday) {
-          this.streak = 0
-          return
-        }
-        if (mostRecent === yesterday) {
-          currentCheck = yesterday
-        }
+        for (let i = 0; i < daysArray.length; i++) {
+          const checkDate = new Date(today)
+          checkDate.setDate(checkDate.getDate() - i)
+          checkDate.setHours(0, 0, 0, 0)
 
-        for (let i = 0; i < sortedDates.length; i++) {
-          if (sortedDates[i] === currentCheck) {
+          const hasActivityOnDay = daysArray.some(d => {
+            d.setHours(0, 0, 0, 0)
+            return d.getTime() === checkDate.getTime()
+          })
+
+          if (hasActivityOnDay) {
             streak++
-            const d = new Date(currentCheck)
-            d.setDate(d.getDate() - 1)
-            currentCheck = d.toISOString().split('T')[0]
-          } else {
+          } else if (i > 0) {
+            // Break streak if we miss a day (but allow today to be empty)
             break
           }
         }
@@ -440,7 +444,6 @@ export default {
       background: rgba(255, 149, 0, 0.1);
       padding: 4px 10px;
       border-radius: 12px;
-      margin-right: 12px;
       cursor: help;
       transition: all 0.2s;
 

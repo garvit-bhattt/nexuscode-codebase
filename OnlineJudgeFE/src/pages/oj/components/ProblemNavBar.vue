@@ -101,34 +101,39 @@ export default {
           this.streak = 0
           return
         }
-        const dates = new Set()
-        submissions.forEach(s => {
-          const d = new Date(s.create_time)
-          dates.add(d.toISOString().split('T')[0])
+
+        // Get unique days based on local browser time (consistent with ProblemList.vue)
+        const uniqueDays = new Set()
+        submissions.forEach(sub => {
+          const date = new Date(sub.create_time)
+          const dayKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+          uniqueDays.add(dayKey)
         })
-        const sortedDates = Array.from(dates).sort().reverse()
-        if (sortedDates.length === 0) return
-        const today = new Date().toISOString().split('T')[0]
-        const dRequest = new Date()
-        dRequest.setDate(dRequest.getDate() - 1)
-        const yesterday = dRequest.toISOString().split('T')[0]
+
+        const daysArray = Array.from(uniqueDays).map(key => {
+          const parts = key.split('-')
+          return new Date(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]))
+        }).sort((a, b) => b - a)
+
+        // Calculate streak from today backwards
         let streak = 0
-        let currentCheck = today
-        const mostRecent = sortedDates[0]
-        if (mostRecent !== today && mostRecent !== yesterday) {
-          this.streak = 0
-          return
-        }
-        if (mostRecent === yesterday) {
-          currentCheck = yesterday
-        }
-        for (let i = 0; i < sortedDates.length; i++) {
-          if (sortedDates[i] === currentCheck) {
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
+
+        for (let i = 0; i < daysArray.length; i++) {
+          const checkDate = new Date(today)
+          checkDate.setDate(checkDate.getDate() - i)
+          checkDate.setHours(0, 0, 0, 0)
+
+          const hasActivityOnDay = daysArray.some(d => {
+            d.setHours(0, 0, 0, 0)
+            return d.getTime() === checkDate.getTime()
+          })
+
+          if (hasActivityOnDay) {
             streak++
-            const d = new Date(currentCheck)
-            d.setDate(d.getDate() - 1)
-            currentCheck = d.toISOString().split('T')[0]
-          } else {
+          } else if (i > 0) {
+            // Break streak if we miss a day (but allow today to be empty)
             break
           }
         }

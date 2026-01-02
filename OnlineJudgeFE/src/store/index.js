@@ -2,8 +2,10 @@ import Vue from "vue";
 import Vuex from "vuex";
 import user from "./modules/user";
 import contest from "./modules/contest";
+import nexus from "./modules/nexus";
 import api from "@oj/api";
 import types from "./types";
+import createPersistedState from "vuex-persistedstate";
 
 Vue.use(Vuex);
 const debug = process.env.NODE_ENV !== "production";
@@ -65,12 +67,19 @@ export default new Vuex.Store({
   modules: {
     user,
     contest,
+    nexus,
   },
   state: rootState,
   getters: rootGetters,
   mutations: rootMutations,
   actions: rootActions,
   strict: debug,
+  plugins: [
+    createPersistedState({
+      key: "nexus-code-v2",
+      paths: ["nexus"],
+    }),
+  ],
 });
 
 export { types };
