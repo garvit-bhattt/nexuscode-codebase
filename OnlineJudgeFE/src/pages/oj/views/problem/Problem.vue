@@ -170,17 +170,24 @@
         <div class="editor-sub-panel nexus-panel">
           <div class="hub-header">
             <div class="lang-selector">
-              <Select :value="language" @on-change="onChangeLang" size="small" class="nexus-select"
-                style="width: 120px;">
-                <Option v-for="item in problem.languages" :value="item" :key="item">{{ item }}</Option>
-              </Select>
+              <NexusLanguageSelector :value="language" :languages="problem.languages.filter(l => l !== 'Python2')"
+                @on-change="onChangeLang">
+              </NexusLanguageSelector>
             </div>
             <div class="hub-controls">
-              <button class="icon-btn" @click="formatCode" title="Format Code">
-                <Icon type="ios-code-working" />
-              </button>
-              <button class="icon-btn" @click="onResetToTemplate" title="Reset Code">
-                <Icon type="ios-refresh" />
+              <button class="icon-btn nexus-reset-btn" @click="onResetToTemplate" title="Reset Code">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M4.06189 13C4.02104 12.6724 4 12.3387 4 12C4 7.58172 7.58172 4 12 4C14.5006 4 16.7332 5.14727 18.2002 6.94488"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <path
+                    d="M19.9381 11C19.979 11.3276 20 11.6613 20 12C20 16.4183 16.4183 20 12 20C9.49942 20 7.26677 18.8527 5.7998 17.0551"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <path d="M3 17L6 17L6 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <path d="M21 7L18 7L18 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
               </button>
             </div>
           </div>
@@ -194,12 +201,22 @@
         <div class="terminal-sub-panel nexus-panel">
           <div class="terminal-header">
             <div class="terminal-tabs">
-              <button class="term-tab active">
+              <button class="term-tab" :class="{ 'active': terminalTab === 'console' }"
+                @click="terminalTab = 'console'">
                 <Icon type="ios-terminal" />
                 <span>Console</span>
               </button>
+              <button class="term-tab" :class="{ 'active': terminalTab === 'testcase' }"
+                @click="terminalTab = 'testcase'">
+                <Icon type="ios-flask" />
+                <span>Testcase</span>
+              </button>
             </div>
             <div class="terminal-actions">
+              <button v-show="terminalTab === 'testcase'" class="clear-terminal-icon-btn action-icon-btn"
+                @click="resetTerminal" title="Clear Terminal">
+                <Icon type="ios-trash-outline" />
+              </button>
               <button class="nexus-btn secondary" @click="runCode" :disabled="runningCode">
                 <Icon v-if="runningCode" type="load-c" class="ivu-load-loop"></Icon>
                 <Icon v-else type="ios-play"></Icon>
@@ -228,31 +245,51 @@
               <Icon type="load-c" class="ivu-load-loop"></Icon>
               <span>Pending in Queue...</span>
             </template>
-            <template v-else-if="result.result === 0">
-              <Icon type="ios-checkmark-circle"></Icon>
-              <span>Accepted</span>
+            <template v-if="terminalTab === 'console'">
+              <span class="status-label">Status:</span>
+              <span :class="['status-value', statusClass]">{{ statusText }}</span>
+              <span class="metrics" v-if="result.time && result.memory">
+                ({{ result.time }}ms, {{ result.memory }}KB)
+              </span>
+              <span>{{ getResultName(result.result) }}</span>
             </template>
             <template v-else>
-              <Icon type="ios-close-circle"></Icon>
-              <span>{{ getResultName(result.result) }}</span>
+              <span class="status-label">Terminal</span>
+              <span class="status-value active">Interactive Mode</span>
             </template>
           </div>
 
-          <div class="terminal-body nexus-scrollbar" ref="terminalLogs">
-            <div v-if="logs.length === 0" class="terminal-placeholder">
-              Ready to execute. Select a language and click 'Run' to test your code.
-            </div>
-            <div v-else class="logs">
-              <div v-for="(log, idx) in logs" :key="idx" class="log-entry" :class="log.type">
-                <span class="prompt noselect">></span>
-                <span v-html="log.message"></span>
+          <div class="terminal-content">
+            <!-- Console Tab Content -->
+            <transition name="fade-fast">
+              <div v-show="terminalTab === 'console'" class="terminal-body nexus-scrollbar" ref="terminalLogs">
+                <div v-if="logs.length === 0" class="terminal-placeholder">
+                  <div class="placeholder-icon">
+                    <Icon type="ios-code-working" />
+                  </div>
+                  <p>Ready to execute. Click 'Run' to test your code or 'Submit' to judge.</p>
+                </div>
+                <div v-else class="logs-container">
+                  <div v-for="(log, index) in logs" :key="index" class="log-entry" :class="log.type">
+                    <div v-if="log.type === 'output'" class="output-block-wrapper">
+                      <span class="log-content output-block" v-html="log.message"></span>
+                      <button v-if="log.raw" class="copy-output-btn" v-clipboard:copy="log.raw"
+                        v-clipboard:success="onCopy">
+                        <Icon type="ios-copy-outline" /> Copy Result
+                      </button>
+                    </div>
+                    <span v-else class="log-content">{{ log.message }}</span>
+                  </div>
+                </div>
               </div>
-            </div>
+            </transition>
 
-            <div class="custom-input-section">
-              <label>Custom Input</label>
-              <textarea v-model="customInput" placeholder="Enter standard input here..."></textarea>
-            </div>
+            <!-- Testcase Tab Content (v2.9.0 Xterm.js Terminal) -->
+            <transition name="fade-fast">
+              <div v-show="terminalTab === 'testcase'" class="terminal-body nexus-terminal-view">
+                <div id="xterm-container" ref="xtermContainer" @click="focusTerminalInput"></div>
+              </div>
+            </transition>
           </div>
         </div>
       </div>
@@ -280,6 +317,7 @@
 import { mapGetters, mapActions } from 'vuex'
 import { types } from '../../../../store'
 import MonacoEditor from '@oj/components/MonacoEditor.vue'
+import NexusLanguageSelector from '@oj/components/NexusLanguageSelector.vue'
 import storage from '@/utils/storage'
 import { FormMixin } from '@oj/components/mixins'
 import { JUDGE_STATUS, CONTEST_STATUS, buildProblemCodeKey } from '@/utils/constants'
@@ -289,6 +327,9 @@ import { pie, largePie } from './chartData'
 import FlameIcon from '@oj/components/FlameIcon.vue'
 import ProblemDiscussion from './ProblemDiscussion.vue'
 import SubmissionAnalysis from './SubmissionAnalysis.vue'
+import { Terminal } from 'xterm'
+import { FitAddon } from 'xterm-addon-fit'
+import 'xterm/css/xterm.css'
 
 // 只显示这些状态的图形占用
 const filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8']
@@ -299,7 +340,8 @@ export default {
     MonacoEditor,
     FlameIcon,
     ProblemDiscussion,
-    SubmissionAnalysis
+    SubmissionAnalysis,
+    NexusLanguageSelector
   },
   mixins: [FormMixin],
   data() {
@@ -448,9 +490,15 @@ export default {
       runOutput: null,
       runError: false,
       runStats: null,
-      logs: [],
       latestSubmission: null,
-      showAnalysis: false
+      showAnalysis: false,
+      logs: [],
+      terminalTab: 'console',
+      // Xterm.js Terminal Instance (v2.9.0)
+      term: null,
+      fitAddon: null,
+      terminalInputBuffer: '',
+      isTermInitialized: false
     }
   },
   // ...
@@ -487,12 +535,20 @@ export default {
     this.themeObserver.observe(document.body, { attributes: true })
 
     this.init()
+
+    // Initialize Xterm.js
+    this.$nextTick(() => {
+      this.initTerminal()
+    })
   },
   beforeDestroy() {
     document.documentElement.style.overflow = ''
     document.body.style.overflow = ''
     if (this.themeObserver) {
       this.themeObserver.disconnect()
+    }
+    if (this.term) {
+      this.term.dispose()
     }
   },
   methods: {
@@ -507,9 +563,9 @@ export default {
     ...mapActions(['changeDomTitle']),
     updateThemeFromGlobal() {
       if (document.body.classList.contains('dark-mode')) {
-        this.theme = 'material'
+        this.theme = 'nexus-dark'
       } else {
-        this.theme = 'solarized'
+        this.theme = 'vs'
       }
     },
     handleViewOverview() {
@@ -726,7 +782,7 @@ export default {
             clearTimeout(this.refreshStatus)
 
             const finalStatus = JUDGE_STATUS[this.result.result]
-            const msgType = this.result.result === 0 ? 'success' : 'error' // 0 is Accepted
+            const msgType = this.result.result === 0 ? 'success' : 'error'
             this.logs.push({ type: msgType, message: `Result: ${finalStatus.name}` })
 
             // Update Realtime Metrics
@@ -745,10 +801,10 @@ export default {
             } else {
               if (this.result.statistic_info.err_info) {
                 this.logs.push({ type: 'error', message: 'Error Info:' })
-                this.logs.push({ type: 'output', message: this.result.statistic_info.err_info })
+                this.logs.push({ type: 'output', message: this.result.statistic_info.err_info, raw: this.result.statistic_info.err_info })
               }
             }
-            this.logs.push({ type: 'info', message: new Date().toLocaleString() })
+            this.logs.push({ type: 'timestamp', message: new Date().toLocaleString() })
             this.scrollToBottom()
 
 
@@ -825,6 +881,7 @@ export default {
         this.statusVisible = true
         // Initialize Console for Submission
         this.consoleExpanded = true
+        this.terminalTab = 'console'
         this.logs = []
         this.logs.push({ type: 'info', message: 'Submitting code...' })
 
@@ -954,7 +1011,7 @@ export default {
     getResultName(result) {
       return (JUDGE_STATUS[result] && JUDGE_STATUS[result].name) || 'Unknown'
     },
-    runCode() {
+    runCode(inputOverride = null) {
       if (this.code.trim() === '') {
         this.$error('Please write some code first!')
         return
@@ -964,13 +1021,17 @@ export default {
       this.runError = false
       this.logs = []
       this.logs.push({ type: 'info', message: 'Running...' })
+      this.terminalTab = 'testcase' // Switch to testcase tab on run
       this.scrollToBottom()
+
+      // v2.9.0 Logic: Use inputOverride from terminal or fallback to customInput (if any)
+      const sanitizedInput = inputOverride !== null ? inputOverride : (this.customInput || '')
 
       let data = {
         problem_id: this.problem.id,
         code: this.code,
         language: this.language,
-        input: this.customInput || '' // Ensure not null
+        input: sanitizedInput
       }
 
       api.runCode(data).then(res => {
@@ -981,6 +1042,9 @@ export default {
           this.logs.push({ type: 'error', message: 'Error encountered:' })
           this.logs.push({ type: 'error', message: result.error })
           this.runError = true
+
+          // Redirect error to terminal-style interactive box
+          this.writeToTerminal(`[System Error] ${result.error || 'Unknown'}`, 'error')
         } else {
           // Check execution result
           // For Run Test, -1 (Wrong Answer) is fine, we just want output.
@@ -1000,6 +1064,9 @@ export default {
             if (result.error) {
               this.logs.push({ type: 'error', message: result.error })
             }
+
+            // Redirect failure to terminal-style interactive box
+            this.writeToTerminal(`[Execution Failed] ${errorMsg}`, 'error')
           } else {
             // Success (0) or Wrong Answer (-1) -> Both mean code ran and produced output
             if (result.result === 0) {
@@ -1015,25 +1082,112 @@ export default {
             // Show output
             if (result.output) {
               this.logs.push({ type: 'info', message: 'Output:' })
-              this.logs.push({ type: 'output', message: result.output.replace(/\n/g, '<br>') })
+              this.logs.push({ type: 'output', message: result.output.replace(/\n/g, '<br>'), raw: result.output })
               this.runOutput = result.output
+
+              // Redirect output to terminal-style interactive box
+              this.writeToTerminal(result.output, 'output')
             } else {
               this.logs.push({ type: 'info', message: 'Output: (None)' })
               this.runOutput = ''
+              this.writeToTerminal('(No output)', 'output')
             }
           }
         }
         // Timestamp
-        this.logs.push({ type: 'info', message: new Date().toLocaleString() })
+        this.logs.push({ type: 'timestamp', message: new Date().toLocaleString() })
         this.scrollToBottom()
       }, err => {
         this.runningCode = false
         this.logs.push({ type: 'error', message: 'Failed to run code (Network/Server Error)' })
         this.logs.push({ type: 'error', message: (err.data && err.data.error) || err.message })
         this.runError = true
-        this.logs.push({ type: 'info', message: new Date().toLocaleString() })
+        this.logs.push({ type: 'timestamp', message: new Date().toLocaleString() })
+
+        // Redirect network error to terminal-style interactive box
+        this.writeToTerminal(`[Network Error] Failed to reach judge server.`, 'error')
+
         this.scrollToBottom()
       })
+    },
+    scrollToBottomTestcase() {
+      // Handled by xterm automatically or fitAddon
+    },
+    focusTerminalInput() {
+      if (this.term) {
+        this.term.focus()
+      }
+    },
+    initTerminal() {
+      if (this.isTermInitialized) return
+      const termContainer = this.$refs.xtermContainer
+      if (!termContainer) return
+
+      this.term = new Terminal({
+        cursorBlink: true,
+        fontSize: 14,
+        fontFamily: "'JetBrains Mono', monospace",
+        theme: {
+          background: '#080D17',
+          foreground: '#e2e8f0',
+          cursor: '#3b82f6',
+          selection: 'rgba(59, 130, 246, 0.3)'
+        },
+        convertEol: true
+      })
+
+      this.fitAddon = new FitAddon()
+      this.term.loadAddon(this.fitAddon)
+      this.term.open(termContainer)
+      this.fitAddon.fit()
+
+      this.term.onData(data => {
+        const code = data.charCodeAt(0)
+        if (code === 13) { // Enter
+          this.term.write('\r\n')
+          this.handleTerminalCommand()
+        } else if (code === 127) { // Backspace
+          if (this.terminalInputBuffer.length > 0) {
+            this.terminalInputBuffer = this.terminalInputBuffer.slice(0, -1)
+            this.term.write('\b \b')
+          }
+        } else {
+          this.terminalInputBuffer += data
+          this.term.write(data)
+        }
+      })
+
+      this.term.writeln('\x1b[1;34m$ \x1b[0mNexus Terminal ready...')
+      this.isTermInitialized = true
+    },
+    handleTerminalCommand() {
+      const input = this.terminalInputBuffer.trim()
+      if (input) {
+        this.runCode(input)
+      }
+      this.terminalInputBuffer = ''
+      this.term.write('\x1b[1;34m$ \x1b[0m')
+    },
+    writeToTerminal(text, type = 'output') {
+      if (!this.term) return
+      if (type === 'output') {
+        this.term.writeln(`\x1b[1;32m>> ${text}\x1b[0m`)
+      } else if (type === 'error') {
+        this.term.writeln(`\x1b[1;31m>> ${text}\x1b[0m`)
+      } else {
+        this.term.writeln(text)
+      }
+      this.term.write('\x1b[1;34m$ \x1b[0m')
+    },
+    resetTerminal() {
+      if (!this.term) return
+      this.term.reset()
+      this.terminalInputBuffer = ''
+      this.term.writeln('\x1b[1;34m$ \x1b[0mNexus Terminal ready (reset)...')
+      this.term.write('\x1b[1;34m$ \x1b[0m')
+    },
+    clearConsole() {
+      this.logs = []
     },
     onCodeChange(val) {
       this.code = val
@@ -1042,6 +1196,14 @@ export default {
         language: this.language,
         theme: this.theme
       })
+    }
+  },
+  watch: {
+    'logs': {
+      handler() {
+        this.scrollToBottom()
+      },
+      deep: true
     }
   },
   computed: {
@@ -1288,7 +1450,7 @@ export default {
   .terminal-placeholder {
     color: #475569;
     text-align: center;
-    margin-top: 40px;
+    margin-top: 20px;
   }
 
   .log-entry {
@@ -1412,6 +1574,27 @@ export default {
   &:hover {
     background: rgba(255, 255, 255, 0.05);
     color: #fff;
+  }
+
+  &.nexus-reset-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    border: 1px solid transparent;
+
+    &:hover {
+      background: rgba(248, 113, 113, 0.1); // Light Flamish Red bg
+      color: #f87171; // Flamish Red
+      border-color: rgba(248, 113, 113, 0.2);
+      filter: drop-shadow(0 0 8px rgba(248, 113, 113, 0.4));
+      transform: rotate(-15deg) scale(1.1);
+    }
+
+    &:active {
+      transform: rotate(-180deg) scale(0.9);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
   }
 }
 
@@ -1658,24 +1841,29 @@ export default {
   gap: 10px;
   font-weight: 700;
   font-size: 14px;
-  background: rgba(15, 23, 42, 0.6);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(8, 13, 23, 0.8) !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
   animation: slideDown 0.3s ease-out;
+  z-index: 10;
 
   &.submitting,
   &.running {
     color: #fbbf24;
-    /* Yellow */
+    border-bottom-color: rgba(251, 191, 36, 0.5);
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.3);
   }
 
   &.accepted {
     color: #10b981;
-    /* Green */
+    border-bottom-color: rgba(16, 185, 129, 0.5);
+    text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
   }
 
   &.error {
     color: #ef4444;
-    /* Red */
+    border-bottom-color: rgba(239, 68, 68, 0.5);
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
   }
 
   i {
@@ -1750,6 +1938,254 @@ export default {
     color: #cbd5e1;
     line-height: 1.7;
     margin-bottom: 16px;
+  }
+}
+
+/* Console & Terminal Expansion (v2.7) */
+.terminal-sub-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.terminal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+  .terminal-tabs {
+    display: flex;
+    gap: 8px;
+
+    .term-tab {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 8px;
+      transition: all 0.3s;
+      position: relative;
+
+      i {
+        font-size: 15px;
+      }
+
+      &:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      &.active {
+        color: #3b82f6;
+        background: rgba(59, 130, 246, 0.08);
+
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: -8px;
+          left: 15%;
+          width: 70%;
+          height: 2px;
+          background: #3b82f6;
+          box-shadow: 0 0 10px #3b82f6;
+        }
+      }
+    }
+  }
+
+  .terminal-actions {
+    display: flex;
+    gap: 10px;
+  }
+}
+
+.terminal-content {
+  flex: 1;
+  position: relative;
+  background: #080D17;
+}
+
+.terminal-body {
+  height: 100%;
+  padding: 16px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+
+  .terminal-placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #475569;
+    text-align: center;
+    gap: 16px;
+
+    .placeholder-icon {
+      font-size: 40px;
+      opacity: 0.2;
+    }
+
+    p {
+      // max-width: 250px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+}
+
+.logs-container {
+  padding-bottom: 40px;
+}
+
+.log-entry {
+  margin-bottom: 4px;
+  display: flex;
+
+  .log-content {
+    word-break: break-all;
+    white-space: pre-wrap;
+  }
+
+  &.info {
+    color: #94a3b8;
+  }
+
+  &.success {
+    color: #10b981;
+    font-weight: 700;
+
+    &::before {
+      content: '✓ ';
+    }
+  }
+
+  &.error {
+    color: #ef4444;
+
+    &::before {
+      content: '✕ ';
+    }
+  }
+
+  &.warning {
+    color: #fbbf24;
+  }
+
+  &.timestamp {
+    color: #475569;
+    font-size: 11px;
+    margin-top: 8px;
+    opacity: 0.8;
+  }
+
+  .output-block-wrapper {
+    position: relative;
+    width: 100%;
+    margin: 12px 0;
+
+    .copy-output-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-color: rgba(59, 130, 246, 0.5);
+      }
+    }
+
+    .output-block {
+      margin: 0 !important;
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(59, 130, 246, 0.1);
+      border-left: 3px solid #3b82f6;
+      color: #e2e8f0;
+      font-size: 14px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+  }
+}
+
+/* Terminal Styles v2.9.0 - Xterm.js */
+.nexus-terminal-view {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 480px;
+  /* Increased height for better terminal visibility */
+  background: #080D17;
+}
+
+.clear-terminal-icon-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #64748b;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 20px;
+
+  &:hover {
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.3);
+    background: rgba(239, 68, 68, 0.1);
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+  }
+}
+
+#xterm-container {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: #080D17;
+
+  /* Xterm scrollbar styling */
+  .xterm-viewport::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .xterm-viewport::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  .xterm-viewport::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
   }
 }
 </style>

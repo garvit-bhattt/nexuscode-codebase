@@ -1,7 +1,6 @@
 <template>
   <div class="monaco-editor-container" ref="container"></div>
 </template>
-
 <script>
 import * as monaco from 'monaco-editor'
 import formattingMixin from './mixins/formatting'
@@ -91,6 +90,41 @@ export default {
       // Register Custom Formatters (from mixin)
       this.registerFormatters(monaco)
 
+      // Define Nexus Dark Theme
+      monaco.editor.defineTheme('nexus-dark', {
+        base: 'vs-dark',
+        inherit: true,
+        rules: [
+          { token: 'keyword', foreground: 'ff007f', fontStyle: 'bold' }, // Vibrant Pink
+          { token: 'comment', foreground: '334e5a', fontStyle: 'italic' }, // Deep Teal-Cyan
+          { token: 'string', foreground: '00f5ff' }, // Neon Cyan
+          { token: 'number', foreground: '39ff14' }, // Neon Green
+          { token: 'type', foreground: '00f5d4' }, // Neon Teal
+          { token: 'delimiter', foreground: '5eead4' },
+          { token: 'identifier', foreground: 'e2e8f0' },
+          { token: 'operator', foreground: 'ff007f' }
+        ],
+        colors: {
+          'editor.background': '#080D17', // Deep Space Black/Blue
+          'editor.foreground': '#e2e8f0',
+          'editorLineNumber.foreground': '#1e293b',
+          'editorLineNumber.activeForeground': '#00f5ff',
+          'editor.selectionBackground': '#1e293b',
+          'editor.inactiveSelectionBackground': '#1e293b',
+          'editor.lineHighlightBackground': '#080D17', // No highlight to keep it clean
+          'editorBracketMatch.background': '#00f5ff44',
+          'editorBracketMatch.border': '#00f5ff',
+          // Minimap & Gutter
+          'minimap.background': '#080D17',
+          'minimapSlider.background': '#080D17',
+          'minimapSlider.hoverBackground': '#1e293b44',
+          'minimapSlider.activeBackground': '#1e293b66',
+          'editorGutter.background': '#080D17',
+          'editor.background': '#080D17',
+          'editorWidget.background': '#080D17'
+        }
+      })
+
       const map = {
         'C': 'c',
         'C++': 'cpp',
@@ -103,20 +137,32 @@ export default {
       }
       const monacoLang = map[this.language] || this.language
 
+      const currentTheme = this.theme === 'vs-dark' ? 'nexus-dark' : this.theme
       this.editor = monaco.editor.create(this.$refs.container, {
         value: this.value,
         language: monacoLang,
-        theme: this.theme,
-        automaticLayout: true, // Resize automatically
+        theme: currentTheme,
+        automaticLayout: true,
         minimap: {
-          enabled: true
+          enabled: false
         },
         readOnly: false,
-        fontFamily: "'JetBrains Mono', 'Consolas', 'Monaco', monospace",
-        fontLigatures: true, // Enable Ligatures
+        fontFamily: "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
+        fontLigatures: true,
         fontSize: 14,
+        lineHeight: 22,
         scrollBeyondLastLine: false,
         renderWhitespace: 'none',
+        // Premium UX Options
+        'bracketPairColorization.enabled': true,
+        'guides.bracketPairs': 'active',
+        smoothScrolling: true,
+        cursorBlinking: 'expand',
+        cursorSmoothCaretAnimation: 'on',
+        padding: { top: 16, bottom: 16 },
+        fixedOverflowWidgets: true,
+        // Sticky Scroll (Context Headers)
+        'stickyScroll.enabled': true,
         ...this.options
       })
 
@@ -136,5 +182,7 @@ export default {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background-color: #080D17;
+  /* Force base background */
 }
 </style>
