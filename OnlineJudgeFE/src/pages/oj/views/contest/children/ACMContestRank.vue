@@ -40,7 +40,8 @@
     <div v-show="showChart" class="echarts">
       <ECharts :options="options" ref="chart" auto-resize></ECharts>
     </div>
-    <Table ref="tableRank" :columns="columns" :data="dataRank" disabled-hover height="600"></Table>
+    <Table ref="tableRank" :columns="columns" :data="dataRank" :row-class-name="getRowClassName" disabled-hover
+      height="600"></Table>
     <div class="pagination-wrapper" v-if="total > limit">
       <Button type="primary" @click="handleNextPage" :disabled="(page * limit) >= total" class="next-page-btn">
         Next Page <Icon type="chevron-right"></Icon>
@@ -70,11 +71,29 @@ export default {
       contestID: '',
       columns: [
         {
+          title: 'Rank',
           align: 'center',
-          width: 50,
+          width: 80,
           fixed: 'left',
           render: (h, params) => {
-            return h('span', {}, params.index + (this.page - 1) * this.limit + 1)
+            const rank = params.index + (this.page - 1) * this.limit + 1
+            const row = params.row
+            const elements = [h('span', { class: 'rank-number' }, rank)]
+
+            // Add rank change indicator
+            if (row.rankChange === 'up') {
+              elements.push(h('Icon', {
+                props: { type: 'ios-arrow-up' },
+                class: 'rank-change-icon rank-up'
+              }))
+            } else if (row.rankChange === 'down') {
+              elements.push(h('Icon', {
+                props: { type: 'ios-arrow-down' },
+                class: 'rank-change-icon rank-down'
+              }))
+            }
+
+            return h('div', { class: 'rank-cell' }, elements)
           }
         },
         {
@@ -351,6 +370,24 @@ export default {
       this.page++
       this.getContestRankData(this.page)
     },
+    getRowClassName(row, index) {
+      const classes = []
+
+      // Highlight current user's row
+      if (this.$store.state.user && this.$store.state.user.profile &&
+        row.user.id === this.$store.state.user.profile.id) {
+        classes.push('current-user-row')
+      }
+
+      // Rank change animations
+      if (row.rankChange === 'up') {
+        classes.push('rank-improved')
+      } else if (row.rankChange === 'down') {
+        classes.push('rank-dropped')
+      }
+
+      return classes.join(' ')
+    },
     downloadRankCSV() {
       utils.downloadFile(`contest_rank?download_csv=1&contest_id=${this.$route.params.contestID}&force_refrash=${this.forceUpdate ? '1' : '0'}`)
     }
@@ -369,7 +406,7 @@ export default {
       if (!this.contest.freeze_time) {
         return ''
       }
-      return moment(this.contest.freeze_time).format('YYYY-MM-DD HH:mm:ss')
+      return moment(this.contest.freeze_time).format('DD-MM-YYYY hh:mm:ss A')
     }
   }
 }

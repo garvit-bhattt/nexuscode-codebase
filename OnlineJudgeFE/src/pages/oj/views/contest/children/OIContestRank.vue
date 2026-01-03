@@ -34,7 +34,8 @@
     <div v-show="showChart" class="echarts">
       <ECharts :options="options" ref="chart" auto-resize></ECharts>
     </div>
-    <Table ref="tableRank" class="auto-resize" :columns="columns" :data="dataRank" disabled-hover></Table>
+    <Table ref="tableRank" class="auto-resize" :columns="columns" :data="dataRank" :row-class-name="getRowClassName"
+      disabled-hover></Table>
     <div class="pagination-wrapper" v-if="total > limit">
       <Button type="primary" @click="handleNextPage" :disabled="(page * limit) >= total" class="next-page-btn">
         Next Page <Icon type="chevron-right"></Icon>
@@ -63,10 +64,28 @@ export default {
       contestID: '',
       columns: [
         {
+          title: 'Rank',
           align: 'center',
-          width: 60,
+          width: 80,
           render: (h, params) => {
-            return h('span', {}, params.index + (this.page - 1) * this.limit + 1)
+            const rank = params.index + (this.page - 1) * this.limit + 1
+            const row = params.row
+            const elements = [h('span', { class: 'rank-number' }, rank)]
+
+            // Add rank change indicator
+            if (row.rankChange === 'up') {
+              elements.push(h('Icon', {
+                props: { type: 'ios-arrow-up' },
+                class: 'rank-change-icon rank-up'
+              }))
+            } else if (row.rankChange === 'down') {
+              elements.push(h('Icon', {
+                props: { type: 'ios-arrow-down' },
+                class: 'rank-change-icon rank-down'
+              }))
+            }
+
+            return h('div', { class: 'rank-cell' }, elements)
           }
         },
         {
@@ -234,6 +253,24 @@ export default {
       this.page++
       this.getContestRankData(this.page)
     },
+    getRowClassName(row, index) {
+      const classes = []
+
+      // Highlight current user's row
+      if (this.$store.state.user && this.$store.state.user.profile &&
+        row.user.id === this.$store.state.user.profile.id) {
+        classes.push('current-user-row')
+      }
+
+      // Rank change animations
+      if (row.rankChange === 'up') {
+        classes.push('rank-improved')
+      } else if (row.rankChange === 'down') {
+        classes.push('rank-dropped')
+      }
+
+      return classes.join(' ')
+    },
     downloadRankCSV() {
       utils.downloadFile(`contest_rank?download_csv=1&contest_id=${this.$route.params.contestID}&force_refrash=${this.forceUpdate ? '1' : '0'}`)
     }
@@ -252,7 +289,7 @@ export default {
       if (!this.contest.freeze_time) {
         return ''
       }
-      return moment(this.contest.freeze_time).format('YYYY-MM-DD HH:mm:ss')
+      return moment(this.contest.freeze_time).format('DD-MM-YYYY hh:mm:ss A')
     }
   }
 }
@@ -280,5 +317,89 @@ export default {
       margin-left: 8px;
     }
   }
+}
+
+// Rank change animations
+/deep/ .rank-improved {
+  animation: flashGreen 1.5s ease;
+  background: linear-gradient(90deg, rgba(34, 197, 94, 0.15) 0%, transparent 100%) !important;
+}
+
+/deep/ .rank-dropped {
+  animation: flashRed 1.5s ease;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.15) 0%, transparent 100%) !important;
+}
+
+@keyframes flashGreen {
+
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes flashRed {
+
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+// Rank cell styling
+/deep/ .rank-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/deep/ .rank-number {
+  font-weight: 600;
+}
+
+/deep/ .rank-change-icon {
+  font-size: 16px;
+  font-weight: bold;
+  animation: bounceIn 0.5s ease;
+
+  &.rank-up {
+    color: #22c55e;
+  }
+
+  &.rank-down {
+    color: #ef4444;
+  }
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(-10px);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+// Current user row highlight
+/deep/ .current-user-row {
+  background: rgba(255, 107, 53, 0.08) !important;
+  border-left: 4px solid #ff6b35;
+  font-weight: 600;
 }
 </style>

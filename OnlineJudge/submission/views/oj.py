@@ -223,6 +223,9 @@ class CodeRunAPI(APIView):
         code = data.get("code", "")
         language = data.get("language")
         input_data = data.get("input", "")
+        if not isinstance(input_data, str):
+            import json
+            input_data = json.dumps(input_data)
         
         if not problem_id or not code or not language:
             return self.error("problem_id, code, and language are required")
@@ -293,7 +296,7 @@ class CodeRunAPI(APIView):
             run_result = run_data[0]
             return self.success({
                 "status": "success",
-                "result": run_result.get("result", -1),
+                "result": 0 if run_result.get("result") == -1 else run_result.get("result", -1),
                 "cpu_time": run_result.get("cpu_time", 0),
                 "memory": run_result.get("memory", 0),
                 "output": run_result.get("output", ""),

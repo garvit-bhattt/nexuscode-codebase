@@ -15,7 +15,7 @@
               </button>
             </Tooltip>
             <Tooltip content="Shuffle" placement="bottom">
-              <button class="control-btn shuffle" @click="goRandom">
+              <button v-if="!isContestMode" class="control-btn shuffle" @click="goRandom">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                   stroke-linecap="round" stroke-linejoin="round">
                   <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
@@ -38,8 +38,8 @@
 
           <div class="user-section">
             <template v-if="isAuthenticated">
-              <NotificationBell />
-              <div class="streak-badge" title="Current Streak">
+              <NotificationBell v-if="!isContestMode" />
+              <div v-if="!isContestMode" class="streak-badge" title="Current Streak">
                 🔥 {{ streak }}
               </div>
               <div class="user-dropdown" @click="handleRoute('/user-home')">
@@ -155,12 +155,21 @@ export default {
     },
     fetchProblemList() {
       this.loadingProblems = true
-      api.getProblemList(0, 5000, {}).then(res => {
-        this.loadingProblems = false
-        this.problemList = res.data.data.results.map(p => p._id)
-      }).catch(() => {
-        this.loadingProblems = false
-      })
+      if (this.isContestMode) {
+        api.getContestProblemList(this.contestID).then(res => {
+          this.loadingProblems = false
+          this.problemList = res.data.data.map(p => p._id)
+        }).catch(() => {
+          this.loadingProblems = false
+        })
+      } else {
+        api.getProblemList(0, 5000, {}).then(res => {
+          this.loadingProblems = false
+          this.problemList = res.data.data.results.map(p => p._id)
+        }).catch(() => {
+          this.loadingProblems = false
+        })
+      }
     },
     goPrevious() {
       if (this.problemList.length === 0) return
@@ -168,7 +177,11 @@ export default {
       const currentIndex = this.problemList.indexOf(currentId)
       if (currentIndex > 0) {
         const prevId = this.problemList[currentIndex - 1]
-        this.$router.push({ name: 'problem-details', params: { problemID: prevId } })
+        if (this.isContestMode) {
+          this.$router.push({ name: 'contest-problem-details', params: { contestID: this.contestID, problemID: prevId } })
+        } else {
+          this.$router.push({ name: 'problem-details', params: { problemID: prevId } })
+        }
       } else {
         this.$Message.info('This is the first problem.')
       }
@@ -179,7 +192,11 @@ export default {
       const currentIndex = this.problemList.indexOf(currentId)
       if (currentIndex !== -1 && currentIndex < this.problemList.length - 1) {
         const nextId = this.problemList[currentIndex + 1]
-        this.$router.push({ name: 'problem-details', params: { problemID: nextId } })
+        if (this.isContestMode) {
+          this.$router.push({ name: 'contest-problem-details', params: { contestID: this.contestID, problemID: nextId } })
+        } else {
+          this.$router.push({ name: 'problem-details', params: { problemID: nextId } })
+        }
       } else {
         this.$Message.info('This is the last problem.')
       }
@@ -202,6 +219,12 @@ export default {
       set(value) {
         this.changeModalStatus({ visible: value })
       }
+    },
+    isContestMode() {
+      return !!this.$route.params.contestID
+    },
+    contestID() {
+      return this.$route.params.contestID
     }
   },
   watch: {

@@ -1,8 +1,19 @@
+```html
 <template>
   <div>
     <div class="nexus-problem-container">
       <!-- Left Panel: Problem Discovery (50%) -->
       <div class="problem-intel nexus-panel">
+        <!-- Contest Mode Header -->
+        <div v-if="isContestMode" class="contest-mode-header">
+          <Button class="back-btn" @click="goBackToContest" icon="ios-arrow-back">Back to Contest</Button>
+
+          <div class="contest-timer-container" v-if="contestTimerData">
+            <ContestTimer :startTime="contestTimerData.start_time" :endTime="contestTimerData.end_time"
+              :serverTime="contestTimerData.now" />
+          </div>
+        </div>
+
         <div class="panel-header">
           <h1 class="problem-title">{{ problem.title }}</h1>
         </div>
@@ -13,13 +24,12 @@
             @click="activePanel = 'description'">Description</button>
           <button class="tab-item" :class="{ active: activePanel === 'info' }"
             @click="activePanel = 'info'">Information</button>
-          <button class="tab-item" :class="{ active: activePanel === 'editorial' }"
+          <button v-if="showEditorial" class="tab-item" :class="{ active: activePanel === 'editorial' }"
             @click="activePanel = 'editorial'">Editorial</button>
-          <button class="tab-item"
-            :class="{ active: activePanel === 'submissions' || activePanel === 'my-submissions' }"
-            @click="activePanel = 'submissions'">Submissions</button>
-          <button class="tab-item" :class="{ active: activePanel === 'discussion' }"
+          <button v-if="showDiscussion" class="tab-item" :class="{ active: activePanel === 'discussion' }"
             @click="activePanel = 'discussion'">Discussion</button>
+          <button v-if="!isContestMode || isPracticeMode || contestEnded" class="tab-item"
+            :class="{ active: activePanel === 'submissions' }" @click="activePanel = 'submissions'">Submissions</button>
         </div>
 
         <div class="panel-content nexus-scrollbar">
@@ -217,7 +227,7 @@
                 @click="resetTerminal" title="Clear Terminal">
                 <Icon type="ios-trash-outline" />
               </button>
-              <button class="nexus-btn secondary" @click="runCode" :disabled="runningCode">
+              <button class="nexus-btn secondary" @click="runCode()" :disabled="runningCode">
                 <Icon v-if="runningCode" type="load-c" class="ivu-load-loop"></Icon>
                 <Icon v-else type="ios-play"></Icon>
                 <span>Run</span>
@@ -288,6 +298,12 @@
             <transition name="fade-fast">
               <div v-show="terminalTab === 'testcase'" class="terminal-body nexus-terminal-view">
                 <div id="xterm-container" ref="xtermContainer" @click="focusTerminalInput"></div>
+                <!-- v2.9.1 Restored Custom Input for Multi-line Support -->
+                <div class="custom-input-section">
+                  <label>Custom Input</label>
+                  <textarea v-model="customInput"
+                    placeholder="Enter multi-line input here... Use 'Run' button above to execute."></textarea>
+                </div>
               </div>
             </transition>
           </div>
@@ -327,6 +343,8 @@ import { pie, largePie } from './chartData'
 import FlameIcon from '@oj/components/FlameIcon.vue'
 import ProblemDiscussion from './ProblemDiscussion.vue'
 import SubmissionAnalysis from './SubmissionAnalysis.vue'
+import SubmissionVerdict from '@/components/contest/SubmissionVerdict.vue'
+import ContestTimer from '@/components/contest/ContestTimer.vue'
 import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
 import 'xterm/css/xterm.css'
@@ -341,7 +359,9 @@ export default {
     FlameIcon,
     ProblemDiscussion,
     SubmissionAnalysis,
-    NexusLanguageSelector
+    NexusLanguageSelector,
+    ContestTimer,
+    SubmissionVerdict
   },
   mixins: [FormMixin],
   data() {
@@ -441,6 +461,7 @@ export default {
       captchaSrc: '',
       contestID: '',
       problemID: '',
+      contestProblems: [], // List of problems in contest
       submitting: false,
       submissionExists: false,
       statusVisible: false,
@@ -452,6 +473,7 @@ export default {
       result: {
         result: 9
       },
+      contestTimerData: null, // Renamed from 'contest'
       problem: {
         title: '',
         description: '',
@@ -628,6 +650,15 @@ export default {
           this.changePie(problem)
         }
 
+        // Fetch contest data separately for the timer if in contest mode
+        if (this.contestID) {
+          api.getContest(this.contestID).then(res => {
+            this.contestTimerData = res.data.data
+          }).catch(() => {
+            console.error('Failed to load contest details for timer')
+          })
+        }
+
         // 在beforeRouteEnter中修改了, 说明本地有code，无需加载template
         if (this.code !== '') {
           return
@@ -641,6 +672,51 @@ export default {
       }, () => {
         this.$Loading.error()
       })
+
+      // Fetch contest problems list if in contest mode
+      if (this.contestID) {
+        this.fetchContestProblems()
+      }
+    },
+    async fetchContestProblems() {
+      try {
+        const res = await api.getContest(this.contestID)
+        if (res.data.data && res.data.data.problems) {
+          this.contestProblems = res.data.data.problems
+        }
+      } catch (err) {
+        console.error('Failed to fetch contest problems:', err)
+      }
+    },
+    goToNextProblem() {
+      if (!this.contestID || this.contestProblems.length === 0) return
+
+      const currentIndex = this.contestProblems.findIndex(p => p._id === this.problemID)
+      if (currentIndex >= 0 && currentIndex < this.contestProblems.length - 1) {
+        const nextProblem = this.contestProblems[currentIndex + 1]
+        this.$router.push({
+          name: 'contest-problem-details',
+          params: {
+            contestID: this.contestID,
+            problemID: nextProblem._id
+          }
+        })
+      }
+    },
+    goToPreviousProblem() {
+      if (!this.contestID || this.contestProblems.length === 0) return
+
+      const currentIndex = this.contestProblems.findIndex(p => p._id === this.problemID)
+      if (currentIndex > 0) {
+        const prevProblem = this.contestProblems[currentIndex - 1]
+        this.$router.push({
+          name: 'contest-problem-details',
+          params: {
+            contestID: this.contestID,
+            problemID: prevProblem._id
+          }
+        })
+      }
     },
     changePie(problemData) {
       // 只显示特定的一些状态
@@ -680,6 +756,12 @@ export default {
     },
     handleRoute(route) {
       this.$router.push(route)
+    },
+    backToContest() {
+      this.$router.push({
+        name: 'contest-lobby',
+        params: { contestID: this.contestID }
+      })
     },
     onChangeLang(newLang) {
       if (this.problem.template[newLang]) {
@@ -785,6 +867,30 @@ export default {
             const msgType = this.result.result === 0 ? 'success' : 'error'
             this.logs.push({ type: msgType, message: `Result: ${finalStatus.name}` })
 
+            // Show verdict popup modal
+            const isAccepted = this.result.result === 0
+            this.$Modal[isAccepted ? 'success' : 'warning']({
+              title: isAccepted ? '✅ Accepted!' : '❌ ' + finalStatus.name,
+              content: `
+                <div style="padding: 16px;">
+                  <p style="font-size: 16px; margin-bottom: 12px;">
+                    <strong>Verdict:</strong> <span style="color: ${isAccepted ? '#22c55e' : '#ef4444'};">${finalStatus.name}</span>
+                  </p>
+                  ${this.result.statistic_info && this.result.statistic_info.time_cost ? `
+                    <p style="margin: 8px 0;"><strong>Time:</strong> ${this.result.statistic_info.time_cost}ms</p>
+                    <p style="margin: 8px 0;"><strong>Memory:</strong> ${(this.result.statistic_info.memory_cost / 1024).toFixed(2)}MB</p>
+                  ` : ''}
+                  ${this.contestID ? `<p style="margin-top: 16px; padding: 12px; background: #f0f9ff; border-radius: 8px; color: #0369a1;">💡 Your contest stats have been updated!</p>` : ''}
+                </div>
+              `,
+              okText: this.contestID ? 'Back to Contest' : 'OK',
+              onOk: () => {
+                if (this.contestID) {
+                  this.backToContest()
+                }
+              }
+            })
+
             // Update Realtime Metrics
             this.mySubmissionCount++
             this.problem.submission_number++
@@ -831,11 +937,7 @@ export default {
 
             this.init()
 
-            // After submission completes, switch to My Submissions tab and show analysis
-            this.activePanel = 'submissions'
-            this.submissionTabMyself = true
-            this.latestSubmission = res.data.data
-            this.showAnalysis = true
+            // Verdict is now shown in popup modal, no need to switch tabs
           } else {
             // Still judging
             // Avoid spamming logs, maybe just update a status line? For now, we wait.
@@ -859,8 +961,13 @@ export default {
       this.result = { result: 9 }
       this.submitting = true
 
-      // Check if in practice mode (for ended contests)
-      const isPracticeMode = this.contestID && localStorage.getItem(`practice_mode_${this.contestID}`)
+      // Check if contest has ended (but allow practice mode)
+      const isPracticeMode = this.contestID && localStorage.getItem(`practice_mode_${this.contestID}`) === 'true'
+
+      if (this.contestID && this.contestEnded && !isPracticeMode) {
+        this.$error('Contest has ended. Enable practice mode to continue solving problems.')
+        return
+      }
 
       let data = {
         problem_id: this.problem.id,
@@ -1024,8 +1131,8 @@ export default {
       this.terminalTab = 'testcase' // Switch to testcase tab on run
       this.scrollToBottom()
 
-      // v2.9.0 Logic: Use inputOverride from terminal or fallback to customInput (if any)
-      const sanitizedInput = inputOverride !== null ? inputOverride : (this.customInput || '')
+      // v2.9.2 Logic: Correctly resolve input from override (string only) or fallback to customInput
+      const sanitizedInput = (typeof inputOverride === 'string') ? inputOverride : (this.customInput || '')
 
       let data = {
         problem_id: this.problem.id,
@@ -1066,7 +1173,8 @@ export default {
             }
 
             // Redirect failure to terminal-style interactive box
-            this.writeToTerminal(`[Execution Failed] ${errorMsg}`, 'error')
+            const detailedError = result.error ? `${errorMsg}\n${result.error}` : errorMsg
+            this.writeToTerminal(`[Execution Failed] ${detailedError}`, 'error')
           } else {
             // Success (0) or Wrong Answer (-1) -> Both mean code ran and produced output
             if (result.result === 0) {
@@ -1201,9 +1309,19 @@ export default {
   watch: {
     'logs': {
       handler() {
-        this.scrollToBottom()
+        this.$nextTick(() => {
+          if (this.$refs.terminalLogs) {
+            this.$refs.terminalLogs.scrollTop = this.$refs.terminalLogs.scrollHeight
+          }
+        })
       },
       deep: true
+    },
+    '$route'() {
+      this.init()
+    },
+    activePanel(newVal) {
+      this.handleTabClick(newVal)
     }
   },
   computed: {
@@ -1217,23 +1335,57 @@ export default {
     },
     submissionStatus() {
       return {
-        text: JUDGE_STATUS[this.result.result]['name'],
-        color: JUDGE_STATUS[this.result.result]['color']
+        text: JUDGE_STATUS[this.result.result] ? JUDGE_STATUS[this.result.result]['name'] : 'Pending',
+        color: JUDGE_STATUS[this.result.result] ? JUDGE_STATUS[this.result.result]['color'] : 'info'
       }
     },
+    statusText() {
+      return this.submissionStatus.text
+    },
+    statusClass() {
+      return this.submissionStatus.color
+    },
     submissionRoute() {
-      // Always pass the selected problemID for submissions
       if (this.contestID) {
         return { name: 'contest-submission-list', query: { problemID: this.problemID } }
       } else {
         return { name: 'submission-list', query: { problemID: this.problemID } }
       }
-    }
+    },
+    isContestMode() {
+      // Problem is in contest mode
+      return !!this.contestID
+    },
+    isPracticeMode() {
+      return this.contestID && localStorage.getItem(`practice_mode_${this.contestID}`) === 'true'
+    },
+    contestEnded() {
+      if (!this.contest || !this.contest.end_time) return false
+      const now = new Date()
+      const endTime = new Date(this.contest.end_time)
+      return now >= endTime
+    },
+    showEditorial() {
+      // Show editorial if: not in contest, OR practice mode, OR contest ended
+      return !this.isContestMode || this.isPracticeMode || this.contestEnded
+    },
+    showDiscussion() {
+      // Show discussion if: not in contest, OR practice mode, OR contest ended
+      return !this.isContestMode || this.isPracticeMode || this.contestEnded
+    },
+    hasNextProblem() {
+      if (!this.contestID || this.contestProblems.length === 0) return false
+      const currentIndex = this.contestProblems.findIndex(p => p._id === this.problemID)
+      return currentIndex >= 0 && currentIndex < this.contestProblems.length - 1
+    },
+    hasPreviousProblem() {
+      if (!this.contestID || this.contestProblems.length === 0) return false
+      const currentIndex = this.contestProblems.findIndex(p => p._id === this.problemID)
+      return currentIndex > 0
+    },
   },
   beforeRouteLeave(to, from, next) {
-    // 防止切换组件后仍然不断请求
     clearInterval(this.refreshStatus)
-
     this.$store.commit(types.CHANGE_CONTEST_ITEM_VISIBLE, { menu: true })
     storage.set(buildProblemCodeKey(this.problem._id, from.params.contestID), {
       code: this.code,
@@ -1241,14 +1393,6 @@ export default {
       theme: this.theme
     })
     next()
-  },
-  watch: {
-    '$route'() {
-      this.init()
-    },
-    activePanel(newVal) {
-      this.handleTabClick(newVal)
-    }
   }
 }
 </script>
@@ -1288,16 +1432,76 @@ export default {
   height: 100%;
 
   .panel-header {
-    padding: 24px 24px 12px;
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 
     .problem-title {
-      font-family: 'Playfair Display', serif;
       font-size: 28px;
-      font-weight: 700;
-      color: white;
+      font-weight: 800;
+      color: #f8fafc;
       margin: 0;
-      letter-spacing: -0.02em;
     }
+  }
+
+  // Contest Mode Header
+  .contest-mode-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(247, 147, 30, 0.05) 100%);
+    border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+    gap: 16px;
+  }
+
+  .contest-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    flex: 1;
+  }
+
+  .back-to-contest-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255, 107, 53, 0.1);
+    border: 1px solid rgba(255, 107, 53, 0.3);
+    border-radius: 8px;
+    color: #ff6b35;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: rgba(255, 107, 53, 0.2);
+      border-color: rgba(255, 107, 53, 0.5);
+      transform: translateX(-2px);
+    }
+
+    i {
+      font-size: 16px;
+    }
+  }
+
+  .breadcrumb-separator {
+    color: rgba(255, 255, 255, 0.3);
+    margin: 0 4px;
+  }
+
+  .breadcrumb-item {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .breadcrumb-current {
+    color: #ff6b35;
+    font-weight: 600;
+  }
+
+  .problem-timer {
+    flex-shrink: 0;
   }
 
   .nexus-tabs {
@@ -1403,10 +1607,10 @@ export default {
   }
 
   .terminal-sub-panel {
-    flex: 0.6;
-    height: 35% !important;
+    flex: 0.8;
+    height: 45% !important;
     /* Forces visible height */
-    min-height: 240px;
+    min-height: 280px;
   }
 }
 
@@ -1479,7 +1683,8 @@ export default {
 }
 
 .custom-input-section {
-  margin-top: 24px;
+  margin-top: 8px;
+  padding: 0 12px;
 
   label {
     font-size: 11px;
@@ -2138,9 +2343,9 @@ export default {
   display: flex;
   flex-direction: column;
   position: relative;
-  height: 480px;
-  /* Increased height for better terminal visibility */
+  height: 100%;
   background: #080D17;
+  padding-bottom: 8px;
 }
 
 .clear-terminal-icon-btn {
@@ -2168,7 +2373,8 @@ export default {
 #xterm-container {
   flex: 1;
   width: 100%;
-  height: 100%;
+  height: auto;
+  min-height: 140px;
   padding: 8px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.05);

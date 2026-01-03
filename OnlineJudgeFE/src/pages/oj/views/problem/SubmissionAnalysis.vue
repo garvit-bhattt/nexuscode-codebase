@@ -144,7 +144,7 @@ export default {
       return (parseInt(bytes) / 1024 / 1024).toFixed(2) + ' MB'
     },
     formatTime(time) {
-      return moment(time).format('MMM D, YYYY HH:mm')
+      return moment(time).format('DD-MM-YYYY hh:mm A')
     }
   }
 }

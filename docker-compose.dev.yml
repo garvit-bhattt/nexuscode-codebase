@@ -14,20 +14,20 @@ services:
 
   # PostgreSQL Database
   db:
-    image: postgres:14-alpine
+    image: postgres:16-alpine
     container_name: oj-postgres-dev
     environment:
-      POSTGRES_DB: oj
-      POSTGRES_USER: oj_user
-      POSTGRES_PASSWORD: oj_password
+      POSTGRES_DB: onlinejudge
+      POSTGRES_USER: onlinejudge
+      POSTGRES_PASSWORD: onlinejudge
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data_dev:/var/lib/postgresql/data
+      - ./OnlineJudge/data/postgres:/var/lib/postgresql/data
     networks:
       - oj-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U oj_user -d oj"]
+      test: ["CMD-SHELL", "pg_isready -U onlinejudge -d onlinejudge"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -42,11 +42,12 @@ services:
     environment:
       - DEBUG=True
       - ALLOWED_HOSTS=*
-      - DATABASE_URL=postgres://oj_user:oj_password@db:5432/oj
+      - DATABASE_URL=postgres://onlinejudge:onlinejudge@db:5432/onlinejudge
       - REDIS_URL=redis://redis:6379/0
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - PYTHONUNBUFFERED=1
+      - JUDGE_SERVER_TOKEN=my_token
     ports:
       - "8000:8000"
     volumes:
@@ -91,10 +92,13 @@ services:
     environment:
       - JUDGE_SERVER_TOKEN=my_token
       - SERVER_LOG_PATH=/var/log/judge_server
+      - BACKEND_URL=http://oj-backend-dev:8000/api/judge_server_heartbeat/
+      - SERVICE_URL=http://oj-judge-dev:8080
     ports:
-      - "5050:5050"
+      - "5050:8080"
     volumes:
       - judge_log_dev:/var/log/judge_server
+      - ./OnlineJudge/data/test_case:/test_case:ro
     depends_on:
       - redis
     networks:
@@ -109,11 +113,12 @@ services:
     command: python manage.py rundramatiq
     environment:
       - DEBUG=True
-      - DATABASE_URL=postgres://oj_user:oj_password@db:5432/oj
+      - DATABASE_URL=postgres://onlinejudge:onlinejudge@db:5432/onlinejudge
       - REDIS_URL=redis://redis:6379/0
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - PYTHONUNBUFFERED=1
+      - JUDGE_SERVER_TOKEN=my_token
     volumes:
       - ./OnlineJudge:/app
     depends_on:
@@ -123,7 +128,6 @@ services:
       - oj-network
 
 volumes:
-  postgres_data_dev:
   redis_data_dev:
   judge_log_dev:
 

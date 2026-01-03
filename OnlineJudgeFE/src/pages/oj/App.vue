@@ -13,14 +13,12 @@
 <script>
 import { mapActions, mapState, mapGetters } from 'vuex'
 import NavBar from '@oj/components/NavBar.vue'
-import ContestNavBar from '@oj/components/ContestNavBar.vue'
 import ProblemNavBar from '@oj/components/ProblemNavBar.vue'
 
 export default {
   name: 'app',
   components: {
     NavBar,
-    ContestNavBar,
     ProblemNavBar
   },
   data() {
@@ -48,11 +46,7 @@ export default {
       'isContestAdmin',
       'contestRuleType'
     ]),
-    isContestRoute() {
-      // Only show ContestNavBar for contest-details and its children, not for contest-list
-      const name = this.$route.name
-      return name === 'contest-details' || (name && name.startsWith('contest-') && name !== 'contest-list')
-    },
+
     isProblemRoute() {
       const name = this.$route.name
       return name === 'problem-details' || name === 'contest-problem-details'
@@ -62,24 +56,12 @@ export default {
       return this.$route.name === 'home'
     },
     navBarComponent() {
-
       if (this.isProblemRoute) return 'ProblemNavBar'
-      if (this.isContestRoute) return 'ContestNavBar'
+      // Removed ContestNavBar - using default NavBar for all routes
       return 'NavBar'
     },
     navBarProps() {
-      if (this.isContestRoute) {
-        return {
-          contestTitle: (this.contest && this.contest.title) ? this.contest.title : '',
-          showSubmissions: this.OIContestRealTimePermission,
-          showRank: this.OIContestRealTimePermission,
-          showAdminHelper: this.isContestAdmin && this.contestRuleType === 'ACM'
-        }
-      }
       return {}
-    },
-    contestNavBarProps() { // Deprecated but keeping for reference if needed
-      return this.navBarProps
     }
   },
   watch: {

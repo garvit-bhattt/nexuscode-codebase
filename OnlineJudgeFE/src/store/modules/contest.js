@@ -146,27 +146,61 @@ const getters = {
         getters.contestStartTime.diff(state.now, "seconds"),
         "seconds"
       );
-      // time is too long
-      if (duration.weeks() > 0) {
-        return "Start At " + duration.humanize();
+
+      // Format as human-readable
+      const days = Math.floor(duration.asDays());
+      const hours = duration.hours();
+      const minutes = duration.minutes();
+
+      if (days > 0) {
+        if (hours > 0) {
+          return `Starts in ${days} ${days === 1 ? "day" : "days"} ${hours} ${
+            hours === 1 ? "hour" : "hours"
+          }`;
+        }
+        return `Starts in ${days} ${days === 1 ? "day" : "days"}`;
+      } else if (hours > 0) {
+        if (minutes > 0) {
+          return `Starts in ${hours} ${
+            hours === 1 ? "hour" : "hours"
+          } ${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+        }
+        return `Starts in ${hours} ${hours === 1 ? "hour" : "hours"}`;
+      } else if (minutes > 0) {
+        return `Starts in ${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+      } else {
+        return "Starting soon...";
       }
-      let texts = [
-        Math.floor(duration.asHours()),
-        duration.minutes(),
-        duration.seconds(),
-      ];
-      return "-" + texts.join(":");
     } else if (getters.contestStatus === CONTEST_STATUS.UNDERWAY) {
       let duration = moment.duration(
         getters.contestEndTime.diff(state.now, "seconds"),
         "seconds"
       );
-      let texts = [
-        Math.floor(duration.asHours()),
-        duration.minutes(),
-        duration.seconds(),
-      ];
-      return "-" + texts.join(":");
+
+      // Format as human-readable
+      const days = Math.floor(duration.asDays());
+      const hours = duration.hours();
+      const minutes = duration.minutes();
+
+      if (days > 0) {
+        if (hours > 0) {
+          return `Ends in ${days} ${days === 1 ? "day" : "days"} ${hours} ${
+            hours === 1 ? "hour" : "hours"
+          }`;
+        }
+        return `Ends in ${days} ${days === 1 ? "day" : "days"}`;
+      } else if (hours > 0) {
+        if (minutes > 0) {
+          return `Ends in ${hours} ${
+            hours === 1 ? "hour" : "hours"
+          } ${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+        }
+        return `Ends in ${hours} ${hours === 1 ? "hour" : "hours"}`;
+      } else if (minutes > 0) {
+        return `Ends in ${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+      } else {
+        return "Ending soon...";
+      }
     } else {
       return "Ended";
     }

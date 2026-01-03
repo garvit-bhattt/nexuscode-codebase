@@ -196,7 +196,7 @@ export default {
         } else {
           v.init = true
           v.problem_display_id = this.problemsMap[v.problem_id]
-          v.ac_time = moment(this.contest.start_time).add(v.ac_info.ac_time, 'seconds').local().format('YYYY-M-D  HH:mm:ss')
+          v.ac_time = moment(this.contest.start_time).add(v.ac_info.ac_time, 'seconds').local().format('DD-MM-YYYY hh:mm:ss A')
         }
       }
       this.pagedAcInfo = pageInfo

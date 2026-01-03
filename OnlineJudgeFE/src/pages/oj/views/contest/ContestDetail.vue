@@ -61,19 +61,51 @@
 
         <!-- LAYOUT 4: Split Screen Dashboard -->
         <div class="split-screen-container">
-          <!-- Left Panel (Fixed) - Actions & Stats -->
+          <!-- Left Panel (Fixed) - Description -->
           <div class="split-left-panel">
+            <div class="split-description-card">
+              <div class="split-description-header">
+                <div class="split-desc-icon">
+                  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="56" height="56">
+                    <defs>
+                      <linearGradient id="desc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FF6B35" />
+                        <stop offset="50%" stop-color="#F7931E" />
+                        <stop offset="100%" stop-color="#FFA500" />
+                      </linearGradient>
+                    </defs>
+                    <!-- Document/Book with fill -->
+                    <rect x="10" y="6" width="28" height="36" rx="3" fill="url(#desc-grad)" />
+                    <rect x="14" y="14" width="20" height="2" rx="1" fill="white" opacity="0.9" />
+                    <rect x="14" y="20" width="16" height="2" rx="1" fill="white" opacity="0.9" />
+                    <rect x="14" y="26" width="18" height="2" rx="1" fill="white" opacity="0.9" />
+                    <rect x="14" y="32" width="14" height="2" rx="1" fill="white" opacity="0.9" />
+                    <!-- Sparkles -->
+                    <path d="M6 14 L7 16 L9 17 L7 18 L6 20 L5 18 L3 17 L5 16 Z" fill="url(#desc-grad)" />
+                    <path d="M40 22 L41 24 L43 25 L41 26 L40 28 L39 26 L37 25 L39 24 Z" fill="url(#desc-grad)" />
+                    <path d="M42 10 L42.5 11 L44 11.5 L42.5 12 L42 13 L41.5 12 L40 11.5 L41.5 11 Z"
+                      fill="url(#desc-grad)" />
+                  </svg>
+                </div>
+                <h2>About This Contest</h2>
+              </div>
+              <div v-html="contest.description" class="markdown-body split-description-content"></div>
+            </div>
+          </div>
+
+          <!-- Right Panel (Scrollable) - Actions & Stats -->
+          <div class="split-right-panel">
             <div class="split-panel-content">
               <!-- Contest Info Card -->
               <div class="split-info-card">
                 <div class="split-card-icon">
-                  <Icon type="ios-trophy" />
+                  <TrophyIcon :size="80" :glow="true" />
                 </div>
                 <h2 class="split-contest-title">{{ contest.title }}</h2>
                 <div class="split-contest-meta">
                   <span class="split-meta-item">
                     <Icon type="ios-calendar" />
-                    {{ contest.start_time | localtime('YYYY-M-D HH:mm') }}
+                    {{ contest.start_time | localtime('MMM DD, YYYY • HH:mm') }}
                   </span>
                 </div>
               </div>
@@ -87,7 +119,16 @@
                 <div class="split-stats-grid">
                   <div class="split-stat-card">
                     <div class="split-stat-icon">
-                      <Icon type="ios-document" />
+                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="24" height="24">
+                        <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="2"
+                          fill="none" />
+                        <line x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" />
+                        <line x1="8" y1="13" x2="14" y2="13" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" />
+                        <line x1="8" y1="17" x2="12" y2="17" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" />
+                      </svg>
                     </div>
                     <div class="split-stat-content">
                       <div class="split-stat-value">{{ contestProblems.length }}</div>
@@ -96,7 +137,11 @@
                   </div>
                   <div class="split-stat-card">
                     <div class="split-stat-icon">
-                      <Icon type="ios-trophy" />
+                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="24" height="24">
+                        <path
+                          d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                          stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" />
+                      </svg>
                     </div>
                     <div class="split-stat-content">
                       <div class="split-stat-value">{{ contest.rule_type }}</div>
@@ -128,9 +173,9 @@
                 <!-- Action Buttons -->
                 <div v-else class="split-action-buttons">
                   <Button v-if="!contestStarted && !isContestEnded" type="primary" size="large"
-                    class="split-action-btn split-primary-btn" @click="handleStartContest" block>
+                    class="split-action-btn split-primary-btn" @click="enterContest" block>
                     <Icon type="ios-rocket" />
-                    <span>Start Contest</span>
+                    <span>Enter Contest</span>
                   </Button>
                   <Button v-else-if="contestStarted" type="error" size="large" class="split-action-btn split-danger-btn"
                     ghost @click="handleStopContest" block>
@@ -154,17 +199,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Right Panel (Scrollable) - Description -->
-          <div class="split-right-panel">
-            <div class="split-description-card">
-              <div class="split-description-header">
-                <Icon type="ios-book" class="split-desc-icon" />
-                <h2>About This Contest</h2>
-              </div>
-              <div v-html="contest.description" class="markdown-body split-description-content"></div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -178,9 +212,13 @@ import { mapState, mapGetters, mapActions } from 'vuex'
 import { types } from '@/store'
 import { CONTEST_STATUS_REVERSE, CONTEST_STATUS } from '@/utils/constants'
 import time from '@/utils/time'
+import TrophyIcon from '@oj/components/TrophyIcon.vue'
 
 export default {
   name: 'ContestDetail',
+  components: {
+    TrophyIcon
+  },
   data() {
     return {
       CONTEST_STATUS: CONTEST_STATUS,
@@ -195,9 +233,13 @@ export default {
     this.contestID = this.$route.params.contestID
     this.route_name = this.$route.name
 
-    this.$store.dispatch('getContest').then((res) => {
-      this.changeDomTitle({ title: res.data.data.title })
-      let data = res.data.data
+    // Fetch both contest and problems in parallel
+    Promise.all([
+      this.$store.dispatch('getContest'),
+      this.$store.dispatch('getContestProblems')
+    ]).then(([contestRes]) => {
+      this.changeDomTitle({ title: contestRes.data.data.title })
+      let data = contestRes.data.data
       let endTime = moment(data.end_time)
       if (endTime.isAfter(moment(data.now))) {
         this.timer = setInterval(() => {
@@ -205,6 +247,22 @@ export default {
         }, 1000)
       }
     })
+  },
+  watch: {
+    '$route'(newRoute) {
+      // Reload problems when route changes (e.g., navigating between contests)
+      if (newRoute.params.contestID !== this.contestID) {
+        this.contestID = newRoute.params.contestID
+        this.$store.dispatch('getContestProblems')
+      }
+    },
+    // Watch for authentication changes - refetch problems when user logs in
+    isAuthenticated(newVal, oldVal) {
+      if (newVal && !oldVal) {
+        // User just logged in, refetch contest problems
+        this.$store.dispatch('getContestProblems')
+      }
+    }
   },
   beforeDestroy() {
     clearInterval(this.timer)
@@ -240,6 +298,27 @@ export default {
             })
         }
       })
+    },
+    enterContest() {
+      // Start contest attempt and navigate to lobby
+      api.contestStart(this.contestID)
+        .then((res) => {
+          const attempt = res.data.data
+          this.attemptId = attempt && attempt.id
+          this.$store.state.contest.attempt = attempt
+          this.$store.commit(types.CONTEST_SET_STARTED, {
+            started: true,
+            contestID: this.contestID
+          })
+          this.$Message.success('Entering contest...')
+          this.$router.push({
+            name: 'contest-lobby',
+            params: { contestID: this.contestID }
+          })
+        })
+        .catch(() => {
+          this.$Message.error('Failed to enter contest')
+        })
     },
     handleStopContest() {
       const id = this.attemptId || (this.$store.state.contest.attempt && this.$store.state.contest.attempt.id)
@@ -304,7 +383,8 @@ export default {
     ...mapGetters([
       'contestStatus',
       'countdown',
-      'passwordFormVisible'
+      'passwordFormVisible',
+      'isAuthenticated'
     ]),
     contestStarted() {
       return this.$store.state.contest.started
@@ -494,7 +574,6 @@ export default {
   background: rgba(255, 255, 255, 0.25);
   padding: 8px 20px;
   border-radius: 24px;
-  backdrop-filter: blur(10px);
   white-space: nowrap;
 
   i {
@@ -515,7 +594,6 @@ export default {
   background: rgba(255, 255, 255, 0.15);
   padding: 20px;
   border-radius: 12px;
-  backdrop-filter: blur(10px);
   transition: all 0.3s ease;
 
   &:hover {
@@ -684,1035 +762,7 @@ export default {
   }
 }
 
-// LAYOUT 1: Floating Action Card Design
-// Full-width description with magazine-style typography
-.description-container {
-  max-width: 1200px;
-  margin: 24px auto;
-  padding: 0 20px 100px 20px; // Extra bottom padding for floating card
-}
-
-.description-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 32px;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.header-content {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  .header-icon {
-    font-size: 32px;
-    color: var(--nexus-primary);
-  }
-
-  .description-title {
-    font-size: 32px;
-    font-weight: 800;
-    margin: 0;
-    color: var(--nexus-text-primary);
-    letter-spacing: -0.5px;
-  }
-}
-
-.stats-badges {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.stat-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: var(--nexus-card-bg);
-  border: 2px solid var(--nexus-border);
-  border-radius: 24px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--nexus-text-primary);
-  transition: all 0.3s ease;
-
-  i {
-    font-size: 18px;
-    color: var(--nexus-primary);
-  }
-
-  &:hover {
-    border-color: var(--nexus-primary);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  }
-}
-
-.description-content {
-  background: var(--nexus-card-bg);
-  border-radius: 16px;
-  padding: 48px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-
-  @media (max-width: 768px) {
-    padding: 24px;
-  }
-}
-
-// Magazine-style typography
-.magazine-style {
-
-  // Drop cap for first paragraph
-  p:first-of-type::first-letter {
-    font-size: 4.5em;
-    font-weight: 800;
-    float: left;
-    line-height: 0.85;
-    margin: 8px 12px 0 0;
-    color: var(--nexus-primary);
-  }
-
-  // Larger first paragraph
-  p:first-of-type {
-    font-size: 18px;
-    line-height: 1.9;
-    margin-bottom: 24px;
-  }
-}
-
-// Floating Action Card (Bottom-Right, Sticky)
-.floating-actions-card {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  width: 300px;
-  max-height: calc(100vh - 100px);
-  overflow-y: auto;
-
-  // Glassmorphism effect
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.2),
-    0 2px 8px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-
-  // Slide-in animation
-  animation: slideInRight 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  z-index: 1000;
-
-  @media (max-width: 768px) {
-    width: calc(100% - 32px);
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
-  }
-}
-
-@keyframes slideInRight {
-  from {
-    transform: translateX(400px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-.floating-card-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 20px;
-  color: var(--nexus-text-primary);
-  padding-bottom: 16px;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
-
-  i {
-    font-size: 22px;
-    color: var(--nexus-primary);
-  }
-}
-
-.floating-password {
-  margin-bottom: 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.password-label-mini {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 12px;
-  color: var(--nexus-text-secondary);
-}
-
-.password-input-mini {
-  margin-bottom: 12px;
-}
-
-.floating-actions-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.floating-btn {
-  font-weight: 600;
-  font-size: 15px;
-  padding: 14px 20px;
-  border-radius: 12px;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  position: relative;
-  overflow: hidden;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-
-  i {
-    font-size: 18px;
-  }
-
-  &:hover {
-    transform: translateY(-3px) scale(1.02);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-  }
-
-  &:active {
-    transform: translateY(-1px) scale(0.98);
-  }
-}
-
-.primary-action {
-  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff4500 100%);
-  border: none;
-  color: white;
-  box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
-
-  &:hover {
-    box-shadow: 0 8px 25px rgba(255, 107, 53, 0.5);
-  }
-}
-
-.danger-action {
-  border-color: #ed4014;
-  color: #ed4014;
-
-  &:hover {
-    background: rgba(237, 64, 20, 0.1);
-  }
-}
-
-.secondary-action {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: var(--nexus-text-primary);
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: var(--nexus-primary);
-    color: var(--nexus-primary);
-  }
-}
-
-.password-section {
-  margin: 24px 0;
-}
-
-.password-form {
-  display: flex;
-  gap: 12px;
-  max-width: 500px;
-}
-
-.start-btn {
-  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff4500 100%);
-  border: none;
-  font-weight: 600;
-  box-shadow: 0 4px 15px rgba(255, 107, 53, 0.5);
-
-  &:hover {
-    box-shadow: 0 6px 20px rgba(255, 107, 53, 0.7);
-    transform: translateY(-2px);
-  }
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.fade-enter,
-.fade-leave-to {
-  opacity: 0;
-}
-
-@media (max-width: 768px) {
-  .contest-hero {
-    padding: 24px;
-  }
-
-  .contest-title {
-    font-size: 24px;
-  }
-
-  .info-cards {
-    grid-template-columns: 1fr;
-  }
-
-  .action-section {
-    flex-direction: column;
-
-    button {
-      width: 100%;
-    }
-  }
-}
-
-// LAYOUT 2: Bento Grid (Asymmetric)
-// Asymmetric grid with different sized cards
-.bento-grid-container {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  padding: 24px 20px;
-  max-width: 1400px;
-  margin: 0 auto;
-
-  @media (max-width: 1024px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-// Bento Card Base Styles
-.bento-card {
-  background: var(--nexus-card-bg);
-  border-radius: 20px;
-  padding: 28px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-  }
-}
-
-// Description Card (Spans 2 columns, 2 rows)
-.bento-description {
-  grid-column: span 2;
-  grid-row: span 2;
-
-  @media (max-width: 1024px) {
-    grid-column: span 2;
-    grid-row: span 1;
-  }
-
-  @media (max-width: 768px) {
-    grid-column: span 1;
-  }
-}
-
-.bento-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-  padding-bottom: 20px;
-  border-bottom: 2px solid var(--nexus-border);
-
-  .bento-icon {
-    font-size: 28px;
-    color: var(--nexus-primary);
-  }
-
-  .bento-title {
-    font-size: 26px;
-    font-weight: 800;
-    margin: 0;
-    color: var(--nexus-text-primary);
-    letter-spacing: -0.5px;
-  }
-}
-
-.bento-content {
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--nexus-text-primary);
-}
-
-// Stats Card (Top Right)
-.bento-stats {
-  grid-column: span 1;
-  grid-row: span 1;
-  background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(247, 147, 30, 0.05) 100%);
-
-  @media (max-width: 768px) {
-    grid-column: span 1;
-  }
-}
-
-.bento-header-mini {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  margin-bottom: 20px;
-  color: var(--nexus-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-
-  i {
-    font-size: 18px;
-    color: var(--nexus-primary);
-  }
-}
-
-.stat-item-bento {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 0;
-
-  &:not(:last-child) {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-}
-
-.stat-icon-bento {
-  font-size: 32px;
-  color: var(--nexus-primary);
-}
-
-.stat-text-bento {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--nexus-text-primary);
-  line-height: 1.2;
-}
-
-.stat-label {
-  font-size: 13px;
-  color: var(--nexus-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-top: 4px;
-}
-
-// Primary Action Card
-.bento-primary-action {
-  grid-column: span 1;
-  grid-row: span 1;
-  background: linear-gradient(135deg, rgba(255, 107, 53, 0.15) 0%, rgba(247, 147, 30, 0.08) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  @media (max-width: 768px) {
-    grid-column: span 1;
-  }
-}
-
-.bento-password-section {
-  text-align: center;
-  width: 100%;
-
-  .lock-icon-large {
-    font-size: 48px;
-    color: var(--nexus-primary);
-    margin-bottom: 16px;
-  }
-
-  h3 {
-    font-size: 18px;
-    font-weight: 700;
-    margin: 0 0 20px 0;
-    color: var(--nexus-text-primary);
-  }
-}
-
-.bento-password-input {
-  margin-bottom: 12px;
-}
-
-// Action Cards (Problems, Rankings)
-.bento-action-card {
-  grid-column: span 1;
-  padding: 0;
-  overflow: hidden;
-
-  &:hover {
-    transform: translateY(-6px) scale(1.02);
-  }
-
-  @media (max-width: 1024px) {
-    grid-column: span 1;
-  }
-}
-
-// Bento Buttons
-.bento-btn {
-  width: 100%;
-  height: 100%;
-  min-height: 140px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 32px 24px;
-  border-radius: 20px;
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-  font-weight: 600;
-
-  &:hover {
-    transform: scale(1.05);
-  }
-}
-
-.btn-icon-large {
-  font-size: 48px;
-}
-
-.btn-icon-medium {
-  font-size: 36px;
-}
-
-.btn-text-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.btn-main {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-}
-
-.btn-sub {
-  font-size: 13px;
-  opacity: 0.8;
-  font-weight: 500;
-}
-
-.bento-start {
-  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff4500 100%);
-  border: none;
-  color: white;
-  box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
-
-  &:hover {
-    box-shadow: 0 10px 30px rgba(255, 107, 53, 0.5);
-  }
-}
-
-.bento-submit {
-  border-color: #ed4014;
-  color: #ed4014;
-  background: rgba(237, 64, 20, 0.05);
-
-  &:hover {
-    background: rgba(237, 64, 20, 0.15);
-  }
-}
-
-.bento-secondary {
-  background: var(--nexus-card-bg);
-  border: 2px solid var(--nexus-border);
-  color: var(--nexus-text-primary);
-
-  &:hover {
-    border-color: var(--nexus-primary);
-    color: var(--nexus-primary);
-    background: rgba(255, 107, 53, 0.05);
-  }
-}
-
-// LAYOUT 3: Vertical Timeline
-// Storytelling layout with vertical flow and alternating cards
-.timeline-container {
-  max-width: 900px;
-  margin: 40px auto;
-  padding: 20px;
-  position: relative;
-}
-
-// Central Timeline Line
-.timeline-line {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 80px;
-  width: 3px;
-  background: linear-gradient(180deg,
-      var(--nexus-primary) 0%,
-      rgba(255, 107, 53, 0.5) 50%,
-      rgba(255, 107, 53, 0.2) 100%);
-  transform: translateX(-50%);
-  z-index: 0;
-
-  @media (max-width: 768px) {
-    left: 30px;
-  }
-}
-
-// Timeline Item (Container for each step)
-.timeline-item {
-  position: relative;
-  margin-bottom: 60px;
-  display: flex;
-  align-items: flex-start;
-  z-index: 1;
-
-  // Fade-in animation
-  animation: fadeInUp 0.6s ease-out backwards;
-
-  &:nth-child(2) {
-    animation-delay: 0.1s;
-  }
-
-  &:nth-child(3) {
-    animation-delay: 0.2s;
-  }
-
-  &:nth-child(4) {
-    animation-delay: 0.3s;
-  }
-
-  &:nth-child(5) {
-    animation-delay: 0.4s;
-  }
-
-  @media (max-width: 768px) {
-    flex-direction: row;
-    margin-bottom: 40px;
-  }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-// Left-aligned items
-.timeline-left {
-  justify-content: flex-end;
-
-  .timeline-card {
-    margin-right: 40px;
-  }
-
-  .timeline-dot {
-    order: 2;
-  }
-
-  @media (max-width: 768px) {
-    justify-content: flex-start;
-
-    .timeline-card {
-      margin-right: 0;
-      margin-left: 20px;
-    }
-
-    .timeline-dot {
-      order: 1;
-    }
-  }
-}
-
-// Right-aligned items
-.timeline-right {
-  justify-content: flex-start;
-
-  .timeline-card {
-    margin-left: 40px;
-  }
-
-  @media (max-width: 768px) {
-    justify-content: flex-start;
-
-    .timeline-card {
-      margin-left: 20px;
-    }
-  }
-}
-
-// Timeline Dot (Icon circle)
-.timeline-dot {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    0 0 0 4px var(--nexus-bg),
-    0 0 0 8px rgba(255, 107, 53, 0.2),
-    0 4px 12px rgba(255, 107, 53, 0.4);
-  flex-shrink: 0;
-  z-index: 2;
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  i {
-    font-size: 28px;
-    color: white;
-  }
-
-  &:hover {
-    transform: scale(1.15) rotate(10deg);
-    box-shadow:
-      0 0 0 4px var(--nexus-bg),
-      0 0 0 12px rgba(255, 107, 53, 0.3),
-      0 6px 20px rgba(255, 107, 53, 0.5);
-  }
-
-  @media (max-width: 768px) {
-    width: 50px;
-    height: 50px;
-
-    i {
-      font-size: 24px;
-    }
-  }
-}
-
-// Timeline Card (Content container)
-.timeline-card {
-  flex: 1;
-  max-width: 400px;
-  background: var(--nexus-card-bg);
-  border-radius: 16px;
-  padding: 28px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  &:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-    border-color: rgba(255, 107, 53, 0.3);
-  }
-
-  @media (max-width: 768px) {
-    max-width: 100%;
-    padding: 20px;
-  }
-}
-
-.timeline-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 2px solid var(--nexus-border);
-
-  h3 {
-    font-size: 22px;
-    font-weight: 800;
-    margin: 0;
-    color: var(--nexus-text-primary);
-    letter-spacing: -0.5px;
-  }
-}
-
-.timeline-badge {
-  display: inline-block;
-  padding: 6px 14px;
-  background: linear-gradient(135deg, rgba(255, 107, 53, 0.2) 0%, rgba(247, 147, 30, 0.1) 100%);
-  border: 1px solid rgba(255, 107, 53, 0.3);
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--nexus-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.timeline-content {
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--nexus-text-primary);
-}
-
-// Stats Card Specific
-.timeline-stats-card {
-  background: linear-gradient(135deg, rgba(255, 107, 53, 0.08) 0%, rgba(247, 147, 30, 0.03) 100%);
-}
-
-.timeline-stats-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.timeline-stat-item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 12px;
-  transition: all 0.3s ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.06);
-    transform: translateX(8px);
-  }
-}
-
-.timeline-stat-icon {
-  font-size: 36px;
-  color: var(--nexus-primary);
-}
-
-.timeline-stat-text {
-  flex: 1;
-}
-
-.timeline-stat-value {
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--nexus-text-primary);
-  line-height: 1.2;
-}
-
-.timeline-stat-label {
-  font-size: 13px;
-  color: var(--nexus-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-top: 4px;
-}
-
-// Action Card Specific
-.timeline-action-card {
-  background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(247, 147, 30, 0.05) 100%);
-}
-
-.timeline-password-section {
-  text-align: center;
-
-  .timeline-lock-icon {
-    font-size: 48px;
-    color: var(--nexus-primary);
-    margin-bottom: 16px;
-  }
-
-  p {
-    font-size: 15px;
-    color: var(--nexus-text-secondary);
-    margin-bottom: 20px;
-  }
-}
-
-.timeline-password-input {
-  margin-bottom: 12px;
-}
-
-.timeline-action-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.timeline-btn {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 24px;
-  border-radius: 12px;
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-  font-weight: 600;
-
-  &:hover {
-    transform: translateX(8px) scale(1.02);
-  }
-}
-
-.timeline-btn-icon {
-  font-size: 32px;
-  flex-shrink: 0;
-}
-
-.timeline-btn-text {
-  flex: 1;
-  text-align: left;
-}
-
-.timeline-btn-main {
-  display: block;
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
-.timeline-btn-sub {
-  display: block;
-  font-size: 13px;
-  opacity: 0.8;
-}
-
-.timeline-primary {
-  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff4500 100%);
-  border: none;
-  color: white;
-  box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
-
-  &:hover {
-    box-shadow: 0 10px 30px rgba(255, 107, 53, 0.5);
-  }
-}
-
-.timeline-danger {
-  border-color: #ed4014;
-  color: #ed4014;
-  background: rgba(237, 64, 20, 0.05);
-
-  &:hover {
-    background: rgba(237, 64, 20, 0.15);
-  }
-}
-
-// Navigation Buttons
-.timeline-nav-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.timeline-nav-btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 20px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 2px solid var(--nexus-border);
-  border-radius: 12px;
-  transition: all 0.3s ease;
-  font-weight: 600;
-
-  i {
-    font-size: 24px;
-    color: var(--nexus-primary);
-  }
-
-  span:nth-child(2) {
-    flex: 1;
-    text-align: left;
-    font-size: 16px;
-  }
-
-  &:hover {
-    border-color: var(--nexus-primary);
-    background: rgba(255, 107, 53, 0.08);
-    transform: translateX(8px);
-  }
-}
-
-.timeline-nav-count {
-  font-size: 12px;
-  color: var(--nexus-text-secondary);
-  padding: 4px 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-}
-
-// Timeline End Marker
-.timeline-end {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin-top: 40px;
-  position: relative;
-  z-index: 1;
-}
-
-.timeline-end-dot {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    0 0 0 4px var(--nexus-bg),
-    0 0 0 8px rgba(76, 175, 80, 0.2),
-    0 4px 12px rgba(76, 175, 80, 0.4);
-  animation: pulse 2s ease-in-out infinite;
-
-  i {
-    font-size: 24px;
-    color: white;
-  }
-}
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 4px var(--nexus-bg),
-      0 0 0 8px rgba(76, 175, 80, 0.2),
-      0 4px 12px rgba(76, 175, 80, 0.4);
-  }
-
-  50% {
-    box-shadow:
-      0 0 0 4px var(--nexus-bg),
-      0 0 0 16px rgba(76, 175, 80, 0.1),
-      0 6px 20px rgba(76, 175, 80, 0.5);
-  }
-}
-
-.timeline-end-text {
-  font-size: 16px;
-  font-weight: 700;
-  color: #4caf50;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-// LAYOUT 4: Split Screen Dashboard
+// Split Screen Dashboard Layout
 // Modern dual-pane layout with fixed sidebar and scrollable content
 .split-screen-container {
   display: flex;
@@ -1729,7 +779,7 @@ export default {
 
 // Left Panel (Fixed Sidebar)
 .split-left-panel {
-  width: 420px;
+  width: 60%;
   flex-shrink: 0;
   background: linear-gradient(180deg,
       rgba(255, 107, 53, 0.08) 0%,
@@ -1786,21 +836,10 @@ export default {
 }
 
 .split-card-icon {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 20px;
-  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.4);
-  animation: float 3s ease-in-out infinite;
-
-  i {
-    font-size: 40px;
-    color: white;
-  }
+  margin: 0 auto 20px;
 }
 
 @keyframes float {
@@ -2057,11 +1096,13 @@ export default {
 
 // Right Panel (Scrollable Content)
 .split-right-panel {
-  flex: 1;
+  width: 40%;
+  flex-shrink: 0;
   padding: 32px 40px;
   overflow-y: auto;
 
   @media (max-width: 1024px) {
+    width: 100%;
     padding: 24px 20px;
   }
 }
@@ -2097,20 +1138,16 @@ export default {
 }
 
 .split-desc-icon {
-  width: 56px;
-  height: 56px;
-  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
-  border-radius: 14px;
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, rgba(255, 107, 53, 0.15) 0%, rgba(247, 147, 30, 0.1) 100%);
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 6px 16px rgba(255, 107, 53, 0.3);
-
-  i {
-    font-size: 28px;
-    color: white;
-  }
+  box-shadow: 0 8px 20px rgba(255, 107, 53, 0.25);
+  border: 1px solid rgba(255, 107, 53, 0.2);
 }
 
 .split-description-content {
