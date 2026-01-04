@@ -593,12 +593,14 @@ export default {
     handleViewOverview() {
       this.$router.push({ name: 'contest-details', params: { contestID: this.contestID } })
     },
+    goBackToContest() {
+      this.$router.push({ name: 'contest-details', params: { contestID: this.contestID } })
+    },
     handleSubmitContest() {
       this.$Modal.confirm({
         title: 'Submit Contest',
         content: 'Are you sure you want to finish and submit the contest? You will be redirected to the overview page.',
         onOk: () => {
-          // Submit all localStorage data to backend
           this.$store.dispatch('submitContestFromLocal', this.contestID).then(() => {
             this.$store.commit(types.CONTEST_RESET_LOCK, { contestID: this.contestID })
             document.documentElement.style.overflow = ''
@@ -680,9 +682,9 @@ export default {
     },
     async fetchContestProblems() {
       try {
-        const res = await api.getContest(this.contestID)
-        if (res.data.data && res.data.data.problems) {
-          this.contestProblems = res.data.data.problems
+        const res = await api.getContestProblemList(this.contestID)
+        if (res.data.data) {
+          this.contestProblems = res.data.data
         }
       } catch (err) {
         console.error('Failed to fetch contest problems:', err)

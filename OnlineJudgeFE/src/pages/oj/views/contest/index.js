@@ -1,15 +1,16 @@
+/*
 const ContestList = () =>
-  import(/* webpackChunkName: "contest" */ "./ContestList.vue");
+  import("./ContestList.vue");
 const ContestDetails = () =>
-  import(/* webpackChunkName: "contest" */ "./ContestDetail.vue");
+  import("./ContestDetail.vue");
 const ContestLobby = () =>
-  import(/* webpackChunkName: "contest" */ "./children/ContestLobby.vue");
+  import("./children/ContestLobby.vue");
 const ContestProblemList = () =>
-  import(/* webpackChunkName: "contest" */ "./children/ContestProblemList.vue");
+  import("./children/ContestProblemList.vue");
 const ContestRank = () =>
-  import(/* webpackChunkName: "contest" */ "./children/ContestRank.vue");
+  import("./children/ContestRank.vue");
 const ACMContestHelper = () =>
-  import(/* webpackChunkName: "contest" */ "./children/ACMHelper.vue");
+  import("./children/ACMHelper.vue");
 
 export {
   ContestDetails,
@@ -19,3 +20,4 @@ export {
   ContestRank,
   ACMContestHelper,
 };
+*/

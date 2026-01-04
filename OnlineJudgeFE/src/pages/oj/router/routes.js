@@ -87,6 +87,7 @@ export default [
     meta: { title: "Submission Details" },
     component: SubmissionDetails,
   },
+  /*
   {
     name: "contest-list",
     path: "/contest",
@@ -136,6 +137,7 @@ export default [
       },
     ],
   },
+*/
   {
     name: "acm-rank",
     path: "/acm-rank",
