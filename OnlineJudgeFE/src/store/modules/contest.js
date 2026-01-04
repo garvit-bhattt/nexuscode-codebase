@@ -249,9 +249,6 @@ const mutations = {
     if (payload.resetCount) {
       state.fullscreenExitCount = 0;
     }
-    if (payload.attempt) {
-      state.attempt = payload.attempt;
-    }
     // Save to localStorage
     if (payload.contestID) {
       saveContestStateToLocal(payload.contestID, state);
