@@ -19,7 +19,7 @@
               <Icon type="ios-pulse-strong"></Icon> {{ $t('m.NavStatus') }}
             </Menu-item>
             <Menu-item name="/discussions" :disabled="contestLocked">
-              <Icon type="chatbubble-working"></Icon> Discussions
+              <DiscussionIcon :size="20" style="vertical-align: middle; margin-right: 4px;" /> Discussions
             </Menu-item>
             <template v-if="isAdminRole">
               <Submenu name="rank">
@@ -107,7 +107,8 @@ export default {
     register,
     NotificationBell,
     TrophyIcon: () => import('@oj/components/TrophyIcon.vue'),
-    FlameIcon: () => import('@oj/components/FlameIcon.vue')
+    FlameIcon: () => import('@oj/components/FlameIcon.vue'),
+    DiscussionIcon: () => import('@oj/components/DiscussionIcon.vue')
   },
   data() {
     return {
