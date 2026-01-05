@@ -3,7 +3,7 @@
     <!-- Secondary Navbar -->
     <div class="secondary-navbar">
       <div class="nav-content">
-        <div :class="['nav-item', { active: isRoute('user-home') }]" @click="goRoute('/user-home')">
+        <div :class="['nav-item', { active: isRoute('user-home') }]" @click="goRoute('/dashboard')">
           <Icon type="ios-book-outline"></Icon> Overview
         </div>
         <div :class="['nav-item', { active: isRoute('profile-setting') || isRoute('default-setting') }]"

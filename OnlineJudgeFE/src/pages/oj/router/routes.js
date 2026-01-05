@@ -125,7 +125,7 @@ export default [
   },
   {
     name: "user-home",
-    path: "/user-home",
+    path: "/dashboard",
     component: UserHome,
     meta: { requiresAuth: true, title: "User Home" },
   },

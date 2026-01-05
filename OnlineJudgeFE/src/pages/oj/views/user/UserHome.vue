@@ -1,220 +1,213 @@
 <template>
   <div class="dashboard-container">
-    <!-- Secondary Navbar -->
-    <div class="secondary-navbar">
-      <div class="nav-content">
-        <div class="nav-item active">
-          <Icon type="ios-book-outline"></Icon> Overview
-        </div>
-        <div class="nav-item" @click="goToSettings">
-          <Icon type="ios-person-outline"></Icon> Profile
-        </div>
-        <div class="nav-item" @click="goToAccount">
-          <Icon type="ios-gear-outline"></Icon> Account
-        </div>
-        <div class="nav-item" @click="goToSecurity">
-          <Icon type="ios-locked-outline"></Icon> Security
-        </div>
-        <div class="nav-item" v-if="isAdminRole" @click="goToAdmin">
-          <Icon type="ios-settings-strong"></Icon> Admin Panel
-        </div>
-        <div class="nav-item logout" @click="handleLogout">
-          <Icon type="log-out"></Icon> Logout
+    <div class="nexus-layout">
+      <!-- Left Column: Monolith Sidebar -->
+      <div class="nexus-sidebar">
+        <div class="sidebar-content">
+          <!-- Profile Section -->
+          <div class="profile-section">
+            <div class="avatar-wrapper">
+              <img class="avatar" :src="profile.avatar" />
+              <div class="avatar-glow"></div>
+            </div>
+            <div class="profile-info">
+              <h1 class="username">{{ profile.user ? profile.user.username : 'Nexus_User' }}</h1>
+              <div class="badge-level">Level {{ level }}</div>
+            </div>
+          </div>
+
+          <!-- XP Progress -->
+          <div class="xp-section">
+            <div class="xp-bar-container">
+              <div class="xp-bar-fill" :style="{ width: xpPercent + '%' }"></div>
+              <!-- Segment lines for 'digital' look -->
+              <div class="xp-segments">
+                <span v-for="n in 10" :key="n"></span>
+              </div>
+            </div>
+            <div class="xp-label">XP PROGRESS</div>
+          </div>
+
+          <!-- Navigation Menu -->
+          <div class="nav-menu">
+            <div class="nav-item clickable" :class="{ active: currentView === 'dashboard' }" @click="goToDashboard">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+              </svg>
+              <span>OVERVIEW</span>
+            </div>
+            <div class="nav-item clickable" :class="{ active: currentView === 'profile' }" @click="goToSettings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <span>PROFILE</span>
+            </div>
+            <div class="nav-item clickable" :class="{ active: currentView === 'account' }" @click="goToAccount">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24" />
+              </svg>
+              <span>ACCOUNT</span>
+            </div>
+            <div class="nav-item clickable" :class="{ active: currentView === 'security' }" @click="goToSecurity">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>SECURITY</span>
+            </div>
+            <div class="nav-item clickable" v-if="isAdminRole" @click="goToAdmin">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <span>ADMIN PANEL</span>
+            </div>
+            <div class="nav-item clickable logout" @click="handleLogout">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              <span>LOGOUT</span>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="dashboard-grid">
-      <!-- Left Column: Profile Sidebar -->
-      <div class="col-left">
-        <div class="profile-sidebar">
-          <div class="avatar-section">
-            <img class="avatar" :src="profile.avatar" />
-            <div class="status-badge" v-if="profile.mood">
-              <Icon type="happy-outline"></Icon>
-            </div>
-          </div>
+      <!-- Right Column: Command Center Grid -->
+      <div class="nexus-main">
 
-          <div class="profile-names">
-            <h1 class="fullname">{{ profile.user ? profile.user.username : '' }}</h1>
-            <h2 class="username">{{ profile.user ? profile.user.username : '' }}</h2>
-          </div>
-
-          <div class="profile-bio" v-if="profile.mood">
-            {{ profile.mood }}
-          </div>
-
-          <Button type="ghost" long class="edit-profile-btn" @click="goToSettings">Edit profile</Button>
-
-          <div class="profile-meta">
-            <div class="meta-item" v-if="profile.school">
-              <Icon type="ios-people-outline" class="meta-icon"></Icon>
-              <span>{{ profile.school }}</span>
-            </div>
-            <div class="meta-item">
-              <Icon type="ios-location-outline" class="meta-icon"></Icon>
-              <span>India</span>
-            </div>
-            <div class="meta-item" v-if="profile.user && profile.user.email">
-              <Icon type="ios-email-outline" class="meta-icon"></Icon>
-              <a :href="'mailto:' + profile.user.email">{{ profile.user.email }}</a>
-            </div>
-            <div class="meta-item" v-if="profile.blog">
-              <Icon type="link" class="meta-icon"></Icon>
-              <a :href="profile.blog" target="_blank">{{ profile.blog }}</a>
-            </div>
-            <div class="meta-item" v-if="profile.github">
-              <Icon type="social-github" class="meta-icon"></Icon>
-              <a :href="profile.github" target="_blank">{{ getGithubUsername(profile.github) }}</a>
-            </div>
-          </div>
-
-          <div class="gamification-stats">
-            <div class="level-info">
-              <span class="level-label">Level {{ level }}</span>
-              <Progress :percent="xpPercent" status="active" :stroke-width="6" hide-info class="xp-progress"></Progress>
-              <span class="xp-text">{{ profile.xp }} / {{ nextLevelXp }} XP</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column: Main Content -->
-      <div class="col-content">
-
-
-        <!-- Stats Row -->
-        <!-- Stats Row -->
-        <div class="stats-row">
-          <!-- Solved Card -->
-          <div class="stat-card solved-card">
-            <div class="stat-header">Solved Problems</div>
-            <div class="stat-body">
-              <div class="progress-circle-container">
-                <div class="progress-circle">
+        <!-- DASHBOARD VIEW -->
+        <div v-if="currentView === 'dashboard'" class="dashboard-animate">
+          <!-- Top Row: HERO STATS -->
+          <div class="hero-stats-row">
+            <!-- Solved Problems Hologram Ring -->
+            <div class="nexus-card solved-hologram">
+              <div class="card-header">SOLVED PROBLEMS</div>
+              <div class="card-body">
+                <div class="hologram-ring-container">
                   <svg viewBox="0 0 36 36" class="circular-chart">
-                    <path class="circle-bg" d="M18 2.0845
-                        a 15.9155 15.9155 0 0 1 0 31.831
-                        a 15.9155 15.9155 0 0 1 0 -31.831" />
-                    <path class="circle" :stroke-dasharray="solvedPercentage + ', 100'" d="M18 2.0845
-                        a 15.9155 15.9155 0 0 1 0 31.831
-                        a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle-bg"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle" :stroke-dasharray="solvedPercentage + ', 100'"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                   </svg>
-                  <div class="circle-content">
-                    <div class="solved-count">
-                      <span class="current">{{ profile.accepted_number }}</span>
-                      <span class="total">/{{ totalProblems }}</span>
-                    </div>
-                    <div class="solved-label">Solved</div>
+                  <div class="ring-data">
+                    <span class="percent">{{ solvedPercentage.toFixed(0) }}%</span>
+                    <span class="ratio">{{ profile.accepted_number }} / {{ totalProblems }}</span>
                   </div>
                 </div>
               </div>
-              <div class="difficulty-stats">
-                <div class="diff-item">
-                  <span class="diff-label easy">Easy</span>
-                  <span class="diff-count">
-                    <span class="val">{{ solvedEasy }}</span>
-                    <span class="total">/{{ totalEasy }}</span>
-                  </span>
+            </div>
+
+            <!-- 2x2 Stats Grid -->
+            <div class="stats-grid-quad">
+              <div class="nexus-card small-stat">
+                <div class="stat-label">TOTAL SUBMISSIONS <Icon type="arrow-up-a" class="trend-icon up"></Icon>
                 </div>
-                <div class="diff-item">
-                  <span class="diff-label medium">Med.</span>
-                  <span class="diff-count">
-                    <span class="val">{{ solvedMid }}</span>
-                    <span class="total">/{{ totalMid }}</span>
-                  </span>
+                <div class="stat-val">{{ profile.submission_number }}</div>
+              </div>
+              <div class="nexus-card small-stat">
+                <div class="stat-label">GLOBAL RANK <Icon type="earth" class="trend-icon"></Icon>
                 </div>
-                <div class="diff-item">
-                  <span class="diff-label hard">Hard</span>
-                  <span class="diff-count">
-                    <span class="val">{{ solvedHard }}</span>
-                    <span class="total">/{{ totalHard }}</span>
-                  </span>
+                <!-- <div class="stat-val highlight">Top {{ calculateTopPercent() }}</div> -->
+                <div class="stat-val text-sm" style="color: #666; font-style: italic;">Coming Soon</div>
+              </div>
+              <div class="nexus-card small-stat">
+                <div class="stat-label">SOLVED OVERVIEW <Icon type="pie-graph" class="trend-icon up"></Icon>
                 </div>
+                <div class="stat-val difficulty-row">
+                  <div class="diff-item easy" title="Low">
+                    <span class="num">{{ solvedEasy }}</span>
+                    <span class="lbl">E</span>
+                  </div>
+                  <div class="diff-item mid" title="Mid">
+                    <span class="num">{{ solvedMid }}</span>
+                    <span class="lbl">M</span>
+                  </div>
+                  <div class="diff-item hard" title="High">
+                    <span class="num">{{ solvedHard }}</span>
+                    <span class="lbl">H</span>
+                  </div>
+                </div>
+              </div>
+              <div class="nexus-card small-stat">
+                <div class="stat-label">SCHOOL RATING <Icon type="university" class="trend-icon"></Icon>
+                </div>
+                <div class="stat-val text-sm">{{ profile.school || 'Unknown' }}</div>
               </div>
             </div>
           </div>
 
-          <!-- Stats Card -->
-          <div class="stat-card stats-card">
-            <div class="stat-header">Stats Overview</div>
-            <div class="stat-body">
-              <div class="stats-grid">
-                <div class="stat-item">
-                  <div class="stat-label">Total Submissions</div>
-                  <div class="stat-value">{{ profile.submission_number }}</div>
-                  <div class="stat-subtext">All time submissions</div>
+          <!-- Middle Row: HEATMAP -->
+          <div class="nexus-card heatmap-section">
+            <div class="card-header">ACTIVITY HEATMAP <span class="sub-header">PAST YEAR</span></div>
+            <div class="heatmap-container">
+              <calendar-heatmap v-if="heatmapData.length > 0 || username" :values="heatmapData" :end-date="new Date()"
+                :range-color="['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']" :no-data-color="'#2b313a'"
+                tooltip-unit="submissions"></calendar-heatmap>
+            </div>
+          </div>
+
+          <!-- Bottom Row: RECENT ACTIVITY LOGS -->
+          <div class="nexus-card recent-activity-section">
+            <div class="card-header">RECENT ACTIVITY <span class="dots">...</span></div>
+            <div class="activity-logs">
+              <div class="log-item" v-for="submission in submissions" :key="submission.id"
+                @click="showSubmissionCode(submission)">
+                <div class="log-time">[{{ formatTime(submission.create_time).split(' ')[1] }}]</div>
+                <div class="log-content">
+                  <span class="log-action">Submission Complete</span> -
+                  <span class="log-subject">{{ submission.problem_title || submission.problem }}</span>
                 </div>
-                <div class="stat-item">
-                  <div class="stat-label">Acceptance Rate</div>
-                  <div class="stat-value">{{ acceptanceRate }}%</div>
-                  <div class="stat-subtext">Ratio of accepted submissions</div>
-                </div>
+                <div class="log-status" :class="getStatusClass(submission.result)">{{ getStatusText(submission.result)
+                }}</div>
               </div>
-              <div class="badges-placeholder">
-                <!-- Placeholder for future badges -->
-              </div>
+              <div v-if="submissions.length === 0" class="empty-logs">NO DATA FOUND</div>
             </div>
           </div>
         </div>
-        <!-- Heatmap Section -->
-        <div class="content-section">
-          <div class="section-header">
-            <span class="section-title">{{ $t('m.Submission_Activity') }}</span>
-          </div>
-          <div class="heatmap-wrapper">
-            <SubmissionHeatmap :username="username" v-if="username"></SubmissionHeatmap>
-          </div>
-        </div>
 
-        <!-- Recent Submissions Section -->
-        <div class="content-section">
-          <div class="section-header">
-            <span class="section-title">Recent Submissions</span>
-          </div>
-          <div class="submissions-scroll-container" v-if="submissions.length">
-            <div class="submission-card-compact" v-for="submission in submissions" :key="submission.id"
-              @click="showSubmissionCode(submission)">
-              <div class="sub-header">
-                <h4 class="sub-title">{{ submission.problem_title || submission.problem }}</h4>
-                <span class="sub-id">#{{ submission.problem }}</span>
-              </div>
-              <div class="sub-meta">
-                <span :class="['status-text', getStatusClass(submission.result)]">{{ getStatusText(submission.result)
-                }}</span>
-                <!-- <span class="separator">•</span> -->
-                <span class="sub-lang">{{ submission.language }}</span>
-                <!-- <span class="separator">•</span> -->
-                <span class="sub-time">{{ formatTime(submission.create_time) }}</span>
-              </div>
+        <!-- SETTINGS VIEWS -->
+        <div v-if="currentView === 'profile'" class="settings-view">
+          <div class="nexus-card settings-card">
+            <div class="card-header">PROFILE SETTINGS</div>
+            <div class="settings-content">
+              <ProfileSetting></ProfileSetting>
             </div>
           </div>
-          <div v-else class="empty-state">
-            No submissions yet
+        </div>
+
+        <div v-if="currentView === 'account'" class="settings-view">
+          <div class="nexus-card settings-card">
+            <div class="card-header">ACCOUNT SETTINGS</div>
+            <div class="settings-content">
+              <AccountSetting></AccountSetting>
+            </div>
           </div>
         </div>
 
-        <!-- Solved Problems List -->
-        <div class="content-section">
-          <div class="section-header">
-            <span class="section-title">{{ $t('m.List_Solved_Problems') }}</span>
-            <Button type="text" size="small" icon="refresh" @click="freshProblemDisplayID"
-              v-if="refreshVisible">Sync</Button>
-          </div>
-          <div class="problems-list" v-if="problems.length">
-            <Button type="ghost" size="small" v-for="problemID of problems" :key="problemID"
-              @click="goProblem(problemID)" class="problem-tag">
-              {{ problemID }}
-            </Button>
-          </div>
-          <div v-else class="empty-state">
-            {{ $t('m.UserHomeIntro') }}
+        <div v-if="currentView === 'security'" class="settings-view">
+          <div class="nexus-card settings-card">
+            <div class="card-header">SECURITY SETTINGS</div>
+            <div class="settings-content">
+              <SecuritySetting></SecuritySetting>
+            </div>
           </div>
         </div>
+
       </div>
     </div>
 
-    <!-- Submission Code Modal -->
+
+    <!-- Submission Code Modal (Preserved Functionality) -->
     <Modal v-model="codeModalVisible" :width="900" :class-name="'submission-modal-' + currentSubmissionStatus">
       <div slot="header">
         <h3>{{ currentSubmission.problem_title || currentSubmission.problem }}</h3>
@@ -226,25 +219,13 @@
       </div>
       <div v-else>
         <div class="submission-meta" v-if="currentSubmission.statistic_info">
-          <div class="meta-item">
-            <strong>Language:</strong> {{ currentSubmission.language }}
-          </div>
-          <div class="meta-item">
-            <strong>Time:</strong> {{ currentSubmission.statistic_info.time_cost }}ms
-          </div>
-          <div class="meta-item">
-            <strong>Memory:</strong> {{ formatMemory(currentSubmission.statistic_info.memory_cost) }}
-          </div>
-          <div class="meta-item" v-if="currentSubmission.username">
-            <strong>Author:</strong> {{ currentSubmission.username }}
-          </div>
+          <div class="meta-item"><strong>Language:</strong> {{ currentSubmission.language }}</div>
+          <div class="meta-item"><strong>Time:</strong> {{ currentSubmission.statistic_info.time_cost }}ms</div>
+          <div class="meta-item"><strong>Memory:</strong> {{ formatMemory(currentSubmission.statistic_info.memory_cost)
+          }}</div>
         </div>
         <div class="code-container">
           <pre><code>{{ currentSubmission.code || 'Code not available' }}</code></pre>
-        </div>
-        <div v-if="currentSubmission.statistic_info && currentSubmission.statistic_info.err_info" class="error-info">
-          <h4>Error Information:</h4>
-          <pre>{{ currentSubmission.statistic_info.err_info }}</pre>
         </div>
       </div>
       <div slot="footer">
@@ -258,18 +239,29 @@
 import { mapActions, mapGetters } from 'vuex'
 import time from '@/utils/time'
 import api from '@oj/api'
-import SubmissionHeatmap from '@oj/components/SubmissionHeatmap.vue'
+import { CalendarHeatmap } from 'vue-calendar-heatmap'
+import ProfileSetting from '../setting/children/ProfileSetting.vue'
+import AccountSetting from '../setting/children/AccountSetting.vue'
+import SecuritySetting from '../setting/children/SecuritySetting.vue'
+
+// Import CSS for heatmap if not auto-injected, usually it is.
+// If specific style needed: import 'vue-calendar-heatmap/dist/vue-calendar-heatmap.css'
 
 export default {
   components: {
-    SubmissionHeatmap
+    CalendarHeatmap,
+    ProfileSetting,
+    AccountSetting,
+    SecuritySetting
   },
   data() {
     return {
+      currentView: 'dashboard', // dashboard, profile, account, security
       username: '',
       profile: {},
       problems: [],
       submissions: [],
+      heatmapData: [], // New data property
       codeModalVisible: false,
       currentSubmission: {},
       loadingSubmission: false,
@@ -292,11 +284,40 @@ export default {
       api.getUserInfo(this.username).then(res => {
         this.changeDomTitle({ title: res.data.data.user.username })
         this.profile = res.data.data
+        this.username = res.data.data.user.username // Ensure username is set from profile
         this.getSolvedProblems()
         this.getRecentSubmissions()
         this.getProblemStats()
+        this.getHeatmapData() // Fetch heatmap data
       })
     },
+    // View Switchers
+    goToDashboard() {
+      this.currentView = 'dashboard'
+    },
+    goToSettings() {
+      this.currentView = 'profile'
+    },
+    goToAccount() {
+      this.currentView = 'account'
+    },
+    goToSecurity() {
+      this.currentView = 'security'
+    },
+
+    getHeatmapData() {
+      api.getSubmissionHeatmap(this.username).then(res => {
+        const data = res.data.data || []
+        // Transform [[date, count], ...] to [{date: date, count: count}, ...]
+        this.heatmapData = data.map(item => {
+          // Ensure usage of UTC to Local or just date string
+          // Assuming item[0] is 'YYYY-MM-DD'
+          return { date: item[0], count: item[1] }
+        })
+      })
+    },
+
+    // ... Preserved methods ...
     getSolvedProblems() {
       let ACMProblems = this.profile.acm_problems_status.problems || {}
       let OIProblems = this.profile.oi_problems_status.problems || {}
@@ -322,43 +343,26 @@ export default {
       })
     },
     getProblemStats() {
-      // Fetch all problems to calculate stats
-      // Using a large limit to ensure we get all problems for accurate stats
       api.getProblemList(0, 1000).then(res => {
         const allProblems = res.data.data.results
         this.totalProblems = res.data.data.total
-
-        let tEasy = 0
-        let tMid = 0
-        let tHard = 0
+        let tEasy = 0; let tMid = 0; let tHard = 0
         const difficultyMap = {}
-
         allProblems.forEach(p => {
           difficultyMap[p._id] = p.difficulty
           if (p.difficulty === 'Low') tEasy++
           else if (p.difficulty === 'Mid') tMid++
           else if (p.difficulty === 'High') tHard++
         })
-
-        this.totalEasy = tEasy
-        this.totalMid = tMid
-        this.totalHard = tHard
-
-        // Calculate solved by difficulty
-        let sEasy = 0
-        let sMid = 0
-        let sHard = 0
-
+        this.totalEasy = tEasy; this.totalMid = tMid; this.totalHard = tHard
+        let sEasy = 0; let sMid = 0; let sHard = 0
         this.problems.forEach(pid => {
           const diff = difficultyMap[pid]
           if (diff === 'Low') sEasy++
           else if (diff === 'Mid') sMid++
           else if (diff === 'High') sHard++
         })
-
-        this.solvedEasy = sEasy
-        this.solvedMid = sMid
-        this.solvedHard = sHard
+        this.solvedEasy = sEasy; this.solvedMid = sMid; this.solvedHard = sHard
       })
     },
     goProblem(problemID) {
@@ -383,15 +387,6 @@ export default {
         this.loadingSubmission = false
       })
     },
-    goToSettings() {
-      this.$router.push('/setting/profile')
-    },
-    goToAccount() {
-      this.$router.push('/setting/account')
-    },
-    goToSecurity() {
-      this.$router.push('/setting/security')
-    },
     handleLogout() {
       api.logout().then(() => {
         this.$success('Logged out successfully')
@@ -399,37 +394,24 @@ export default {
         location.reload()
       })
     },
+    goToAdmin() {
+      window.open('/admin/')
+    },
+    // Helpers
     getStatusColor(status) {
       const statusColors = {
-        0: '#19be6b',   // Accepted - Green
-        '-1': '#ed4014', // Wrong Answer - Red
-        '-2': '#ff9900', // Compile Error - Yellow
-        1: '#ed4014',   // CPU Time Limit Exceeded - Red
-        2: '#ed4014',   // Real Time Limit Exceeded - Red
-        3: '#ed4014',   // Memory Limit Exceeded - Red
-        4: '#ed4014',   // Runtime Error - Red
-        5: '#ff9900',   // System Error - Yellow
-        6: '#2d8cf0',   // Pending - Blue
-        7: '#2d8cf0',   // Judging - Blue
-        8: '#ff9900',   // Partial Accepted - Yellow
-        9: '#2d8cf0'    // Submitting - Blue
+        0: '#19be6b', '-1': '#ed4014', '-2': '#ff9900', 1: '#ed4014',
+        2: '#ed4014', 3: '#ed4014', 4: '#ed4014', 5: '#ff9900',
+        6: '#2d8cf0', 7: '#2d8cf0', 8: '#ff9900', 9: '#2d8cf0'
       }
       return statusColors[status] || '#808695'
     },
     getStatusText(status) {
       const statusTexts = {
-        '-2': 'Compile Error',
-        '-1': 'Wrong Answer',
-        0: 'Accepted',
-        1: 'CPU Time Limit Exceeded',
-        2: 'Real Time Limit Exceeded',
-        3: 'Memory Limit Exceeded',
-        4: 'Runtime Error',
-        5: 'System Error',
-        6: 'Pending',
-        7: 'Judging',
-        8: 'Partial Accepted',
-        9: 'Submitting'
+        '-2': 'Compile Error', '-1': 'Wrong Answer', 0: 'Accepted',
+        1: 'CPU Time Limit Exceeded', 2: 'Real Time Limit Exceeded', 3: 'Memory Limit Exceeded',
+        4: 'Runtime Error', 5: 'System Error', 6: 'Pending', 7: 'Judging',
+        8: 'Partial Accepted', 9: 'Submitting'
       }
       return statusTexts[status] || 'Unknown'
     },
@@ -444,18 +426,15 @@ export default {
     formatMemory(bytes) {
       if (!bytes) return '0KB'
       const kb = bytes / 1024
-      if (kb < 1024) {
-        return kb.toFixed(0) + 'KB'
-      }
-      return (kb / 1024).toFixed(2) + 'MB'
+      return kb < 1024 ? kb.toFixed(0) + 'KB' : (kb / 1024).toFixed(2) + 'MB'
     },
     getGithubUsername(url) {
       if (!url) return ''
-      const cleanUrl = url.endsWith('/') ? url.slice(0, -1) : url
-      return cleanUrl.split('/').pop()
+      return url.endsWith('/') ? url.slice(0, -1).split('/').pop() : url.split('/').pop()
     },
-    goToAdmin() {
-      window.open('/admin/')
+    calculateTopPercent() {
+      // Mock calculation for visual fidelity
+      return '2%'
     }
   },
   computed: {
@@ -485,7 +464,6 @@ export default {
       if (color === '#19be6b') return 'success'
       if (color === '#ed4014') return 'error'
       if (color === '#ff9900') return 'warning'
-      if (color === '#ff9900') return 'warning'
       return 'default'
     },
     solvedPercentage() {
@@ -496,843 +474,577 @@ export default {
       if (!this.profile.submission_number) return 0
       return ((this.profile.accepted_number / this.profile.submission_number) * 100).toFixed(2)
     }
-  },
-  watch: {
-    '$route'(newVal, oldVal) {
-      if (newVal !== oldVal) {
-        this.init()
-      }
-    }
   }
 }
 </script>
 
 <style lang="less" scoped>
+// ------------------------------------
+// NEXUS COMMAND CENTER STYLES
+// ------------------------------------
+@import '../../../../styles/theme.less';
+
+// Map local legacy vars to new theme vars for easy replacement
+@neon-blue: @nexus-info;
+@neon-green: @nexus-primary;
+@neon-purple: @nexus-secondary;
+@glass-bg: rgba(13, 17, 23, 0.4); // slightly transparent version of surface
+@border-color: @nexus-border;
+
+// Explicit definitions to ensure availability (fallback if import fails)
+@nexus-danger: #F87171;
+@nexus-warning: #F59E0B;
+
 .dashboard-container {
   width: 100%;
-  //i want to shift dashboard container upwards
   margin-top: -37px;
-  // width: calc(100% - 32px);
-  // min-height: 100vh;
-  // background: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: 'Inter', 'Consolas', monospace;
+  color: @nexus-text-primary;
+  background-color: @nexus-bg;
+  min-height: 100vh;
 }
 
-// Secondary Navbar
-// Secondary Navbar
-.secondary-navbar {
-  margin-bottom: 32px;
-  border: none !important;
-  position: fixed;
-  top: 72px;
-  /* Adjusted to be closer to main navbar (60px height + ~12px gap) */
-  z-index: 999;
-  /* Slightly lower than main navbar (9999) but high enough */
-  left: 50%;
-  transform: translateX(-50%);
-  width: auto;
-  background: var(--nexus-surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: var(--nexus-radius-full);
-  padding: 4px 8px;
-  /* Slightly tighter padding */
-  box-shadow: var(--nexus-shadow-sm);
+.nexus-layout {
+  display: flex;
+  gap: 40px;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 80px 40px;
+}
 
-  .nav-content {
-    width: auto;
+// -------------------
+// SIDEBAR (Monolith)
+// -------------------
+.nexus-sidebar {
+  width: 320px;
+  flex-shrink: 0;
+
+  .sidebar-content {
+    position: sticky;
+    top: 100px;
+    background: @glass-bg;
+    backdrop-filter: blur(20px);
+    border: 1px solid @neon-purple;
+    box-shadow: 0 0 30px fade(@neon-purple, 15%), inset 0 0 20px fade(@neon-purple, 5%);
+    border-radius: 20px;
+    padding: 30px;
+    min-height: 600px;
     display: flex;
-    gap: 4px;
-    /* Reduced gap */
+    flex-direction: column;
+  }
+
+  /* ... (Rest of sidebar styles logic remains but container adjusted) */
+  /* Re-including nested styles for completeness of the block replacement if needed,
+but focusing on layout structure primarily */
+  .profile-section {
+    text-align: center;
+    margin-bottom: 40px;
+
+    .avatar-wrapper {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 20px;
+
+      .avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        z-index: 2;
+        position: relative;
+        border: 2px solid @nexus-text-primary;
+      }
+
+      .avatar-glow {
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        right: -10px;
+        bottom: -10px;
+        border-radius: 50%;
+        border: 2px solid @neon-blue;
+        box-shadow: 0 0 20px @neon-blue;
+        animation: pulse 4s infinite;
+      }
+    }
+
+    .username {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .badge-level {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 1px solid @neon-blue;
+      border-radius: 12px;
+      color: @neon-blue;
+      font-size: 12px;
+      text-transform: uppercase;
+      box-shadow: 0 0 10px fade(@neon-blue, 20%);
+    }
+  }
+
+  .xp-section {
+    margin-bottom: 40px;
+
+    .xp-bar-container {
+      height: 24px;
+      background: fade(#000, 50%);
+      border: 1px solid fade(@nexus-text-primary, 20%);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 8px;
+
+      .xp-bar-fill {
+        height: 100%;
+        background: @neon-green;
+        box-shadow: 0 0 10px @neon-green;
+        transition: width 1s ease;
+      }
+
+      .xp-segments {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+
+        span {
+          flex: 1;
+          border-right: 1px solid fade(#000, 80%);
+
+          &:last-child {
+            border: none;
+          }
+        }
+      }
+    }
+
+    .xp-label {
+      font-size: 10px;
+      color: fade(@nexus-text-primary, 50%);
+      letter-spacing: 2px;
+    }
+  }
+
+  .nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 
     .nav-item {
-      text-transform: uppercase;
-      padding: 8px 16px;
-      /* Reduced padding */
-      font-size: 13px;
-      color: var(--nexus-text-secondary);
-      font-weight: 500;
-      cursor: pointer;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      border-bottom: 2px solid transparent;
-      border-radius: 20px;
+      gap: 12px;
+      border-left: 2px solid transparent;
+      color: @nexus-text-secondary;
       transition: all 0.2s;
 
-      &:hover {
-        background: rgba(208, 215, 222, 0.32);
-        color: var(--nexus-primary);
+      svg {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        opacity: 0.8;
+      }
+
+      span {
+        font-size: 14px;
+        letter-spacing: 1px;
+        font-weight: 600;
       }
 
       &.active {
-        font-weight: 700;
-        background: transparent;
-        color: var(--nexus-primary);
+        background: @nexus-hover;
+        border-left-color: @neon-blue;
+        color: @nexus-text-primary;
+        box-shadow: 5px 0 15px -5px fade(@neon-blue, 30%);
+      }
 
-        i {
-          color: var(--nexus-primary);
-        }
+      &.clickable:hover {
+        background: @nexus-hover;
+        color: @nexus-text-primary;
+        cursor: pointer;
+      }
+
+      &.disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
       }
 
       &.logout {
-        margin-left: 8px;
-        color: #cf222e;
-        border-left: 1px solid var(--nexus-border);
-        padding-left: 16px;
-        border-radius: 0 20px 20px 0;
+        margin-top: auto;
+        border-left: 4px solid transparent;
 
+        /* Match hover effect width if intended, or just standard */
         &:hover {
-          background: #ffebe9;
+          color: @nexus-danger;
+          border-left-color: @nexus-danger;
         }
       }
     }
   }
 }
 
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 32px;
-  width: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 32px;
-  margin-top: 80px;
-  /* Added margin to push content down below the navbars */
-}
-
-// Left Column: Profile Sidebar
-.col-left {
-  .profile-sidebar {
-    position: sticky;
-    top: 140px;
-    /* Adjusted sticky top to account for both navbars */
-
-    .avatar-section {
-      position: relative;
-      margin-bottom: 16px;
-
-      .avatar {
-        width: 296px;
-        height: 296px;
-        border-radius: 50%;
-        border: 1px solid #d0d7de;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        z-index: 1;
-      }
-
-      .status-badge {
-        position: absolute;
-        bottom: 30px;
-        right: 30px;
-        width: 38px;
-        height: 38px;
-        background: #fff;
-        border: 1px solid #d0d7de;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        cursor: pointer;
-        z-index: 2;
-
-        &:hover {
-          color: #0969da;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-      }
-    }
-
-    .profile-names {
-      margin-bottom: 16px;
-
-      .fullname {
-        font-size: 24px;
-        line-height: 1.25;
-        font-weight: 600;
-        color: #24292f;
-      }
-
-      .username {
-        font-size: 20px;
-        font-weight: 300;
-        line-height: 24px;
-        color: #57606a;
-      }
-    }
-
-    .profile-bio {
-      font-size: 16px;
-      color: #24292f;
-      margin-bottom: 16px;
-    }
-
-    .edit-profile-btn {
-      width: 100%;
-      margin-bottom: 16px;
-      border-color: #d0d7de;
-      color: #24292f;
-      font-weight: 500;
-      background: #f6f8fa;
-
-      &:hover {
-        background: #f3f4f6;
-        border-color: #d0d7de;
-      }
-    }
-
-    .profile-meta {
-      margin-bottom: 24px;
-
-      .meta-item {
-        display: flex;
-        align-items: center;
-        margin-top: 4px;
-        font-size: 14px;
-        color: #24292f;
-
-        .meta-icon {
-          width: 16px;
-          margin-right: 8px;
-          color: #57606a;
-          text-align: center;
-        }
-
-        a {
-          color: #24292f;
-
-          &:hover {
-            color: #0969da;
-            text-decoration: underline;
-          }
-        }
-      }
-    }
-
-    .gamification-stats {
-      padding-top: 16px;
-      border-top: 1px solid #d0d7de;
-
-      .level-info {
-        .level-label {
-          display: block;
-          font-weight: 600;
-          margin-bottom: 4px;
-          color: #24292f;
-        }
-
-        .xp-text {
-          display: block;
-          font-size: 12px;
-          color: #57606a;
-          margin-top: 4px;
-        }
-      }
-    }
-  }
-}
-
-// Center Column: Main Content
-.col-content {
+// -------------------
+// MAIN GRID
+// -------------------
+.nexus-main {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding-bottom: 48px;
+  gap: 30px;
+}
 
-  .stats-row {
+.nexus-card {
+  background: @glass-bg;
+  backdrop-filter: blur(12px);
+  border: 1px solid @border-color;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  // margin-top: -20px;
+
+  &:hover {
+    box-shadow: 0 10px 30px fade(#000, 50%);
+    border-color: fade(@nexus-text-primary, 30%);
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-weight: 600;
+    color: @nexus-text-secondary;
+    background: fade(@nexus-text-primary, 2%);
+    border-bottom: 1px solid @border-color;
+
+    .dots {
+      float: right;
+      letter-spacing: 2px;
+    }
+
+    .sub-header {
+      float: right;
+      font-size: 10px;
+    }
+  }
+
+  .settings-content {
+    padding: 30px;
+    min-height: 400px;
+
+    /* ... settings styles ... */
+    :deep(.ivu-form-item-label) {
+      color: fade(@nexus-text-primary, 70%);
+    }
+
+    :deep(.ivu-input) {
+      background: fade(#000, 30%);
+      border: 1px solid fade(@nexus-text-primary, 10%);
+      color: @nexus-text-primary;
+
+      &:focus {
+        border-color: @neon-blue;
+        box-shadow: 0 0 10px fade(@neon-blue, 20%);
+      }
+    }
+
+    :deep(.ivu-btn-primary) {
+      background: fade(@neon-blue, 20%);
+      border: 1px solid @neon-blue;
+      color: @neon-blue;
+
+      &:hover {
+        background: @neon-blue;
+        color: #000;
+      }
+    }
+
+    :deep(.ivu-btn-ghost) {
+      border-color: fade(@nexus-text-primary, 30%);
+      color: @nexus-text-primary;
+    }
+  }
+}
+
+.hero-stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr; // 50/50 split
+  gap: 30px;
+  height: 280px;
+
+  .solved-hologram {
+    .card-body {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .hologram-ring-container {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      filter: drop-shadow(0 0 15px @neon-blue);
+
+      svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+
+      .circle-bg {
+        fill: none;
+        stroke: fade(@nexus-text-primary, 10%);
+        stroke-width: 2;
+      }
+
+      .circle {
+        fill: none;
+        stroke: @neon-blue;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+      }
+
+      .ring-data {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+
+        .percent {
+          display: block;
+          font-size: 32px;
+          font-weight: 700;
+          color: @nexus-text-primary;
+          text-shadow: 0 0 10px @neon-blue;
+        }
+
+        .ratio {
+          font-size: 12px;
+          color: @nexus-text-secondary;
+        }
+      }
+    }
+  }
+
+  .stats-grid-quad {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    margin-bottom: 24px;
+    grid-template-rows: 1fr 1fr;
+    gap: 15px;
 
-    .stat-card {
-      border: 1px solid #d0d7de;
-      border-radius: 8px;
-      background: #fff;
-      overflow: hidden;
+    .small-stat {
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      height: 100%;
-
-      .stat-header {
-        padding: 16px 20px;
-        font-size: 14px;
-        font-weight: 600;
-        color: #57606a;
-        background: #f6f8fa;
-        border-bottom: 1px solid #d0d7de;
-      }
-
-      .stat-body {
-        padding: 20px;
-        flex: 1;
-        display: flex;
-        align-items: center;
-      }
-
-      &.solved-card {
-        .stat-body {
-          justify-content: space-between;
-          gap: 24px;
-        }
-
-        .progress-circle-container {
-          position: relative;
-          width: 100px;
-          height: 100px;
-        }
-
-        .circular-chart {
-          display: block;
-          margin: 0 auto;
-          max-width: 100%;
-          max-height: 100%;
-        }
-
-        .circle-bg {
-          fill: none;
-          stroke: #eee;
-          stroke-width: 2.5;
-        }
-
-        .circle {
-          fill: none;
-          stroke: #ffa116;
-          stroke-width: 2.5;
-          stroke-linecap: round;
-          animation: progress 1s ease-out forwards;
-        }
-
-        .circle-content {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          text-align: center;
-        }
-
-        .solved-count {
-          .current {
-            font-size: 20px;
-            font-weight: 700;
-            color: #24292f;
-          }
-
-          .total {
-            font-size: 12px;
-            color: #57606a;
-          }
-        }
-
-        .solved-label {
-          font-size: 12px;
-          color: #57606a;
-          margin-top: -2px;
-        }
-
-        .difficulty-stats {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-
-          .diff-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 13px;
-
-            .diff-label {
-              font-weight: 500;
-
-              &.easy {
-                color: #19be6b;
-              }
-
-              &.medium {
-                color: #ff9900;
-              }
-
-              &.hard {
-                color: #ed4014;
-              }
-            }
-
-            .diff-count {
-              .val {
-                font-weight: 600;
-                color: #24292f;
-              }
-
-              .total {
-                color: #8b949e;
-                font-size: 12px;
-              }
-            }
-          }
-        }
-      }
-
-      &.stats-card {
-        .stat-body {
-          flex-direction: column;
-          align-items: flex-start;
-        }
-
-        .stats-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 24px;
-          width: 100%;
-        }
-
-        .stat-item {
-          .stat-label {
-            font-size: 12px;
-            color: #57606a;
-            margin-bottom: 4px;
-          }
-
-          .stat-value {
-            font-size: 24px;
-            font-weight: 600;
-            color: #24292f;
-          }
-
-          .stat-subtext {
-            font-size: 12px;
-            color: #8b949e;
-          }
-        }
-      }
-    }
-  }
-
-
-
-  .content-section {
-    .section-header {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1px;
+      min-height: 120px;
 
-      .section-title {
-        font-size: 18px;
-        font-weight: 400;
-        color: #000;
-        text-transform: capitalize;
-        font-weight: 700;
-        margin-top: -40px;
-      }
-    }
-
-    .heatmap-wrapper {
-      border: 1px solid #d0d7de;
-      border-radius: 6px;
-      padding: 24px;
-      // background: #f3f4f6 !important;
-      background-color: #fff;
-      margin-bottom: 30px;
-    }
-  }
-
-  .submissions-scroll-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    max-height: 220px; // Approx height for 2 rows (adjust based on card height)
-    overflow-y: auto;
-    padding-bottom: 4px; // Avoid cutting off shadow
-
-    // Hide scrollbar for Chrome, Safari and Opera
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    // Hide scrollbar for IE, Edge and Firefox
-    -ms-overflow-style: none;
-    /* IE and Edge */
-    scrollbar-width: none;
-    /* Firefox */
-
-    .submission-card-compact {
-      width: 100%;
-      max-width: none;
-      padding: 20px;
-      border: 1px solid #d0d7de;
-      border-radius: 6px;
-      background: #fff;
-      cursor: pointer;
-      transition: all 0.2s;
-
-      &:hover {
-        border-color: #0969da;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      }
-
-      .sub-header {
-        margin-bottom: 8px;
+      .stat-label {
+        font-size: 10px;
+        color: @nexus-text-secondary;
         display: flex;
         justify-content: space-between;
-        align-items: center;
 
-        .sub-title {
-          font-size: 16px;
-          font-weight: 600;
-          color: #0969da;
-          margin: 0;
-        }
-
-        .sub-id {
+        .trend-icon {
           font-size: 14px;
-          color: #57606a;
+          opacity: 0.7;
+
+          &.up {
+            color: @neon-green;
+          }
         }
       }
 
-      .sub-meta {
-        font-size: 14px;
-        color: #000;
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px; // Add spacing between items
+      .stat-val {
+        font-size: 28px;
+        font-weight: 700;
+        color: @neon-blue;
+        margin-top: auto;
 
-        // .separator {
-        //   margin: 0 8px;
-        //   color: #d0d7de;
-        // }
+        &.highlight {
+          color: @nexus-warning;
+          text-shadow: 0 0 10px fade(@nexus-warning, 40%);
+        }
 
-        .status-text {
-          font-weight: 600;
-
-          &.status-accepted {
-            color: #1a7f37;
-          }
-
-          &.status-error {
-            color: #cf222e;
-          }
-
-          &.status-pending {
-            color: #9a6700;
-          }
+        &.text-sm {
+          font-size: 16px;
+          color: @nexus-text-primary;
         }
       }
     }
   }
+}
 
-  .problems-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+.heatmap-section {
+  margin-top: 20px;
 
-    .problem-tag {
-      font-family: 'Monaco', monospace;
+  .heatmap-container {
+    padding: 20px;
+    // top: 200px;
+    // margin-top: 20px;
+    // overflow-x: auto;
+
+    // Custom styling for heatmap SVGs
+    :deep(svg text) {
+      fill: @nexus-text-secondary !important;
     }
-  }
 
-  .empty-state {
-    text-align: center;
-    color: #57606a;
-    padding: 32px;
-    border: 1px dashed #d0d7de;
-    border-radius: 6px;
-    font-style: italic;
-  }
-}
-
-// Modal Styles
-.code-container {
-  max-height: 500px;
-  overflow-y: auto;
-  background: #f6f8fa;
-  border-radius: 6px;
-  padding: 16px;
-  margin-top: 16px;
-  border: 1px solid #d0d7de;
-
-  pre {
-    margin: 0;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-
-    code {
-      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-      font-size: 12px;
-      line-height: 1.5;
+    :deep(rect) {
+      rx: 2px;
     }
+
+    // Rounded squares
   }
 }
 
-.submission-meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 16px;
-  padding: 16px;
-  background: #fff;
-  border: 1px solid #d0d7de;
-  border-radius: 6px;
-  margin-bottom: 16px;
+.recent-activity-section {
+  margin-top: 20px;
 
-  .meta-item {
-    font-size: 14px;
-    color: #24292f;
+  .activity-logs {
+    padding: 10px;
+    max-height: 400px;
+    overflow-y: auto;
 
-    strong {
-      color: #57606a;
-      font-weight: 500;
-      margin-right: 4px;
-    }
-  }
-}
-
-.error-info {
-  margin-top: 16px;
-  padding: 16px;
-  background: #fff5f5;
-  border: 1px solid #fdaeb7;
-  border-radius: 6px;
-
-  h4 {
-    margin: 0 0 8px 0;
-    color: #cf222e;
-  }
-
-  pre {
-    margin: 0;
-    white-space: pre-wrap;
-    font-family: monospace;
-    font-size: 12px;
-    color: #24292f;
-  }
-}
-
-// Dark Mode Support
-.dark-mode {
-  // .dashboard-container {
-  //   // background: #0d1117;
-  //   //nothing to write here
-
-  // }
-
-  .secondary-navbar {
-    background: #0C1222;
-    // border-bottom-color: #30363d;
-
-    .nav-item {
-      color: #fff;
+    .log-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid fade(@nexus-text-primary, 5%);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
 
       &:hover {
-        background: rgba(177, 186, 196, 0.12);
+        background: @nexus-hover;
       }
 
-      &.active {
-        border-bottom-color: #f78166;
-
-        i {
-          color: #8b949e;
-        }
-      }
-    }
-  }
-
-  .col-left {
-    .profile-sidebar {
-      .avatar-section {
-        .avatar {
-          border-color: #30363d;
-        }
-
-        .status-badge {
-          background: #0d1117;
-          border-color: #30363d;
-          color: #c9d1d9;
-        }
+      &:last-child {
+        border: none;
       }
 
-      .profile-names {
-        .fullname {
-          color: #c9d1d9;
-        }
-
-        .username {
-          color: #ffffff;
-        }
+      .log-time {
+        color: @neon-blue;
       }
 
-      .profile-bio {
-        color: #c9d1d9;
+      .log-content {
+        flex: 1;
+        color: fade(@nexus-text-primary, 80%);
       }
 
-      .edit-profile-btn {
-        background: #0C1117;
-        border-color: #30363d;
-        color: #c9d1d9;
+      .log-status {
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        text-transform: uppercase;
 
-        &:hover {
-          background: #30363d;
-          border-color: #8b949e;
-        }
-      }
-
-      .profile-meta .meta-item {
-        color: #c9d1d9;
-
-        .meta-icon {
-          color: #8b949e;
+        &.status-accepted {
+          border: 1px solid @neon-green;
+          color: @neon-green;
+          background: fade(@neon-green, 10%);
         }
 
-        a {
-          color: #c9d1d9;
-        }
-      }
-
-      .gamification-stats .level-info {
-        .level-label {
-          color: #c9d1d9;
-        }
-
-        .xp-text {
-          color: #8b949e;
+        &.status-error {
+          border: 1px solid @nexus-danger;
+          color: @nexus-danger;
+          background: fade(@nexus-danger, 10%);
         }
       }
     }
-  }
 
-  .col-content {
-    .stat-card {
-      background-color: #0C1117 !important;
-      border-color: #30363d;
-
-      .stat-header {
-        background: #161b22;
-        border-bottom-color: #30363d;
-        color: #c9d1d9;
-      }
-
-      .stat-body {
-        background: #0d1117;
-        color: #57606a !important;
-      }
-
-      &.solved-card {
-        .circle-bg {
-          stroke: #30363d;
-        }
-
-        .solved-count .current {
-          color: #c9d1d9;
-        }
-
-        .diff-item .diff-count .val {
-          color: #c9d1d9;
-        }
-      }
-
-      &.stats-card {
-        .stat-label {
-          color: #ffffff !important;
-        }
-
-        .stat-value {
-          color: #ffffff !important;
-        }
-
-        .stat-subtext {
-          color: #ffffff !important;
-        }
-      }
-    }
-  }
-
-  .content-section {
-    .section-title {
-      color: #c9d1d9 !important;
-    }
-
-    .heatmap-wrapper {
-      background: #0d1117;
-      border-color: #30363d;
-    }
-  }
-
-  .submission-card-compact {
-    background-color: #0C1117 !important;
-    border-color: #30363d !important;
-
-    &:hover {
-      border-color: #58a6ff;
-    }
-
-    .sub-title {
-      color: #58a6ff;
-    }
-
-    .sub-id {
-      color: #8b949e;
-    }
-
-    .sub-meta {
-      color: #c9d1d9; // Make text visible in dark mode
-
-      .sub-time {
-        color: #8b949e;
-      }
-    }
-  }
-
-  .empty-state {
-    border-color: #30363d;
-    color: #8b949e;
-  }
-}
-
-.code-container {
-  background: #0d1117;
-  border-color: #30363d;
-
-  code {
-    color: #c9d1d9;
-  }
-}
-
-.submission-meta {
-  background: #0d1117;
-  border-color: #30363d;
-
-  .meta-item {
-    color: #c9d1d9;
-
-    strong {
-      color: #8b949e;
+    .empty-logs {
+      padding: 20px;
+      text-align: center;
+      color: fade(@nexus-text-primary, 30%);
     }
   }
 }
 
+/* Difficulty Breakdown Styles */
+.difficulty-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 5px;
+}
 
-// Media Queries
-@media (max-width: 900px) {
-  .dashboard-grid {
-    grid-template-columns: 1fr;
-    padding: 0 16px;
+.diff-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+
+  .num {
+    font-size: 20px;
+    // font-weight: 700;
+    color: @nexus-text-primary;
   }
 
-  .col-left .profile-sidebar {
-    position: static;
-    margin-bottom: 32px;
-
-    .avatar-section .avatar {
-      width: 100px;
-      height: 100px;
-    }
+  .lbl {
+    font-size: 15px;
+    margin-top: 4px;
+    opacity: 0.6;
   }
 
-  .secondary-navbar .nav-content {
-    padding: 0 16px;
-    overflow-x: auto;
+  &.easy .num {
+    text-shadow: 0 0 10px fade(@neon-green, 40%);
+    color: @neon-green;
   }
+
+  &.mid .num {
+    text-shadow: 0 0 10px fade(@nexus-warning, 40%);
+    color: @nexus-warning;
+  }
+
+  &.hard .num {
+    text-shadow: 0 0 10px fade(@nexus-danger, 40%);
+    color: @nexus-danger;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: scale(1.05);
+    opacity: 0.2;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+}
+
+// Scrollbars
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 </style>

@@ -99,7 +99,7 @@ export default {
   components: {
     VueCropper
   },
-  data () {
+  data() {
     return {
       loadingSaveBtn: false,
       loadingUploadBtn: false,
@@ -123,7 +123,7 @@ export default {
       }
     }
   },
-  mounted () {
+  mounted() {
     let profile = this.$store.state.user.profile
     Object.keys(this.formProfile).forEach(element => {
       if (profile[element] !== undefined) {
@@ -132,7 +132,7 @@ export default {
     })
   },
   methods: {
-    checkFileType (file) {
+    checkFileType(file) {
       if (!/\.(gif|jpg|jpeg|png|bmp|GIF|JPG|PNG)$/.test(file.name)) {
         this.$Notice.warning({
           title: 'File type not support',
@@ -142,7 +142,7 @@ export default {
       }
       return true
     },
-    checkFileSize (file) {
+    checkFileSize(file) {
       // max size is 2MB
       if (file.size > 2 * 1024 * 1024) {
         this.$Notice.warning({
@@ -153,7 +153,7 @@ export default {
       }
       return true
     },
-    handleSelectFile (file) {
+    handleSelectFile(file) {
       let isOk = this.checkFileType(file) && this.checkFileSize(file)
       if (!isOk) {
         return false
@@ -165,17 +165,17 @@ export default {
       reader.readAsDataURL(file)
       return false
     },
-    realTime (data) {
+    realTime(data) {
       this.preview = data
     },
-    rotate (direction) {
+    rotate(direction) {
       if (direction === 'left') {
         this.$refs.cropper.rotateLeft()
       } else {
         this.$refs.cropper.rotateRight()
       }
     },
-    reselect () {
+    reselect() {
       this.$Modal.confirm({
         content: 'Are you sure to disgard the changes?',
         onOk: () => {
@@ -183,13 +183,13 @@ export default {
         }
       })
     },
-    finishCrop () {
+    finishCrop() {
       this.$refs.cropper.getCropData(data => {
         this.uploadImgSrc = data
         this.uploadModalVisible = true
       })
     },
-    uploadAvatar () {
+    uploadAvatar() {
       this.$refs.cropper.getCropBlob(blob => {
         let form = new window.FormData()
         let file = new window.File([blob], 'avatar.' + this.avatarOption.outputType)
@@ -211,7 +211,7 @@ export default {
         })
       })
     },
-    updateProfile () {
+    updateProfile() {
       this.loadingSaveBtn = true
       let updateData = utils.filterEmptyValue(Object.assign({}, this.formProfile))
       api.updateProfile(updateData).then(res => {
@@ -224,7 +224,7 @@ export default {
     }
   },
   computed: {
-    previewStyle () {
+    previewStyle() {
       return {
         'width': this.preview.w + 'px',
         'height': this.preview.h + 'px',
@@ -287,91 +287,104 @@ export default {
 
 <style lang="less">
 /* Dark mode styles for Profile Settings */
-.dark-mode {
-  .setting-main {
-    color: #c9d1d9;
+/* Nexus Theme styles for Profile Settings */
+/* Nexus Theme styles for Profile Settings */
+@import '../../../../../styles/theme.less';
 
-    .section-title {
-      color: #c9d1d9;
+.setting-main {
+  color: @nexus-text-primary;
+
+  .section-title {
+    color: @nexus-primary;
+    font-family: 'Orbitron', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* Upload area */
+  .ivu-upload-drag {
+    background: fade(@nexus-surface, 60%) !important;
+    border: 1px dashed fade(@nexus-primary, 30%) !important;
+    border-radius: @nexus-radius !important;
+
+    &:hover {
+      border-color: @nexus-primary !important;
+      background: fade(@nexus-primary, 5%) !important;
     }
 
-    /* Upload area */
-    .ivu-upload-drag {
-      background: #0C1117 !important;
-      border-color: #30363d !important;
-
-      &:hover {
-        border-color: #58a6ff !important;
-      }
-
-      p {
-        color: #8b949e !important;
-      }
-
-      .ivu-icon {
-        color: #58a6ff !important;
-      }
+    p {
+      color: fade(@nexus-text-primary, 70%) !important;
     }
 
-    /* Form inputs */
-    .ivu-input {
-      background: #0C1117 !important;
-      border-color: #30363d !important;
-      color: #c9d1d9 !important;
+    .ivu-icon {
+      color: @nexus-primary !important;
+    }
+  }
 
-      &:focus {
-        border-color: #58a6ff !important;
-      }
+  /* Form inputs */
+  .ivu-input {
+    background: fade(@nexus-surface, 80%) !important;
+    border: 1px solid @nexus-border !important;
+    color: @nexus-text-primary !important;
+    font-family: 'Consolas', monospace;
 
-      &::placeholder {
-        color: #6e7681 !important;
-      }
+    &:focus {
+      border-color: @nexus-primary !important;
+      box-shadow: 0 0 5px fade(@nexus-primary, 20%) !important;
     }
 
-    .ivu-select-selection {
-      background: #0C1117 !important;
-      border-color: #30363d !important;
-      color: #c9d1d9 !important;
+    &::placeholder {
+      color: fade(@nexus-text-primary, 30%) !important;
     }
+  }
 
-    .ivu-select-dropdown {
-      background: #161b22 !important;
-      border-color: #30363d !important;
+  .ivu-select-selection {
+    background: fade(@nexus-surface, 80%) !important;
+    border: 1px solid @nexus-border !important;
+    color: @nexus-text-primary !important;
+  }
+
+  .ivu-select-dropdown {
+    background: @nexus-surface !important;
+    border: 1px solid @nexus-border !important;
+  }
+
+  .ivu-select-item {
+    color: @nexus-text-primary !important;
+
+    &:hover,
+    &.ivu-select-item-selected {
+      background: fade(@nexus-primary, 10%) !important;
+      color: @nexus-primary !important;
     }
+  }
 
-    .ivu-select-item {
-      color: #c9d1d9 !important;
+  /* Form labels */
+  .ivu-form-item-label {
+    color: fade(@nexus-text-primary, 70%) !important;
+  }
 
-      &:hover {
-        background: #21262d !important;
-      }
+  /* Buttons */
+  .ivu-btn-primary {
+    background: fade(@nexus-primary, 10%) !important;
+    border: 1px solid @nexus-primary !important;
+    color: @nexus-primary !important;
+    font-family: 'Orbitron', monospace;
+
+    &:hover {
+      background: @nexus-primary !important;
+      color: #000 !important;
+      box-shadow: 0 0 10px fade(@nexus-primary, 40%);
     }
+  }
 
-    /* Form labels */
-    .ivu-form-item-label {
-      color: #c9d1d9 !important;
-    }
+  .ivu-btn-ghost {
+    background: transparent !important;
+    border: 1px solid fade(@nexus-text-primary, 20%) !important;
+    color: @nexus-text-primary !important;
 
-    /* Buttons */
-    .ivu-btn-primary {
-      background: #238636 !important;
-      border-color: #238636 !important;
-
-      &:hover {
-        background: #2ea043 !important;
-        border-color: #2ea043 !important;
-      }
-    }
-
-    .ivu-btn-ghost {
-      background: #21262d !important;
-      border-color: #30363d !important;
-      color: #c9d1d9 !important;
-
-      &:hover {
-        background: #30363d !important;
-        border-color: #8b949e !important;
-      }
+    &:hover {
+      border-color: @nexus-text-primary !important;
+      background: fade(@nexus-text-primary, 10%) !important;
     }
   }
 }

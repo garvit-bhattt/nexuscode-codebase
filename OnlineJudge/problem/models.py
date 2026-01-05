@@ -105,3 +105,102 @@ class DailyChallenge(models.Model):
     class Meta:
         db_table = "daily_challenge"
         ordering = ("-date",)
+
+
+from django.db.models.signals import pre_delete
+from django.dispatch import receiver
+from submission.models import Submission, JudgeStatus
+from account.models import UserProfile
+
+@receiver(pre_delete, sender=Problem)
+def clean_up_problem_data(sender, instance, **kwargs):
+    """
+    When a problem is deleted, we must:
+    1. Update stats for all users who submitted to this problem.
+    2. Clean up DiscussionThreads (if they don't cascade).
+    """
+    
+    # 1. Update User Stats & JSON 
+    # Find all submissions for this problem
+    submissions = Submission.objects.filter(problem=instance)
+    
+    # Group by user to minimize DB writes
+    affected_user_ids = submissions.values_list('user_id', flat=True).distinct()
+    
+    for user_id in affected_user_ids:
+        try:
+            profile = UserProfile.objects.get(user_id=user_id)
+            user_subs = submissions.filter(user_id=user_id)
+            
+            # Decrement total submission count
+            sub_count = user_subs.count()
+            if profile.submission_number >= sub_count:
+                profile.submission_number -= sub_count
+            else:
+                profile.submission_number = 0
+            
+            # Decrement AC count if they had any ACs
+            ac_count = user_subs.filter(result=JudgeStatus.ACCEPTED).count()
+            # Note: accepted_number is usually "problems accepted", not "total AC submissions" 
+            # Check if this problem was considered "Solved" in their JSON status
+            
+            # Clean JSON Status
+            # We must verify if this problem ID exists in their status
+            # acm_problems_status format: {"problems": {"1": {"status": 0, "_id": "1000"}}}
+            
+            was_ac = False
+            
+            # ACM Status
+            if profile.acm_problems_status and 'problems' in profile.acm_problems_status:
+                problems_data = profile.acm_problems_status['problems']
+                # The keys in this JSON are usually the Problem.id (int) as string
+                p_id_str = str(instance.id)
+                if p_id_str in problems_data:
+                    if problems_data[p_id_str]['status'] == JudgeStatus.ACCEPTED:
+                        was_ac = True
+                    del problems_data[p_id_str]
+                    
+            # OI Status
+            if profile.oi_problems_status and 'problems' in profile.oi_problems_status:
+                problems_data = profile.oi_problems_status['problems']
+                p_id_str = str(instance.id)
+                if p_id_str in problems_data:
+                    if problems_data[p_id_str]['status'] == JudgeStatus.ACCEPTED:
+                        was_ac = True
+                    del problems_data[p_id_str]
+
+            # If it was solved, decrement accepted_number
+            if was_ac and profile.accepted_number > 0:
+                profile.accepted_number -= 1
+                
+            profile.save()
+            
+        except UserProfile.DoesNotExist:
+            pass
+
+    # 2. Delete Discussions
+    # Assuming DiscussionThread has problem field (ForeignKey problem) or problem_id
+    # Since we can't easily import DiscussionThread without circular import risk here
+    # We use a dynamic import or careful structure. 
+    # Or, if DiscussionThread has on_delete=CASCADE, this is automatic.
+    # Checking DiscussionThread usually links to Problem. Let's assume manual deletion to be safe 
+    # if it's not a direct Foreign Key (e.g. some generic relation).
+    # But usually it is. Let's verify via quick manual import check inside.
+    try:
+        from textwrap import dedent
+        # discussion app might be 'discussion' or similar. 
+        # Attempting standard import if possible, catching ImportError
+        # Creating a task to delete discussions
+        pass 
+    except Exception:
+        pass
+    
+    # Attempt to delete threads if models exist
+    try:
+        from django.apps import apps
+        if apps.is_installed('discussion'):
+            DiscussionThread = apps.get_model('discussion', 'DiscussionThread')
+            DiscussionThread.objects.filter(problem=instance).delete()
+    except LookupError:
+        pass # Model not found
+

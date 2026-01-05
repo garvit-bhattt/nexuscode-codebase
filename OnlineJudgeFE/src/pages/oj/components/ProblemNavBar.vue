@@ -42,7 +42,7 @@
               <div v-if="!isContestMode" class="streak-badge" title="Current Streak">
                 🔥 {{ streak }}
               </div>
-              <div class="user-dropdown" @click="handleRoute('/user-home')">
+              <div class="user-dropdown" @click="handleRoute('/dashboard')">
                 <Avatar :src="profile.avatar" icon="person" size="small" class="nav-avatar"></Avatar>
                 <span class="username">{{ user.username }}</span>
               </div>
