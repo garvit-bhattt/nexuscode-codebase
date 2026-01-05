@@ -1,41 +1,17 @@
 <template>
-  <div>
-    <component :is="currentView"></component>
-  </div>
+    <div class="contest-rank">
+        <Card>
+            <div slot="title">Contest Rankings (Coming Soon)</div>
+            <div style="text-align: center; padding: 50px;">
+                <h2>Leaderboard is being rebuilt.</h2>
+                <Button @click="$router.go(-1)">Go Back</Button>
+            </div>
+        </Card>
+    </div>
 </template>
 
 <script>
-  import { mapGetters } from 'vuex'
-  import { types } from '../../../../../store'
-  import ACMContestRank from './ACMContestRank.vue'
-  import OIContestRank from './OIContestRank.vue'
-
-  const NullComponent = {
-    name: 'null-component',
-    template: '<div></div>'
-  }
-
-  export default {
-    name: 'contest-rank',
-    components: {
-      ACMContestRank,
-      OIContestRank,
-      NullComponent
-    },
-    computed: {
-      ...mapGetters(['contestRuleType']),
-      currentView () {
-        if (this.contestRuleType === null) {
-          return 'NullComponent'
-        }
-        return this.contestRuleType === 'ACM' ? 'ACMContestRank' : 'OIContestRank'
-      }
-    },
-    beforeRouteLeave (to, from, next) {
-      this.$store.commit(types.CHANGE_CONTEST_ITEM_VISIBLE, {menu: true})
-      next()
-    }
-  }
+export default {
+    name: "ContestRank",
+};
 </script>
-<style lang="less" scoped>
-</style>

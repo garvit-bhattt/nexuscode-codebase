@@ -70,7 +70,7 @@
                     <span v-for="(tag, idx) in thread.tags" :key="tag.id" class="custom-tag"
                       :class="'tag-color-' + (idx % 5)">{{ tag.name }}</span>
                     <span class="custom-tag" :class="'type-' + thread.discussion_type">{{ thread.discussion_type
-                      }}</span>
+                    }}</span>
                   </div>
                   <div class="thread-meta">
                     <span class="author">
@@ -92,10 +92,7 @@
                   </div>
                 </div>
                 <div class="thread-actions">
-                  <div class="vote-display">
-                    <Icon type="md-arrow-up" />
-                    <span class="vote-count">{{ thread.user_vote || 0 }}</span>
-                  </div>
+                  <!-- Vote display removed -->
                 </div>
               </div>
             </div>
@@ -177,7 +174,7 @@
     <Modal v-model="showCreateModal" title="Create New Discussion" width="700" :footer-hide="true">
       <Form ref="createForm" :model="createForm" :rules="createRules" label-position="top">
         <FormItem label="Title" prop="title">
-          <Input v-model="createForm.title" placeholder="Enter a clear, descriptive title" maxlength="256"
+          <Input v-model="createForm.title" placeholder="Enter a clear, descriptive title" :maxlength="256"
             show-word-limit />
         </FormItem>
 
@@ -277,6 +274,16 @@ export default {
         document.body.classList.add('modal-open')
       } else {
         document.body.classList.remove('modal-open')
+      }
+    },
+    isAuthenticated(val) {
+      if (val && this.user) {
+        this.fetchReputation()
+      }
+    },
+    user(val) {
+      if (val && this.isAuthenticated) {
+        this.fetchReputation()
       }
     }
   },
@@ -444,10 +451,27 @@ export default {
   width: 300px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px; // Increased gap for floating effect
 
   @media (max-width: 1024px) {
     display: none;
+  }
+
+  // "Crystal Glass" Design for Sidebar Cards
+  .nexus-glass-card {
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.02) !important; // Ultra-transparent
+    backdrop-filter: blur(6px) !important; // High blur
+    border: 1px solid rgba(255, 255, 255, 0.08) !important; // Crisp, subtle border
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: translateY(-1.5px); // Lift effect
+      background: rgba(255, 255, 255, 0.04) !important; // Slight light-up
+      border-color: rgba(255, 255, 255, 0.15) !important;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    }
   }
 }
 

@@ -3,19 +3,10 @@ const ContestList = () =>
 const ContestDetails = () =>
   import(/* webpackChunkName: "contest" */ "./ContestDetail.vue");
 const ContestLobby = () =>
-  import(/* webpackChunkName: "contest" */ "./children/ContestLobby.vue");
-const ContestProblemList = () =>
-  import(/* webpackChunkName: "contest" */ "./children/ContestProblemList.vue");
+  import(
+    /* webpack webpackChunkName: "contest" */ "./children/ContestLobby.vue"
+  );
 const ContestRank = () =>
   import(/* webpackChunkName: "contest" */ "./children/ContestRank.vue");
-const ACMContestHelper = () =>
-  import(/* webpackChunkName: "contest" */ "./children/ACMHelper.vue");
 
-export {
-  ContestDetails,
-  ContestList,
-  ContestLobby,
-  ContestProblemList,
-  ContestRank,
-  ACMContestHelper,
-};
+export { ContestDetails, ContestList, ContestLobby, ContestRank };

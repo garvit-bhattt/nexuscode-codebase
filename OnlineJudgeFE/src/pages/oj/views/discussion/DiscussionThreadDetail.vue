@@ -6,7 +6,8 @@
         <div class="glass-inner-padding">
           <!-- Back Button -->
           <div class="breadcrumb">
-            <Button icon="md-arrow-back" @click="$router.push({name: 'discussion-list'})" type="text">Back to Discussions</Button>
+            <Button icon="md-arrow-back" @click="$router.push({ name: 'discussion-list' })" type="text">Back to
+              Discussions</Button>
           </div>
 
           <!-- Loading State -->
@@ -37,21 +38,29 @@
             </div>
 
             <div class="thread-meta">
-              <Avatar class="author-avatar">{{ thread.author_name ? thread.author_name[0].toUpperCase() : 'U' }}</Avatar>
+              <Avatar class="author-avatar">{{ thread.author_name ? thread.author_name[0].toUpperCase() : 'U' }}
+              </Avatar>
               <div class="author-info">
                 <div class="author-name">{{ thread.author_name }}</div>
                 <div class="thread-stats">
-                  <span><Icon type="md-time" /> {{ formatTime(thread.created_at) }}</span>
-                  <span><Icon type="md-eye" /> {{ thread.view_count }} views</span>
-                  <span><Icon type="md-chatbubbles" /> {{ thread.reply_count }} replies</span>
+                  <span>
+                    <Icon type="md-time" /> {{ formatTime(thread.created_at) }}
+                  </span>
+                  <span>
+                    <Icon type="md-eye" /> {{ thread.view_count }} views
+                  </span>
+                  <span>
+                    <Icon type="md-chatbubbles" /> {{ thread.reply_count }} replies
+                  </span>
                 </div>
               </div>
-              
+
               <div class="thread-actions" v-if="isAuthenticated">
                 <Button @click="handleBookmark" :type="thread.is_bookmarked ? 'primary' : 'default'" icon="md-bookmark">
                   {{ thread.is_bookmarked ? 'Bookmarked' : 'Bookmark' }}
                 </Button>
-                <Button @click="handleSubscribe" :type="thread.is_subscribed ? 'primary' : 'default'" icon="md-notifications">
+                <Button @click="handleSubscribe" :type="thread.is_subscribed ? 'primary' : 'default'"
+                  icon="md-notifications">
                   {{ thread.is_subscribed ? 'Subscribed' : 'Subscribe' }}
                 </Button>
                 <Dropdown v-if="canEditThread" @on-click="handleThreadAction">
@@ -67,14 +76,14 @@
             </div>
           </div>
 
-          <Divider v-if="!loading && thread" />
+          <div v-if="!loading && thread" class="nexus-divider"></div>
 
           <!-- Thread Content -->
           <div v-if="!loading && thread" class="thread-content">
             <div class="content-body">
               <div class="markdown-content" v-html="renderMarkdown(thread.content)"></div>
               <div v-if="thread.problem_id" class="related-problem">
-                <Divider>Related Problem</Divider>
+                <div class="nexus-divider-with-text"><span>Related Problem</span></div>
                 <Button @click="gotoProblem(thread.problem_id)" type="primary" ghost>
                   <Icon type="md-link" /> Problem: {{ thread.problem_title }}
                 </Button>
@@ -82,18 +91,14 @@
               <!-- Vote Section - Below Content -->
               <div class="thread-vote-section">
                 <span class="vote-label">Was this helpful?</span>
-                <VoteButtons 
-                  :upvote-count="thread.upvote_count || 0"
-                  :downvote-count="thread.downvote_count || 0"
-                  :user-vote="thread.user_vote || 0"
-                  :horizontal="true"
-                  @vote="handleVote('thread', thread.id, $event)"
-                />
+                <VoteButtons :upvote-count="thread.upvote_count || 0" :downvote-count="thread.downvote_count || 0"
+                  :user-vote="thread.user_vote || 0" :horizontal="true"
+                  @vote="handleVote('thread', thread.id, $event)" />
               </div>
             </div>
           </div>
 
-          <Divider />
+          <div class="nexus-divider"></div>
 
           <!-- Replies Section -->
           <div class="replies-section">
@@ -105,9 +110,8 @@
             <div v-if="isAuthenticated && thread && !thread.is_locked" class="reply-form">
               <Form :model="replyForm">
                 <FormItem>
-                  <Input v-model="replyForm.content" type="textarea" :autosize="{minRows: 4, maxRows: 20}" 
-                         placeholder="Write your reply... (Markdown supported)"
-                         class="reply-textarea" />
+                  <Input v-model="replyForm.content" type="textarea" :autosize="{ minRows: 4, maxRows: 20 }"
+                    placeholder="Write your reply... (Markdown supported)" class="reply-textarea" />
                 </FormItem>
                 <FormItem>
                   <Button type="primary" @click="handleCreateReply(null)" :loading="submitting" icon="md-send">
@@ -123,18 +127,10 @@
 
             <!-- Replies List -->
             <div class="replies-list">
-              <ReplyItem 
-                v-for="reply in replies" 
-                :key="reply.id" 
-                :reply="reply"
-                :thread-author-id="thread && thread.author_id"
-                :accepted-reply-id="thread && thread.accepted_reply_id"
-                @vote="handleVote('reply', reply.id, $event)"
-                @reply="handleReplyToReply"
-                @accept="handleAcceptReply"
-                @edit="handleEditReply"
-                @delete="handleDeleteReply"
-              />
+              <ReplyItem v-for="reply in replies" :key="reply.id" :reply="reply"
+                :thread-author-id="thread && thread.author_id" :accepted-reply-id="thread && thread.accepted_reply_id"
+                @vote="handleVote('reply', reply.id, $event)" @reply="handleReplyToReply" @accept="handleAcceptReply"
+                @edit="handleEditReply" @delete="handleDeleteReply" />
             </div>
 
             <!-- Load More Replies -->
@@ -156,11 +152,14 @@
               <div class="author-details">
                 <div class="author-username">{{ thread.author_name }}</div>
                 <div class="reputation-score">
-                  <Icon type="md-star" /> {{ (thread.author_reputation && thread.author_reputation.total_points) || 0 }} points
+                  <Icon type="md-star" /> {{ (thread.author_reputation && thread.author_reputation.total_points) || 0 }}
+                  points
                 </div>
                 <div class="author-stats">
-                  <div>{{ (thread.author_reputation && thread.author_reputation.discussions_created) || 0 }} discussions</div>
-                  <div>{{ (thread.author_reputation && thread.author_reputation.helpful_answers) || 0 }} helpful answers</div>
+                  <div>{{ (thread.author_reputation && thread.author_reputation.discussions_created) || 0 }} discussions
+                  </div>
+                  <div>{{ (thread.author_reputation && thread.author_reputation.helpful_answers) || 0 }} helpful answers
+                  </div>
                 </div>
               </div>
             </div>
@@ -186,7 +185,7 @@
     <Modal v-model="showEditModal" title="Edit Discussion" width="700" :footer-hide="true">
       <Form ref="editForm" :model="editForm" label-position="top">
         <FormItem label="Title">
-          <Input v-model="editForm.title" placeholder="Enter title" maxlength="256" show-word-limit />
+          <Input v-model="editForm.title" placeholder="Enter title" :maxlength="256" show-word-limit />
         </FormItem>
         <FormItem label="Content">
           <Input v-model="editForm.content" type="textarea" :rows="8" placeholder="Enter content" />
@@ -204,8 +203,8 @@
     <Modal v-model="showReplyModal" title="Reply" width="600" :footer-hide="true">
       <Form :model="nestedReplyForm">
         <FormItem>
-          <Input v-model="nestedReplyForm.content" type="textarea" :rows="6" 
-                 placeholder="Write your reply... (Markdown supported)" />
+          <Input v-model="nestedReplyForm.content" type="textarea" :rows="6"
+            placeholder="Write your reply... (Markdown supported)" />
         </FormItem>
         <FormItem>
           <Button type="primary" @click="handleCreateNestedReply" :loading="submitting" long>Post Reply</Button>
@@ -232,7 +231,7 @@ export default {
     VoteButtons,
     ReplyItem
   },
-  data () {
+  data() {
     return {
       thread: null,
       replies: [],
@@ -260,29 +259,29 @@ export default {
   },
   computed: {
     ...mapGetters(['user', 'isAuthenticated']),
-    canEditThread () {
+    canEditThread() {
       return this.thread && this.user && (
         this.thread.author_id === this.user.id || this.user.admin_type === 'Super Admin'
       )
     }
   },
-  mounted () {
+  mounted() {
     this.fetchThread()
     this.fetchSimilarThreads()
     this.initWebSocket()
   },
-  beforeDestroy () {
+  beforeDestroy() {
     if (this.ws) {
       this.ws.disconnect()
     }
   },
   methods: {
-    initWebSocket () {
+    initWebSocket() {
       const threadId = this.$route.params.id
       this.ws = new DiscussionWebSocket(threadId)
-      
+
       this.ws.on('vote_update', (data) => {
-        console.log('Vote update received:', data)
+
         if (data.thread_id) {
           // Update thread votes
           if (this.thread && this.thread.id === parseInt(data.thread_id)) {
@@ -294,9 +293,9 @@ export default {
           this.updateReplyVotes(data.reply_id, data.upvote_count, data.downvote_count)
         }
       })
-      
+
       this.ws.on('reply_created', (data) => {
-        console.log('New reply received:', data)
+
         // Add new reply to the list
         if (!data.parent_reply) {
           this.replies.push(data)
@@ -305,10 +304,10 @@ export default {
           }
         }
       })
-      
+
       this.ws.connect()
     },
-    updateReplyVotes (replyId, upvoteCount, downvoteCount) {
+    updateReplyVotes(replyId, upvoteCount, downvoteCount) {
       const updateRecursive = (replies) => {
         for (const reply of replies) {
           if (reply.id === parseInt(replyId)) {
@@ -326,11 +325,11 @@ export default {
       }
       updateRecursive(this.replies)
     },
-    async fetchThread () {
+    async fetchThread() {
       this.loading = true
       try {
         const res = await api.getDiscussionThread(this.$route.params.id)
-        console.log('API Response:', res)
+
         if (res.data && res.data.data) {
           this.thread = res.data.data
           this.replies = this.thread.replies || []
@@ -345,7 +344,7 @@ export default {
         this.loading = false
       }
     },
-    async fetchSimilarThreads () {
+    async fetchSimilarThreads() {
       try {
         const res = await api.getDiscussionThreads({ limit: 5, sort: 'popular' })
         this.similarThreads = res.data.data.results.filter(t => t.id !== parseInt(this.$route.params.id)).slice(0, 3)
@@ -353,7 +352,7 @@ export default {
         console.error('Failed to load similar threads')
       }
     },
-    async handleCreateReply (parentId = null) {
+    async handleCreateReply(parentId = null) {
       if (!this.replyForm.content.trim()) {
         this.$Message.warning('Reply content cannot be empty')
         return
@@ -375,7 +374,7 @@ export default {
         this.submitting = false
       }
     },
-    async handleCreateNestedReply () {
+    async handleCreateNestedReply() {
       if (!this.nestedReplyForm.content.trim()) {
         this.$Message.warning('Reply content cannot be empty')
         return
@@ -399,9 +398,9 @@ export default {
         this.submitting = false
       }
     },
-    async handleVote (type, id, voteValue) {
-      console.log('handleVote called:', { type, id, voteValue, isAuthenticated: this.isAuthenticated })
-      
+    async handleVote(type, id, voteValue) {
+
+
       if (!this.isAuthenticated) {
         this.$Message.warning('Please login to vote')
         return
@@ -416,16 +415,16 @@ export default {
         } else {
           data.reply_id = id
         }
-        console.log('Sending vote data:', data)
+
         const response = await api.voteDiscussion(data)
-        console.log('Vote response:', response)
+
         // WebSocket will update the counts automatically
       } catch (err) {
         console.error('Vote error:', err)
         this.$Message.error('Failed to vote')
       }
     },
-    async handleBookmark () {
+    async handleBookmark() {
       try {
         const res = await api.toggleBookmark(this.thread.id)
         this.thread.is_bookmarked = res.data.data.bookmarked
@@ -434,7 +433,7 @@ export default {
         this.$Message.error('Failed to update bookmark')
       }
     },
-    async handleSubscribe () {
+    async handleSubscribe() {
       try {
         const res = await api.toggleSubscription(this.thread.id)
         this.thread.is_subscribed = res.data.data.subscribed
@@ -443,7 +442,7 @@ export default {
         this.$Message.error('Failed to update subscription')
       }
     },
-    handleThreadAction (action) {
+    handleThreadAction(action) {
       if (action === 'edit') {
         this.editForm.title = this.thread.title
         this.editForm.content = this.thread.content
@@ -464,7 +463,7 @@ export default {
         })
       }
     },
-    async handleUpdateThread () {
+    async handleUpdateThread() {
       this.submitting = true
       try {
         await api.updateDiscussionThread(this.thread.id, this.editForm)
@@ -477,11 +476,11 @@ export default {
         this.submitting = false
       }
     },
-    handleReplyToReply (replyId) {
+    handleReplyToReply(replyId) {
       this.nestedReplyForm.parent_reply_id = replyId
       this.showReplyModal = true
     },
-    async handleAcceptReply (replyId) {
+    async handleAcceptReply(replyId) {
       this.$Modal.confirm({
         title: 'Accept Answer',
         content: 'Mark this reply as the accepted answer?',
@@ -496,11 +495,11 @@ export default {
         }
       })
     },
-    async handleEditReply (reply) {
+    async handleEditReply(reply) {
       // Implement reply editing
       this.$Message.info('Reply editing coming soon')
     },
-    async handleDeleteReply (replyId) {
+    async handleDeleteReply(replyId) {
       this.$Modal.confirm({
         title: 'Delete Reply',
         content: 'Are you sure you want to delete this reply?',
@@ -515,23 +514,23 @@ export default {
         }
       })
     },
-    loadMoreReplies () {
+    loadMoreReplies() {
       // Implement pagination
     },
-    goToThread (id) {
+    goToThread(id) {
       this.$router.push({ name: 'discussion-detail', params: { id } })
       this.fetchThread()
     },
-    gotoProblem (id) {
+    gotoProblem(id) {
       this.$router.push({ name: 'problem-details', params: { problemID: id } })
     },
-    renderMarkdown (content) {
+    renderMarkdown(content) {
       return md.render(content || '')
     },
-    formatTime (time) {
+    formatTime(time) {
       return moment(time).fromNow()
     },
-    getTypeColor (type) {
+    getTypeColor(type) {
       const colors = {
         general: 'default',
         question: 'blue',
@@ -859,7 +858,7 @@ export default {
   background: rgba(40, 50, 70, 0.8) !important;
   border-color: @nexus-border !important;
   color: @nexus-text !important;
-  
+
   &:hover {
     border-color: @nexus-accent !important;
     color: @nexus-accent !important;
@@ -878,23 +877,52 @@ export default {
 .markdown-content {
   color: @nexus-text;
   line-height: 1.7;
-  
+
   p {
     margin-bottom: 1em;
   }
-  
+
   code {
     background: rgba(64, 158, 255, 0.1);
     padding: 2px 6px;
     border-radius: 4px;
     color: @nexus-accent;
   }
-  
+
   pre {
     background: rgba(0, 0, 0, 0.3);
     padding: 16px;
     border-radius: 8px;
     overflow-x: auto;
+  }
+}
+
+.nexus-divider {
+  height: 1px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 24px 0;
+}
+
+.nexus-divider-with-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 24px 0;
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 500;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  span {
+    padding: 0 16px;
   }
 }
 </style>

@@ -135,7 +135,7 @@ export default {
   getProblemTagList() {
     return ajax("problem/tags", "get");
   },
-  getProblemList(offset, limit, searchParams) {
+  getProblemList(offset, limit, searchParams = {}) {
     let params = {
       paging: true,
       offset,

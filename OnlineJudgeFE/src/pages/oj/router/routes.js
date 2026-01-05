@@ -105,34 +105,9 @@ export default [
         component: Contest.ContestLobby,
       },
       {
-        name: "contest-submission-list",
-        path: "submissions",
-        component: SubmissionList,
-      },
-      {
-        name: "contest-problem-list",
-        path: "problems",
-        redirect: { name: "contest-lobby" },
-      },
-      {
-        name: "contest-problem-details",
-        path: "problem/:problemID/",
-        component: Problem,
-      },
-      // {
-      //   name: 'contest-announcement-list',
-      //   path: 'announcements',
-      //   component: Announcements
-      // },
-      {
         name: "contest-rank",
         path: "rank",
         component: Contest.ContestRank,
-      },
-      {
-        name: "acm-helper",
-        path: "helper",
-        component: Contest.ACMContestHelper,
       },
     ],
   },
