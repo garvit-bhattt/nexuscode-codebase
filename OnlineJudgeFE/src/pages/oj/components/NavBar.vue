@@ -235,105 +235,121 @@ export default {
   width: 100vw;
   height: 100vh;
   z-index: 10000;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(8px);
+  background: rgba(2, 4, 8, 0.75);
+  backdrop-filter: blur(12px) saturate(180%);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  animation: overlayFadeIn 0.4s ease-out;
+}
 
-  .circuit-bg {
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+
+  to {
+    opacity: 1;
+    backdrop-filter: blur(12px) saturate(180%);
+  }
+}
+
+.circuit-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+
+  .circuit-line {
     position: absolute;
-    top: 0;
+    background: linear-gradient(90deg, transparent, rgba(74, 222, 128, 0.2), transparent);
+  }
+
+  .circuit-node {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: @nexus-primary;
+    border-radius: 50%;
+    box-shadow: 0 0 15px @nexus-primary;
+    opacity: 0.6;
+  }
+
+  // Top Right
+  .c1 {
+    top: 20%;
+    right: 0;
+    width: 300px;
+    height: 1px;
+  }
+
+  .n1 {
+    top: 20%;
+    right: 300px;
+  }
+
+  // Bottom Left
+  .c2 {
+    bottom: 20%;
     left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
-
-    .circuit-line {
-      position: absolute;
-      background: linear-gradient(90deg, transparent, rgba(74, 222, 128, 0.2), transparent);
-    }
-
-    .circuit-node {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      background: @nexus-green;
-      border-radius: 50%;
-      box-shadow: 0 0 10px @nexus-green;
-    }
-
-    // Top Right
-    .c1 {
-      top: 20%;
-      right: 0;
-      width: 300px;
-      height: 1px;
-    }
-
-    .n1 {
-      top: 20%;
-      right: 300px;
-    }
-
-    // Bottom Left
-    .c2 {
-      bottom: 20%;
-      left: 0;
-      width: 300px;
-      height: 1px;
-    }
-
-    .n2 {
-      bottom: 20%;
-      left: 300px;
-    }
-
-    // Top Left
-    .c3 {
-      top: 30%;
-      left: 0;
-      width: 200px;
-      height: 1px;
-    }
-
-    .n3 {
-      top: 30%;
-      left: 200px;
-    }
-
-    // Bottom Right
-    .c4 {
-      bottom: 30%;
-      right: 0;
-      width: 200px;
-      height: 1px;
-    }
-
-    .n4 {
-      bottom: 30%;
-      right: 200px;
-    }
+    width: 300px;
+    height: 1px;
   }
 
-  .auth-card-wrapper {
-    position: relative;
-    z-index: 10;
+  .n2 {
+    bottom: 20%;
+    left: 300px;
   }
+
+  // Top Left
+  .c3 {
+    top: 30%;
+    left: 0;
+    width: 200px;
+    height: 1px;
+  }
+
+  .n3 {
+    top: 30%;
+    left: 200px;
+  }
+
+  // Bottom Right
+  .c4 {
+    bottom: 30%;
+    right: 0;
+    width: 200px;
+    height: 1px;
+  }
+
+  .n4 {
+    bottom: 30%;
+    right: 200px;
+  }
+}
+
+.auth-card-wrapper {
+  position: relative;
+  z-index: 10;
 
   .auth-card {
-    width: 420px;
-    /* Fixed width for the card aesthetics */
-    background: #09090b;
-    /* Zinc 950 */
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 24px;
-    padding: 20px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    width: 440px;
+    background: rgba(9, 9, 11, 0.8);
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 32px;
+    padding: 32px;
+    box-shadow:
+      0 30px 60px rgba(0, 0, 0, 0.6),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.05);
     position: relative;
     overflow: hidden;
+    animation: cardEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 
     &::before {
       content: '';
@@ -341,24 +357,45 @@ export default {
       top: 0;
       left: 0;
       right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(74, 222, 128, 0.3), transparent);
     }
 
     .close-btn {
       position: absolute;
-      top: 15px;
-      right: 15px;
-      color: #71717a;
+      top: 24px;
+      right: 24px;
+      color: rgba(255, 255, 255, 0.3);
       cursor: pointer;
-      font-size: 20px;
-      transition: color 0.2s;
+      font-size: 24px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.03);
 
       &:hover {
         color: white;
+        background: rgba(255, 255, 255, 0.1);
+        transform: rotate(90deg);
       }
     }
+  }
+}
+
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
   }
 }
 
