@@ -161,20 +161,71 @@
                 <div class="submission-list-view">
                   <div class="inner-tabs">
                     <button class="inner-tab" :class="{ active: !submissionTabMyself }"
-                      @click="submissionTabMyself = false; fetchSubmissions(false); showAnalysis = false">All
-                      Submissions</button>
+                      @click="submissionTabMyself = false; fetchSubmissions(false)">all submissions</button>
                     <button class="inner-tab" :class="{ active: submissionTabMyself }"
-                      @click="submissionTabMyself = true; fetchSubmissions(true)">My Submissions</button>
+                      @click="submissionTabMyself = true; fetchSubmissions(true)">my submissions</button>
                   </div>
 
-                  <!-- Post-Submission Analysis Panel -->
-                  <SubmissionAnalysis v-if="submissionTabMyself && showAnalysis && latestSubmission"
-                    :submission="latestSubmission" @on-close="showAnalysis = false">
-                  </SubmissionAnalysis>
+                  <!-- Latest Submission Card (My Submissions Only) -->
+                  <div v-if="submissionTabMyself && mySubmissions.length > 0" class="latest-submission-card">
+                    <div class="card-header">
+                      <div class="verdict-badge" :class="getVerdictClass(mySubmissions[0].result)">
+                        {{ getResultName(mySubmissions[0].result) }}
+                      </div>
+                      <div class="submission-meta">
+                        <span class="submission-time">{{ formatSubmissionTime(mySubmissions[0].create_time) }}</span>
+                      </div>
+                    </div>
+                    <div class="card-metrics">
+                      <div class="metric-item">
+                        <svg class="metric-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <span>{{ getTimeDisplay(mySubmissions[0]) }}</span>
+                      </div>
+                      <div class="metric-item">
+                        <svg class="metric-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <span>{{ getMemoryDisplay(mySubmissions[0]) }}</span>
+                      </div>
+                      <div class="metric-item">
+                        <div class="language-badge">
+                          <Icon :type="getLanguageIcon(mySubmissions[0].language)"></Icon>
+                          <span>{{ mySubmissions[0].language }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
 
-                  <Table :columns="submissionTabMyself ? mySubmissionColumns : allSubmissionColumns"
-                    :data="submissionTabMyself ? mySubmissions : allSubmissions" disabled-hover size="small"
-                    class="nexus-table" @on-row-click="showSolution"></Table>
+                  <!-- Old Submissions Separator -->
+                  <div v-if="submissionTabMyself && mySubmissions.length > 1" class="submissions-separator">
+                    <span>old submissions</span>
+                  </div>
+
+                  <!-- Older Submissions List -->
+                  <div v-if="submissionTabMyself && mySubmissions.length > 0" class="older-submissions">
+                    <div v-for="(submission, index) in mySubmissions.slice(1)" :key="submission.id"
+                      class="submission-row" @click="showSolution(submission)">
+                      <div class="row-verdict">
+                        <Tag :color="JUDGE_STATUS[submission.result].color">{{ JUDGE_STATUS[submission.result].name }}
+                        </Tag>
+                      </div>
+                      <div class="row-details">
+                        <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
+                        <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
+                        }}</span>
+                        <span class="row-language">{{ submission.language }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- All Submissions Table (when not on My Submissions) -->
+                  <Table v-if="!submissionTabMyself" :columns="allSubmissionColumns" :data="allSubmissions"
+                    disabled-hover size="small" class="nexus-table" @on-row-click="showSolution"></Table>
                 </div>
               </template>
 
@@ -399,6 +450,7 @@ export default {
   mixins: [FormMixin],
   data() {
     return {
+      JUDGE_STATUS, // Make JUDGE_STATUS available in template
       statusVisible: false,
       captchaRequired: false,
       graphVisible: false,
@@ -620,6 +672,71 @@ export default {
       } else if (name === 'all-submissions' || name === 'submissions') {
         this.fetchSubmissions(false)
       }
+    },
+
+    // Helper methods for submission card display
+    getVerdictClass(result) {
+      const verdictClasses = {
+        0: 'verdict-accepted',
+        1: 'verdict-wa',
+        2: 'verdict-tle',
+        3: 'verdict-mle',
+        4: 'verdict-re',
+        5: 'verdict-se',
+        6: 'verdict-ce',
+        7: 'verdict-pe',
+        8: 'verdict-runtime'
+      }
+      return verdictClasses[result] || 'verdict-default'
+    },
+
+    getResultName(result) {
+      return JUDGE_STATUS[result] ? JUDGE_STATUS[result].name : 'Pending'
+    },
+
+    formatSubmissionTime(timestamp) {
+      if (!timestamp) return '--'
+      const date = moment(timestamp)
+      const now = moment()
+
+      // If today, show time
+      if (date.isSame(now, 'day')) {
+        return date.format('HH:mm')
+      }
+      // If yesterday
+      if (date.isSame(now.subtract(1, 'day'), 'day')) {
+        return 'Yesterday ' + date.format('HH:mm')
+      }
+      // Otherwise show date
+      return date.format('MMM D, HH:mm')
+    },
+
+    getTimeDisplay(submission) {
+      if (!submission.statistic_info || !submission.statistic_info.time_cost) {
+        return '--'
+      }
+      return submission.statistic_info.time_cost + 'ms'
+    },
+
+    getMemoryDisplay(submission) {
+      if (!submission.statistic_info || !submission.statistic_info.memory_cost) {
+        return '--'
+      }
+      return (parseInt(submission.statistic_info.memory_cost) / 1024 / 1024).toFixed(0) + 'MB'
+    },
+
+    getLanguageIcon(language) {
+      const iconMap = {
+        'C++': 'logo-codepen',
+        'C': 'ios-code',
+        'Java': 'logo-java',
+        'Python3': 'logo-python',
+        'Python2': 'logo-python',
+        'JavaScript': 'logo-javascript',
+        'Go': 'ios-code-working',
+        'Ruby': 'ios-code'
+      }
+      return iconMap[language] || 'ios-code'
     },
 
     ...mapActions(['changeDomTitle']),
@@ -896,34 +1013,23 @@ export default {
             const msgType = this.result.result === 0 ? 'success' : 'error'
             this.logs.push({ type: msgType, message: `Result: ${finalStatus.name}` })
 
-            // Show verdict popup modal
-            const isAccepted = this.result.result === 0
-            this.$Modal[isAccepted ? 'success' : 'warning']({
-              title: isAccepted ? '✅ Accepted!' : '❌ ' + finalStatus.name,
-              content: `
-                <div style="padding: 16px;">
-                  <p style="font-size: 16px; margin-bottom: 12px;">
-                    <strong>Verdict:</strong> <span style="color: ${isAccepted ? '#22c55e' : '#ef4444'};">${finalStatus.name}</span>
-                  </p>
-                  ${this.result.statistic_info && this.result.statistic_info.time_cost ? `
-                    <p style="margin: 8px 0;"><strong>Time:</strong> ${this.result.statistic_info.time_cost}ms</p>
-                    <p style="margin: 8px 0;"><strong>Memory:</strong> ${(this.result.statistic_info.memory_cost / 1024).toFixed(2)}MB</p>
-                  ` : ''}
-                  ${this.contestID ? `<p style="margin-top: 16px; padding: 12px; background: #f0f9ff; border-radius: 8px; color: #0369a1;">💡 Your contest stats have been updated!</p>` : ''}
-                </div>
-              `,
-              okText: 'OK'
-            })
-
             // Update Realtime Metrics
             this.mySubmissionCount++
             this.problem.submission_number++
             if (this.result.result === 0) {
               this.problem.accepted_number++
             }
+
             // Realtime Update of Submission Lists
             this.fetchSubmissions(true) // Update "My Submissions"
             this.fetchSubmissions(false) // Update "All Submissions"
+
+            // Show toast notification instead of modal
+            const isAccepted = this.result.result === 0
+            this.$Message[isAccepted ? 'success' : 'warning']({
+              content: `${isAccepted ? '✅' : '❌'} ${finalStatus.name}`,
+              duration: 3
+            })
 
             // Log details
             if (this.result.result === 0) {
@@ -1035,6 +1141,10 @@ export default {
               }
             })
           }
+
+          // Auto-redirect to My Submissions tab
+          this.activePanel = 'submissions'
+          this.submissionTabMyself = true
 
           // 定时检查状态
           this.submitting = false
@@ -2123,15 +2233,14 @@ export default {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Submission Inner Tabs */
 .inner-tabs {
   display: flex;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 
   .inner-tab {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: transparent;
     padding: 8px 16px;
     border-radius: 10px;
     color: #94a3b8;
@@ -2151,6 +2260,261 @@ export default {
       border-color: #3b82f6;
       box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
     }
+  }
+}
+
+/* Latest Submission Card - Nexus Theme */
+.latest-submission-card {
+  background: linear-gradient(135deg, rgba(74, 222, 128, 0.08) 0%, rgba(34, 197, 94, 0.04) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(74, 222, 128, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(74, 222, 128, 0.1) inset;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: cardSlideIn 0.5s ease-out;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 48px rgba(74, 222, 128, 0.2), 0 0 0 1px rgba(74, 222, 128, 0.2) inset;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .verdict-badge {
+    padding: 8px 20px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    animation: badgePulse 0.6s ease-out;
+
+    &.verdict-accepted {
+      background: linear-gradient(135deg, #4ade80, #22c55e);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(74, 222, 128, 0.4);
+    }
+
+    &.verdict-wa {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    &.verdict-tle {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+    }
+
+    &.verdict-mle {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+    }
+
+    &.verdict-re,
+    &.verdict-runtime {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(249, 115, 22, 0.4);
+    }
+
+    &.verdict-ce {
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(236, 72, 153, 0.4);
+    }
+
+    &.verdict-default {
+      background: linear-gradient(135deg, #64748b, #475569);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(100, 116, 139, 0.4);
+    }
+  }
+
+  .submission-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .submission-time {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 500;
+  }
+
+  .card-metrics {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .metric-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+
+    .metric-icon {
+      color: #4ade80;
+    }
+  }
+
+  .language-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    border-radius: 10px;
+    color: #4ade80;
+    font-weight: 600;
+    font-size: 13px;
+  }
+}
+
+@keyframes cardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes badgePulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* Submissions Separator */
+.submissions-separator {
+  position: relative;
+  text-align: center;
+  margin: 32px 0 24px;
+
+  span {
+    display: inline-block;
+    padding: 0 16px;
+    background: rgba(15, 23, 42, 0.95);
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: lowercase;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  }
+}
+
+/* Older Submissions List */
+.older-submissions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .submission-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: rowFadeIn 0.4s ease-out forwards;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(74, 222, 128, 0.3);
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .row-verdict {
+      flex-shrink: 0;
+    }
+
+    .row-details {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-left: 16px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.6);
+
+      .row-time {
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 12px;
+      }
+
+      .row-metrics {
+        color: rgba(255, 255, 255, 0.7);
+        font-weight: 500;
+      }
+
+      .row-language {
+        margin-left: auto;
+        padding: 4px 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 6px;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 11px;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+@keyframes rowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
