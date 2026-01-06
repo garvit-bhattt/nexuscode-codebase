@@ -99,7 +99,9 @@ class ContestProblemAPI(APIView):
             else:
                 problems_status = profile.oi_problems_status.get("contest_problems", {})
             for problem in queryset_values:
-                problem["my_status"] = problems_status.get(str(problem["id"]), {}).get("status")
+                status_data = problems_status.get(str(problem["id"]), {})
+                problem["my_status"] = status_data.get("status")
+                problem["my_score"] = status_data.get("score")
 
     @check_contest_permission(check_type="problems")
     def get(self, request):

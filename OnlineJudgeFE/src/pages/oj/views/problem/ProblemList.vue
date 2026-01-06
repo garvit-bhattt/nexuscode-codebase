@@ -324,6 +324,10 @@ export default {
   mounted() {
     this.init()
     this.initCalendar()
+    // Refresh user profile to get latest stats (score, solved count)
+    if (this.isAuthenticated) {
+      this.$store.dispatch('getProfile')
+    }
   },
   methods: {
     init(simulate = false) {
@@ -1113,6 +1117,124 @@ export default {
   background: rgba(255, 107, 129, 0.15) !important;
   border: 1px solid rgba(255, 107, 129, 0.5) !important;
   color: #ff6b81 !important;
+}
+
+.trend-color-1 {
+  background: rgba(46, 213, 115, 0.15) !important;
+  border: 1px solid rgba(46, 213, 115, 0.5) !important;
+  color: #2ed573 !important;
+}
+
+.trend-color-2 {
+  background: rgba(255, 165, 2, 0.15) !important;
+  border: 1px solid rgba(255, 165, 2, 0.5) !important;
+  color: #ffa502 !important;
+}
+
+.trend-color-3 {
+  background: rgba(30, 144, 255, 0.15) !important;
+  border: 1px solid rgba(30, 144, 255, 0.5) !important;
+  color: #1e90ff !important;
+}
+
+.trend-color-4 {
+  background: rgba(162, 155, 254, 0.15) !important;
+  border: 1px solid rgba(162, 155, 254, 0.5) !important;
+  color: #a29bfe !important;
+}
+
+/* ==================== PERFORMANCE WIDGET ==================== */
+.performance-widget {
+  padding: 24px;
+  margin-bottom: 24px;
+
+  .widget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 0;
+    }
+
+    .rank-badge {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      .stat-label {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #f8fafc;
+        font-family: 'Inter', sans-serif;
+
+        &.highlight {
+          color: #f97316;
+          text-shadow: 0 0 20px rgba(249, 115, 22, 0.3);
+        }
+      }
+    }
+  }
+
+  .progress-bar-container {
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .nexus-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #f97316, #fbbf24);
+        border-radius: 4px;
+        transition: width 0.6s ease-out;
+      }
+    }
+
+    .rate-label {
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: right;
+    }
+  }
 }
 
 .trend-color-1 {

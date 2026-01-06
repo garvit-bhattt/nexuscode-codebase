@@ -184,6 +184,13 @@ class ContestRankAPI(APIView):
             response["Content-Type"] = "application/xlsx"
             return response
 
+        search = request.GET.get("search")
+        if search:
+            if hasattr(qs, "filter"):
+                qs = qs.filter(user__username__icontains=search)
+            else:
+                qs = [item for item in qs if search.lower() in item.user.username.lower()]
+
         page_qs = self.paginate_data(request, qs)
         page_qs["results"] = serializer(page_qs["results"], many=True, is_contest_admin=is_contest_admin).data
         return self.success(page_qs)
@@ -326,7 +333,7 @@ class ContestUserOverviewAPI(APIView):
         # Reset stats in memory to avoid stale accumulation if re-calculating
         for ps in stats_map.values():
             ps.attempts = 0
-            ps.best_result = 0 # Reset to NA/0
+            ps.best_result = -10 # Reset to NA/-10
             ps.passed_cases = 0
             ps.total_cases = 0
             ps.score = 0
@@ -366,6 +373,21 @@ class ContestUserOverviewAPI(APIView):
             stats_map.values(), 
             ['attempts', 'best_result', 'passed_cases', 'total_cases', 'score']
         )
+
+        # Sync to UserProfile to ensure lobby ticks show up correctly
+        profile = request.user.userprofile
+        if contest.rule_type == ContestRuleType.ACM:
+            problems_status = profile.acm_problems_status.get("contest_problems", {})
+            for pid, ps in stats_map.items():
+                problems_status[str(pid)] = {"status": ps.best_result, "_id": ps.problem._id}
+            profile.acm_problems_status["contest_problems"] = problems_status
+            profile.save(update_fields=["acm_problems_status"])
+        else:
+            problems_status = profile.oi_problems_status.get("contest_problems", {})
+            for pid, ps in stats_map.items():
+                problems_status[str(pid)] = {"status": ps.best_result, "_id": ps.problem._id, "score": ps.score}
+            profile.oi_problems_status["contest_problems"] = problems_status
+            profile.save(update_fields=["oi_problems_status"])
             
         return self.success(ContestAttemptSerializer(attempt).data)
 

@@ -4,16 +4,6 @@
     <div class="nexus-problem-container">
       <!-- Left Panel: Problem Discovery (50%) -->
       <div class="problem-intel nexus-panel">
-        <!-- Contest Mode Header -->
-        <div v-if="isContestMode" class="contest-mode-header">
-          <Button class="back-btn" @click="goBackToContest" icon="ios-arrow-back">Back to Contest</Button>
-
-          <div class="contest-timer-container" v-if="contestTimerData">
-            <ContestTimer :startTime="contestTimerData.start_time" :endTime="contestTimerData.end_time"
-              :serverTime="contestTimerData.now" />
-          </div>
-        </div>
-
         <div class="panel-header">
           <h1 class="problem-title">{{ problem.title }}</h1>
           <Button type="primary" class="nexus-mode-btn" @click="launchNexusMode" ghost>
@@ -32,8 +22,8 @@
             @click="activePanel = 'editorial'">Editorial</button>
           <button v-if="showDiscussion" class="tab-item" :class="{ active: activePanel === 'discussion' }"
             @click="activePanel = 'discussion'">Discussion</button>
-          <button v-if="!isContestMode || isPracticeMode || contestEnded" class="tab-item"
-            :class="{ active: activePanel === 'submissions' }" @click="activePanel = 'submissions'">Submissions</button>
+          <button class="tab-item" :class="{ active: activePanel === 'submissions' }"
+            @click="activePanel = 'submissions'">Submissions</button>
         </div>
 
         <div class="panel-content nexus-scrollbar">
@@ -347,8 +337,6 @@ import { pie, largePie } from './chartData'
 import FlameIcon from '@oj/components/FlameIcon.vue'
 import ProblemDiscussion from './ProblemDiscussion.vue'
 import SubmissionAnalysis from './SubmissionAnalysis.vue'
-import SubmissionVerdict from '@/components/contest/SubmissionVerdict.vue'
-import ContestTimer from '@/components/contest/ContestTimer.vue'
 import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
 import 'xterm/css/xterm.css'
@@ -363,9 +351,7 @@ export default {
     FlameIcon,
     ProblemDiscussion,
     SubmissionAnalysis,
-    NexusLanguageSelector,
-    ContestTimer,
-    SubmissionVerdict
+    NexusLanguageSelector
   },
   mixins: [FormMixin],
   data() {
@@ -465,7 +451,6 @@ export default {
       captchaSrc: '',
       contestID: '',
       problemID: '',
-      contestProblems: [], // List of problems in contest
       submitting: false,
       submissionExists: false,
       statusVisible: false,
@@ -477,7 +462,6 @@ export default {
       result: {
         result: 9
       },
-      contestTimerData: null, // Renamed from 'contest'
       problem: {
         title: '',
         description: '',
@@ -581,7 +565,7 @@ export default {
     handleTabClick(name) {
       if (name === 'my-submissions') {
         this.fetchSubmissions(true)
-      } else if (name === 'all-submissions') {
+      } else if (name === 'all-submissions' || name === 'submissions') {
         this.fetchSubmissions(false)
       }
     },
@@ -689,45 +673,15 @@ export default {
       }
     },
     async fetchContestProblems() {
-      try {
-        const res = await api.getContest(this.contestID)
-        if (res.data.data && res.data.data.problems) {
-          this.contestProblems = res.data.data.problems
-        }
-      } catch (err) {
-        console.error('Failed to fetch contest problems:', err)
-      }
+      // Unused in unified view, removed.
     },
     goToNextProblem() {
-      if (!this.contestID || this.contestProblems.length === 0) return
-
-      const currentIndex = this.contestProblems.findIndex(p => p._id === this.problemID)
-      if (currentIndex >= 0 && currentIndex < this.contestProblems.length - 1) {
-        const nextProblem = this.contestProblems[currentIndex + 1]
-        this.$router.push({
-          name: 'contest-problem-details',
-          params: {
-            contestID: this.contestID,
-            problemID: nextProblem._id
-          }
-        })
-      }
+      // Unused
     },
     goToPreviousProblem() {
-      if (!this.contestID || this.contestProblems.length === 0) return
-
-      const currentIndex = this.contestProblems.findIndex(p => p._id === this.problemID)
-      if (currentIndex > 0) {
-        const prevProblem = this.contestProblems[currentIndex - 1]
-        this.$router.push({
-          name: 'contest-problem-details',
-          params: {
-            contestID: this.contestID,
-            problemID: prevProblem._id
-          }
-        })
-      }
+      // Unused
     },
+
     changePie(problemData) {
       // 只显示特定的一些状态
       for (let k in problemData.statistic_info) {
@@ -766,12 +720,6 @@ export default {
     },
     handleRoute(route) {
       this.$router.push(route)
-    },
-    backToContest() {
-      this.$router.push({
-        name: 'contest-lobby',
-        params: { contestID: this.contestID }
-      })
     },
     onChangeLang(newLang) {
       if (this.problem.template[newLang]) {
@@ -813,19 +761,15 @@ export default {
         this.mySubmissionCount = 0
         return
       }
-      api.getSubmissionList(0, 1, {
+      let func = this.isContestMode ? 'getContestSubmissionList' : 'getSubmissionList'
+      let params = {
         problem_id: this.problemID,
-        myself: '1'
-      }).then(res => {
+        myself: '1',
+        contest_id: this.contestID
+      }
+      api[func](0, 1, params).then(res => {
         this.mySubmissionCount = res.data.data.total
       })
-    },
-    handleTabClick(name) {
-      if (name === 'my-submissions') {
-        this.fetchSubmissions(true)
-      } else if (name === 'all-submissions') {
-        this.fetchSubmissions(false)
-      }
     },
     fetchSubmissions(myself) {
       let params = {
@@ -834,7 +778,11 @@ export default {
         limit: 20,
         offset: 0
       }
-      api.getSubmissionList(0, 20, params).then(res => {
+      if (this.isContestMode) {
+        params.contest_id = this.contestID
+      }
+      let func = this.isContestMode ? 'getContestSubmissionList' : 'getSubmissionList'
+      api[func](0, 20, params).then(res => {
         if (myself) {
           this.mySubmissions = res.data.data.results
         } else {
@@ -893,12 +841,7 @@ export default {
                   ${this.contestID ? `<p style="margin-top: 16px; padding: 12px; background: #f0f9ff; border-radius: 8px; color: #0369a1;">💡 Your contest stats have been updated!</p>` : ''}
                 </div>
               `,
-              okText: this.contestID ? 'Back to Contest' : 'OK',
-              onOk: () => {
-                if (this.contestID) {
-                  this.backToContest()
-                }
-              }
+              okText: 'OK'
             })
 
             // Update Realtime Metrics
@@ -1376,22 +1319,18 @@ export default {
       return now >= endTime
     },
     showEditorial() {
-      // Show editorial if: not in contest, OR practice mode, OR contest ended
-      return !this.isContestMode || this.isPracticeMode || this.contestEnded
+      // Always show editorial regardless of contest mode
+      return true
     },
     showDiscussion() {
-      // Show discussion if: not in contest, OR practice mode, OR contest ended
-      return !this.isContestMode || this.isPracticeMode || this.contestEnded
+      // Always show discussion regardless of contest mode
+      return true
     },
     hasNextProblem() {
-      if (!this.contestID || this.contestProblems.length === 0) return false
-      const currentIndex = this.contestProblems.findIndex(p => p._id === this.problemID)
-      return currentIndex >= 0 && currentIndex < this.contestProblems.length - 1
+      return false
     },
     hasPreviousProblem() {
-      if (!this.contestID || this.contestProblems.length === 0) return false
-      const currentIndex = this.contestProblems.findIndex(p => p._id === this.problemID)
-      return currentIndex > 0
+      return false
     },
   },
   beforeRouteLeave(to, from, next) {

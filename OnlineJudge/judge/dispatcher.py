@@ -212,14 +212,21 @@ class JudgeDispatcher(DispatcherBase):
         self._send_socket_update()
 
         if self.contest_id:
-            if self.contest.status != ContestStatus.CONTEST_UNDERWAY or \
-                    User.objects.get(id=self.submission.user_id).is_contest_admin(self.contest):
-                logger.info(
-                    "Contest debug mode, id: " + str(self.contest_id) + ", submission id: " + self.submission.id)
-                return
             with transaction.atomic():
                 self.update_contest_problem_status()
-                self.update_contest_rank()
+                # Update contest ranks for regular users
+                # Skip rank updates only for admin users to avoid polluting leaderboards
+                is_admin = User.objects.get(id=self.submission.user_id).is_contest_admin(self.contest)
+                if not is_admin:
+                    try:
+                        self.update_contest_rank()
+                        logger.info(f"Contest rank updated for user {self.submission.user_id} in contest {self.contest_id}")
+                    except Exception as e:
+                        logger.error(f"Failed to update contest rank for user {self.submission.user_id}: {e}")
+                        # Don't fail the entire submission if rank update fails
+                        pass
+                else:
+                    logger.info(f"Skipping rank update for admin user {self.submission.user_id}")
         else:
             if self.last_result:
                 self.update_problem_status_rejudge()
@@ -377,8 +384,8 @@ class JudgeDispatcher(DispatcherBase):
             problem.save(update_fields=["submission_number", "accepted_number", "statistic_info"])
 
     def update_contest_rank(self):
-        if self.contest.rule_type == ContestRuleType.OI or self.contest.real_time_rank:
-            cache.delete(f"{CacheKey.contest_rank_cache}:{self.contest.id}")
+        # Always clear cache when updating ranks
+        cache.delete(f"{CacheKey.contest_rank_cache}:{self.contest.id}")
 
         def get_rank(model):
             return model.objects.select_for_update().get(user_id=self.submission.user_id, contest=self.contest)
@@ -392,12 +399,19 @@ class JudgeDispatcher(DispatcherBase):
 
         try:
             rank = get_rank(model)
+            logger.info(f"Found existing rank record for user {self.submission.user_id}")
         except model.DoesNotExist:
             try:
+                logger.info(f"Creating new rank record for user {self.submission.user_id} in contest {self.contest.id}")
                 model.objects.create(user_id=self.submission.user_id, contest=self.contest)
                 rank = get_rank(model)
-            except IntegrityError:
+                logger.info(f"Successfully created rank record: {rank.id}")
+            except IntegrityError as e:
+                logger.warning(f"IntegrityError creating rank (likely race condition): {e}")
                 rank = get_rank(model)
+            except Exception as e:
+                logger.error(f"Unexpected error creating rank record: {e}")
+                raise
         func(rank)
 
     def _update_acm_contest_rank(self, rank):

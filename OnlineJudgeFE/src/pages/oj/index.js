@@ -34,7 +34,16 @@ import filters from "@/utils/filters.js";
 import NexusNotification from "@/plugins/nexusNotification";
 
 // Silence Monaco Web Worker warnings by providing a no-op environment
-window.MonacoEnvironment = { getWorkerUrl: () => "" };
+// Silence Monaco Web Worker warnings by providing a no-op worker via Data URI
+window.MonacoEnvironment = {
+  getWorkerUrl: function (workerId, label) {
+    return `data:text/javascript;charset=utf-8,${encodeURIComponent(`
+      self.MonacoEnvironment = {
+        baseUrl: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/'
+      };
+      importScripts('https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/base/worker/workerMain.js');`)}`;
+  },
+};
 
 // register global utility filters.
 Object.keys(filters).forEach((key) => {
