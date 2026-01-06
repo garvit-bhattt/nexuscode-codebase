@@ -321,6 +321,7 @@ export default {
                 language: this.language,
                 code: this.code
             }
+            console.log('[NexusCode] Submitting code with data:', data)
 
             api.submitCode(data).then(res => {
                 const submissionId = res.data.data && res.data.data.submission_id

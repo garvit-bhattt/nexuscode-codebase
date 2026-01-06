@@ -1,15 +1,35 @@
 ```html
 <template>
   <div>
-    <div class="nexus-problem-container">
+    <div v-if="!isFinished" class="nexus-problem-container">
       <!-- Left Panel: Problem Discovery (50%) -->
       <div class="problem-intel nexus-panel">
         <div class="panel-header">
           <h1 class="problem-title">{{ problem.title }}</h1>
-          <Button type="primary" class="nexus-mode-btn" @click="launchNexusMode" ghost>
-            <Icon type="md-rocket" />
-            Launch Nexus Mode
-          </Button>
+          <div class="header-actions">
+            <Button type="primary" class="nexus-mode-btn" @click="launchNexusMode" ghost>
+              <Icon type="md-rocket" />
+              Launch Nexus Mode
+            </Button>
+
+            <template v-if="isContestMode">
+              <div class="contest-mini-controls">
+                <Tooltip content="Back to Lobby">
+                  <button class="icon-nav-btn" @click="handleViewOverview">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M20 12H4M4 12L10 18M4 12L10 6" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </Tooltip>
+
+                <div class="contest-mini-timer" :class="{ 'warning': contestStatus === 1 }">
+                  <Icon type="ios-time-outline" />
+                  <span>{{ countdown }}</span>
+                </div>
+              </div>
+            </template>
+          </div>
         </div>
 
         <!-- Minimalist Multi-Tabs -->
@@ -305,6 +325,28 @@
       </div>
     </div>
 
+    <!-- Submission Completed Lockout View -->
+    <div v-else class="finished-lockout-overlay">
+      <div class="finished-lockout-content">
+        <div class="lock-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1>Contest Already Submitted</h1>
+        <p>You have already finalized your submission for this contest. Access to individual problems is restricted to
+          preserve the integrity of the live contest leaderboard.</p>
+        <div class="lockout-actions">
+          <button class="nexus-btn primary" @click="handleViewOverview">
+            <Icon type="ios-arrow-back"></Icon> Return to Lobby
+          </button>
+        </div>
+        <p class="practice-note">Problems will be available for practice once the contest officially ends.</p>
+      </div>
+    </div>
+
     <!-- Submission Modal -->
     <Modal v-model="codeModalVisible" title="Submission Detail" width="800" class-name="nexus-modal">
       <div v-if="submissionModalLoading" class="loading-state">
@@ -324,8 +366,9 @@
 
 <script>
 // Rebuild trigger 2025-12-07
-import { mapGetters, mapActions } from 'vuex'
+import { mapGetters, mapActions, mapState } from 'vuex'
 import { types } from '../../../../store'
+import moment from 'moment'
 import MonacoEditor from '@oj/components/MonacoEditor.vue'
 import NexusLanguageSelector from '@oj/components/NexusLanguageSelector.vue'
 import storage from '@/utils/storage'
@@ -508,10 +551,10 @@ export default {
       term: null,
       fitAddon: null,
       terminalInputBuffer: '',
-      isTermInitialized: false
+      isTermInitialized: false,
+      userOverview: null
     }
   },
-  // ...
   beforeRouteEnter(to, from, next) {
     let problemCode = storage.get(buildProblemCodeKey(to.params.problemID, to.params.contestID))
     if (problemCode) {
@@ -545,11 +588,19 @@ export default {
     this.themeObserver.observe(document.body, { attributes: true })
 
     this.init()
+    window.addEventListener('beforeunload', this.handleBeforeUnload)
 
     // Initialize Xterm.js
     this.$nextTick(() => {
       this.initTerminal()
     })
+  },
+  activated() {
+    this.init();
+    window.addEventListener('beforeunload', this.handleBeforeUnload)
+  },
+  deactivated() {
+    window.removeEventListener('beforeunload', this.handleBeforeUnload)
   },
   beforeDestroy() {
     document.documentElement.style.overflow = ''
@@ -560,6 +611,7 @@ export default {
     if (this.term) {
       this.term.dispose()
     }
+    window.removeEventListener('beforeunload', this.handleBeforeUnload)
   },
   methods: {
     handleTabClick(name) {
@@ -578,8 +630,19 @@ export default {
         this.theme = 'vs'
       }
     },
+    handleBeforeUnload(e) {
+      if (this.isContestMode && this.contestStatus === CONTEST_STATUS.UNDERWAY && !this.isFinished) {
+        const message = 'Contest in progress. Are you sure you want to leave? Your code changes may not be saved if you haven\'t submitted.';
+        e.returnValue = message;
+        return message;
+      }
+    },
     handleViewOverview() {
-      this.$router.push({ name: 'contest-details', params: { contestID: this.contestID } })
+      if (this.contestID) {
+        this.$router.push({ name: 'contest-lobby', params: { contestID: this.contestID } })
+      } else {
+        this.$router.push({ name: 'problem-list' })
+      }
     },
     launchNexusMode() {
       this.$router.push({
@@ -629,6 +692,13 @@ export default {
       this.$Loading.start()
       this.contestID = this.$route.params.contestID
       this.problemID = this.$route.params.problemID
+
+      if (this.contestID && this.isAuthenticated) {
+        api.getContestUserOverview(this.contestID).then(res => {
+          this.userOverview = res.data.data
+        }).catch(() => { })
+      }
+
       this.fetchMySubmissionCount()
       let func = this.$route.name === 'problem-details' ? 'getProblem' : 'getContestProblem'
       api[func](this.problemID, this.contestID).then(res => {
@@ -639,6 +709,7 @@ export default {
           this.submissionExists = res.data.data
         })
         problem.languages = problem.languages.sort()
+        console.log('[Problem] Problem data loaded:', problem)
         this.problem = problem
         if (problem.statistic_info) {
           this.changePie(problem)
@@ -928,6 +999,7 @@ export default {
         code: this.code,
         contest_id: this.contestID
       }
+      console.log('[Problem] Submitting code with data:', data)
 
       // Add practice_mode flag if practicing on ended contest
       if (isPracticeMode) {
@@ -1278,11 +1350,18 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['problemSubmitDisabled', 'contestRuleType', 'OIContestRealTimePermission', 'contestStatus']),
-    contestStarted() { return this.$store.state.contest.started },
-    contest() {
-      return this.$store.state.contest.contest
+    ...mapState({
+      now: state => state.contest.now,
+      contest: state => state.contest.contest
+    }),
+    ...mapGetters(['problemSubmitDisabled', 'contestRuleType', 'OIContestRealTimePermission', 'contestStatus', 'isAuthenticated']),
+    isFinished() {
+      return !!(this.userOverview && this.userOverview.finished_at);
     },
+    isContestMode() {
+      return !!this.contestID;
+    },
+    contestStarted() { return this.$store.state.contest.started },
     contestEnded() {
       return this.contestStatus === CONTEST_STATUS.ENDED
     },
@@ -1305,33 +1384,39 @@ export default {
         return { name: 'submission-list', query: { problemID: this.problemID } }
       }
     },
-    isContestMode() {
-      // Problem is in contest mode
-      return !!this.contestID
-    },
     isPracticeMode() {
       return this.contestID && localStorage.getItem(`practice_mode_${this.contestID}`) === 'true'
     },
-    contestEnded() {
-      if (!this.contest || !this.contest.end_time) return false
-      const now = new Date()
-      const endTime = new Date(this.contest.end_time)
-      return now >= endTime
-    },
     showEditorial() {
-      // Always show editorial regardless of contest mode
       return true
     },
     showDiscussion() {
-      // Always show discussion regardless of contest mode
       return true
     },
     hasNextProblem() {
-      return false
+      return !!this.problem.next_id
     },
     hasPreviousProblem() {
-      return false
+      return !!this.problem.prev_id
     },
+    countdown() {
+      if (!this.contest || !this.now) return '00:00:00'
+
+      let targetTime = moment(this.contest.end_time)
+      if (this.contestStatus === CONTEST_STATUS.NOT_START) {
+        targetTime = moment(this.contest.start_time)
+      }
+
+      const duration = moment.duration(targetTime.diff(this.now))
+      if (duration.asSeconds() <= 0) {
+        return 'Ended'
+      }
+
+      const hours = Math.floor(duration.asHours())
+      const mins = duration.minutes()
+      const secs = duration.seconds()
+      return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+    }
   },
   beforeRouteLeave(to, from, next) {
     clearInterval(this.refreshStatus)
@@ -1348,6 +1433,8 @@ export default {
 
 
 <style lang="less" scoped>
+@import "~@/styles/theme.less";
+
 .nexus-problem-container {
   display: flex;
   height: calc(100vh - 80px);
@@ -1383,12 +1470,92 @@ export default {
   .panel-header {
     padding: 24px 24px 16px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
     .problem-title {
       font-size: 28px;
       font-weight: 800;
       color: #f8fafc;
       margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      .contest-mini-controls {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding-left: 16px;
+        border-left: 1px solid rgba(255, 255, 255, 0.1);
+
+        .icon-nav-btn {
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          color: #94a3b8;
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.2s;
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transform: translateX(-2px);
+          }
+
+          i {
+            font-size: 18px;
+          }
+        }
+
+        .contest-mini-timer {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 14px;
+          background: rgba(59, 130, 246, 0.1);
+          border: 1px solid rgba(59, 130, 246, 0.2);
+          border-radius: 10px;
+          color: #3b82f6;
+          font-family: 'JetBrains Mono', monospace;
+          font-weight: 700;
+          font-size: 14px;
+
+          &.warning {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            animation: timer-pulse 2s infinite;
+          }
+
+          i {
+            font-size: 16px;
+          }
+        }
+      }
+    }
+  }
+
+  @keyframes timer-pulse {
+    0% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.7;
+    }
+
+    100% {
+      opacity: 1;
     }
   }
 
@@ -2341,6 +2508,75 @@ export default {
   .xterm-viewport::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.1);
     border-radius: 10px;
+  }
+}
+
+/* Strict Mode Lockout */
+.finished-lockout-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 4, 8, 0.98);
+  backdrop-filter: blur(20px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.finished-lockout-content {
+  text-align: center;
+  max-width: 600px;
+  animation: floatIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+
+  .lock-icon {
+    width: 100px;
+    height: 100px;
+    background: rgba(255, 59, 63, 0.1);
+    color: @nexus-primary;
+    border-radius: 50%;
+    margin: 0 auto 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255, 59, 63, 0.2);
+    box-shadow: 0 0 40px rgba(255, 59, 63, 0.2);
+    animation: pulse 2s infinite;
+  }
+
+  h1 {
+    font-size: 36px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+  }
+
+  p {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 40px;
+  }
+
+  .lockout-actions {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 40px;
+
+    .nexus-btn {
+      height: 54px;
+      padding: 0 32px;
+      font-size: 16px;
+      border-radius: 12px;
+    }
+  }
+
+  .practice-note {
+    font-size: 14px;
+    font-style: italic;
+    color: @nexus-primary;
+    opacity: 0.8;
   }
 }
 </style>

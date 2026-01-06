@@ -172,15 +172,10 @@
 
                 <!-- Action Buttons -->
                 <div v-else class="split-action-buttons">
-                  <Button v-if="!contestStarted && !isContestEnded" type="primary" size="large"
-                    class="split-action-btn split-primary-btn" @click="enterContest" block>
+                  <Button v-if="!isContestEnded" type="primary" size="large" class="split-action-btn split-primary-btn"
+                    @click="enterContest" block>
                     <Icon type="ios-rocket" />
                     <span>Enter Contest</span>
-                  </Button>
-                  <Button v-else-if="contestStarted" type="error" size="large" class="split-action-btn split-danger-btn"
-                    ghost @click="handleStopContest" block>
-                    <Icon type="ios-checkmark-circle" />
-                    <span>Submit Contest</span>
                   </Button>
 
                   <Button type="default" size="large" class="split-action-btn split-secondary-btn" @click="goToProblems"
@@ -225,8 +220,7 @@ export default {
       route_name: '',
       btnLoading: false,
       contestID: '',
-      contestPassword: '',
-      attemptId: null
+      contestPassword: ''
     }
   },
   mounted() {
@@ -281,7 +275,6 @@ export default {
           api.contestStart(this.contestID)
             .then((res) => {
               const attempt = res.data.data
-              this.attemptId = attempt && attempt.id
               this.$store.state.contest.attempt = attempt
               this.$store.commit(types.CONTEST_SET_STARTED, {
                 started: true,
@@ -304,7 +297,6 @@ export default {
       api.contestStart(this.contestID)
         .then((res) => {
           const attempt = res.data.data
-          this.attemptId = attempt && attempt.id
           this.$store.commit(types.CONTEST_SET_STARTED, {
             started: true,
             contestID: this.contestID,
@@ -319,30 +311,6 @@ export default {
         .catch(() => {
           this.$Message.error('Failed to enter contest')
         })
-    },
-    handleStopContest() {
-      const id = this.attemptId || (this.$store.state.contest.attempt && this.$store.state.contest.attempt.id)
-      if (!id) {
-        this.$Message.warning('No active contest attempt found')
-        return
-      }
-
-      this.$Modal.confirm({
-        title: 'Submit Contest',
-        content: 'This will submit all your work and end the contest. Are you sure?',
-        onOk: () => {
-          this.$store.dispatch('submitContestFromLocal', this.contestID)
-            .then(() => {
-              this.$store.commit(types.CONTEST_RESET_LOCK, {
-                contestID: this.contestID
-              })
-              this.$Message.success('Contest submitted successfully')
-            })
-            .catch(() => {
-              this.$Message.error('Failed to submit contest')
-            })
-        }
-      })
     },
     checkPassword() {
       if (this.contestPassword === '') {

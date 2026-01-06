@@ -209,12 +209,23 @@ class ContestStartAPI(APIView):
         attempt_no = 1
         existing = ContestAttempt.objects.filter(user=request.user, contest=contest).order_by('-attempt_no').first()
         if existing:
-            attempt_no = existing.attempt_no + 1 if existing.started and existing.finished_at else existing.attempt_no
-        attempt, _ = ContestAttempt.objects.get_or_create(user=request.user, contest=contest, attempt_no=attempt_no)
+            attempt_no = existing.attempt_no + 1 if existing.started and existing.finished_at and contest.status != ContestStatus.CONTEST_UNDERWAY else existing.attempt_no
+        attempt, created = ContestAttempt.objects.get_or_create(user=request.user, contest=contest, attempt_no=attempt_no)
         if not attempt.started:
             attempt.started = True
             attempt.started_at = now()
             attempt.save(update_fields=['started', 'started_at'])
+        else:
+            # Re-entry case
+            if not attempt.finished_at:
+                violations = attempt.violations if attempt.violations else []
+                violations.append({
+                    'type': 're_entry',
+                    'timestamp': datetime2str(now()),
+                    'details': 'User re-entered the contest lobby.'
+                })
+                attempt.violations = violations
+                attempt.save(update_fields=['violations'])
         # preload problem stats rows
         problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
         for p in problems:
@@ -315,7 +326,11 @@ class ContestUserOverviewAPI(APIView):
         attempt = ContestAttempt.objects.filter(user=request.user, contest=contest).order_by('-attempt_no').first()
         if not attempt:
             return self.success(None)
-            
+
+        # Performance Optimization: If already submitted, skip expensive re-calculation
+        if attempt.finished_at:
+            return self.success(ContestAttemptSerializer(attempt).data)
+
         # Self-healing: Ensure all visible problems have a stat row
         # This handles cases where problems were added after contest start
         problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')

@@ -3,7 +3,14 @@
         <!-- Header with Rank Stats -->
         <div class="rank-header-glass">
             <div class="header-left">
-                <Button class="back-btn" @click="$router.go(-1)" icon="ios-arrow-back">Back to Lobby</Button>
+                <Tooltip content="Back to Lobby">
+                    <button class="rank-icon-back-btn"
+                        @click="$router.push({ name: 'contest-lobby', params: { contestID } })">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20 12H4M4 12L10 18M4 12L10 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </Tooltip>
                 <h1 class="rank-title">Leaderboard</h1>
             </div>
 
@@ -15,6 +22,14 @@
                 <div class="stat-pill" v-if="isAuthenticated && myRank">
                     <span class="label">Your Rank</span>
                     <span class="value highlight">#{{ myRank }}</span>
+                </div>
+                <!-- Synchronized Timer -->
+                <div class="rank-timer-pill" :class="{ 'warning': contestStatusInfo === 1 }">
+                    <span class="label">Time Remaining</span>
+                    <div class="timer-wrap">
+                        <Icon type="ios-time-outline" />
+                        <span class="value">{{ countdown }}</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -80,7 +95,7 @@
                                     </template>
                                     <template v-else>
                                         <span v-if="row.submission_info[p.id]">{{ row.submission_info[p.id].score
-                                            }}</span>
+                                        }}</span>
                                     </template>
                                 </div>
                             </td>
@@ -100,6 +115,8 @@
 <script>
 import api from "@oj/api";
 import { mapState, mapGetters } from "vuex";
+import moment from "moment";
+import { CONTEST_STATUS } from "@/utils/constants";
 
 export default {
     name: "ContestRank",
@@ -125,6 +142,30 @@ export default {
         ...mapGetters(["isAuthenticated", "user"]),
         isACM() {
             return this.contest && this.contest.rule_type === "ACM";
+        },
+        contestStatusInfo() {
+            return this.$store.getters.contestStatus;
+        },
+        countdown() {
+            if (!this.contest || !this.now) return '00:00:00';
+
+            let targetTime = moment(this.contest.end_time);
+            if (this.contestStatusInfo === CONTEST_STATUS.NOT_START) {
+                targetTime = moment(this.contest.start_time);
+            }
+
+            const duration = moment.duration(targetTime.diff(this.now));
+            if (duration.asSeconds() <= 0) {
+                return 'Ended';
+            }
+
+            const hours = Math.floor(duration.asHours());
+            const mins = duration.minutes();
+            const secs = duration.seconds();
+            return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        },
+        now() {
+            return this.$store.state.contest.now;
         }
     },
     mounted() {
@@ -224,24 +265,39 @@ export default {
                 font-size: 24px;
                 font-weight: 800;
                 background: linear-gradient(90deg, #fff, #00ffcc);
+                background-clip: text;
                 -webkit-background-clip: text;
                 -webkit-text-fill-color: transparent;
             }
 
-            .back-btn {
+            .rank-icon-back-btn {
                 background: rgba(255, 255, 255, 0.05);
                 border: 1px solid rgba(255, 255, 255, 0.1);
                 color: #94a3b8;
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.2s;
 
                 &:hover {
-                    color: #fff;
                     background: rgba(255, 255, 255, 0.1);
+                    color: #fff;
+                    transform: translateX(-2px);
+                }
+
+                i {
+                    font-size: 18px;
                 }
             }
         }
 
         .header-right {
             display: flex;
+            align-items: center;
             gap: 15px;
 
             .stat-pill {
@@ -268,6 +324,67 @@ export default {
                     }
                 }
             }
+
+            .rank-timer-pill {
+                background: rgba(0, 255, 204, 0.1);
+                border: 1px solid rgba(0, 255, 204, 0.2);
+                padding: 8px 18px;
+                border-radius: 12px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                min-width: 120px;
+
+                &.warning {
+                    background: rgba(239, 68, 68, 0.1);
+                    border-color: rgba(239, 68, 68, 0.2);
+
+                    .label {
+                        color: rgba(239, 68, 68, 0.7);
+                    }
+
+                    .timer-wrap {
+                        color: #ef4444;
+                        animation: timer-pulse 2s infinite;
+                    }
+                }
+
+                .label {
+                    font-size: 10px;
+                    color: rgba(0, 255, 204, 0.7);
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    margin-bottom: 2px;
+                }
+
+                .timer-wrap {
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    color: #00ffcc;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-weight: 700;
+                    font-size: 16px;
+
+                    i {
+                        font-size: 14px;
+                    }
+                }
+            }
+        }
+    }
+
+    @keyframes timer-pulse {
+        0% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.7;
+        }
+
+        100% {
+            opacity: 1;
         }
     }
 

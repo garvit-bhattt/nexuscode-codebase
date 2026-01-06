@@ -1,7 +1,8 @@
 <template>
   <div class="nexus-global-bg">
-    <component :is="navBarComponent" v-bind="navBarProps" />
-    <div class="content-app" :class="{ 'content-app-problem': isProblemRoute, 'content-app-home': isHomeRoute }">
+    <component v-if="showNavBar" :is="navBarComponent" v-bind="navBarProps" />
+    <div class="content-app"
+      :class="{ 'content-app-problem': isProblemRoute, 'content-app-home': isHomeRoute, 'no-navbar': !showNavBar }">
 
       <transition name="fadeInUp" mode="out-in">
         <router-view></router-view>
@@ -59,6 +60,11 @@ export default {
       if (this.isProblemRoute) return 'ProblemNavBar'
       // Removed ContestNavBar - using default NavBar for all routes
       return 'NavBar'
+    },
+    showNavBar() {
+      const name = this.$route.name
+      // Hide NavBar in contest lobby and contest problem details as requested
+      return !(name === 'contest-lobby' || name === 'contest-problem-details')
     },
     navBarProps() {
       return {}
@@ -145,6 +151,10 @@ a {
 
   &.content-app-home {
     padding-top: 0;
+  }
+
+  &.no-navbar {
+    padding-top: 0 !important;
   }
 }
 

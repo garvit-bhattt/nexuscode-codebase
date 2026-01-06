@@ -83,7 +83,7 @@
               <!-- SCORE Column -->
               <td class="col-score">
                 <span v-if="!isACM" class="score-value">{{ problem.my_score || 0 }} / {{ problem.total_score || 100
-                }}</span>
+                  }}</span>
                 <span v-else class="score-value">-</span>
               </td>
             </tr>
@@ -94,6 +94,8 @@
           <Icon type="md-folder-open" size="48" />
           <p>Scanning for challenges...</p>
         </div>
+
+
       </div>
 
       <!-- Right Sidebar -->
@@ -151,6 +153,43 @@
             USER ATTEMPTS / {{ problems.length || 0 }}
           </div>
         </div>
+
+        <!-- Submit Contest Button -->
+        <button v-if="!isFinished && contestStatus === CONTEST_STATUS.UNDERWAY" class="submit-contest-btn"
+          @click="confirmSubmitContest" :disabled="isSubmitting">
+          <Icon v-if="isSubmitting" type="ios-loading" size="18" class="spinning" />
+          <Icon v-else type="md-send" size="18" />
+          {{ isSubmitting ? 'SUBMITTING...' : 'SUBMIT CONTEST' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Submission Completed State (Global Overlay) -->
+    <div v-if="isFinished || (isAuthenticated && loadingOverview)" class="finished-state-overlay">
+      <div v-if="loadingOverview" class="loading-spinner-content">
+        <Icon type="ios-loading" :size="48" class="spinning" />
+        <p>Loading your final results...</p>
+      </div>
+      <div v-else class="finished-content">
+        <div class="check-circle pulse">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <p>Your performance has been recorded. Final and updated standings will be shown after the contest concludes in
+          the leaderboard.</p>
+        <div class="finished-stats">
+          <div class="f-stat">
+            <span class="f-label">SCORE</span>
+            <span class="f-value">{{ (userOverview && userOverview.total_score) || 0 }}</span>
+          </div>
+          <div class="f-stat">
+            <span class="f-label">SOLVED</span>
+            <span class="f-value">{{ acCount }} / {{ problems.length }}</span>
+          </div>
+        </div>
+        <p class="practice-hint">Practice mode will be available after the contest window closes.</p>
       </div>
     </div>
   </div>
@@ -161,7 +200,7 @@ import api from "@oj/api";
 import { mapState, mapGetters } from "vuex";
 import moment from "moment";
 import { types } from "@/store";
-import { CONTEST_STATUS_REVERSE } from "@/utils/constants";
+import { CONTEST_STATUS_REVERSE, CONTEST_STATUS } from "@/utils/constants";
 
 export default {
   name: "ContestLobby",
@@ -171,11 +210,12 @@ export default {
       problems: [],
       userOverview: {},
       userRank: {},
-      timer: null,
       rankTimer: null,
-      countdown: "",
-      isRefreshingRank: false,
+      isSubmitting: false,
+      loadingOverview: false,
       rankError: null,
+      isRefreshingRank: false,
+      CONTEST_STATUS: CONTEST_STATUS,
     };
   },
   computed: {
@@ -200,27 +240,6 @@ export default {
       return (this.solvedCount / this.problems.length) * 100;
     },
 
-    totalPossibleScore() {
-      // Assuming 100 points per problem if not specified, or aggregate from problems
-      return this.problems.length * 100;
-    },
-
-    scorePercentage() {
-      if (!this.totalPossibleScore) return 0;
-      const current = (this.userOverview && this.userOverview.total_score) || 0;
-      return (current / this.totalPossibleScore) * 100;
-    },
-
-    scoreProgressStyle() {
-      const radius = 45;
-      const circumference = 2 * Math.PI * radius;
-      const offset = circumference - (this.scorePercentage / 100) * circumference;
-      return {
-        strokeDasharray: `${circumference} ${circumference}`,
-        strokeDashoffset: offset
-      };
-    },
-
     attemptedCount() {
       // Count problems where user has made at least one attempt
       return this.problems.filter(p =>
@@ -230,26 +249,92 @@ export default {
 
     totalParticipants() {
       return (this.userRank && this.userRank.total) || 0;
+    },
+
+    acCount() {
+      if (!this.userOverview || !this.userOverview.problem_stats) return 0;
+      return this.userOverview.problem_stats.filter(ps => ps.best_result === 0).length;
+    },
+    isFinished() {
+      // Priority 1: Check if userOverview is already finished
+      if (this.userOverview && this.userOverview.finished_at) return true;
+      // Priority 2: If we are not authenticated or loading, we can't assume finished
+      return false;
+    },
+    totalPossibleScore() {
+      if (!this.problems || this.problems.length === 0) return 0;
+      return this.problems.reduce((prev, curr) => prev + (curr.total_score || 100), 0);
+    },
+    countdown() {
+      if (!this.contest || !this.now) return '00:00:00';
+
+      let targetTime = moment(this.contest.end_time);
+      if (this.contestStatus === CONTEST_STATUS.NOT_START) {
+        targetTime = moment(this.contest.start_time);
+      }
+
+      const duration = moment.duration(targetTime.diff(this.now));
+      if (duration.asSeconds() <= 0) {
+        if (this.contestStatus === CONTEST_STATUS.UNDERWAY) {
+          this.autoSubmitContest();
+        }
+        return 'Ended';
+      }
+
+      const hours = Math.floor(duration.asHours());
+      const mins = duration.minutes();
+      const secs = duration.seconds();
+      return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
     }
   },
   mounted() {
     this.contestID = this.$route.params.contestID;
     this.init();
-    this.timer = setInterval(() => {
-      this.updateTime();
-    }, 1000);
     this.startRankPolling();
     window.addEventListener('focus', this.init);
+    window.addEventListener('beforeunload', this.handleBeforeUnload);
+
+    // Prime the page for beforeunload by capturing any interaction
+    const prime = () => { };
+    window.addEventListener('click', prime, { once: true });
+    window.addEventListener('keydown', prime, { once: true });
   },
   activated() {
     // Refresh data when component is kept-alive and re-activated
     this.contestID = this.$route.params.contestID;
     this.init();
+    window.addEventListener('beforeunload', this.handleBeforeUnload);
+  },
+  beforeRouteLeave(to, from, next) {
+    // Only warn if navigation is NOT to an internal contest page
+    const internalRoutes = ['contest-problem-details', 'contest-rank'];
+    if (this.contestStatus === CONTEST_STATUS.UNDERWAY && !this.isFinished && !internalRoutes.includes(to.name)) {
+      this.$Modal.confirm({
+        title: 'Exit Contest?',
+        content: '<p>The contest is still active. If you leave now, you might be restricted from re-entering. Are you sure you want to continue?</p>',
+        okText: 'Leave',
+        cancelText: 'Stay',
+        onOk: () => {
+          // Auto-submit contest and show alert as requested
+          this.submitContest(true);
+          this.$success('Quiz submitted');
+          next();
+        },
+        onCancel: () => {
+          next(false);
+        }
+      });
+    } else {
+      next();
+    }
+  },
+  deactivated() {
+    window.removeEventListener('beforeunload', this.handleBeforeUnload);
   },
   beforeDestroy() {
-    clearInterval(this.timer);
     this.stopRankPolling();
     window.removeEventListener('focus', this.init);
+    window.removeEventListener('beforeunload', this.handleBeforeUnload);
   },
   methods: {
     init() {
@@ -269,18 +354,16 @@ export default {
       }).catch(() => { });
     },
     getOverview() {
+      this.loadingOverview = true;
       api.getContestUserOverview(this.contestID).then((res) => {
         this.userOverview = res.data.data;
-      }).catch(() => { });
+        this.loadingOverview = false;
+      }).catch(() => {
+        this.loadingOverview = false;
+      });
     },
     getRank() {
-      // Fetch rank list to find own position and total participants
-      console.log('[getRank] Starting rank fetch...');
-      console.log('[getRank] isAuthenticated:', this.isAuthenticated);
-      console.log('[getRank] contestID:', this.contestID);
-
       if (!this.isAuthenticated) {
-        console.log('[getRank] User not authenticated, skipping rank fetch');
         return;
       }
 
@@ -292,26 +375,19 @@ export default {
         limit: 1,
         rule: (this.contest.rule_type || "ACM").toLowerCase()
       }).then(res => {
-        console.log('[getRank] Got total participants:', res.data.data.total);
         const user = this.$store.getters.user;
-        console.log('[getRank] Current user:', user);
 
         if (user && user.username) {
-          console.log('[getRank] Searching for user rank:', user.username);
           api.getContestRank({
             contest_id: this.contestID,
             search: user.username,
             rule: (this.contest.rule_type || "ACM").toLowerCase()
           }).then(rankRes => {
-            console.log('[getRank] Search results:', rankRes.data.data);
-
             if (rankRes.data.data.results && rankRes.data.data.results.length > 0) {
               this.userRank = rankRes.data.data.results[0];
               this.userRank.total = res.data.data.total;
-              console.log('[getRank] ✅ User rank found:', this.userRank.rank);
             } else {
               // User not found in rankings yet
-              console.log('[getRank] ⚠️ User not found in rankings');
               this.userRank = {
                 rank: null,
                 total: res.data.data.total,
@@ -319,19 +395,14 @@ export default {
               };
             }
             this.isRefreshingRank = false;
-          }).catch(err => {
-            console.error('[getRank] ❌ Error fetching user rank:', err);
-            console.error('[getRank] Error details:', err.response);
+          }).catch(() => {
             this.rankError = 'Failed to load rank';
             this.isRefreshingRank = false;
           });
         } else {
-          console.log('[getRank] ⚠️ No user or username found');
           this.isRefreshingRank = false;
         }
-      }).catch(err => {
-        console.error('[getRank] ❌ Error fetching contest rank:', err);
-        console.error('[getRank] Error details:', err.response);
+      }).catch(() => {
         this.rankError = 'Failed to load rankings';
         this.isRefreshingRank = false;
       });
@@ -340,6 +411,58 @@ export default {
     refreshRank() {
       this.isRefreshingRank = true;
       this.getRank();
+    },
+
+    handleBeforeUnload(e) {
+      if (this.contestStatus === CONTEST_STATUS.UNDERWAY && !this.isFinished) {
+        const message = 'Contest is in progress. Are you sure you want to leave without submitting? You may be locked out.';
+        e.returnValue = message;
+        return message;
+      }
+    },
+
+    confirmSubmitContest() {
+      this.$Modal.confirm({
+        title: 'Submit Contest',
+        content: '<p>Are you sure you want to finalize your contest submission? Once submitted, you will <strong>not be able to make any further changes</strong> or re-enter the contest until it ends.</p>',
+        okText: 'Confirm Submission',
+        cancelText: 'Cancel',
+        onOk: () => {
+          this.submitContest();
+        }
+      });
+    },
+
+    autoSubmitContest() {
+      if (this.contestStatus === CONTEST_STATUS.UNDERWAY && !this.isFinished && !this.isSubmitting) {
+        this.submitContest(true);
+      }
+    },
+
+    submitContest(isAuto = false) {
+      if (!this.userOverview || !this.userOverview.id) {
+        this.$error('Active contest session not found');
+        return;
+      }
+
+      this.isSubmitting = true;
+      api.contestStop(this.userOverview.id).then(res => {
+        this.isSubmitting = false;
+        this.userOverview.finished_at = res.data.data.finished_at;
+        if (!isAuto) {
+          this.$success('Contest submitted successfully');
+        } else {
+          this.$Notice.warning({
+            title: 'Contest Ended',
+            desc: 'Your contest has been automatically submitted as the time has run out.'
+          });
+        }
+        this.init(); // Refresh everything
+      }).catch(err => {
+        this.isSubmitting = false;
+        console.error('Submit contest error:', err);
+        this.$error('Failed to submit contest. Please try again.');
+      });
     },
 
     startRankPolling() {
@@ -390,23 +513,6 @@ export default {
         return (100 - p).toFixed(1);
       }
       return 0;
-    },
-    updateTime() {
-      if (!this.contest) return;
-      let targetTime = moment(this.contest.end_time);
-      if (this.contestStatus === "SCHEDULED") {
-        targetTime = moment(this.contest.start_time);
-      }
-      const now = moment(this.now);
-      const duration = moment.duration(targetTime.diff(now));
-      if (duration.asSeconds() <= 0) {
-        this.countdown = "Ended";
-      } else {
-        const hours = Math.floor(duration.asHours());
-        const mins = duration.minutes();
-        const secs = duration.seconds();
-        this.countdown = `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-      }
     },
   },
 };
@@ -1017,6 +1123,72 @@ export default {
   }
 }
 
+
+
+.submit-contest-btn {
+  width: 100%;
+  margin-top: 24px;
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #FF3B3F 0%, #FF0F7B 100%);
+  border: none;
+  color: white;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 20px rgba(255, 59, 63, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-transform: uppercase;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(255, 59, 63, 0.55);
+    filter: brightness(1.15);
+  }
+
+  &:active {
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    background: #27272a;
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  i {
+    font-size: 20px;
+  }
+}
+
+.table-section {
+  position: relative;
+}
+
+.pulse {
+  animation: pulse-border 2s infinite;
+}
+
+@keyframes pulse-border {
+  0% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 20px rgba(74, 222, 128, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+  }
+}
+
 @media (max-width: 1200px) {
   .lobby-content-wrapper {
     grid-template-columns: 1fr !important;
@@ -1025,6 +1197,159 @@ export default {
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       display: grid !important;
     }
+  }
+}
+
+/* Global Success Overlay - Fixed to Viewport */
+.finished-state-overlay {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(2, 4, 8, 0.88);
+  backdrop-filter: blur(12px);
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  z-index: 100000;
+  animation: fadeIn 0.4s ease-out;
+}
+
+.finished-content {
+  text-align: center;
+  width: 90%;
+  max-width: 440px !important;
+  padding: 40px !important;
+  background: rgba(25, 25, 30, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 28px !important;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8) !important;
+  position: relative;
+  z-index: 100001;
+  animation: modalScaleUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+  .check-circle {
+    width: 84px;
+    height: 84px;
+    background: rgba(74, 222, 128, 0.1);
+    color: #4ade80;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    border: 2px solid rgba(74, 222, 128, 0.2);
+    box-shadow: 0 0 30px rgba(74, 222, 128, 0.2);
+
+    svg {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  h2 {
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+  }
+
+  .finished-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 30px;
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    .f-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      .f-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.5);
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+      }
+
+      .f-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: white;
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+      }
+    }
+  }
+
+  .practice-hint {
+    font-size: 13px;
+    color: @nexus-red;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+}
+
+@keyframes modalScaleUp {
+  from {
+    transform: scale(0.9) translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.loading-spinner-content {
+  text-align: center;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+
+  p {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    opacity: 0.8;
+    background: @nexus-gradient;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.spinning {
+  animation: ani-demo-spin 1s linear infinite;
+}
+
+@keyframes ani-demo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  50% {
+    transform: rotate(180deg);
+  }
+
+  to {
+    transform: rotate(360deg);
   }
 }
 </style>
