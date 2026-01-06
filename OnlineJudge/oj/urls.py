@@ -15,5 +15,6 @@ urlpatterns = [
     re_path(r"^api/admin/", include("submission.urls.admin")),
     re_path(r"^api/", include("discussion.urls")),
     re_path(r"^api/", include("notification.urls")),
+    re_path(r"^api/", include("nexus.urls")),
     re_path(r"^api/admin/", include("utils.urls")),
 ]

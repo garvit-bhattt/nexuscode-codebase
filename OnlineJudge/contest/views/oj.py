@@ -4,6 +4,7 @@ from django.http import HttpResponse
 from django.utils.timezone import now
 from django.core.cache import cache
 from problem.models import Problem
+from submission.models import Submission
 from utils.api import APIView, validate_serializer
 from utils.constants import CacheKey, CONTEST_PASSWORD_SESSION_KEY
 from utils.shortcuts import datetime2str, check_is_id

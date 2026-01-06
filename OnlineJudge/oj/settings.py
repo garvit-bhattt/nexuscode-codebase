@@ -58,6 +58,7 @@ LOCAL_APPS = [
     'judge',
     'discussion',
     'notification',
+    'nexus',
 ]
 
 INSTALLED_APPS = VENDOR_APPS + LOCAL_APPS

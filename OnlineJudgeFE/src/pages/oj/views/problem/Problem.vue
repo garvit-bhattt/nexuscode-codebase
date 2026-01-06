@@ -16,6 +16,10 @@
 
         <div class="panel-header">
           <h1 class="problem-title">{{ problem.title }}</h1>
+          <Button type="primary" class="nexus-mode-btn" @click="launchNexusMode" ghost>
+            <Icon type="md-rocket" />
+            Launch Nexus Mode
+          </Button>
         </div>
 
         <!-- Minimalist Multi-Tabs -->
@@ -592,6 +596,12 @@ export default {
     },
     handleViewOverview() {
       this.$router.push({ name: 'contest-details', params: { contestID: this.contestID } })
+    },
+    launchNexusMode() {
+      this.$router.push({
+        name: 'nexuscode',
+        params: { problemID: this.problemID }
+      })
     },
     handleSubmitContest() {
       this.$Modal.confirm({

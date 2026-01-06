@@ -400,6 +400,7 @@ export default {
   .logo {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     margin-right: 40px;
     font-family: 'Playfair Display', serif;
     /* Legendary Header Font */
@@ -416,9 +417,10 @@ export default {
   }
 
   .nav-links {
-    flex: 1;
+    flex: 1 1 auto;
     display: flex;
     justify-content: center;
+    min-width: 0;
 
     .custom-menu {
       background: transparent;
@@ -433,6 +435,7 @@ export default {
   .user-section {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 12px;
 
 

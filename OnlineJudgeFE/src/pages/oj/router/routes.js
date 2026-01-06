@@ -15,6 +15,7 @@ import {
   SubmissionDetails,
   SubmissionList,
   UserHome,
+  NexusCode,
 } from "../views";
 
 import * as Contest from "@oj/views/contest";
@@ -76,6 +77,12 @@ export default [
     component: Problem,
   },
   {
+    name: "nexuscode",
+    path: "/nexuscode/:problemID",
+    meta: { title: "NexusCode Editor", requiresAuth: true },
+    component: NexusCode,
+  },
+  {
     name: "submission-list",
     path: "/status",
     meta: { title: "Submission List" },
@@ -108,6 +115,12 @@ export default [
         name: "contest-rank",
         path: "rank",
         component: Contest.ContestRank,
+      },
+      {
+        name: "contest-problem-details",
+        path: "problem/:problemID",
+        component: Problem,
+        meta: { title: "Contest Problem Details" },
       },
     ],
   },

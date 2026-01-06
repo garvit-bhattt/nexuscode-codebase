@@ -31,6 +31,8 @@ const ResetPassword = () =>
 
 const Problem = () =>
   import(/* webpackChunkName: "Problem" */ "@oj/views/problem/Problem.vue");
+const NexusCode = () =>
+  import(/* webpackChunkName: "Problem" */ "@oj/views/problem/NexusCode.vue");
 
 const DiscussionThreadList = () =>
   import(
@@ -59,6 +61,7 @@ export {
   ResetPassword,
   DiscussionThreadList,
   DiscussionThreadDetail,
+  NexusCode,
 };
 /* 组件导出分为两类, 一类常用的直接导出，另一类诸如Login, Logout等用懒加载,懒加载不在此处导出
  *   在对应的route内加载

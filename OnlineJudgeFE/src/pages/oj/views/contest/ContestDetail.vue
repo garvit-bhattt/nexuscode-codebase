@@ -305,10 +305,10 @@ export default {
         .then((res) => {
           const attempt = res.data.data
           this.attemptId = attempt && attempt.id
-          this.$store.state.contest.attempt = attempt
           this.$store.commit(types.CONTEST_SET_STARTED, {
             started: true,
-            contestID: this.contestID
+            contestID: this.contestID,
+            attempt: attempt
           })
           this.$Message.success('Entering contest...')
           this.$router.push({
@@ -779,8 +779,7 @@ export default {
 
 // Left Panel (Fixed Sidebar)
 .split-left-panel {
-  width: 60%;
-  flex-shrink: 0;
+  flex: 0 0 60%;
   background: linear-gradient(180deg,
       rgba(255, 107, 53, 0.08) 0%,
       rgba(247, 147, 30, 0.03) 100%);
@@ -1096,8 +1095,7 @@ export default {
 
 // Right Panel (Scrollable Content)
 .split-right-panel {
-  width: 40%;
-  flex-shrink: 0;
+  flex: 0 0 40%;
   padding: 32px 40px;
   overflow-y: auto;
 

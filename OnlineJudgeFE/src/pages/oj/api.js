@@ -406,6 +406,22 @@ export default {
   updateNotificationPreferences(data) {
     return ajax("notification/preferences/", "put", { data });
   },
+  // ========== NEXUS APIs ==========
+  getNexusProjects(offset, limit) {
+    return ajax("nexus/projects/", "get", { params: { offset, limit } });
+  },
+  getNexusProject(id) {
+    return ajax("nexus/projects/", "get", { params: { id } });
+  },
+  createNexusProject(data) {
+    return ajax("nexus/projects/", "post", { data });
+  },
+  updateNexusProject(id, data) {
+    return ajax("nexus/projects/", "patch", { params: { id }, data });
+  },
+  deleteNexusProject(id) {
+    return ajax("nexus/projects/", "delete", { params: { id } });
+  },
 };
 
 /**
