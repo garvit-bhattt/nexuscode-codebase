@@ -22,6 +22,14 @@ const autoOpenBrowser = !!config.dev.autoOpenBrowser;
 const proxyTable = config.dev.proxyTable;
 
 const app = express();
+
+// serve pure static assets
+const staticPath = path.posix.join(
+  config.dev.assetsPublicPath,
+  config.dev.assetsSubDirectory
+);
+app.use(staticPath, express.static("./static"));
+
 const compiler = webpack(webpackConfig);
 
 const devMiddleware = require("webpack-dev-middleware")(compiler, {
@@ -70,13 +78,6 @@ app.use(historyMiddleware);
 
 // serve webpack bundle output
 app.use(devMiddleware);
-
-// serve pure static assets
-const staticPath = path.posix.join(
-  config.dev.assetsPublicPath,
-  config.dev.assetsSubDirectory
-);
-app.use(staticPath, express.static("./static"));
 
 const uri = "http://localhost:" + port;
 

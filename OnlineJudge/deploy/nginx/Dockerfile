@@ -1,8 +1,15 @@
-# Stage 0: Build Frontend
-FROM node:16-alpine AS builder  
+# Stage 0: Build Landing Page (React)
+FROM node:20-alpine AS landing-builder
+WORKDIR /app
+COPY LandingPage/package*.json ./
+RUN npm install
+COPY LandingPage/ .
+RUN npm run build
+
+# Stage 1: Build OnlineJudgeFE (Vue)
+FROM node:16-alpine AS fe-builder  
 WORKDIR /app
 
-# Install dependencies first (better caching)
 # Install dependencies first (better caching)
 COPY OnlineJudgeFE/package.json OnlineJudgeFE/package-lock.json* ./
 COPY OnlineJudgeFE/scripts ./scripts
@@ -13,16 +20,13 @@ RUN npm install
 COPY OnlineJudgeFE/ .
 
 # Build
-# Set node env to production
 ENV NODE_ENV=production
-# Rebuild DLL
 RUN npm run build:dll
-# Build dist (admin-next removed from build script)
 RUN npm run build:legacy
 
-
-# Stage 1: Nginx
+# Stage 2: Nginx
 FROM nginx:1.25-alpine
 
-COPY --from=builder /app/dist /app/dist
+COPY --from=landing-builder /app/dist /app/landing
+COPY --from=fe-builder /app/dist /app/fe
 COPY OnlineJudge/deploy/nginx/nginx.conf /etc/nginx/nginx.conf

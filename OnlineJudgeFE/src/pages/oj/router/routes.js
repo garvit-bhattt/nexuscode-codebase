@@ -23,10 +23,8 @@ import * as Setting from "@oj/views/setting";
 
 export default [
   {
-    name: "home",
     path: "/",
-    meta: { title: "Home" },
-    component: Home,
+    redirect: "/problem",
   },
   {
     name: "discussion-list",
@@ -34,7 +32,7 @@ export default [
     meta: { title: "Discussions" },
     component: () =>
       import(
-        /* webpackChunkName: "discussion" */ "@oj/views/discussion/DiscussionThreadList.vue"
+        /* webpackChunkName: 'discussion' */ "@oj/views/discussion/DiscussionThreadList.vue"
       ),
   },
   {
@@ -43,7 +41,7 @@ export default [
     meta: { title: "Discussion" },
     component: () =>
       import(
-        /* webpackChunkName: "discussion" */ "@oj/views/discussion/DiscussionThreadDetail.vue"
+        /* webpackChunkName: 'discussion' */ "@oj/views/discussion/DiscussionThreadDetail.vue"
       ),
   },
   {

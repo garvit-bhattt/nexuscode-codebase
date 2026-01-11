@@ -207,7 +207,10 @@ REST_FRAMEWORK = {
     )
 }
 
-REDIS_URL = "redis://%s:%s" % (REDIS_CONF["host"], REDIS_CONF["port"])
+if REDIS_CONF.get("password"):
+    REDIS_URL = "redis://:%s@%s:%s" % (REDIS_CONF["password"], REDIS_CONF["host"], REDIS_CONF["port"])
+else:
+    REDIS_URL = "redis://%s:%s" % (REDIS_CONF["host"], REDIS_CONF["port"])
 
 
 def redis_config(db):

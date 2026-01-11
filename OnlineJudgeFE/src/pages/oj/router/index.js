@@ -1,67 +1,84 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
-import routes from './routes'
-import storage from '@/utils/storage'
-import {STORAGE_KEY} from '@/utils/constants'
-import {sync} from 'vuex-router-sync'
-import {types, default as store} from '../../../store'
+import Vue from "vue";
+import VueRouter from "vue-router";
+import routes from "./routes";
+import storage from "@/utils/storage";
+import { STORAGE_KEY } from "@/utils/constants";
+import { sync } from "vuex-router-sync";
+import { types, default as store } from "../../../store";
 
-Vue.use(VueRouter)
+Vue.use(VueRouter);
 
 const router = new VueRouter({
-  mode: 'history',
-  scrollBehavior (to, from, savedPosition) {
+  mode: "history",
+  scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
-      return savedPosition
+      return savedPosition;
     } else {
-      return {x: 0, y: 0}
+      return { x: 0, y: 0 };
     }
   },
-  routes
-})
+  routes,
+});
 
 // 全局身份确认
 router.beforeEach((to, from, next) => {
-  Vue.prototype.$Loading.start()
+  Vue.prototype.$Loading.start();
   // Contest lock: restrict navigation while a contest is started
-  const locked = store.state && store.state.contest && store.state.contest.started
+  const locked =
+    store.state && store.state.contest && store.state.contest.started;
   if (locked) {
-    const toPath = to.path || ''
+    const toPath = to.path || "";
     // Allow navigating to contest-details to view overview
-    if (to.name === 'contest-details') {
-      return next()
+    if (to.name === "contest-details") {
+      return next();
     }
     // Block navigating to global submission pages
-    if (to.name === 'submission-list' || to.name === 'submission-details' || toPath.startsWith('/status')) {
-      Vue.prototype.$Message && Vue.prototype.$Message.warning('During the contest, open Submissions from the problem page only.')
-      return next(false)
+    if (
+      to.name === "submission-list" ||
+      to.name === "submission-details" ||
+      toPath.startsWith("/status")
+    ) {
+      Vue.prototype.$Message &&
+        Vue.prototype.$Message.warning(
+          "During the contest, open Submissions from the problem page only."
+        );
+      return next(false);
     }
     // Block leaving contest area unless going to the same contest subtree
-    const inContest = toPath.startsWith('/contest/')
+    const inContest = toPath.startsWith("/contest/");
     if (!inContest) {
-      Vue.prototype.$Message && Vue.prototype.$Message.warning('Contest in progress. Navigation is limited.')
-      return next(false)
+      Vue.prototype.$Message &&
+        Vue.prototype.$Message.warning(
+          "Contest in progress. Navigation is limited."
+        );
+      return next(false);
     }
   }
-  if (to.matched.some(record => record.meta.requiresAuth)) {
+  if (to.matched.some((record) => record.meta.requiresAuth)) {
     if (!storage.get(STORAGE_KEY.AUTHED)) {
-      Vue.prototype.$error('Please login first')
-      store.commit(types.CHANGE_MODAL_STATUS, {mode: 'login', visible: true})
+      Vue.prototype.$error("Please login first");
+      store.commit(types.CHANGE_MODAL_STATUS, { mode: "login", visible: true });
       next({
-        name: 'home'
-      })
+        name: "home",
+      });
     } else {
-      next()
+      next();
     }
   } else {
-    next()
+    next();
   }
-})
+});
 
 router.afterEach((to, from, next) => {
-  Vue.prototype.$Loading.finish()
-})
+  Vue.prototype.$Loading.finish();
+  // Update page title dynamically
+  if (to.meta && to.meta.title) {
+    document.title = `${to.meta.title} | NEXUSCODE`;
+  } else {
+    document.title = "NEXUSCODE";
+  }
+});
 
-sync(store, router)
+sync(store, router);
 
-export default router
+export default router;

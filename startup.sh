@@ -11,15 +11,20 @@ echo "🎨 Ensuring frontend dist is up to date via Docker build..."
 
 # Stop any running stack first to avoid mount conflicts
 docker compose down --remove-orphans 2>/dev/null || true
+# Explicitly remove known containers to avoid "No such container" sync issues
+docker rm -f oj-postgres oj-redis oj-backend oj-worker oj-nginx oj-judge-server 2>/dev/null || true
+# Prune any stopped containers that might be lingering with IDs
+docker container prune -f >/dev/null 2>&1 || true
 
 # Build nginx image (which builds OnlineJudgeFE inside the builder stage)
 echo "🔨 Building oj-nginx (includes FE build)"
 docker compose build --no-cache oj-nginx
 
-# Export built dist from image to local mount path
-echo "📦 Exporting built dist from image to local folder..."
+# Export built dists from image to local mount paths
+echo "📦 Exporting built dists from image to local folders..."
 mkdir -p OnlineJudgeFE/dist
-docker run --rm -v "$(pwd)/OnlineJudgeFE/dist:/out" oj-nginx:latest sh -c 'cp -r /app/dist/* /out/'
+mkdir -p LandingPage/dist
+docker run --rm -v "$(pwd)/OnlineJudgeFE/dist:/out_fe" -v "$(pwd)/LandingPage/dist:/out_landing" oj-nginx:latest sh -c 'cp -r /app/fe/* /out_fe/ && cp -r /app/landing/* /out_landing/'
 
 # Ensure test_case permissions
 echo "📁 Setting test case permissions..."
@@ -54,13 +59,13 @@ until curl -s -f http://localhost:8000/api/website > /dev/null; do
 done
 echo "✅ Backend API is responding"
 
-# Verify frontend
+# Verify nginx (hit default server which is landing)
 echo ""
-echo "🔍 Verifying frontend..."
-if curl -s -f http://localhost:8080/admin/index.html > /dev/null; then
-    echo "✅ Frontend is responding"
+echo "🔍 Verifying Nginx (Landing Page)..."
+if curl -s -f http://localhost > /dev/null; then
+    echo "✅ Nginx is responding"
 else
-    echo "❌ Frontend is not responding"
+    echo "❌ Nginx is not responding on port 80"
     exit 1
 fi
 
@@ -85,12 +90,15 @@ else
 fi
 
 echo ""
-echo "✨ System is ready!"
+echo "✨ System is ready in PRODUCTION MODE!"
 echo ""
-echo "📌 Access URLs:"
-echo "   Frontend:  http://localhost:8080"
-echo "   Backend:   http://localhost:8000"
-echo "   Admin:     http://localhost:8080/admin"
+echo "📌 Access URLs (Requires /etc/hosts entries for domains):"
+echo "   Landing Page:  http://nexuscode.codes      (or http://localhost)"
+echo "   Application:   http://app.nexuscode.codes  (or http://localhost:8080)"
+echo "   Admin Panel:   http://app.nexuscode.codes/admin"
+echo "   Backend API:   http://localhost:8000"
+echo ""
+echo "💡 Tip: Add '127.0.0.1 nexuscode.codes app.nexuscode.codes' to your /etc/hosts for local testing."
 echo ""
 echo "🔑 Default admin credentials:"
 echo "   Username: root"

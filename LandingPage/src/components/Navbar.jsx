@@ -37,9 +37,15 @@ export default function Navbar() {
         >
           FAQ
         </Link>
+        <a
+          href="https://app.nexuscode.codes/login"
+          className="text-sm text-zinc-300 hover:text-white transition-colors font-medium"
+        >
+          Login
+        </a>
 
         <a
-          href="https://app.nexuscode.codes/signup"
+          href="https://app.nexuscode.codes/"
           className="flex items-center gap-2 px-6 py-2.5 text-sm font-bold rounded-full
           bg-nexus-green text-black
           shadow-[0_0_20px_rgba(0,255,136,0.3)]

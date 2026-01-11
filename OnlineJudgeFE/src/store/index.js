@@ -54,11 +54,9 @@ const rootActions = {
   },
   changeDomTitle({ commit, state }, payload) {
     if (payload && payload.title) {
-      window.document.title =
-        state.website.website_name_shortcut + " | " + payload.title;
+      window.document.title = "NEXUSCODE | " + payload.title;
     } else {
-      window.document.title =
-        state.website.website_name_shortcut + " | " + state.route.meta.title;
+      window.document.title = "NEXUSCODE | " + state.route.meta.title;
     }
   },
 };

@@ -178,8 +178,8 @@
                     <span>Enter Contest</span>
                   </Button>
 
-                  <Button type="default" size="large" class="split-action-btn split-secondary-btn" @click="goToProblems"
-                    block>
+                  <Button v-if="isContestEnded" type="default" size="large" class="split-action-btn split-secondary-btn"
+                    @click="goToProblems" block>
                     <Icon type="ios-list-box" />
                     <span>View Problems</span>
                     <span class="split-btn-badge">{{ contestProblems.length }}</span>

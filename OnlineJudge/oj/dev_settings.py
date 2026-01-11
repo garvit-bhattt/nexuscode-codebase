@@ -20,11 +20,13 @@ else:
 
 REDIS_CONF = {
     'host': get_env('REDIS_HOST', '127.0.0.1'),
-    'port': get_env('REDIS_PORT', '6379')
+    'port': get_env('REDIS_PORT', '6379'),
+    'password': get_env('REDIS_PASSWORD', '')
 }
 
 # REDIS_URL for channels-redis (CHANNEL_LAYERS)
-REDIS_URL = f"redis://{REDIS_CONF['host']}:{REDIS_CONF['port']}"
+auth = f":{REDIS_CONF['password']}@" if REDIS_CONF['password'] else ""
+REDIS_URL = f"redis://{auth}{REDIS_CONF['host']}:{REDIS_CONF['port']}"
 
 
 DEBUG = True

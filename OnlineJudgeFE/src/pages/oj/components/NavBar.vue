@@ -2,13 +2,10 @@
   <div class="nav-bar-wrapper">
     <div id="header">
       <div class="glass-nav">
-        <div class="logo"><span>NEXUSCODE</span></div>
+        <div class="logo cursor-pointer" @click="goToLanding"><span>NEXUSCODE</span></div>
 
         <div class="nav-links">
           <Menu mode="horizontal" :active-name="activeMenu" @on-select="handleRoute" class="custom-menu">
-            <Menu-item name="/">
-              <Icon type="home"></Icon> {{ $t('m.Home') }}
-            </Menu-item>
             <Menu-item name="/problem">
               <FlameIcon :size="20" style="vertical-align: middle; margin-right: 4px;" /> {{ $t('m.NavProblems') }}
             </Menu-item>
@@ -174,7 +171,14 @@ export default {
         this.streak = streak
       })
     },
+    goToLanding() {
+      window.location.href = 'https://nexuscode.codes/'
+    },
     handleRoute(route) {
+      if (route === 'landing') {
+        this.goToLanding()
+        return
+      }
       if (this.$store.state.contest && this.$store.state.contest.started) {
         if (route && route.indexOf('/status') === 0) {
           this.$Message.warning('During the contest, open Submissions from the problem page only.')
