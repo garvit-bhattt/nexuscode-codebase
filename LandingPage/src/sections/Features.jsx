@@ -37,7 +37,7 @@ const Features = () => {
             transition={{ duration: 0.5 }}
             viewport={{ once: true }}
           >
-            <div className="text-nexus-green font-mono text-sm tracking-[0.4em] uppercase mb-4">
+            <div className="text-nexus-orange font-mono text-sm tracking-[0.4em] uppercase mb-4">
               what makes nexuscode unique?
             </div>
 
@@ -49,19 +49,21 @@ const Features = () => {
       </div>
 
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none -z-10">
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-nexus-green/5 rounded-full blur-[150px]" />
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-nexus-orange/5 rounded-full blur-[150px]" />
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-nexus-purple/5 rounded-full blur-[150px]" />
       </div>
 
       <style>{`
         .text-gradient {
-          background: linear-gradient(90deg, #00ff88, #34d399);
+          /* background: linear-gradient(90deg, #00ff88, #34d399); */
+          background: linear-gradient(90deg, #ff6b35, #ff7f50);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
         }
         .typed-cursor {
-          color: #00ff88;
+          /* color: #00ff88; */
+          color: #ff6b35;
           font-weight: 100;
           animation: blink 0.7s infinite;
         }

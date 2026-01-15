@@ -99,12 +99,12 @@ const BenefitCard = ({
           transformStyle: "preserve-3d",
         }}
         className={cn(
-          "group relative overflow-hidden rounded-2xl border border-white/5 bg-white/[0.02] p-8 backdrop-blur-xl transition-colors duration-300 hover:border-nexus-green/30 hover:bg-white/[0.05]",
+          "group relative overflow-hidden rounded-2xl border border-white/5 bg-white/[0.02] p-8 backdrop-blur-xl transition-colors duration-300 hover:border-nexus-orange/30 hover:bg-white/[0.05]",
           className
         )}
       >
         {/* Subtle Glow Effect */}
-        <div className="absolute -inset-1 bg-gradient-to-r from-nexus-green/0 via-nexus-green/5 to-nexus-green/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl" />
+        <div className="absolute -inset-1 bg-gradient-to-r from-nexus-orange/0 via-nexus-orange/5 to-nexus-orange/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl" />
 
         {/* Light reflection effect */}
         <div
@@ -112,7 +112,7 @@ const BenefitCard = ({
           style={{
             background: `radial-gradient(circle at ${50 + rotateY * 2}% ${
               50 - rotateX * 2
-            }%, rgba(0,255,136,0.1) 0%, transparent 50%)`,
+            }%, rgba(255,107,53,0.1) 0%, transparent 50%)`,
           }}
         />
 
@@ -120,11 +120,11 @@ const BenefitCard = ({
           className="relative z-10"
           style={{ transform: "translateZ(20px)" }}
         >
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-nexus-green/5 border border-nexus-green/10 shadow-[0_0_20px_rgba(0,255,136,0.1)] group-hover:shadow-[0_0_30px_rgba(0,255,136,0.2)] transition-shadow duration-300">
-            <Icon className="h-7 w-7 text-nexus-green transition-transform duration-300 group-hover:scale-110" />
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-nexus-orange/5 border border-nexus-orange/10 shadow-[0_0_20px_rgba(255,107,53,0.1)] group-hover:shadow-[0_0_30px_rgba(255,107,53,0.2)] transition-shadow duration-300">
+            <Icon className="h-7 w-7 text-nexus-orange transition-transform duration-300 group-hover:scale-110" />
           </div>
 
-          <h3 className="mb-3 text-2xl font-bold text-white tracking-tight group-hover:text-nexus-green transition-colors duration-300">
+          <h3 className="mb-3 text-2xl font-bold text-white tracking-tight group-hover:text-nexus-orange transition-colors duration-300">
             {title}
           </h3>
 
@@ -135,7 +135,7 @@ const BenefitCard = ({
 
         {/* Decorative Corner */}
         <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-30 transition-opacity">
-          <div className="w-1 h-1 bg-nexus-green rounded-full" />
+          <div className="w-1 h-1 bg-nexus-orange rounded-full" />
         </div>
       </motion.div>
     </motion.div>

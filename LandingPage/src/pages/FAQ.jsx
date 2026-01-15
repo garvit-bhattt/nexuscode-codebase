@@ -91,8 +91,8 @@ const FAQ = () => {
             </Link>
 
             <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 rounded-xl bg-nexus-green/10 border border-nexus-green/20 flex items-center justify-center">
-                <Terminal className="w-6 h-6 text-nexus-green" />
+              <div className="w-12 h-12 rounded-xl bg-nexus-orange/10 border border-nexus-orange/20 flex items-center justify-center">
+                <Terminal className="w-6 h-6 text-nexus-orange" />
               </div>
               <div>
                 <h1 className="text-3xl md:text-4xl font-bold text-white">
@@ -119,7 +119,7 @@ const FAQ = () => {
                 <div className="flex gap-1.5">
                   <div className="w-3 h-3 rounded-full bg-red-500/80" />
                   <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                  <div className="w-3 h-3 rounded-full bg-green-500/80" />
+                  <div className="w-3 h-3 rounded-full bg-nexus-orange/80" />
                 </div>
                 <span className="text-zinc-500 text-xs font-mono ml-2">
                   protocols.sh
@@ -137,14 +137,14 @@ const FAQ = () => {
                     onClick={() => setSelectedId(faq.id)}
                     className={`w-full text-left px-4 py-3 rounded-xl transition-all duration-200 group flex items-center gap-3 ${
                       selectedId === faq.id
-                        ? "bg-nexus-green/10 border border-nexus-green/30"
+                        ? "bg-nexus-orange/10 border border-nexus-orange/30"
                         : "hover:bg-white/5 border border-transparent"
                     }`}
                   >
                     <span
                       className={`text-xs font-mono ${
                         selectedId === faq.id
-                          ? "text-nexus-green"
+                          ? "text-nexus-orange"
                           : "text-zinc-600"
                       }`}
                     >
@@ -153,14 +153,14 @@ const FAQ = () => {
                     <span
                       className={`font-mono text-sm ${
                         selectedId === faq.id
-                          ? "text-nexus-green"
+                          ? "text-nexus-orange"
                           : "text-zinc-400 group-hover:text-zinc-300"
                       }`}
                     >
                       {faq.command}
                     </span>
                     {selectedId === faq.id && (
-                      <ChevronRight className="w-4 h-4 text-nexus-green ml-auto" />
+                      <ChevronRight className="w-4 h-4 text-nexus-orange ml-auto" />
                     )}
                   </motion.button>
                 ))}
@@ -180,7 +180,7 @@ const FAQ = () => {
                   <div className="flex gap-1.5">
                     <div className="w-3 h-3 rounded-full bg-red-500/80" />
                     <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                    <div className="w-3 h-3 rounded-full bg-green-500/80" />
+                    <div className="w-3 h-3 rounded-full bg-nexus-orange/80" />
                   </div>
                   <span className="text-zinc-500 text-xs font-mono ml-2">
                     output
@@ -201,13 +201,13 @@ const FAQ = () => {
                 >
                   {/* Command Line */}
                   <div className="flex items-center gap-2 mb-6 pb-6 border-b border-white/5">
-                    <span className="text-nexus-green font-mono text-sm">
+                    <span className="text-nexus-orange font-mono text-sm">
                       $
                     </span>
-                    <span className="text-nexus-green font-mono text-sm">
+                    <span className="text-nexus-orange font-mono text-sm">
                       {selectedFaq?.command}
                     </span>
-                    <span className="w-2 h-5 bg-nexus-green/80 animate-pulse ml-1" />
+                    <span className="w-2 h-5 bg-nexus-orange/80 animate-pulse ml-1" />
                   </div>
 
                   {/* Question */}
@@ -223,7 +223,7 @@ const FAQ = () => {
                   {/* Answer */}
                   <div className="bg-white/[0.02] rounded-xl p-6 border border-white/5">
                     <div className="flex gap-3">
-                      <div className="w-1 bg-nexus-green/50 rounded-full flex-shrink-0" />
+                      <div className="w-1 bg-nexus-orange/50 rounded-full flex-shrink-0" />
                       <p className="text-zinc-400 leading-relaxed text-base">
                         {selectedFaq?.answer}
                       </p>
@@ -233,7 +233,7 @@ const FAQ = () => {
                   {/* Meta */}
                   <div className="mt-8 flex items-center gap-4 text-xs font-mono text-zinc-600">
                     <span>
-                      STATUS: <span className="text-nexus-green">SUCCESS</span>
+                      STATUS: <span className="text-nexus-orange">SUCCESS</span>
                     </span>
                     <span>•</span>
                     <span>RESPONSE_TIME: 0.02ms</span>
@@ -257,7 +257,7 @@ const FAQ = () => {
               href="mailto:support@nexuscode.codes"
               className="inline-flex items-center gap-2 px-6 py-3 bg-white/5 border border-white/10 rounded-xl text-white font-mono text-sm hover:bg-white/10 hover:border-white/20 transition-all"
             >
-              <span className="text-nexus-green">$</span> nexus
+              <span className="text-nexus-orange">$</span> nexus
               --contact-support
             </a>
           </motion.div>

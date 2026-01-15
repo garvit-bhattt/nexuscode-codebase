@@ -24,7 +24,7 @@ export default function Navbar() {
       {/* Brand */}
       <Link
         to="/"
-        className="text-white font-bold text-xl tracking-wide hover:text-nexus-green transition-colors"
+        className="text-white font-bold text-xl tracking-wide hover:text-nexus-orange transition-colors"
       >
         NEXUSCODE
       </Link>
@@ -47,9 +47,9 @@ export default function Navbar() {
         <a
           href="https://app.nexuscode.codes/"
           className="flex items-center gap-2 px-6 py-2.5 text-sm font-bold rounded-full
-          bg-nexus-green text-black
-          shadow-[0_0_20px_rgba(0,255,136,0.3)]
-          hover:bg-[#00e67a] hover:scale-105 hover:shadow-[0_0_30px_rgba(0,255,136,0.5)]
+          bg-nexus-orange text-black
+          shadow-[0_0_20px_rgba(255,107,53,0.3)]
+          hover:bg-nexus-coral hover:scale-105 hover:shadow-[0_0_30px_rgba(255,107,53,0.5)]
           active:scale-95 transition-all"
         >
           App

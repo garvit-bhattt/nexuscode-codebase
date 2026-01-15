@@ -82,17 +82,17 @@ const StepCard = ({ step, index }) => (
     whileInView={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.6, delay: index * 0.1 }}
     viewport={{ once: true }}
-    className="relative bg-black/50 backdrop-blur-xl border border-emerald-500/20 rounded-2xl p-8 overflow-hidden shadow-[0_0_40px_rgba(16,185,129,0.08)]"
+    className="relative bg-black/50 backdrop-blur-xl border border-nexus-orange/20 rounded-2xl p-8 overflow-hidden shadow-[0_0_40px_rgba(255,107,53,0.08)]"
   >
-    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/[0.02] to-transparent pointer-events-none" />
+    <div className="absolute inset-0 bg-gradient-to-br from-nexus-orange/[0.02] to-transparent pointer-events-none" />
     <div className="absolute -top-4 -right-2 pointer-events-none select-none">
       <span className="text-[180px] font-black leading-none text-white/[0.06]">
         {step.number}
       </span>
     </div>
     <div className="relative z-10">
-      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-500/10">
-        <step.icon className="h-7 w-7 text-emerald-400" />
+      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-nexus-orange/10">
+        <step.icon className="h-7 w-7 text-nexus-orange/80" />
       </div>
       <h3 className="mb-3 text-2xl font-bold tracking-tight text-white">
         {step.title}
@@ -140,11 +140,11 @@ const SCurvePath = ({ progress }) => {
         strokeDasharray="8 12"
       />
 
-      {/* Animated path (emerald green) */}
+      {/* Animated path (nexus-orange) */}
       <motion.path
         d={pathD}
         fill="none"
-        stroke="rgba(16,185,129,0.35)"
+        stroke="rgba(255,107,53,0.35)"
         strokeWidth="2.5"
         strokeLinecap="round"
         style={{
@@ -196,9 +196,9 @@ const AudienceCircle = ({ audience, index, scrollProgress }) => {
           style={{
             borderRadius: "60% 40% 50% 50% / 50% 60% 40% 50%",
             borderColor: isActive
-              ? "rgba(16,185,129,0.2)"
+              ? "rgba(255,107,53,0.2)"
               : "rgba(255,255,255,0.1)",
-            boxShadow: isActive ? "0 0 40px rgba(16,185,129,0.08)" : "none",
+            boxShadow: isActive ? "0 0 40px rgba(255,107,53,0.08)" : "none",
             transition: "border-color 1s ease, box-shadow 1s ease",
           }}
           animate={{
@@ -256,7 +256,7 @@ const BridgeLine = ({ scrollProgress }) => {
       <motion.path
         d="M 334 -249 C 454 40 289 76 419 146 C 542 184 688 45 681 358"
         fill="none"
-        stroke="rgba(16,185,129,0.4)"
+        stroke="rgba(255,107,53,0.4)"
         strokeWidth="2"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
@@ -268,7 +268,7 @@ const BridgeLine = ({ scrollProgress }) => {
       <motion.path
         d="M 683 350 C 660 472 444 342 400 380 C 376 401 371 423 400 444"
         fill="none"
-        stroke="rgba(16,185,129,0.4)"
+        stroke="rgba(255,107,53,0.4)"
         strokeWidth="2"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
@@ -281,7 +281,7 @@ const BridgeLine = ({ scrollProgress }) => {
       <motion.path
         d="M 400 440 C 350 455, 280 470, 200 480 C 150 488, 140 495, 160 500"
         fill="none"
-        stroke="rgba(16,185,129,0.4)"
+        stroke="rgba(255,107,53,0.4)"
         strokeWidth="2"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
@@ -292,7 +292,7 @@ const BridgeLine = ({ scrollProgress }) => {
       <motion.path
         d="M 400 440 C 390 460, 410 480, 400 500"
         fill="none"
-        stroke="rgba(16,185,129,0.4)"
+        stroke="rgba(255,107,53,0.4)"
         strokeWidth="2"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
@@ -303,7 +303,7 @@ const BridgeLine = ({ scrollProgress }) => {
       <motion.path
         d="M 400 440 C 450 455, 520 470, 600 480 C 650 488, 660 495, 640 500"
         fill="none"
-        stroke="rgba(16,185,129,0.4)"
+        stroke="rgba(255,107,53,0.4)"
         strokeWidth="2"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
@@ -356,8 +356,8 @@ const HowItWorksAndWhoIsItFor = () => {
       {/* ============ HOW IT WORKS SECTION ============ */}
       <div ref={howItWorksRef} className="relative py-32 overflow-visible">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-emerald-500/[0.02] rounded-full blur-[150px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-emerald-500/[0.015] rounded-full blur-[120px]" />
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-nexus-orange/[0.02] rounded-full blur-[150px]" />
+          <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-nexus-orange/[0.015] rounded-full blur-[120px]" />
         </div>
 
         <div className="container relative z-10 mx-auto px-6 max-w-6xl">
@@ -414,11 +414,11 @@ const HowItWorksAndWhoIsItFor = () => {
               <motion.button
                 animate={{
                   backgroundColor: buttonActive
-                    ? "rgb(16,185,129)"
+                    ? "rgb(255,107,53)"
                     : "rgb(255,255,255)",
                   boxShadow: buttonActive
-                    ? "0 0 40px rgba(16,185,129,0.5)"
-                    : "0 0 0 rgba(16,185,129,0)",
+                    ? "0 0 40px rgba(255,107,53,0.5)"
+                    : "0 0 0 rgba(255,107,53,0)",
                 }}
                 transition={{ duration: 0.5 }}
                 whileHover={{ scale: 1.03 }}
@@ -455,7 +455,7 @@ const HowItWorksAndWhoIsItFor = () => {
               Who Is NexusCode{" "}
               <motion.span
                 animate={{
-                  color: forActive ? "rgb(52,211,153)" : "rgb(255,255,255)",
+                  color: forActive ? "rgb(255,127,80)" : "rgb(255,255,255)",
                 }}
                 transition={{ duration: 0.5 }}
               >

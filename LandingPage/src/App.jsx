@@ -8,13 +8,19 @@ import FeaturesV2 from "./sections/FeaturesV2";
 import HowItWorksAndWhoIsItFor from "./sections/HowItWorksAndWhoIsItFor";
 import Footer from "./sections/Footer";
 
+import TubesCursor from "./components/TubesCursor";
+
 function App() {
   return (
     <main className="relative w-full bg-black">
-      {/* Background Layer - Fixed */}
+      {/* Background Layer - NEW Tubes Cursor */}
+      <TubesCursor />
+
+      {/* Background Layer - PRESERVED (OLD DESIGN) 
       <div className="fixed inset-0 z-0">
         <CharacterGrid />
       </div>
+      */}
 
       {/* Spotlight Effect */}
       <div className="fixed top-0 left-1/2 -translate-x-1/2 z-[5] pointer-events-none">

@@ -52,7 +52,7 @@ const HeroTypography = () => {
           <h1 className="text-8xl font-sans tracking-[0.05em] text-white/90">
             NexusCode
           </h1>
-          <p className="mt-4 text-xs md:text-sm tracking-[0.3em] uppercase text-nexus-green font-mono">
+          <p className="mt-4 text-xs md:text-sm tracking-[0.3em] uppercase text-nexus-orange font-mono">
             The Nexus of Code.
           </p>
         </motion.div>

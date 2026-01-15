@@ -7,7 +7,7 @@ const Footer = () => {
     <footer className="relative bg-black pt-32 pb-16 overflow-hidden">
       {/* Background Decorative Elements */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-      <div className="absolute bottom-0 left-0 w-full h-[300px] bg-[radial-gradient(circle_at_50%_100%,rgba(0,255,136,0.05)_0%,transparent_70%)] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-full h-[300px] bg-[radial-gradient(circle_at_50%_100%,rgba(255,107,53,0.05)_0%,transparent_70%)] pointer-events-none" />
 
       <div className="container relative z-10 mx-auto px-6">
         {/* Future-Ready Section */}
@@ -32,7 +32,7 @@ const Footer = () => {
         <div className="flex flex-col md:flex-row justify-between gap-12 mb-20 border-t border-white/5 pt-20">
           <div className="col-span-1 md:col-span-1">
             <div className="flex items-center gap-2 text-white font-bold text-xl mb-6">
-              <div className="w-8 h-8 rounded-lg bg-nexus-green flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-nexus-orange flex items-center justify-center">
                 <Code2 className="w-5 h-5 text-black" />
               </div>
               NexusCode
@@ -47,7 +47,7 @@ const Footer = () => {
                 <a
                   key={i}
                   href="#"
-                  className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-nexus-green hover:border-nexus-green/30 transition-all"
+                  className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-nexus-orange hover:border-nexus-orange/30 transition-all"
                 >
                   <Icon className="w-5 h-5" />
                 </a>
@@ -64,7 +64,7 @@ const Footer = () => {
                 <li>
                   <a
                     href="https://app.nexuscode.codes/problem"
-                    className="hover:text-nexus-green transition-colors"
+                    className="hover:text-nexus-orange transition-colors"
                   >
                     Problems
                   </a>
@@ -72,7 +72,7 @@ const Footer = () => {
                 <li>
                   <a
                     href="https://app.nexuscode.codes/contest"
-                    className="hover:text-nexus-green transition-colors"
+                    className="hover:text-nexus-orange transition-colors"
                   >
                     Contests
                   </a>
@@ -80,7 +80,7 @@ const Footer = () => {
                 <li>
                   <a
                     href="/faq"
-                    className="hover:text-nexus-green transition-colors"
+                    className="hover:text-nexus-orange transition-colors"
                   >
                     FAQ
                   </a>
@@ -88,7 +88,7 @@ const Footer = () => {
                 <li>
                   <a
                     href="#"
-                    className="hover:text-nexus-green transition-colors"
+                    className="hover:text-nexus-orange transition-colors"
                   >
                     Docs
                   </a>
@@ -103,7 +103,7 @@ const Footer = () => {
                 <li>
                   <a
                     href="#"
-                    className="hover:text-nexus-green transition-colors"
+                    className="hover:text-nexus-orange transition-colors"
                   >
                     Contact
                   </a>
@@ -111,7 +111,7 @@ const Footer = () => {
                 <li>
                   <a
                     href="#"
-                    className="hover:text-nexus-green transition-colors"
+                    className="hover:text-nexus-orange transition-colors"
                   >
                     Privacy
                   </a>
@@ -119,7 +119,7 @@ const Footer = () => {
                 <li>
                   <a
                     href="#"
-                    className="hover:text-nexus-green transition-colors"
+                    className="hover:text-nexus-orange transition-colors"
                   >
                     Terms
                   </a>
@@ -135,7 +135,7 @@ const Footer = () => {
           <div className="flex gap-8 mt-4 md:mt-0">
             <span>Ver. 4.0.21-Stable</span>
             <span className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-nexus-green animate-pulse" />
+              <div className="w-2 h-2 rounded-full bg-nexus-orange animate-pulse" />
               All Systems Operational
             </span>
           </div>

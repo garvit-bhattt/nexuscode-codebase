@@ -49,10 +49,10 @@ const FloatingCircles = () => {
 
     // Get color based on distance from center
     const getColor = (distanceRatio, opacity) => {
-      // White at center, fading to soft purple at edges
-      const r = Math.round(255 - distanceRatio * 100); // 255 → 155
-      const g = Math.round(255 - distanceRatio * 150); // 255 → 105
-      const b = 255; // stays white/blue
+      // White at center, fading to flame orange at edges
+      const r = 255;
+      const g = Math.round(255 - distanceRatio * 148); // 255 → 107
+      const b = Math.round(255 - distanceRatio * 202); // 255 → 53
       return `rgba(${r}, ${g}, ${b}, ${opacity})`;
     };
 
@@ -108,7 +108,7 @@ const FloatingCircles = () => {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, transparent 0%, rgba(139, 92, 246, 0.03) 50%, rgba(139, 92, 246, 0.08) 100%)",
+            "radial-gradient(circle at 50% 50%, transparent 0%, rgba(255, 107, 53, 0.03) 50%, rgba(255, 107, 53, 0.08) 100%)",
         }}
       />
       <canvas

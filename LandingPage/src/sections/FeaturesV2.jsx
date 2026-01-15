@@ -80,7 +80,7 @@ const FeaturesV2 = () => {
             transition={{ duration: 0.6, ease: "easeOut" }}
             viewport={{ once: true }}
           >
-            <div className="text-nexus-green font-mono text-sm tracking-[0.4em] uppercase mb-4">
+            <div className="text-nexus-orange font-mono text-sm tracking-[0.4em] uppercase mb-4">
               what nexuscode do?
             </div>
           </motion.div>
@@ -102,7 +102,7 @@ const FeaturesV2 = () => {
 
       {/* Background Subtle Gradient */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none -z-10">
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-nexus-green/5 rounded-full blur-[150px]" />
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-nexus-orange/5 rounded-full blur-[150px]" />
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-nexus-purple/5 rounded-full blur-[150px]" />
       </div>
     </section>
