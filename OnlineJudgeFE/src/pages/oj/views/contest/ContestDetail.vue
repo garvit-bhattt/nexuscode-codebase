@@ -267,31 +267,6 @@ export default {
     formatTime(timeStr) {
       return time.utcToLocal(timeStr)
     },
-    handleStartContest() {
-      this.$Modal.confirm({
-        title: 'Start Contest',
-        content: 'Are you ready to start this contest?',
-        onOk: () => {
-          api.contestStart(this.contestID)
-            .then((res) => {
-              const attempt = res.data.data
-              this.$store.state.contest.attempt = attempt
-              this.$store.commit(types.CONTEST_SET_STARTED, {
-                started: true,
-                contestID: this.contestID
-              })
-              this.$Message.success('Contest started! Good luck!')
-              this.$router.push({
-                name: 'contest-problem-list',
-                params: { contestID: this.contestID }
-              })
-            })
-            .catch(() => {
-              this.$Message.error('Failed to start contest')
-            })
-        }
-      })
-    },
     enterContest() {
       // Start contest attempt and navigate to lobby
       api.contestStart(this.contestID)
@@ -330,10 +305,23 @@ export default {
       )
     },
     goToProblems() {
-      this.$router.push({
-        name: 'contest-problem-list',
-        params: { contestID: this.contestID }
-      })
+      api.contestStart(this.contestID)
+        .then((res) => {
+          const attempt = res.data.data
+          this.$store.commit(types.CONTEST_SET_STARTED, {
+            started: true,
+            contestID: this.contestID,
+            attempt: attempt
+          })
+          this.$Message.success('Entering practice mode...')
+          this.$router.push({
+            name: 'contest-lobby',
+            params: { contestID: this.contestID }
+          })
+        })
+        .catch(() => {
+          this.$Message.error('Failed to start practice mode')
+        })
     },
     goToRankings() {
       this.$router.push({
