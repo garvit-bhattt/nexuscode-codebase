@@ -70,7 +70,7 @@
                     <span v-for="(tag, idx) in thread.tags" :key="tag.id" class="custom-tag"
                       :class="'tag-color-' + (idx % 5)">{{ tag.name }}</span>
                     <span class="custom-tag" :class="'type-' + thread.discussion_type">{{ thread.discussion_type
-                    }}</span>
+                      }}</span>
                   </div>
                   <div class="thread-meta">
                     <span class="author">
@@ -421,6 +421,8 @@ export default {
 </script>
 
 <style scoped lang="less">
+@import '../../../../styles/theme.less';
+
 // Dark mode color palette
 @nexus-bg: #0a0f1a;
 @nexus-card-bg: rgba(20, 30, 50, 0.8);
@@ -460,9 +462,10 @@ export default {
   // "Crystal Glass" Design for Sidebar Cards
   .nexus-glass-card {
     border-radius: 30px;
-    background: rgba(255, 255, 255, 0.02) !important; // Ultra-transparent
-    backdrop-filter: blur(6px) !important; // High blur
-    border: 1px solid rgba(255, 255, 255, 0.08) !important; // Crisp, subtle border
+    background: rgba(255, 255, 255, 0.03) !important;
+    backdrop-filter: blur(@nexus-blur) !important;
+    -webkit-backdrop-filter: blur(@nexus-blur) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
     transition: all 0.3s ease;
 
@@ -597,7 +600,9 @@ export default {
   padding: 16px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(@nexus-blur);
+  -webkit-backdrop-filter: blur(@nexus-blur);
   cursor: pointer;
   transition: all 0.2s;
 

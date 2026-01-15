@@ -3,26 +3,26 @@
   --nexus-bg: #030712;
   --nexus-surface: rgba(13, 17, 23, 0.7);
   --nexus-surface-hover: rgba(255, 255, 255, 0.05);
-  --nexus-surface-active: #1E293B;
+  --nexus-surface-active: #1e293b;
 
   /* Brand Colors */
-  --nexus-primary: #4ADE80; /* Neon Green */
+  --nexus-primary: #4ade80; /* Neon Green */
   --nexus-primary-hover: #2ea043;
-  --nexus-secondary: #8B5CF6; /* Purple */
-  --nexus-accent: #E65C9C; /* Pink */
-  --nexus-danger: #F87171; /* Red */
-  --nexus-info: #60A5FA; /* Blue */
-  --nexus-warning: #F59E0B; /* Orange */
+  --nexus-secondary: #8b5cf6; /* Purple */
+  --nexus-accent: #e65c9c; /* Pink */
+  --nexus-danger: #f87171; /* Red */
+  --nexus-info: #60a5fa; /* Blue */
+  --nexus-warning: #f59e0b; /* Orange */
 
   /* Text */
-  --nexus-text-primary: #FFFFFF;
-  --nexus-text-secondary: #9CA3AF;
-  --nexus-text-muted: #6B7280;
-  --nexus-text-disabled: #4B5563;
+  --nexus-text-primary: #ffffff;
+  --nexus-text-secondary: #9ca3af;
+  --nexus-text-muted: #6b7280;
+  --nexus-text-disabled: #4b5563;
   --nexus-text-inverse: #000000;
 
   /* Borders */
-  --nexus-border: #1F2937;
+  --nexus-border: #1f2937;
   --nexus-border-hover: rgba(255, 255, 255, 0.15);
 
   /* Shadows */
@@ -43,45 +43,47 @@
 
 /* Less Variable Mappings (for compatibility) */
 @nexus-bg: #030712;
-@nexus-primary: #4ADE80;
-@nexus-secondary: #8B5CF6;
-@nexus-accent: #E65C9C;
-@nexus-text-primary: #FFFFFF;
-@nexus-text-secondary: #9CA3AF;
-@nexus-text-muted: #6B7280;
-@nexus-text-disabled: #4B5563;
-@nexus-border: #1F2937;
-@nexus-surface: #0D1117;
+@nexus-primary: #4ade80;
+@nexus-secondary: #8b5cf6;
+@nexus-accent: #e65c9c;
+@nexus-text-primary: #ffffff;
+@nexus-text-secondary: #9ca3af;
+@nexus-text-muted: #6b7280;
+@nexus-text-disabled: #4b5563;
+@nexus-border: #1f2937;
+@nexus-surface: #0d1117;
 @nexus-hover: rgba(255, 255, 255, 0.05);
-@nexus-green: #4ADE80;
+@nexus-green: #4ade80;
 @nexus-radius-sm: 4px;
 @nexus-radius: 8px;
 @nexus-radius-lg: 16px;
 @nexus-radius-full: 9999px;
 @nexus-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-@nexus-gradient: linear-gradient(135deg, #4ADE80 0%, #8B5CF6 100%);
-@nexus-orange: #F59E0B;
-@nexus-red: #F87171;
-@nexus-blue: #60A5FA;
-@nexus-purple: #8B5CF6;
-@nexus-pink: #E65C9C;
+@nexus-gradient: linear-gradient(135deg, #4ade80 0%, #8b5cf6 100%);
+@nexus-blur: 2.5px; // Central Control for blurness level
+@nexus-orange: #f59e0b;
+@nexus-red: #f87171;
+@nexus-blue: #60a5fa;
+@nexus-purple: #8b5cf6;
+@nexus-pink: #e65c9c;
 @nexus-info: @nexus-blue;
 @nexus-danger: @nexus-red;
 @nexus-warning: @nexus-orange;
 
 /* Code Highlights */
-@code-kwd: #4ADE80;
-@code-str: #E65C9C;
-@code-num: #F59E0B;
-@code-fun: #8B5CF6;
-@code-var: #60A5FA;
-@code-com: #6B7280;
+@code-kwd: #4ade80;
+@code-str: #e65c9c;
+@code-num: #f59e0b;
+@code-fun: #8b5cf6;
+@code-var: #60a5fa;
+@code-com: #6b7280;
 
 /* Global Resets */
-html, body {
+html,
+body {
   background-color: var(--nexus-bg) !important;
   color: var(--nexus-text-primary) !important;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   margin: 0;
   padding: 0;
   min-height: 100vh;
@@ -91,18 +93,21 @@ html, body {
 
 /* Cards */
 .ivu-card {
-  background-color: rgba(13, 17, 23, 0.6) !important;
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--nexus-border) !important;
+  background-color: rgba(13, 17, 23, 0.45) !important;
+  backdrop-filter: blur(@nexus-blur);
+  -webkit-backdrop-filter: blur(@nexus-blur);
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: var(--nexus-radius-lg) !important;
-  box-shadow: var(--nexus-shadow-sm);
+  box-shadow: var(--nexus-shadow-md);
   color: var(--nexus-text-primary) !important;
 }
 
 .ivu-card-head {
   border-bottom: 1px solid var(--nexus-border) !important;
   background-color: transparent !important;
-  p { color: #fff !important; }
+  p {
+    color: #fff !important;
+  }
 }
 
 /* Buttons */
@@ -150,14 +155,19 @@ html, body {
 .ivu-modal-header {
   border-bottom: 1px solid var(--nexus-border) !important;
   background-color: rgba(255, 255, 255, 0.02) !important;
-  .ivu-modal-header-inner { color: #fff !important; }
+  .ivu-modal-header-inner {
+    color: #fff !important;
+  }
 }
 
 /* Tables */
 .ivu-table {
   background-color: transparent !important;
   color: var(--nexus-text-primary) !important;
-  &:before, &:after { display: none !important; }
+  &:before,
+  &:after {
+    display: none !important;
+  }
 
   th {
     background-color: rgba(255, 255, 255, 0.03) !important;
@@ -179,13 +189,17 @@ html, body {
 .ivu-page-item {
   background-color: transparent !important;
   border-color: var(--nexus-border) !important;
-  a { color: var(--nexus-text-secondary) !important; }
+  a {
+    color: var(--nexus-text-secondary) !important;
+  }
 }
 
 .ivu-page-item-active {
   background-color: var(--nexus-primary) !important;
   border-color: var(--nexus-primary) !important;
-  a { color: #000 !important; }
+  a {
+    color: #000 !important;
+  }
 }
 
 /* Scrollbar customization */

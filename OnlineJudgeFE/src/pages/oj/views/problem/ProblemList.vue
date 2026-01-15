@@ -653,10 +653,11 @@ export default {
 
 /* Glass Card Base */
 .nexus-glass-card {
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(@nexus-blur);
+  -webkit-backdrop-filter: blur(@nexus-blur);
 }
 
 .glass-inner-padding {
@@ -983,9 +984,11 @@ export default {
 }
 
 .problem-card {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(@nexus-blur);
+  -webkit-backdrop-filter: blur(@nexus-blur);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
   padding: 20px;
   cursor: pointer;
   transition: all 0.3s ease;
