@@ -12,7 +12,7 @@ import TubesCursor from "./components/TubesCursor";
 
 function App() {
   return (
-    <main className="relative w-full bg-black">
+    <main className="relative w-full bg-black overflow-x-hidden">
       {/* Background Layer - NEW Tubes Cursor */}
       <TubesCursor />
 
@@ -40,7 +40,7 @@ function App() {
       <Navbar />
 
       {/* Content Layer */}
-      <div className="relative z-10 w-full">
+      <div className="relative z-10 w-full overflow-x-hidden">
         {/* Hero Section */}
         <motion.section
           className="min-h-screen"

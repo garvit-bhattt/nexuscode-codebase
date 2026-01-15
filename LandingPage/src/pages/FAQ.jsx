@@ -197,7 +197,7 @@ const FAQ = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.2 }}
-                  className="p-8"
+                  className="p-4 md:p-8"
                 >
                   {/* Command Line */}
                   <div className="flex items-center gap-2 mb-6 pb-6 border-b border-white/5">
@@ -215,7 +215,7 @@ const FAQ = () => {
                     <span className="text-zinc-500 text-xs font-mono uppercase tracking-wider">
                       Query {selectedFaq?.id}
                     </span>
-                    <h2 className="text-2xl font-bold text-white mt-2">
+                    <h2 className="text-xl md:text-2xl font-bold text-white mt-2">
                       {selectedFaq?.question}
                     </h2>
                   </div>

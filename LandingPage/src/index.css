@@ -17,6 +17,7 @@
   body {
     @apply bg-black text-white antialiased selection:bg-nexus-orange/30;
     font-family: var(--font-inter);
+    overflow-x: hidden;
   }
 }
 

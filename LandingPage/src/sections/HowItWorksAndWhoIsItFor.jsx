@@ -86,7 +86,7 @@ const StepCard = ({ step, index }) => (
   >
     <div className="absolute inset-0 bg-gradient-to-br from-nexus-orange/[0.02] to-transparent pointer-events-none" />
     <div className="absolute -top-4 -right-2 pointer-events-none select-none">
-      <span className="text-[180px] font-black leading-none text-white/[0.06]">
+      <span className="text-[120px] md:text-[180px] font-black leading-none text-white/[0.06]">
         {step.number}
       </span>
     </div>
@@ -175,7 +175,7 @@ const AudienceCircle = ({ audience, index, scrollProgress }) => {
       viewport={{ once: true }}
       className="relative group"
     >
-      <div className="relative w-[340px] h-[340px] md:w-[320px] md:h-[320px] lg:w-[380px] lg:h-[380px] flex items-center justify-center">
+      <div className="relative w-[300px] h-[300px] md:w-[320px] md:h-[320px] lg:w-[380px] lg:h-[380px] flex items-center justify-center">
         {/* SVG wavy shape - stays WHITE always */}
         <svg
           viewBox="0 0 200 200"

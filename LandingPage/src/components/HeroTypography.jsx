@@ -35,7 +35,7 @@ const HeroTypography = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 0.15, scale: 1 }}
           transition={{ duration: 2, ease: "easeOut" }}
-          className="text-[18vw] font-bold text-white tracking-tighter select-none"
+          className="text-[12vw] md:text-[18vw] font-bold text-white tracking-tighter select-none"
         >
           NEXUSCODE
         </motion.div>
@@ -49,7 +49,7 @@ const HeroTypography = () => {
           transition={{ duration: 1, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="text-right pointer-events-auto"
         >
-          <h1 className="text-8xl font-sans tracking-[0.05em] text-white/90">
+          <h1 className="text-5xl md:text-8xl font-sans tracking-[0.05em] text-white/90">
             NexusCode
           </h1>
           <p className="mt-4 text-xs md:text-sm tracking-[0.3em] uppercase text-nexus-orange font-mono">
