@@ -56,7 +56,14 @@ const rootActions = {
     if (payload && payload.title) {
       window.document.title = "NEXUSCODE | " + payload.title;
     } else {
-      window.document.title = "NEXUSCODE | " + state.route.meta.title;
+      window.document.title = "NEXUSCODE | " + (state.route.meta.title || "");
+    }
+
+    if (payload && payload.description) {
+      const meta = document.getElementById("meta-description");
+      if (meta) {
+        meta.setAttribute("content", payload.description);
+      }
     }
   },
 };

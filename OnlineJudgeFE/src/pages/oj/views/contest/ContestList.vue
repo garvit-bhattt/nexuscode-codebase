@@ -246,6 +246,10 @@ export default {
       api.getContestList(offset, this.limit, this.query).then(res => {
         this.contests = res.data.data.results
         this.total = res.data.data.total
+        this.$store.dispatch('changeDomTitle', {
+          title: 'Contests',
+          description: 'Compete in high-stakes coding contests on NexusCode. Solve algorithm challenges, track your ranking in real-time, and join the elite ranks of top programmers.'
+        })
       })
     },
 

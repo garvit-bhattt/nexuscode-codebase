@@ -232,8 +232,11 @@ export default {
       this.$store.dispatch('getContest'),
       this.$store.dispatch('getContestProblems')
     ]).then(([contestRes]) => {
-      this.changeDomTitle({ title: contestRes.data.data.title })
       let data = contestRes.data.data
+      this.changeDomTitle({
+        title: data.title,
+        description: `Join '${data.title}' on NexusCode. Rule Type: ${data.rule_type}. Compete against other developers and prove your coding prowess in this high-performance environment.`
+      })
       let endTime = moment(data.end_time)
       if (endTime.isAfter(moment(data.now))) {
         this.timer = setInterval(() => {

@@ -821,7 +821,10 @@ export default {
       api[func](this.problemID, this.contestID).then(res => {
         this.$Loading.finish()
         let problem = res.data.data
-        this.changeDomTitle({ title: problem.title })
+        this.changeDomTitle({
+          title: problem.title,
+          description: `Solve '${problem.title}' on NexusCode. Level: ${problem.difficulty}. Tags: ${problem.tags.join(', ')}. Master algorithms and improve your competitive programming skills.`
+        })
         api.submissionExists(problem.id).then(res => {
           this.submissionExists = res.data.data
         })
