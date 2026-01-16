@@ -244,16 +244,13 @@ class UserRegisterAPI(APIView):
             except Exception:
                 # fallback simple html
                 email_html = f"<p>Hello {user.username}, click <a href='{verify_link}'>here</a> to verify your email.</p>"
-            # Synchronous send for reliability (removed async broker dependency)
-            from utils.shortcuts import send_email as send_email_sync
-            send_email_sync(smtp_config=SysOptions.smtp_config,
-                            from_name=SysOptions.website_name_shortcut,
-                            to_email=user.email,
-                            to_name=user.username,
-                            subject="Verify your email",
-                            content=email_html)
+            # Asynchronous send for performance and stability
+            send_email_async.send(from_name=SysOptions.website_name_shortcut,
+                                  to_email=user.email,
+                                  to_name=user.username,
+                                  subject="Verify your email",
+                                  content=email_html)
         return self.success("Succeeded")
-
 
 class UserChangeEmailAPI(APIView):
     @validate_serializer(UserChangeEmailSerializer)
@@ -449,14 +446,20 @@ class ProfileProblemDisplayIDRefreshAPI(APIView):
 
 class OpenAPIAppkeyAPI(APIView):
     @login_required
+    def get(self, request):
+        # We store the hash, so we can't return the original key.
+        # Return a masked version to indicate one exists.
+        return self.success(request.user.open_api_appkey and "******")
     def post(self, request):
         user = request.user
         if not user.open_api:
             return self.error("OpenAPI function is truned off for you")
-        api_appkey = rand_str()
-        user.open_api_appkey = api_appkey
+        import hashlib
+        raw_key = rand_str()
+        hashed_key = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
+        user.open_api_appkey = hashed_key
         user.save()
-        return self.success({"appkey": api_appkey})
+        return self.success({"appkey": raw_key})
 
 
 class SSOAPI(CSRFExemptAPIView):
@@ -475,3 +478,40 @@ class SSOAPI(CSRFExemptAPIView):
         except User.DoesNotExist:
             return self.error("User does not exist")
         return self.success({"username": user.username, "avatar": user.userprofile.avatar, "admin_type": user.admin_type})
+
+
+class UserSubmissionHeatmapAPI(APIView):
+    def get(self, request):
+        username = request.GET.get("username")
+        if not username:
+            return self.error("Username is required")
+        try:
+            user = User.objects.get(username=username)
+        except User.DoesNotExist:
+            return self.error("User does not exist")
+        
+        # Get submissions for the last year
+        end_date = now()
+        start_date = end_date - timedelta(days=365)
+        
+        # We need to import Submission here to avoid circular imports if possible, 
+        # or check if it's already imported. It is not imported in the file snippet I saw.
+        from submission.models import Submission
+        
+        submissions = Submission.objects.filter(
+            user_id=user.id, 
+            create_time__gte=start_date
+        ).values('create_time')
+        
+        # Aggregate by date
+        date_counts = {}
+        for sub in submissions:
+            # Convert to local date string (YYYY-MM-DD)
+            # Note: create_time is UTC. For simple heatmap, UTC date is usually fine, 
+            # or we can convert to server local time.
+            date_str = sub['create_time'].strftime('%Y-%m-%d')
+            date_counts[date_str] = date_counts.get(date_str, 0) + 1
+            
+        # Format for ECharts: [[date, count], ...]
+        data = [[date, count] for date, count in date_counts.items()]
+        return self.success(data)

@@ -1,4 +1,5 @@
 import re
+import bleach
 
 from django import forms
 
@@ -72,6 +73,13 @@ class CreateOrEditProblemSerializer(serializers.Serializer):
     source = serializers.CharField(max_length=256, allow_blank=True, allow_null=True)
     share_submission = serializers.BooleanField()
 
+    def validate(self, attrs):
+        allowed_tags = list(bleach.sanitizer.ALLOWED_TAGS) + ['p', 'img', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'ul', 'ol', 'li', 'br', 'hr', 'strong', 'em', 'u', 's', 'a', 'b', 'i']
+        for field in ["description", "input_description", "output_description", "hint", "editorial"]:
+            if field in attrs and attrs[field]:
+                attrs[field] = bleach.clean(attrs[field], tags=allowed_tags, attributes={'*': ['class', 'style'], 'a': ['href', 'title', 'target'], 'img': ['src', 'alt', 'width', 'height']})
+        return attrs
+
 
 class CreateProblemSerializer(CreateOrEditProblemSerializer):
     pass
@@ -102,6 +110,7 @@ class CompileSPJSerializer(serializers.Serializer):
 
 
 class BaseProblemSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField()
     tags = serializers.SlugRelatedField(many=True, slug_field="name", read_only=True)
     created_by = UsernameSerializer()
 
@@ -215,6 +224,12 @@ class UploadProblemForm(forms.Form):
 class FormatValueSerializer(serializers.Serializer):
     format = serializers.ChoiceField(choices=["html", "markdown"])
     value = serializers.CharField(allow_blank=True)
+
+    def validate(self, attrs):
+        value = attrs["value"]
+        if attrs["format"] == "html":
+            attrs["value"] = bleach.clean(value, tags=bleach.sanitizer.ALLOWED_TAGS + ['p', 'img', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'ul', 'ol', 'li', 'br', 'hr', 'strong', 'em', 'u', 's', 'a', 'b', 'i'], attributes={'*': ['class', 'style'], 'a': ['href', 'title', 'target'], 'img': ['src', 'alt', 'width', 'height']})
+        return attrs
 
 
 class TestCaseScoreSerializer(serializers.Serializer):

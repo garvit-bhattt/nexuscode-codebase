@@ -54,6 +54,13 @@ class ProblemAPI(APIView):
                     .get(_id=problem_id, contest_id__isnull=True, visible=True)
                 problem_data = ProblemSerializer(problem).data
                 self._add_problem_status(request, problem_data)
+                
+                # Navigation logic
+                prev_problem = Problem.objects.filter(contest_id__isnull=True, visible=True, _id__lt=problem._id).order_by('-_id').first()
+                next_problem = Problem.objects.filter(contest_id__isnull=True, visible=True, _id__gt=problem._id).order_by('_id').first()
+                problem_data["prev_id"] = prev_problem._id if prev_problem else None
+                problem_data["next_id"] = next_problem._id if next_problem else None
+                
                 return self.success(problem_data)
             except Problem.DoesNotExist:
                 return self.error("Problem does not exist")
@@ -92,7 +99,9 @@ class ContestProblemAPI(APIView):
             else:
                 problems_status = profile.oi_problems_status.get("contest_problems", {})
             for problem in queryset_values:
-                problem["my_status"] = problems_status.get(str(problem["id"]), {}).get("status")
+                status_data = problems_status.get(str(problem["id"]), {})
+                problem["my_status"] = status_data.get("status")
+                problem["my_score"] = status_data.get("score")
 
     @check_contest_permission(check_type="problems")
     def get(self, request):
@@ -117,4 +126,83 @@ class ContestProblemAPI(APIView):
             self._add_problem_status(request, data)
         else:
             data = ProblemSafeSerializer(contest_problems, many=True).data
+        return self.success(data)
+
+
+class ProblemHintAPI(APIView):
+    def post(self, request):
+        data = request.data
+        problem_id = data.get("problem_id")
+        code = data.get("code")
+        language = data.get("language")
+        question = data.get("question")
+        
+        if not problem_id or not code:
+            return self.error("Problem ID and code are required")
+
+        try:
+            problem = Problem.objects.get(_id=problem_id, visible=True)
+        except Problem.DoesNotExist:
+            return self.error("Problem does not exist")
+
+        import google.generativeai as genai
+        from django.conf import settings
+
+        if not settings.GEMINI_API_KEY:
+            return self.error("AI service is not configured")
+
+        genai.configure(api_key=settings.GEMINI_API_KEY)
+        model = genai.GenerativeModel('gemini-pro')
+
+        prompt = f"""
+        You are an expert coding tutor. A student is working on a competitive programming problem.
+        
+        Problem Title: {problem.title}
+        Problem Description: {problem.description}
+        Input Description: {problem.input_description}
+        Output Description: {problem.output_description}
+        
+        Student's Code ({language}):
+        ```
+        {code}
+        ```
+        
+        Student's Question/Context: {question if question else "I'm stuck, please give me a hint without revealing the full solution."}
+        
+        Please provide a helpful, encouraging hint. Do NOT write the full correct code. Focus on logic, edge cases, or syntax errors if present. Keep it concise (under 200 words).
+        """
+
+        try:
+            response = model.generate_content(prompt)
+            return self.success(response.text)
+        except Exception as e:
+            return self.error(str(e))
+
+
+class DailyChallengeAPI(APIView):
+    def get(self, request):
+        from django.utils import timezone
+        from ..models import DailyChallenge
+        import random
+        
+        today = timezone.now().date()
+        
+        try:
+            challenge = DailyChallenge.objects.get(date=today)
+        except DailyChallenge.DoesNotExist:
+            # Pick a random public problem that is not in a contest
+            problems = Problem.objects.filter(contest_id__isnull=True, visible=True)
+            count = problems.count()
+            if count == 0:
+                return self.error("No problems available for daily challenge")
+            
+            random_problem = problems[random.randint(0, count - 1)]
+            challenge = DailyChallenge.objects.create(problem=random_problem, date=today)
+            
+        data = {
+            "problem_id": challenge.problem._id,
+            "title": challenge.problem.title,
+            "difficulty": challenge.problem.difficulty,
+            "date": str(challenge.date)
+        }
         return self.success(data)

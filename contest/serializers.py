@@ -1,9 +1,9 @@
 from utils.api import UsernameSerializer, serializers
-
+from django.db.models import Q
+from account.models import AdminType, User
 from .models import Contest, ContestAnnouncement, ContestRuleType
 from .models import ContestAttempt, ContestAttemptProblemStat
 from .models import ACMContestRank, OIContestRank
-
 
 class CreateConetestSeriaizer(serializers.Serializer):
     title = serializers.CharField(max_length=128)
@@ -76,6 +76,7 @@ class ContestPasswordVerifySerializer(serializers.Serializer):
 
 class ACMContestRankSerializer(serializers.ModelSerializer):
     user = serializers.SerializerMethodField()
+    rank = serializers.SerializerMethodField()
 
     class Meta:
         model = ACMContestRank
@@ -87,10 +88,29 @@ class ACMContestRankSerializer(serializers.ModelSerializer):
 
     def get_user(self, obj):
         return UsernameSerializer(obj.user, need_real_name=self.is_contest_admin).data
+    
+    def get_rank(self, obj):
+        """Calculate rank based on contest rules (Standard Competition Ranking)"""
+        # Exclude admins/non-regular users from ranking pool
+        if obj.user.admin_type != AdminType.REGULAR_USER:
+            return None
+
+        # Count users who have more accepted problems, OR same accepted problems but less time
+        better_users_count = ACMContestRank.objects.filter(
+            contest=obj.contest,
+            user__admin_type=AdminType.REGULAR_USER,
+            user__is_disabled=False
+        ).filter(
+            Q(accepted_number__gt=obj.accepted_number) |
+            Q(accepted_number=obj.accepted_number, total_time__lt=obj.total_time)
+        ).count()
+        
+        return better_users_count + 1
 
 
 class OIContestRankSerializer(serializers.ModelSerializer):
     user = serializers.SerializerMethodField()
+    rank = serializers.SerializerMethodField()
 
     class Meta:
         model = OIContestRank
@@ -102,6 +122,22 @@ class OIContestRankSerializer(serializers.ModelSerializer):
 
     def get_user(self, obj):
         return UsernameSerializer(obj.user, need_real_name=self.is_contest_admin).data
+    
+    def get_rank(self, obj):
+        """Calculate rank based on score (Standard Competition Ranking)"""
+        # Exclude admins/non-regular users from ranking pool
+        if obj.user.admin_type != AdminType.REGULAR_USER:
+            return None
+
+        # Count users who have a strictly higher score
+        better_users_count = OIContestRank.objects.filter(
+            contest=obj.contest,
+            user__admin_type=AdminType.REGULAR_USER,
+            user__is_disabled=False,
+            total_score__gt=obj.total_score
+        ).count()
+        
+        return better_users_count + 1
 
 
 class ACMContesHelperSerializer(serializers.Serializer):
@@ -113,17 +149,25 @@ class ACMContesHelperSerializer(serializers.Serializer):
 
 class ContestAttemptProblemStatSerializer(serializers.ModelSerializer):
     problem_id = serializers.IntegerField(source='problem.id', read_only=True)
+    _id = serializers.CharField(source='problem._id', read_only=True)
     problem_title = serializers.CharField(source='problem.title', read_only=True)
 
     class Meta:
         model = ContestAttemptProblemStat
-        fields = ['problem_id', 'problem_title', 'attempts', 'best_result', 'passed_cases', 'total_cases', 'score']
-
+        fields = ['problem_id', '_id', 'problem_title', 'attempts', 'best_result', 'passed_cases', 'total_cases', 'score']
 
 class ContestAttemptSerializer(serializers.ModelSerializer):
     problem_stats = ContestAttemptProblemStatSerializer(many=True, read_only=True)
     contest_title = serializers.CharField(source='contest.title', read_only=True)
+    total_score = serializers.SerializerMethodField()
+    ac_number = serializers.SerializerMethodField()
 
     class Meta:
         model = ContestAttempt
-        fields = ['id', 'contest_id', 'contest_title', 'attempt_no', 'started', 'started_at', 'finished_at', 'fullscreen_exit_count', 'violations', 'problem_stats']
+        fields = ['id', 'contest_id', 'contest_title', 'attempt_no', 'started', 'started_at', 'finished_at', 'fullscreen_exit_count', 'violations', 'problem_stats', 'total_score', 'ac_number']
+
+    def get_total_score(self, obj):
+        return sum(stat.score for stat in obj.problem_stats.all())
+
+    def get_ac_number(self, obj):
+        return sum(1 for stat in obj.problem_stats.all() if stat.best_result == 0 and stat.attempts > 0)

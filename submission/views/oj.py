@@ -37,7 +37,9 @@ class SubmissionAPI(APIView):
     @check_contest_permission(check_type="problems")
     def check_contest_permission(self, request):
         contest = self.contest
-        if contest.status == ContestStatus.CONTEST_ENDED:
+        # Allow practice mode for ended contests
+        practice_mode = request.data.get("practice_mode", False)
+        if contest.status == ContestStatus.CONTEST_ENDED and not practice_mode:
             return self.error("The contest have ended")
         if not request.user.is_contest_admin(contest):
             user_ip = ipaddress.ip_address(request.session.get("ip"))
@@ -201,3 +203,209 @@ class SubmissionExistsAPI(APIView):
         return self.success(request.user.is_authenticated and
                             Submission.objects.filter(problem_id=request.GET["problem_id"],
                                                       user_id=request.user.id).exists())
+
+
+class CodeRunAPI(APIView):
+    """
+    Run code with custom input without creating a submission.
+    Uses JudgeServer's inline test_case support.
+    """
+    @login_required
+    def post(self, request):
+        import hashlib
+        import requests
+        from urllib.parse import urljoin
+        from conf.models import JudgeServer
+        from options.options import SysOptions
+        
+        data = request.data
+        problem_id = data.get("problem_id")
+        code = data.get("code", "")
+        language = data.get("language")
+        input_data = data.get("input", "")
+        if not isinstance(input_data, str):
+            import json
+            input_data = json.dumps(input_data)
+        
+        if not problem_id or not code or not language:
+            return self.error("problem_id, code, and language are required")
+        
+        try:
+            problem = Problem.objects.get(id=problem_id, visible=True)
+        except Problem.DoesNotExist:
+            return self.error("Problem not exist")
+        
+        if language not in problem.languages:
+            return self.error(f"{language} is not allowed for this problem")
+        
+        # Get language config
+        sub_config = None
+        for lang_config in SysOptions.languages:
+            if lang_config["name"] == language:
+                sub_config = lang_config
+                break
+        
+        if not sub_config:
+            return self.error(f"Language {language} not supported")
+        
+        # Find an available judge server
+        servers = JudgeServer.objects.filter(is_disabled=False).order_by("task_number")
+        server = None
+        for s in servers:
+            if s.status == "normal":
+                server = s
+                break
+        
+        if not server:
+            return self.error("No available judge server")
+        
+        # Prepare request to JudgeServer
+        token = hashlib.sha256(SysOptions.judge_server_token.encode("utf-8")).hexdigest()
+        
+        judge_data = {
+            "language_config": sub_config["config"],
+            "src": code,
+            "max_cpu_time": problem.time_limit,
+            "max_memory": 1024 * 1024 * problem.memory_limit,
+            "test_case": [{"input": input_data, "output": ""}],  # Inline test case!
+            "output": True,  # Request stdout in response
+            "io_mode": problem.io_mode
+        }
+        
+        try:
+            resp = requests.post(
+                urljoin(server.service_url, "/judge"),
+                json=judge_data,
+                headers={"X-Judge-Server-Token": token},
+                timeout=max(problem.time_limit * 3 / 1000 + 5, 10)  # Generous timeout
+            )
+            result = resp.json()
+        except Exception as e:
+            return self.error(f"Judge server error: {str(e)}")
+        
+        if result.get("err"):
+            # Compile error or other issue
+            return self.success({
+                "status": "error",
+                "error": result.get("data", "Unknown error")
+            })
+        
+        # Process result
+        run_data = result.get("data", [])
+        if run_data and len(run_data) > 0:
+            run_result = run_data[0]
+            return self.success({
+                "status": "success",
+                "result": 0 if run_result.get("result") == -1 else run_result.get("result", -1),
+                "cpu_time": run_result.get("cpu_time", 0),
+                "memory": run_result.get("memory", 0),
+                "output": run_result.get("output", ""),
+                "error": run_result.get("error")
+            })
+        
+        return self.error("No result from judge server")
+
+class SubmissionAnalysisAPI(APIView):
+    @login_required
+    def get(self, request):
+        submission_id = request.GET.get("id")
+        if not submission_id:
+            return self.error("Parameter id is required")
+            
+        try:
+            submission = Submission.objects.select_related("problem").get(id=submission_id)
+        except Submission.DoesNotExist:
+            return self.error("Submission doesn't exist")
+            
+        if not submission.check_user_permission(request.user):
+            return self.error("No permission for this submission")
+            
+        problem = submission.problem
+        user_id = request.user.id
+        
+        # 1. Calculate total attempts by the user for this problem
+        user_attempts = Submission.objects.filter(problem=problem, user_id=user_id).count()
+        
+        analysis = {
+            "user_attempts": user_attempts,
+            "runtime_beats": 0,
+            "memory_beats": 0,
+        }
+        
+        # 2. Benchmarking (only for AC submissions)
+        if submission.result == 0:
+            stats = submission.statistic_info
+            if isinstance(stats, str):
+                import json
+                try:
+                    stats = json.loads(stats)
+                except:
+                    stats = {}
+            
+            # Helper to safely parse metrics as floats (handles "5", "6.60", etc.)
+            def get_metric(s, key):
+                val = s.get(key)
+                if val is None: return None
+                try: 
+                    return float(val)
+                except (ValueError, TypeError): 
+                    return None
+
+            c_t = get_metric(stats, "time_cost")
+            c_m = get_metric(stats, "memory_cost")
+            
+            if c_t is not None or c_m is not None:
+                # 1. Fetch all AC submissions for this problem
+                all_ac = list(Submission.objects.filter(
+                    problem=problem, 
+                    result=0
+                ).values_list('user_id', 'statistic_info'))
+                
+                # 2. Group by user to find best performance
+                user_best_metrics = {}
+                import json
+                for uid, s_info in all_ac:
+                    try:
+                        if isinstance(s_info, str):
+                            s_info = json.loads(s_info)
+                        
+                        t = get_metric(s_info, "time_cost")
+                        m = get_metric(s_info, "memory_cost")
+                        
+                        if t is None and m is None: continue
+
+                        if uid not in user_best_metrics:
+                            user_best_metrics[uid] = {'time': t, 'memory': m}
+                        else:
+                            if t is not None:
+                                if user_best_metrics[uid]['time'] is None or t < user_best_metrics[uid]['time']:
+                                    user_best_metrics[uid]['time'] = t
+                            if m is not None:
+                                if user_best_metrics[uid]['memory'] is None or m < user_best_metrics[uid]['memory']:
+                                    user_best_metrics[uid]['memory'] = m
+                    except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
+                        continue
+                
+                total_ac_users = len(user_best_metrics)
+                if total_ac_users > 0:
+                    beats_time_count = 0
+                    beats_memory_count = 0
+                    
+                    for metrics in user_best_metrics.values():
+                        # Percentile: count users WHO HAVE A BEST RESULT THAT IS WORSE THAN OR EQUAL to current
+                        # (Lower cost is better)
+                        if c_t is not None and metrics['time'] is not None:
+                            if metrics['time'] >= c_t:
+                                beats_time_count += 1
+                        if c_m is not None and metrics['memory'] is not None:
+                            if metrics['memory'] >= c_m:
+                                beats_memory_count += 1
+                    
+                    # Fallback to at least 1 (self) if something went wrong but we're here
+                    beats_time_count = max(1, beats_time_count)
+                    beats_memory_count = max(1, beats_memory_count)
+                            
+                    analysis["runtime_beats"] = round((beats_time_count / total_ac_users) * 100, 1)
+                    analysis["memory_beats"] = round((beats_memory_count / total_ac_users) * 100, 1)
+        
+        return self.success(analysis)

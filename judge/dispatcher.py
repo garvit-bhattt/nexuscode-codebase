@@ -3,6 +3,9 @@ import json
 import logging
 from urllib.parse import urljoin
 
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+
 import requests
 from django.db import transaction, IntegrityError
 from django.db.models import F
@@ -11,7 +14,7 @@ from account.models import User
 from conf.models import JudgeServer
 from contest.models import ContestRuleType, ACMContestRank, OIContestRank, ContestStatus
 from options.options import SysOptions
-from problem.models import Problem, ProblemRuleType
+from problem.models import Problem, ProblemRuleType, ProblemDifficulty
 from problem.utils import parse_problem_template
 from submission.models import JudgeStatus, Submission
 from utils.cache import cache
@@ -101,6 +104,21 @@ class JudgeDispatcher(DispatcherBase):
         else:
             self.problem = Problem.objects.get(id=problem_id)
 
+    def _send_socket_update(self):
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_send)(
+            f"submission_{self.submission.id}",
+            {
+                "type": "submission_update",
+                "message": {
+                    "id": self.submission.id,
+                    "result": self.submission.result,
+                    "statistic_info": self.submission.statistic_info,
+                    "info": self.submission.info
+                }
+            }
+        )
+
     def _compute_statistic_info(self, resp_data):
         # 用时和内存占用保存为多个测试点中最长的那个
         self.submission.statistic_info["time_cost"] = max([x["cpu_time"] for x in resp_data])
@@ -158,6 +176,8 @@ class JudgeDispatcher(DispatcherBase):
                 cache.lpush(CacheKey.waiting_queue, json.dumps(data))
                 return
             Submission.objects.filter(id=self.submission.id).update(result=JudgeStatus.JUDGING)
+            self.submission.result = JudgeStatus.JUDGING # Update local object to send correct status
+            self._send_socket_update()
             resp = self._request(urljoin(server.service_url, "/judge"), data=data)
 
         if not resp:
@@ -189,16 +209,24 @@ class JudgeDispatcher(DispatcherBase):
             else:
                 self.submission.result = JudgeStatus.PARTIALLY_ACCEPTED
         self.submission.save()
+        self._send_socket_update()
 
         if self.contest_id:
-            if self.contest.status != ContestStatus.CONTEST_UNDERWAY or \
-                    User.objects.get(id=self.submission.user_id).is_contest_admin(self.contest):
-                logger.info(
-                    "Contest debug mode, id: " + str(self.contest_id) + ", submission id: " + self.submission.id)
-                return
             with transaction.atomic():
                 self.update_contest_problem_status()
-                self.update_contest_rank()
+                # Update contest ranks for regular users
+                # Skip rank updates only for admin users to avoid polluting leaderboards
+                is_admin = User.objects.get(id=self.submission.user_id).is_contest_admin(self.contest)
+                if not is_admin:
+                    try:
+                        self.update_contest_rank()
+                        logger.info(f"Contest rank updated for user {self.submission.user_id} in contest {self.contest_id}")
+                    except Exception as e:
+                        logger.error(f"Failed to update contest rank for user {self.submission.user_id}: {e}")
+                        # Don't fail the entire submission if rank update fails
+                        pass
+                else:
+                    logger.info(f"Skipping rank update for admin user {self.submission.user_id}")
         else:
             if self.last_result:
                 self.update_problem_status_rejudge()
@@ -262,18 +290,36 @@ class JudgeDispatcher(DispatcherBase):
             user = User.objects.select_for_update().get(id=self.submission.user_id)
             user_profile = user.userprofile
             user_profile.submission_number += 1
+
+            # XP Calculation
+            xp_map = {ProblemDifficulty.Low: 10, ProblemDifficulty.Mid: 30, ProblemDifficulty.High: 50}
+            xp_to_award = xp_map.get(problem.difficulty, 10)
+            
+            # Check for Daily Challenge Bonus
+            from django.utils import timezone
+            from problem.models import DailyChallenge
+            today = timezone.now().date()
+            try:
+                daily_challenge = DailyChallenge.objects.get(date=today)
+                if daily_challenge.problem_id == problem.id:
+                    xp_to_award *= 2
+            except DailyChallenge.DoesNotExist:
+                pass
+
             if problem.rule_type == ProblemRuleType.ACM:
                 acm_problems_status = user_profile.acm_problems_status.get("problems", {})
                 if problem_id not in acm_problems_status:
                     acm_problems_status[problem_id] = {"status": self.submission.result, "_id": self.problem._id}
                     if self.submission.result == JudgeStatus.ACCEPTED:
                         user_profile.accepted_number += 1
+                        user_profile.xp += xp_to_award
                 elif acm_problems_status[problem_id]["status"] != JudgeStatus.ACCEPTED:
                     acm_problems_status[problem_id]["status"] = self.submission.result
                     if self.submission.result == JudgeStatus.ACCEPTED:
                         user_profile.accepted_number += 1
+                        user_profile.xp += xp_to_award
                 user_profile.acm_problems_status["problems"] = acm_problems_status
-                user_profile.save(update_fields=["submission_number", "accepted_number", "acm_problems_status"])
+                user_profile.save(update_fields=["submission_number", "accepted_number", "acm_problems_status", "xp"])
 
             else:
                 oi_problems_status = user_profile.oi_problems_status.get("problems", {})
@@ -285,6 +331,7 @@ class JudgeDispatcher(DispatcherBase):
                                                       "score": score}
                     if self.submission.result == JudgeStatus.ACCEPTED:
                         user_profile.accepted_number += 1
+                        user_profile.xp += xp_to_award
                 elif oi_problems_status[problem_id]["status"] != JudgeStatus.ACCEPTED:
                     # minus last time score, add this time score
                     user_profile.add_score(this_time_score=score,
@@ -293,8 +340,9 @@ class JudgeDispatcher(DispatcherBase):
                     oi_problems_status[problem_id]["status"] = self.submission.result
                     if self.submission.result == JudgeStatus.ACCEPTED:
                         user_profile.accepted_number += 1
+                        user_profile.xp += xp_to_award
                 user_profile.oi_problems_status["problems"] = oi_problems_status
-                user_profile.save(update_fields=["submission_number", "accepted_number", "oi_problems_status"])
+                user_profile.save(update_fields=["submission_number", "accepted_number", "oi_problems_status", "xp"])
 
     def update_contest_problem_status(self):
         with transaction.atomic():
@@ -336,8 +384,8 @@ class JudgeDispatcher(DispatcherBase):
             problem.save(update_fields=["submission_number", "accepted_number", "statistic_info"])
 
     def update_contest_rank(self):
-        if self.contest.rule_type == ContestRuleType.OI or self.contest.real_time_rank:
-            cache.delete(f"{CacheKey.contest_rank_cache}:{self.contest.id}")
+        # Always clear cache when updating ranks
+        cache.delete(f"{CacheKey.contest_rank_cache}:{self.contest.id}")
 
         def get_rank(model):
             return model.objects.select_for_update().get(user_id=self.submission.user_id, contest=self.contest)
@@ -351,12 +399,19 @@ class JudgeDispatcher(DispatcherBase):
 
         try:
             rank = get_rank(model)
+            logger.info(f"Found existing rank record for user {self.submission.user_id}")
         except model.DoesNotExist:
             try:
+                logger.info(f"Creating new rank record for user {self.submission.user_id} in contest {self.contest.id}")
                 model.objects.create(user_id=self.submission.user_id, contest=self.contest)
                 rank = get_rank(model)
-            except IntegrityError:
+                logger.info(f"Successfully created rank record: {rank.id}")
+            except IntegrityError as e:
+                logger.warning(f"IntegrityError creating rank (likely race condition): {e}")
                 rank = get_rank(model)
+            except Exception as e:
+                logger.error(f"Unexpected error creating rank record: {e}")
+                raise
         func(rank)
 
     def _update_acm_contest_rank(self, rank):

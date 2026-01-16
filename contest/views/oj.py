@@ -1,25 +1,21 @@
 import io
-
 import xlsxwriter
 from django.http import HttpResponse
 from django.utils.timezone import now
 from django.core.cache import cache
-
 from problem.models import Problem
+from submission.models import Submission
 from utils.api import APIView, validate_serializer
 from utils.constants import CacheKey, CONTEST_PASSWORD_SESSION_KEY
 from utils.shortcuts import datetime2str, check_is_id
 from account.models import AdminType
 from account.decorators import login_required, check_contest_permission, check_contest_password
-
 from utils.constants import ContestRuleType, ContestStatus
 from ..models import ContestAnnouncement, Contest, OIContestRank, ACMContestRank, ContestAttempt, ContestAttemptProblemStat
 from ..serializers import ContestAttemptSerializer
 from ..serializers import ContestAnnouncementSerializer
 from ..serializers import ContestSerializer, ContestPasswordVerifySerializer
 from ..serializers import OIContestRankSerializer, ACMContestRankSerializer
-
-
 class ContestAnnouncementListAPI(APIView):
     @check_contest_permission(check_type="announcements")
     def get(self, request):
@@ -188,6 +184,13 @@ class ContestRankAPI(APIView):
             response["Content-Type"] = "application/xlsx"
             return response
 
+        search = request.GET.get("search")
+        if search:
+            if hasattr(qs, "filter"):
+                qs = qs.filter(user__username__icontains=search)
+            else:
+                qs = [item for item in qs if search.lower() in item.user.username.lower()]
+
         page_qs = self.paginate_data(request, qs)
         page_qs["results"] = serializer(page_qs["results"], many=True, is_contest_admin=is_contest_admin).data
         return self.success(page_qs)
@@ -206,12 +209,23 @@ class ContestStartAPI(APIView):
         attempt_no = 1
         existing = ContestAttempt.objects.filter(user=request.user, contest=contest).order_by('-attempt_no').first()
         if existing:
-            attempt_no = existing.attempt_no + 1 if existing.started and existing.finished_at else existing.attempt_no
-        attempt, _ = ContestAttempt.objects.get_or_create(user=request.user, contest=contest, attempt_no=attempt_no)
+            attempt_no = existing.attempt_no + 1 if existing.started and existing.finished_at and contest.status != ContestStatus.CONTEST_UNDERWAY else existing.attempt_no
+        attempt, created = ContestAttempt.objects.get_or_create(user=request.user, contest=contest, attempt_no=attempt_no)
         if not attempt.started:
             attempt.started = True
             attempt.started_at = now()
             attempt.save(update_fields=['started', 'started_at'])
+        else:
+            # Re-entry case
+            if not attempt.finished_at:
+                violations = attempt.violations if attempt.violations else []
+                violations.append({
+                    'type': 're_entry',
+                    'timestamp': datetime2str(now()),
+                    'details': 'User re-entered the contest lobby.'
+                })
+                attempt.violations = violations
+                attempt.save(update_fields=['violations'])
         # preload problem stats rows
         problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
         for p in problems:
@@ -312,8 +326,33 @@ class ContestUserOverviewAPI(APIView):
         attempt = ContestAttempt.objects.filter(user=request.user, contest=contest).order_by('-attempt_no').first()
         if not attempt:
             return self.success(None)
-        # aggregate latest submission stats for each problem
+
+        # Performance Optimization: If already submitted, skip expensive re-calculation
+        if attempt.finished_at:
+            return self.success(ContestAttemptSerializer(attempt).data)
+
+        # Self-healing: Ensure all visible problems have a stat row
+        # This handles cases where problems were added after contest start
+        problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
+        existing_stats = set(attempt.problem_stats.values_list('problem_id', flat=True))
+        new_stats = []
+        for p in problems:
+            if p.id not in existing_stats:
+                new_stats.append(ContestAttemptProblemStat(attempt=attempt, problem=p))
+        if new_stats:
+            ContestAttemptProblemStat.objects.bulk_create(new_stats)
+            
+        # Refresh stats map
         stats_map = {ps.problem_id: ps for ps in attempt.problem_stats.all()}
+        
+        # Reset stats in memory to avoid stale accumulation if re-calculating
+        for ps in stats_map.values():
+            ps.attempts = 0
+            ps.best_result = -10 # Reset to NA/-10
+            ps.passed_cases = 0
+            ps.total_cases = 0
+            ps.score = 0
+            
         submissions = Submission.objects.filter(user_id=request.user.id, contest=contest).order_by('create_time')
         for sub in submissions:
             ps = stats_map.get(sub.problem_id)
@@ -343,7 +382,28 @@ class ContestUserOverviewAPI(APIView):
             if total_cases > 0:
                 score = int(100 * passed_cases / total_cases)
             ps.score = max(ps.score, score)
-            ps.save(update_fields=['attempts', 'best_result', 'passed_cases', 'total_cases', 'score'])
+        
+        # Bulk update for performance
+        ContestAttemptProblemStat.objects.bulk_update(
+            stats_map.values(), 
+            ['attempts', 'best_result', 'passed_cases', 'total_cases', 'score']
+        )
+
+        # Sync to UserProfile to ensure lobby ticks show up correctly
+        profile = request.user.userprofile
+        if contest.rule_type == ContestRuleType.ACM:
+            problems_status = profile.acm_problems_status.get("contest_problems", {})
+            for pid, ps in stats_map.items():
+                problems_status[str(pid)] = {"status": ps.best_result, "_id": ps.problem._id}
+            profile.acm_problems_status["contest_problems"] = problems_status
+            profile.save(update_fields=["acm_problems_status"])
+        else:
+            problems_status = profile.oi_problems_status.get("contest_problems", {})
+            for pid, ps in stats_map.items():
+                problems_status[str(pid)] = {"status": ps.best_result, "_id": ps.problem._id, "score": ps.score}
+            profile.oi_problems_status["contest_problems"] = problems_status
+            profile.save(update_fields=["oi_problems_status"])
+            
         return self.success(ContestAttemptSerializer(attempt).data)
 
 

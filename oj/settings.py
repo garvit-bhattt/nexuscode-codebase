@@ -10,7 +10,6 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/1.8/ref/settings/
 """
 import os
-import raven
 from copy import deepcopy
 from utils.shortcuts import get_env
 
@@ -27,6 +26,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Applications
 VENDOR_APPS = [
+    'daphne',
     'django.contrib.auth',
     'django.contrib.sessions',
     'django.contrib.contenttypes',
@@ -35,10 +35,15 @@ VENDOR_APPS = [
     'rest_framework',
     'django_dramatiq',
     'django_dbconn_retry',
+    'corsheaders',
 ]
 
 if production_env:
-    VENDOR_APPS.append('raven.contrib.django.raven_compat')
+    # VENDOR_APPS.append('raven.contrib.django.raven_compat')  # Disabled: Python 3.12 incompatibility
+    # VENDOR_APPS.append('raven.contrib.django.raven_compat')  # Disabled: Python 3.12 incompatibility
+    pass
+
+VENDOR_APPS.append('channels')
 
 
 LOCAL_APPS = [
@@ -52,12 +57,15 @@ LOCAL_APPS = [
     'options',
     'judge',
     'discussion',
+    'notification',
+    'nexus',
 ]
 
 INSTALLED_APPS = VENDOR_APPS + LOCAL_APPS
 
 MIDDLEWARE = (
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -87,6 +95,16 @@ TEMPLATES = [
     },
 ]
 WSGI_APPLICATION = 'oj.wsgi.application'
+ASGI_APPLICATION = 'oj.asgi.application'
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [f"{REDIS_URL}/5"],
+        },
+    },
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/1.9/ref/settings/#auth-password-validators
@@ -119,10 +137,8 @@ USE_L10N = True
 
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/1.8/howto/static-files/
-
 STATIC_URL = '/public/'
+STATIC_ROOT = os.path.join(DATA_DIR, "static")
 
 AUTH_USER_MODEL = 'account.User'
 
@@ -138,7 +154,7 @@ UPLOAD_DIR = f"{DATA_DIR}{UPLOAD_PREFIX}"
 STATICFILES_DIRS = [os.path.join(DATA_DIR, "public")]
 
 
-LOGGING_HANDLERS = ['console', 'sentry'] if production_env else ['console']
+LOGGING_HANDLERS = ['console']  # Sentry disabled due to Python 3.12 incompatibility
 LOGGING = {
    'version': 1,
    'disable_existing_loggers': False,
@@ -154,11 +170,11 @@ LOGGING = {
            'class': 'logging.StreamHandler',
            'formatter': 'standard'
        },
-       'sentry': {
-           'level': 'ERROR',
-           'class': 'raven.contrib.django.raven_compat.handlers.SentryHandler',
-           'formatter': 'standard'
-       }
+       # 'sentry': {
+       #     'level': 'ERROR',
+       #     'class': 'raven.contrib.django.raven_compat.handlers.SentryHandler',
+       #     'formatter': 'standard'
+       # },
    },
    'loggers': {
        'django.request': {
@@ -191,7 +207,10 @@ REST_FRAMEWORK = {
     )
 }
 
-REDIS_URL = "redis://%s:%s" % (REDIS_CONF["host"], REDIS_CONF["port"])
+if REDIS_CONF.get("password"):
+    REDIS_URL = "redis://:%s@%s:%s" % (REDIS_CONF["password"], REDIS_CONF["host"], REDIS_CONF["port"])
+else:
+    REDIS_URL = "redis://%s:%s" % (REDIS_CONF["host"], REDIS_CONF["port"])
 
 
 def redis_config(db):
@@ -240,10 +259,34 @@ DRAMATIQ_RESULT_BACKEND = {
     }
 }
 
-RAVEN_CONFIG = {
-    'dsn': 'https://b200023b8aed4d708fb593c5e0a6ad3d:1fddaba168f84fcf97e0d549faaeaff0@sentry.io/263057'
-}
+# RAVEN_CONFIG = {
+#     'dsn': 'https://b200023b8aed4d708fb593c5e0a6ad3d:1fddaba168f84fcf97e0d549faaeaff0@sentry.io/263057'
+# }
 
 IP_HEADER = "HTTP_X_REAL_IP"
 
 DEFAULT_AUTO_FIELD='django.db.models.AutoField'
+
+# GEMINI_API_KEY = get_env("GEMINI_API_KEY", "...")
+
+# CORS Configuration
+CORS_ALLOWED_ORIGINS = get_env("CORS_ALLOWED_ORIGINS", "http://localhost:8080").split(",")
+CORS_ALLOW_CREDENTIALS = True
+
+# Security Headers
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Initialize Sentry SDK for error tracking (if DSN is provided)
+# This must be at the end of settings after all other settings are loaded
+SENTRY_DSN = get_env("SENTRY_DSN", "")
+if SENTRY_DSN:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration()],
+        traces_sample_rate=0.2,
+        send_default_pii=False,
+        environment=get_env("OJ_ENV", "dev"),
+    )

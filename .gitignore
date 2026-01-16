@@ -79,3 +79,6 @@ https_locations.conf
 venv/
 #test docker-compose
 docker-compose.yml
+node_modules
+data/postgres/
+data/postgres.bak/

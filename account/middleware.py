@@ -12,7 +12,9 @@ class APITokenAuthMiddleware(MiddlewareMixin):
         appkey = request.META.get("HTTP_APPKEY")
         if appkey:
             try:
-                request.user = User.objects.get(open_api_appkey=appkey, open_api=True, is_disabled=False)
+                import hashlib
+                hashed_key = hashlib.sha256(appkey.encode("utf-8")).hexdigest()
+                request.user = User.objects.get(open_api_appkey=hashed_key, open_api=True, is_disabled=False)
                 request.csrf_processing_done = True
                 request.auth_method = "api_key"
             except User.DoesNotExist:

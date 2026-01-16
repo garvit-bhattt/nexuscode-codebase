@@ -7,5 +7,6 @@ if __name__ == "__main__":
             error_states = list(filter(lambda x: x["state"] != 20, info))
             exit(len(error_states))
     except Exception as e:
-        print(e.with_traceback())
+        import traceback
+        traceback.print_exc()
         exit(1)

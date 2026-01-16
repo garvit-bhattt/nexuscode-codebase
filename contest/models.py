@@ -29,7 +29,7 @@ class ContestAttemptProblemStat(models.Model):
     attempt = models.ForeignKey(ContestAttempt, on_delete=models.CASCADE, related_name='problem_stats')
     problem = models.ForeignKey('problem.Problem', on_delete=models.CASCADE)
     attempts = models.IntegerField(default=0)
-    best_result = models.IntegerField(default=0)
+    best_result = models.IntegerField(default=-10)
     passed_cases = models.IntegerField(default=0)
     total_cases = models.IntegerField(default=0)
     score = models.IntegerField(default=0)
