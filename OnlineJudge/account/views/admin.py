@@ -2,12 +2,13 @@ import os
 import re
 import xlsxwriter
 
-from django.db import transaction, IntegrityError
-from django.db.models import Q
+from django.db import transaction, IntegrityError, models
+from django.db.models import Q, Count, Case, When, FloatField, F, ExpressionWrapper, Sum, Avg
 from django.http import HttpResponse
 from django.contrib.auth.hashers import make_password
 
-from submission.models import Submission
+from submission.models import Submission, JudgeStatus
+from problem.models import ProblemTag, ProblemDifficulty
 from utils.api import APIView, validate_serializer
 from utils.shortcuts import rand_str
 
@@ -200,3 +201,531 @@ class GenerateUserAPI(APIView):
             #    duplicate key value violates unique constraint "user_username_key"
             #    DETAIL:  Key (username)=(root11) already exists.
             return self.error(str(e).split("\n")[1])
+
+class UserMasteryStatsAPI(APIView):
+    @super_admin_required
+    def get(self, request):
+        user_id = request.GET.get("id")
+        if not user_id:
+            return self.error("Parameter id is required")
+
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return self.error("User does not exist")
+
+        SKILL_MAP = {
+            "strings": "Strings",
+            "io": "Implementation",
+            "basic": "Implementation",
+            "math": "Math",
+            "big-integer": "Math",
+            "data-structures": "Data Structures",
+            "algorithms": "Algorithms",
+            "logic": "Logic"
+        }
+
+        categories = ["Logic", "Math", "Implementation", "Data Structures", "Algorithms", "Strings"]
+        stats_count = {cat: 0 for cat in categories}
+
+        submissions = Submission.objects.filter(user_id=user.id, result=JudgeStatus.ACCEPTED).select_related("problem")
+
+        for sub in submissions:
+            tags = sub.problem.tags.all()
+            for tag in tags:
+                skill = SKILL_MAP.get(tag.name.lower())
+                if skill in stats_count:
+                    stats_count[skill] += 1
+
+        # Scale to 0-100. 10 ACs = 100% mastery for now.
+        scaled_data = [min(100, stats_count[cat] * 10) for cat in categories]
+
+        return self.success({
+            "categories": categories,
+            "data": scaled_data
+        })
+
+class ClassHealthAPI(APIView):
+    @super_admin_required
+    def get(self, request):
+        from django.utils.timezone import now
+        import datetime
+        
+        # Active problems: Visible bank problems OR problems in visible underway contests
+        current_time = now()
+        active_problem_filter = Q(problem__visible=True) & (
+            Q(problem__contest__isnull=True) | 
+            (Q(problem__contest__visible=True) & 
+             Q(problem__contest__start_time__lte=current_time) & 
+             Q(problem__contest__end_time__gte=current_time))
+        )
+
+        # Overall Success Rate (Only for active problems)
+        total_submissions = Submission.objects.filter(active_problem_filter).count()
+        if total_submissions == 0:
+            return self.success({
+                "overall_success_rate": 0,
+                "active_students": 0,
+                "at_risk_count": 0,
+                "bottlenecks": [],
+                "at_risk_students": []
+            })
+
+        ac_submissions = Submission.objects.filter(active_problem_filter, result=JudgeStatus.ACCEPTED).count()
+        overall_success_rate = round((ac_submissions / total_submissions) * 100, 2)
+
+        # Active Students (submitted in last 7 days to active problems)
+        seven_days_ago = current_time - datetime.timedelta(days=7)
+        active_students = Submission.objects.filter(
+            active_problem_filter, 
+            create_time__gte=seven_days_ago
+        ).values("user_id").distinct().count()
+
+        # At-Risk Students: AC rate < 30% and have at least 5 submissions (Only for active problems)
+        at_risk_stats = Submission.objects.filter(active_problem_filter).values("user_id", "username").annotate(
+            total=Count("id"),
+            ac_count=Count(Case(When(result=JudgeStatus.ACCEPTED, then=1))),
+            ac_rate=ExpressionWrapper(F("ac_count") * 1.0 / F("total"), output_field=FloatField())
+        ).filter(total__gte=5, ac_rate__lt=0.3)
+
+        at_risk_students = [
+            {
+                "user_id": item["user_id"],
+                "username": item["username"],
+                "ac_rate": round(item["ac_rate"] * 100, 2),
+                "total_submissions": item["total"]
+            } for item in at_risk_stats
+        ]
+
+        # Bottlenecks: Top 5 problems with low AC rate (at least 5 total submissions, Only for active problems)
+        bottleneck_stats = Submission.objects.filter(active_problem_filter).values("problem_id", "problem__title").annotate(
+            total=Count("id"),
+            ac_count=Count(Case(When(result=JudgeStatus.ACCEPTED, then=1))),
+            ac_rate=ExpressionWrapper(F("ac_count") * 1.0 / F("total"), output_field=FloatField())
+        ).filter(total__gte=5).order_by("ac_rate")[:5]
+
+        bottlenecks = [
+            {
+                "problem_id": item["problem_id"],
+                "title": item["problem__title"],
+                "ac_rate": round(item["ac_rate"] * 100, 2)
+            } for item in bottleneck_stats
+        ]
+
+        return self.success({
+            "overall_success_rate": overall_success_rate,
+            "active_students": active_students,
+            "at_risk_count": len(at_risk_students),
+            "bottlenecks": bottlenecks,
+            "at_risk_students": at_risk_students
+        })
+
+
+class IntegrityDashboardAPI(APIView):
+    @super_admin_required
+    def get(self, request):
+        from django.utils import timezone
+        import datetime
+        from django.db.models import Count
+
+        # Thresholds
+        HARD_SOLVE_THRESHOLD = 3
+        TIME_WINDOW_HOURS = 24
+
+        now = timezone.now()
+        start_time = now - datetime.timedelta(hours=TIME_WINDOW_HOURS)
+
+        # 1. Speed Trap / Anomaly Detection
+        # Find users with > 3 'High' difficulty ACs in the last 24 hours
+        suspicious_users_stats = Submission.objects.filter(
+            result=JudgeStatus.ACCEPTED,
+            problem__difficulty=ProblemDifficulty.High,
+            create_time__gte=start_time
+        ).values('user_id', 'username').annotate(
+            high_ac_count=Count('id')
+        ).filter(high_ac_count__gte=HARD_SOLVE_THRESHOLD).order_by('-high_ac_count')
+
+        flagged_users = [
+            {
+                "user_id": item["user_id"],
+                "username": item["username"],
+                "reason": f"High Velocity: {item['high_ac_count']} Hard problems solved in 24h",
+                "severity": "High" if item['high_ac_count'] > 5 else "Medium"
+            } for item in suspicious_users_stats
+        ]
+
+        return self.success({
+            "flagged_users": flagged_users
+        })
+
+
+class SimilarityCheckAPI(APIView):
+    @super_admin_required
+    def post(self, request):
+        submission_id_1 = request.data.get("submission_id_1")
+        submission_id_2 = request.data.get("submission_id_2")
+
+        if not submission_id_1 or not submission_id_2:
+            return self.error("Both submission IDs are required")
+
+        try:
+            sub1 = Submission.objects.get(id=submission_id_1)
+            sub2 = Submission.objects.get(id=submission_id_2)
+        except Submission.DoesNotExist:
+            return self.error("Submission not found")
+
+        import difflib
+        
+        # Normalize code (optional: remove whitespace, comments?)
+        # For now, raw code comparison
+        code1 = sub1.code
+        code2 = sub2.code
+
+        similarity = difflib.SequenceMatcher(None, code1, code2).ratio()
+        
+        # Calculate diff lines
+        diff = list(difflib.unified_diff(
+            code1.splitlines(), 
+            code2.splitlines(), 
+            fromfile=f'Submission {sub1.id}', 
+            tofile=f'Submission {sub2.id}',
+            lineterm=''
+        ))
+
+        return self.success({
+            "similarity_score": round(similarity * 100, 2),
+            "diff_lines": diff,
+            "submission_1": {"id": sub1.id, "user": sub1.username, "problem": sub1.problem.title},
+            "submission_2": {"id": sub2.id, "user": sub2.username, "problem": sub2.problem.title}
+        })
+
+
+class ContestStatsAPI(APIView):
+    @super_admin_required
+    def get(self, request):
+        contest_id = request.GET.get("contest_id")
+        if not contest_id:
+            return self.error("Contest ID is required")
+        
+        # Difficulty Heatmap Data
+        # Group submissions by problem difficulty and status
+        heatmap_stats = Submission.objects.filter(contest_id=contest_id).values(
+            "problem__difficulty", "result"
+        ).annotate(count=Count("id"))
+        
+        # Structure: {High: {AC: 5, Total: 10}, Mid: ...}
+        heatmap = {
+            "High": {"AC": 0, "Total": 0},
+            "Mid": {"AC": 0, "Total": 0},
+            "Low": {"AC": 0, "Total": 0}
+        }
+        
+        for item in heatmap_stats:
+            diff = item["problem__difficulty"]
+            if diff in heatmap:
+                heatmap[diff]["Total"] += item["count"]
+                if item["result"] == JudgeStatus.ACCEPTED:
+                    heatmap[diff]["AC"] += item["count"]
+
+        # Avg Time to Solve Analysis
+        # Get all AC submissions for this contest
+        # We need contest start time to calculate 'time elapsed'
+        try:
+            from contest.models import Contest
+            contest = Contest.objects.get(id=contest_id)
+        except Contest.DoesNotExist:
+            return self.error("Contest not found")
+            
+        ac_subs = Submission.objects.filter(
+            contest_id=contest_id, 
+            result=JudgeStatus.ACCEPTED
+        ).values("problem__title", "create_time")
+        
+        problem_times = {} # {Title: [minutes, minutes]}
+        
+        for sub in ac_subs:
+            title = sub["problem__title"]
+            # sub.create_time is timezone aware, contest.start_time is timezone aware
+            delta = sub["create_time"] - contest.start_time
+            minutes = max(0, delta.total_seconds() / 60)
+            
+            if title not in problem_times:
+                problem_times[title] = []
+            problem_times[title].append(minutes)
+            
+        time_analysis = []
+        for title, times in problem_times.items():
+            if times:
+                avg_time = sum(times) / len(times)
+                time_analysis.append({"title": title, "avg_time": round(avg_time, 1)})
+        
+        # Sort by avg_time for better charting
+        time_analysis.sort(key=lambda x: x["avg_time"])
+
+        return self.success({
+            "heatmap": heatmap,
+            "time_analysis": time_analysis
+        })
+class ContestDetailAPI(APIView):
+    """
+    Comprehensive contest analytics endpoint
+    Returns: summary stats, problem stats, participant leaderboard
+    """
+    @super_admin_required
+    def get(self, request):
+        contest_id = request.GET.get("contest_id")
+        if not contest_id:
+            return self.error("Contest ID is required")
+        
+        try:
+            from contest.models import Contest
+            from problem.models import Problem
+            contest = Contest.objects.get(id=contest_id)
+        except Contest.DoesNotExist:
+            return self.error("Contest not found")
+        
+        # Get all contest problems
+        problems = Problem.objects.filter(contest_id=contest_id, visible=True).order_by("_id")
+        problem_ids = [p.id for p in problems]
+        
+        # Get all submissions for this contest
+        all_submissions = Submission.objects.filter(contest_id=contest_id)
+        
+        # 1. SUMMARY STATISTICS
+        participants = all_submissions.values('user_id').distinct().count()
+        total_submissions = all_submissions.count()
+        
+        # Get user statistics manually (can't use Sum on JSONB field)
+        user_data = {}
+        for sub in all_submissions:
+            user_id = sub.user_id
+            if user_id not in user_data:
+                user_data[user_id] = {
+                    'user_id': user_id,
+                    'username': sub.username,
+                    'total_score': 0,
+                    'attempt_count': 0,
+                    'solved_count': 0
+                }
+            user_data[user_id]['attempt_count'] += 1
+            if sub.result == JudgeStatus.ACCEPTED:
+                user_data[user_id]['solved_count'] += 1
+                # Get score from statistic_info if available
+                if hasattr(sub, 'statistic_info') and sub.statistic_info:
+                    if isinstance(sub.statistic_info, dict) and 'score' in sub.statistic_info:
+                        user_data[user_id]['total_score'] += sub.statistic_info.get('score', 0)
+        
+        user_stats = sorted(user_data.values(), key=lambda x: x['total_score'], reverse=True)
+        
+        top_scorer = user_stats[0] if user_stats else None
+        most_active = max(user_stats, key=lambda x: x['attempt_count']) if user_stats else None
+        
+        avg_score = sum(u['total_score'] for u in user_stats) / len(user_stats) if user_stats else 0
+        users_with_solution = sum(1 for u in user_stats if u['solved_count'] > 0)
+        completion_rate = (users_with_solution / participants * 100) if participants > 0 else 0
+        
+        summary = {
+            "total_participants": participants,
+            "total_submissions": total_submissions,
+            "top_scorer": {
+                "username": top_scorer['username'],
+                "score": top_scorer['total_score'] or 0
+            } if top_scorer else None,
+            "most_active": {
+                "username": most_active['username'],
+                "attempts": most_active['attempt_count']
+            } if most_active else None,
+            "average_score": round(avg_score, 2),
+            "completion_rate": round(completion_rate, 2)
+        }
+        
+        # 2. PROBLEM-LEVEL STATISTICS
+        problem_stats = []
+        for problem in problems:
+            prob_subs = all_submissions.filter(problem_id=problem.id)
+            total = prob_subs.count()
+            ac_count = prob_subs.filter(result=JudgeStatus.ACCEPTED).count()
+            ac_rate = (ac_count / total * 100) if total > 0 else 0
+            
+            # First blood (first AC)
+            first_ac = prob_subs.filter(result=JudgeStatus.ACCEPTED).order_by('create_time').first()
+            first_blood = None
+            if first_ac:
+                time_diff = (first_ac.create_time - contest.start_time).total_seconds() / 60
+                first_blood = {
+                    "username": first_ac.username,
+                    "time_minutes": round(time_diff, 1)
+                }
+            
+            # Average attempts before AC
+            ac_users = prob_subs.filter(result=JudgeStatus.ACCEPTED).values('user_id').distinct()
+            avg_attempts = 0
+            if ac_users:
+                attempt_counts = []
+                for user_data in ac_users:
+                    user_attempts = prob_subs.filter(
+                        user_id=user_data['user_id']
+                    ).order_by('create_time').count()
+                    attempt_counts.append(user_attempts)
+                avg_attempts = sum(attempt_counts) / len(attempt_counts) if attempt_counts else 0
+            
+            # Submission breakdown
+            wa_count = prob_subs.filter(result=JudgeStatus.WRONG_ANSWER).count()
+            tle_count = prob_subs.filter(result=JudgeStatus.CPU_TIME_LIMIT_EXCEEDED).count()
+            mle_count = prob_subs.filter(result=JudgeStatus.MEMORY_LIMIT_EXCEEDED).count()
+            re_count = prob_subs.filter(result=JudgeStatus.RUNTIME_ERROR).count()
+            
+            problem_stats.append({
+                "problem_id": problem._id,
+                "title": problem.title,
+                "ac_rate": round(ac_rate, 2),
+                "first_blood": first_blood,
+                "avg_attempts": round(avg_attempts, 2),
+                "breakdown": {
+                    "AC": ac_count,
+                    "WA": wa_count,
+                    "TLE": tle_count,
+                    "MLE": mle_count,
+                    "RE": re_count,
+                    "total": total
+                }
+            })
+        
+        # 3. PARTICIPANT LEADERBOARD
+        leaderboard = []
+        for idx, user in enumerate(user_stats, 1):
+            user_problems = []
+            
+            for problem in problems:
+                user_prob_subs = all_submissions.filter(
+                    user_id=user['user_id'],
+                    problem_id=problem.id
+                ).order_by('create_time')
+                
+                total_attempts = user_prob_subs.count()
+                
+                if total_attempts == 0:
+                    status = "skipped"
+                    attempts = 0
+                    time_spent = 0
+                else:
+                    first_sub = user_prob_subs.first()
+                    ac_sub = user_prob_subs.filter(result=JudgeStatus.ACCEPTED).first()
+                    if ac_sub:
+                        status = "solved"
+                        attempts = user_prob_subs.filter(
+                            create_time__lte=ac_sub.create_time
+                        ).count()
+                        # Time from first attempt to AC
+                        time_diff = (ac_sub.create_time - first_sub.create_time).total_seconds() / 60
+                        time_spent = round(time_diff, 1)
+                    else:
+                        status = "attempted"
+                        attempts = total_attempts
+                        last_sub = user_prob_subs.last()
+                        # Time from first attempt to last attempt
+                        time_diff = (last_sub.create_time - first_sub.create_time).total_seconds() / 60
+                        time_spent = round(time_diff, 1)
+                
+                user_problems.append({
+                    "problem_id": problem._id,
+                    "status": status,
+                    "attempts": attempts,
+                    "time_spent": time_spent
+                })
+            
+            leaderboard.append({
+                "rank": idx,
+                "username": user['username'],
+                "user_id": user['user_id'],
+                "score": user['total_score'] or 0,
+                "solved": user['solved_count'],
+                "problems": user_problems
+            })
+        
+        return self.success({
+            "contest": {
+                "id": contest.id,
+                "title": contest.title,
+                "start_time": contest.start_time.isoformat(),
+                "end_time": contest.end_time.isoformat()
+            },
+            "summary": summary,
+            "problem_stats": problem_stats,
+            "leaderboard": leaderboard
+        })
+from django.db.models import Count, Q
+from utils.api import APIView
+from account.decorators import super_admin_required
+from submission.models import Submission, JudgeStatus
+from contest.models import Contest
+
+
+class ContestStatsBatchAPI(APIView):
+    """
+    Get quick stats for multiple contests at once
+    Returns: participant count, submission count, completion rate, top score for each contest
+    """
+    @super_admin_required
+    def get(self, request):
+        contest_ids = request.GET.get("contest_ids", "")
+        if not contest_ids:
+            return self.error("Contest IDs are required")
+        
+        try:
+            # Parse comma-separated contest IDs
+            id_list = [int(cid.strip()) for cid in contest_ids.split(",") if cid.strip()]
+        except ValueError:
+            return self.error("Invalid contest ID format")
+        
+        if not id_list:
+            return self.error("No valid contest IDs provided")
+        
+        # Fetch contests
+        contests = Contest.objects.filter(id__in=id_list)
+        
+        stats_map = {}
+        for contest in contests:
+            # Get all submissions for this contest
+            contest_subs = Submission.objects.filter(contest_id=contest.id)
+            
+            # Calculate stats
+            participants = contest_subs.values('user_id').distinct().count()
+            total_submissions = contest_subs.count()
+            
+            # Get user stats to find top score and completion rate
+            if participants > 0:
+                user_data = {}
+                for sub in contest_subs:
+                    user_id = sub.user_id
+                    if user_id not in user_data:
+                        user_data[user_id] = {
+                            'total_score': 0,
+                            'solved_count': 0
+                        }
+                    if sub.result == JudgeStatus.ACCEPTED:
+                        user_data[user_id]['solved_count'] += 1
+                        # Get score from statistic_info if available
+                        if hasattr(sub, 'statistic_info') and sub.statistic_info:
+                            if isinstance(sub.statistic_info, dict) and 'score' in sub.statistic_info:
+                                user_data[user_id]['total_score'] += sub.statistic_info.get('score', 0)
+                
+                # Top score
+                top_score = max(u['total_score'] for u in user_data.values()) if user_data else 0
+                
+                # Completion rate (users with at least 1 AC)
+                users_with_solution = sum(1 for u in user_data.values() if u['solved_count'] > 0)
+                completion_rate = round((users_with_solution / participants * 100), 1) if participants > 0 else 0
+            else:
+                top_score = 0
+                completion_rate = 0
+            
+            stats_map[contest.id] = {
+                'contest_id': contest.id,
+                'participants': participants,
+                'submissions': total_submissions,
+                'top_score': top_score,
+                'completion_rate': completion_rate
+            }
+        
+        return self.success(stats_map)

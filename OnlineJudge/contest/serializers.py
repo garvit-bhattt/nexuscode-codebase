@@ -5,27 +5,27 @@ from .models import Contest, ContestAnnouncement, ContestRuleType
 from .models import ContestAttempt, ContestAttemptProblemStat
 from .models import ACMContestRank, OIContestRank
 
-class CreateConetestSeriaizer(serializers.Serializer):
+class CreateContestSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=128)
     description = serializers.CharField()
     start_time = serializers.DateTimeField()
     end_time = serializers.DateTimeField()
     freeze_time = serializers.DateTimeField(required=False, allow_null=True)
     rule_type = serializers.ChoiceField(choices=[ContestRuleType.ACM, ContestRuleType.OI])
-    password = serializers.CharField(allow_blank=True, max_length=32)
+    password = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=32)
     visible = serializers.BooleanField()
     real_time_rank = serializers.BooleanField()
     allowed_ip_ranges = serializers.ListField(child=serializers.CharField(max_length=32), allow_empty=True)
 
 
-class EditConetestSeriaizer(serializers.Serializer):
+class EditContestSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     title = serializers.CharField(max_length=128)
     description = serializers.CharField()
     start_time = serializers.DateTimeField()
     end_time = serializers.DateTimeField()
     freeze_time = serializers.DateTimeField(required=False, allow_null=True)
-    password = serializers.CharField(allow_blank=True, allow_null=True, max_length=32)
+    password = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=32)
     visible = serializers.BooleanField()
     real_time_rank = serializers.BooleanField()
     allowed_ip_ranges = serializers.ListField(child=serializers.CharField(max_length=32))

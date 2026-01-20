@@ -1,113 +1,157 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
+import Vue from "vue";
+import VueRouter from "vue-router";
 // 引入 view 组件
-import { Announcement, Conf, Contest, ContestList, Home, JudgeServer, Login,
-  Problem, ProblemList, User, PruneTestCase, Dashboard, ProblemImportOrExport } from './views'
-Vue.use(VueRouter)
+import {
+  Announcement,
+  Conf,
+  Contest,
+  ContestList,
+  Home,
+  JudgeServer,
+  Login,
+  Problem,
+  ProblemList,
+  User,
+  PruneTestCase,
+  Dashboard,
+  ProblemImportOrExport,
+  ClassHealth,
+  IntegrityCenter,
+  ContestAnalysis,
+  ContestDetail,
+  LiveContestMonitor,
+} from "./views";
+Vue.use(VueRouter);
 
 export default new VueRouter({
-  mode: 'history',
-  base: '/admin/',
-  scrollBehavior: () => ({y: 0}),
+  mode: "history",
+  base: "/admin/",
+  scrollBehavior: () => ({ y: 0 }),
   routes: [
     {
-      path: '/login',
-      name: 'login',
-      component: Login
+      path: "/login",
+      name: "login",
+      component: Login,
     },
     {
-      path: '/',
+      path: "/",
       component: Home,
       children: [
         {
-          path: '',
-          name: 'dashboard',
-          component: Dashboard
+          path: "",
+          name: "dashboard",
+          component: Dashboard,
         },
         {
-          path: '/announcement',
-          name: 'announcement',
-          component: Announcement
+          path: "/announcement",
+          name: "announcement",
+          component: Announcement,
         },
         {
-          path: '/user',
-          name: 'user',
-          component: User
+          path: "/user",
+          name: "user",
+          component: User,
         },
         {
-          path: '/conf',
-          name: 'conf',
-          component: Conf
+          path: "/conf",
+          name: "conf",
+          component: Conf,
         },
         {
-          path: '/judge-server',
-          name: 'judge-server',
-          component: JudgeServer
+          path: "/judge-server",
+          name: "judge-server",
+          component: JudgeServer,
         },
         {
-          path: '/prune-test-case',
-          name: 'prune-test-case',
-          component: PruneTestCase
+          path: "/prune-test-case",
+          name: "prune-test-case",
+          component: PruneTestCase,
         },
         {
-          path: '/problems',
-          name: 'problem-list',
-          component: ProblemList
+          path: "/problems",
+          name: "problem-list",
+          component: ProblemList,
         },
         {
-          path: '/problem/create',
-          name: 'create-problem',
-          component: Problem
+          path: "/problem/create",
+          name: "create-problem",
+          component: Problem,
         },
         {
-          path: '/problem/edit/:problemId',
-          name: 'edit-problem',
-          component: Problem
+          path: "/problem/edit/:problemId",
+          name: "edit-problem",
+          component: Problem,
         },
         {
-          path: '/problem/batch_ops',
-          name: 'problem_batch_ops',
-          component: ProblemImportOrExport
+          path: "/problem/batch_ops",
+          name: "problem_batch_ops",
+          component: ProblemImportOrExport,
         },
         {
-          path: '/contest/create',
-          name: 'create-contest',
-          component: Contest
+          path: "/contest/create",
+          name: "create-contest",
+          component: Contest,
         },
         {
-          path: '/contest',
-          name: 'contest-list',
-          component: ContestList
+          path: "/contest",
+          name: "contest-list",
+          component: ContestList,
         },
         {
-          path: '/contest/:contestId/edit',
-          name: 'edit-contest',
-          component: Contest
+          path: "/contest/:contestId/edit",
+          name: "edit-contest",
+          component: Contest,
         },
         {
-          path: '/contest/:contestId/announcement',
-          name: 'contest-announcement',
-          component: Announcement
+          path: "/contest/:contestId/announcement",
+          name: "contest-announcement",
+          component: Announcement,
         },
         {
-          path: '/contest/:contestId/problems',
-          name: 'contest-problem-list',
-          component: ProblemList
+          path: "/contest/:contestId/problems",
+          name: "contest-problem-list",
+          component: ProblemList,
         },
         {
-          path: '/contest/:contestId/problem/create',
-          name: 'create-contest-problem',
-          component: Problem
+          path: "/contest/:contestId/problem/create",
+          name: "create-contest-problem",
+          component: Problem,
         },
         {
-          path: '/contest/:contestId/problem/:problemId/edit',
-          name: 'edit-contest-problem',
-          component: Problem
-        }
-      ]
+          path: "/contest/:contestId/problem/:problemId/edit",
+          name: "edit-contest-problem",
+          component: Problem,
+        },
+        {
+          path: "/analytics/class-health",
+          name: "class-health",
+          component: ClassHealth,
+        },
+        {
+          path: "/analytics/integrity",
+          name: "integrity",
+          component: IntegrityCenter,
+        },
+        {
+          path: "/analytics/contest-analysis",
+          name: "contest-analysis",
+          component: ContestAnalysis,
+        },
+        {
+          path: "/analytics/contest-detail/:contestId",
+          name: "contest-detail",
+          component: ContestDetail,
+        },
+        {
+          path: "/analytics/live-contest/:contestId",
+          name: "live-contest-monitor",
+          component: LiveContestMonitor,
+        },
+      ],
     },
     {
-      path: '*', redirect: '/login'
-    }
-  ]
-})
+      path: "*",
+      redirect: "/login",
+    },
+  ],
+});

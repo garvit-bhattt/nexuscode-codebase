@@ -1,0 +1,561 @@
+<template>
+  <div class="view">
+    <Panel :title="`Live Contest: ${contestTitle}`">
+      <!-- Contest Header with Progress -->
+      <el-row :gutter="20" style="margin-bottom: 20px">
+        <el-col :span="8">
+          <el-card shadow="hover">
+            <div class="stat-card">
+              <i class="el-icon-time" style="color: #409EFF; font-size: 32px"></i>
+              <div class="stat-value">{{ timeRemaining }}</div>
+              <div class="stat-label">Time Remaining</div>
+              <el-progress :percentage="contestProgress"
+                :status="contestProgress === 100 ? 'success' : null"></el-progress>
+            </div>
+          </el-card>
+        </el-col>
+        <el-col :span="8">
+          <el-card shadow="hover">
+            <div class="stat-card">
+              <i class="el-icon-user" style="color: #67C23A; font-size: 32px"></i>
+              <div class="stat-value">{{ activeParticipants }}</div>
+              <div class="stat-label">Active Participants (Last 10min)</div>
+            </div>
+          </el-card>
+        </el-col>
+        <el-col :span="8">
+          <el-card shadow="hover">
+            <div class="stat-card">
+              <i class="el-icon-document" style="color: #E6A23C; font-size: 32px"></i>
+              <div class="stat-value">{{ totalSubmissions }}</div>
+              <div class="stat-label">Total Submissions</div>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+
+      <!-- Quick Actions -->
+      <el-card shadow="hover" style="margin-bottom: 20px">
+        <div slot="header"><strong>Quick Actions</strong></div>
+        <el-button type="primary" icon="el-icon-view" @click="viewLeaderboard">View Live Leaderboard</el-button>
+        <el-button type="warning" icon="el-icon-bell" @click="showAnnouncementDialog = true">Broadcast
+          Announcement</el-button>
+        <el-button type="danger" icon="el-icon-circle-close" @click="endContestEarly">End Contest
+          Early</el-button>
+      </el-card>
+
+      <!-- Tabs for different views -->
+      <el-tabs v-model="activeTab">
+        <!-- Live Submissions Tab -->
+        <el-tab-pane label="Live Submissions" name="submissions">
+          <el-card shadow="hover">
+            <div slot="header">
+              <strong>Recent Submissions</strong>
+              <span style="float: right">
+                <el-tag type="success" effect="dark">
+                  <i class="el-icon-loading"></i> Auto-refreshing every 5s
+                </el-tag>
+              </span>
+            </div>
+            <el-table :data="submissions" border stripe v-loading="loadingSubmissions">
+              <el-table-column prop="id" label="ID" width="80"></el-table-column>
+              <el-table-column label="When" width="100">
+                <template slot-scope="scope">
+                  {{ formatTimeAgo(scope.row.create_time) }}
+                </template>
+              </el-table-column>
+              <el-table-column prop="username" label="User" width="150"></el-table-column>
+              <el-table-column prop="problem" label="Problem" width="120"></el-table-column>
+              <el-table-column label="Result" width="150">
+                <template slot-scope="scope">
+                  <el-tag :type="getResultTagType(scope.row.result)" size="small">
+                    {{ scope.row.result }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="language" label="Language" width="100"></el-table-column>
+              <el-table-column label="Time" width="100">
+                <template slot-scope="scope">
+                  {{ scope.row.statistic_info.time_cost || '-' }} ms
+                </template>
+              </el-table-column>
+              <el-table-column label="Memory" width="100">
+                <template slot-scope="scope">
+                  {{ scope.row.statistic_info.memory_cost || '-' }} MB
+                </template>
+              </el-table-column>
+              <el-table-column label="Actions" width="200">
+                <template slot-scope="scope">
+                  <el-button size="mini" @click="rejudgeSubmission(scope.row.id)"
+                    icon="el-icon-refresh">Rejudge</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-card>
+        </el-tab-pane>
+
+        <!-- Live Leaderboard Tab -->
+        <el-tab-pane label="Live Leaderboard" name="leaderboard">
+          <el-card shadow="hover">
+            <div slot="header"><strong>Current Rankings</strong></div>
+            <el-table :data="leaderboard" border stripe v-loading="loadingLeaderboard">
+              <el-table-column prop="rank" label="Rank" width="80"></el-table-column>
+              <el-table-column prop="username" label="User" width="150"></el-table-column>
+              <el-table-column prop="score" label="Score" width="100"></el-table-column>
+              <el-table-column prop="solved" label="Solved" width="100"></el-table-column>
+              <el-table-column label="Actions" width="200">
+                <template slot-scope="scope">
+                  <el-button size="mini" type="danger" @click="removeUserFromContest(scope.row.user_id)">
+                    Remove from Contest
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-card>
+        </el-tab-pane>
+
+        <!-- Analytics Tab -->
+        <el-tab-pane label="Analytics" name="analytics">
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-card shadow="hover">
+                <div slot="header"><strong>Problem Difficulty Heatmap</strong></div>
+                <div class="echarts">
+                  <ECharts :options="heatmapOptions" ref="heatmap" auto-resize></ECharts>
+                </div>
+              </el-card>
+            </el-col>
+            <el-col :span="12">
+              <el-card shadow="hover">
+                <div slot="header"><strong>Live Submission Rate</strong></div>
+                <div class="echarts">
+                  <ECharts :options="submissionRateOptions" ref="submissionRate" auto-resize></ECharts>
+                </div>
+              </el-card>
+            </el-col>
+          </el-row>
+        </el-tab-pane>
+      </el-tabs>
+    </Panel>
+
+    <!-- Announcement Dialog -->
+    <el-dialog title="Broadcast Announcement" :visible.sync="showAnnouncementDialog" width="50%">
+      <el-form>
+        <el-form-item label="Announcement Title">
+          <el-input v-model="announcement.title" placeholder="Enter title"></el-input>
+        </el-form-item>
+        <el-form-item label="Announcement Content">
+          <el-input type="textarea" v-model="announcement.content" :rows="4"
+            placeholder="Enter announcement content"></el-input>
+        </el-form-item>
+      </el-form>
+      <span slot="footer">
+        <el-button @click="showAnnouncementDialog = false">Cancel</el-button>
+        <el-button type="primary" @click="broadcastAnnouncement">Broadcast</el-button>
+      </span>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import api from '../../api.js'
+import moment from 'moment'
+
+export default {
+  name: 'LiveContestMonitor',
+  data() {
+    return {
+      contestId: null,
+      contestTitle: '',
+      contestData: null,
+      activeTab: 'submissions',
+      submissions: [],
+      leaderboard: [],
+      activityFeed: [],
+      loadingSubmissions: false,
+      loadingLeaderboard: false,
+      activeParticipants: 0,
+      totalSubmissions: 0,
+      timeRemaining: '',
+      contestProgress: 0,
+      refreshInterval: null,
+      showAnnouncementDialog: false,
+      announcement: {
+        title: '',
+        content: ''
+      },
+      heatmapOptions: {
+        tooltip: {
+          position: 'top'
+        },
+        grid: {
+          height: '70%',
+          top: '10%'
+        },
+        xAxis: {
+          type: 'category',
+          data: [],
+          splitArea: {
+            show: true
+          }
+        },
+        yAxis: {
+          type: 'category',
+          data: ['Accepted', 'Others'],
+          splitArea: {
+            show: true
+          }
+        },
+        visualMap: {
+          min: 0,
+          max: 10,
+          calculable: true,
+          orient: 'horizontal',
+          left: 'center',
+          bottom: '5%'
+        },
+        series: [{
+          name: 'Submissions',
+          type: 'heatmap',
+          data: [],
+          label: {
+            normal: {
+              show: true
+            }
+          },
+          itemStyle: {
+            emphasis: {
+              shadowBlur: 10,
+              shadowColor: 'rgba(0, 0, 0, 0.5)'
+            }
+          }
+        }]
+      },
+      submissionRateOptions: {
+        tooltip: {
+          trigger: 'axis'
+        },
+        xAxis: {
+          type: 'category',
+          boundaryGap: false,
+          data: []
+        },
+        yAxis: {
+          type: 'value'
+        },
+        series: [{
+          name: 'Submissions/min',
+          type: 'line',
+          smooth: true,
+          areaStyle: {},
+          data: []
+        }]
+      }
+    }
+  },
+  mounted() {
+    this.contestId = this.$route.params.contestId
+    if (this.contestId) {
+      this.loadContestData()
+      this.startAutoRefresh()
+    } else {
+      this.$message.error('No contest ID provided')
+      this.$router.push({ name: 'contest-analysis' })
+    }
+  },
+  beforeDestroy() {
+    this.stopAutoRefresh()
+  },
+  methods: {
+    loadContestData() {
+      // Load contest basic info
+      api.getContest(this.contestId).then(res => {
+        this.contestData = res.data.data
+        this.contestTitle = this.contestData.title
+        this.updateTimeRemaining()
+      })
+
+      this.loadSubmissions()
+      this.loadLeaderboard()
+      this.loadActivityFeed()
+    },
+    loadSubmissions() {
+      this.loadingSubmissions = true
+      // Fetch submissions for this contest
+      api.getSubmissionList(0, 50, {
+        contest_id: this.contestId,
+        myself: false
+      }).then(res => {
+        this.submissions = res.data.data.results
+        this.totalSubmissions = res.data.data.total
+        this.calculateActiveParticipants()
+        this.computeChartData()
+        this.loadingSubmissions = false
+      }).catch(() => {
+        this.loadingSubmissions = false
+      })
+    },
+    loadLeaderboard() {
+      this.loadingLeaderboard = true
+      api.getContestDetail(this.contestId).then(res => {
+        this.leaderboard = res.data.data.leaderboard
+        if (this.leaderboard && this.leaderboard.length > 0) {
+          this.currentLeader = this.leaderboard[0].username
+        }
+        this.loadingLeaderboard = false
+      }).catch(() => {
+        this.loadingLeaderboard = false
+      })
+    },
+    loadActivityFeed() {
+      // Build activity feed from recent submissions
+      this.activityFeed = []
+      const recentAC = this.submissions.filter(s => s.result === 'Accepted').slice(0, 10)
+      recentAC.forEach(sub => {
+        this.activityFeed.push({
+          id: sub.id,
+          time: this.formatTime(sub.create_time),
+          type: 'success',
+          icon: '✓',
+          message: `${sub.username} solved problem ${sub.problem_display_id}`
+        })
+      })
+    },
+    calculateActiveParticipants() {
+      const tenMinutesAgo = moment().subtract(10, 'minutes')
+      const activeUsers = new Set()
+
+      this.submissions.forEach(sub => {
+        if (moment(sub.create_time).isAfter(tenMinutesAgo)) {
+          activeUsers.add(sub.username)
+        }
+      })
+
+      this.activeParticipants = activeUsers.size
+      this.computeActivityFeed()
+    },
+    computeChartData() {
+      if (!this.submissions.length) return
+
+      // Heatmap Data
+      const problemStats = {}
+      const problems = []
+      this.submissions.forEach(sub => {
+        if (!problemStats[sub.problem]) {
+          problemStats[sub.problem] = { AC: 0, Total: 0 }
+          problems.push(sub.problem)
+        }
+        problemStats[sub.problem].Total++
+        if (sub.result === 'Accepted' || sub.result === 0) {
+          problemStats[sub.problem].AC++
+        }
+      })
+
+      const heatmapData = []
+      problems.forEach((p, idx) => {
+        heatmapData.push([idx, 0, problemStats[p].AC])
+        heatmapData.push([idx, 1, problemStats[p].Total - problemStats[p].AC])
+      })
+
+      this.heatmapOptions.xAxis.data = problems
+      this.heatmapOptions.series[0].data = heatmapData
+
+      // Submission Rate Data (last 30 mins)
+      const now = moment()
+      const rateData = []
+      const timeline = []
+      for (let i = 29; i >= 0; i--) {
+        const time = now.clone().subtract(i, 'minutes').format('HH:mm')
+        timeline.push(time)
+        const count = this.submissions.filter(sub =>
+          moment(sub.create_time).format('HH:mm') === time
+        ).length
+        rateData.push(count)
+      }
+
+      this.submissionRateOptions.xAxis.data = timeline
+      this.submissionRateOptions.series[0].data = rateData
+    },
+    computeActivityFeed() {
+      const activities = []
+      const firstBloods = {}
+
+      // Sort submissions by time (earliest first)
+      const sortedSubs = [...this.submissions].sort((a, b) => moment(a.create_time).diff(moment(b.create_time)))
+
+      sortedSubs.forEach(sub => {
+        if (sub.result === 'Accepted' || sub.result === 0) {
+          if (!firstBloods[sub.problem_id]) {
+            firstBloods[sub.problem_id] = true
+            activities.unshift({
+              id: sub.id,
+              type: 'danger',
+              icon: 'FB',
+              message: `First Blood! ${sub.username} solved ${sub.problem}`,
+              time: this.formatTime(sub.create_time)
+            })
+          } else {
+            activities.unshift({
+              id: sub.id,
+              type: 'success',
+              icon: 'AC',
+              message: `${sub.username} solved ${sub.problem}`,
+              time: this.formatTime(sub.create_time)
+            })
+          }
+        }
+      })
+
+      this.activityFeed = activities.slice(0, 50)
+    },
+    updateTimeRemaining() {
+      if (!this.contestData) return
+
+      const now = moment()
+      const endTime = moment(this.contestData.end_time)
+      const startTime = moment(this.contestData.start_time)
+      const duration = endTime.diff(startTime)
+      const elapsed = now.diff(startTime)
+
+      if (now.isAfter(endTime)) {
+        this.timeRemaining = 'Contest Ended'
+        this.contestProgress = 100
+        this.stopAutoRefresh()
+      } else {
+        const remaining = endTime.diff(now)
+        const hours = Math.floor(remaining / 3600000)
+        const minutes = Math.floor((remaining % 3600000) / 60000)
+        this.timeRemaining = `${hours}h ${minutes}m`
+        this.contestProgress = Math.round((elapsed / duration) * 100)
+      }
+    },
+    startAutoRefresh() {
+      this.refreshInterval = setInterval(() => {
+        this.loadSubmissions()
+        this.updateTimeRemaining()
+      }, 5000) // Refresh every 5 seconds
+    },
+    stopAutoRefresh() {
+      if (this.refreshInterval) {
+        clearInterval(this.refreshInterval)
+      }
+    },
+    formatTimeAgo(time) {
+      return moment(time).fromNow()
+    },
+    formatTime(time) {
+      return moment(time).format('HH:mm:ss')
+    },
+    getResultTagType(result) {
+      const typeMap = {
+        'Accepted': 'success',
+        'Wrong Answer': 'danger',
+        'Time Limit Exceeded': 'warning',
+        'Memory Limit Exceeded': 'warning',
+        'Runtime Error': 'danger',
+        'Compile Error': 'info',
+        'Pending': 'info',
+        'Judging': 'primary'
+      }
+      return typeMap[result] || 'info'
+    },
+    rejudgeSubmission(submissionId) {
+      this.$confirm('Rejudge this submission?', 'Confirm', {
+        type: 'warning'
+      }).then(() => {
+        api.rejudgeSubmission(submissionId).then(() => {
+          this.$message.success('Rejudge request sent')
+          setTimeout(() => this.loadSubmissions(), 1000)
+        }).catch(() => {
+          this.$message.error('Rejudge failed')
+        })
+      })
+    },
+    removeUserFromContest(userId) {
+      this.$confirm('Remove this user from the contest? This will clear their attempts and rank.', 'Warning', {
+        type: 'warning'
+      }).then(() => {
+        api.removeContestUser({
+          contest_id: this.contestId,
+          user_id: userId
+        }).then(() => {
+          this.$message.success('User removed from contest')
+          this.loadLeaderboard()
+          this.loadSubmissions()
+        }).catch(() => {
+          this.$message.error('Failed to remove user')
+        })
+      })
+    },
+    viewLeaderboard() {
+      this.activeTab = 'leaderboard'
+      this.loadLeaderboard()
+    },
+    broadcastAnnouncement() {
+      if (!this.announcement.title || !this.announcement.content) {
+        this.$message.error('Please fill in both title and content')
+        return
+      }
+      api.createContestAnnouncement({
+        contest_id: this.contestId,
+        title: this.announcement.title,
+        content: this.announcement.content,
+        visible: true
+      }).then(() => {
+        this.$message.success('Announcement broadcasted!')
+        this.showAnnouncementDialog = false
+        this.announcement = { title: '', content: '' }
+        this.loadActivityFeed()
+      }).catch(() => {
+        this.$message.error('Failed to broadcast announcement')
+      })
+    },
+    endContestEarly() {
+      this.$confirm('End this contest early? This action cannot be undone.', 'Warning', {
+        type: 'warning',
+        confirmButtonText: 'End Contest',
+        cancelButtonText: 'Cancel'
+      }).then(() => {
+        const now = new Date().toISOString()
+        api.editContest({
+          id: this.contestId,
+          end_time: now,
+          title: this.contestData.title,
+          start_time: this.contestData.start_time,
+          contest_type: this.contestData.contest_type,
+          rule_type: this.contestData.rule_type,
+          description: this.contestData.description,
+          visible: this.contestData.visible,
+          real_time_rank: this.contestData.real_time_rank,
+          allowed_ip_ranges: this.contestData.allowed_ip_ranges || []
+        }).then(() => {
+          this.$message.success('Contest ended')
+          this.loadContestData()
+        }).catch(() => {
+          this.$message.error('Failed to end contest')
+        })
+      })
+    }
+  }
+}
+</script>
+
+<style scoped>
+.stat-card {
+  text-align: center;
+  padding: 10px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #303133;
+  margin: 10px 0;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #909399;
+  margin-bottom: 10px;
+}
+</style>

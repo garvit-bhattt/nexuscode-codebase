@@ -1,5 +1,4 @@
 import "babel-polyfill";
-console.log("Admin Panel Starting - Debug Mode");
 import Vue from "vue";
 import App from "./App.vue";
 import store from "@/store";
@@ -18,6 +17,19 @@ import IconBtn from "./components/btn/IconBtn.vue";
 import Save from "./components/btn/Save.vue";
 import Cancel from "./components/btn/Cancel.vue";
 import "./style.less";
+// import './theme-flame.less'  // Disabled: Reverting to light mode
+import ECharts from "vue-echarts/components/ECharts.vue";
+import "echarts/lib/chart/radar";
+import "echarts/lib/chart/bar";
+import "echarts/lib/chart/line";
+import "echarts/lib/chart/pie";
+import "echarts/lib/chart/heatmap";
+import "echarts/lib/component/title";
+import "echarts/lib/component/legend";
+import "echarts/lib/component/tooltip";
+import "echarts/lib/component/visualMap";
+
+console.log("Admin Panel Starting - Debug Mode");
 
 // register global utility filters.
 Object.keys(filters).forEach((key) => {
@@ -29,6 +41,7 @@ Vue.use(VueAnalytics, {
   router,
 });
 Vue.use(katex);
+Vue.component("ECharts", ECharts);
 Vue.component(IconBtn.name, IconBtn);
 Vue.component(Panel.name, Panel);
 Vue.component(Save.name, Save);

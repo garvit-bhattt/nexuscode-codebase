@@ -36,6 +36,7 @@ VENDOR_APPS = [
     'django_dramatiq',
     'django_dbconn_retry',
     'corsheaders',
+    'auditlog',
 ]
 
 if production_env:
@@ -75,6 +76,7 @@ MIDDLEWARE = (
     'django.middleware.security.SecurityMiddleware',
     'account.middleware.AdminRoleRequiredMiddleware',
     'account.middleware.SessionRecordMiddleware',
+    'auditlog.middleware.AuditlogMiddleware',
     # 'account.middleware.LogSqlMiddleware',
 )
 ROOT_URLCONF = 'oj.urls'

@@ -3,7 +3,7 @@ services:
   # Redis cache & message broker
   redis:
     image: redis:7-alpine
-    container_name: oj-redis-dev
+    container_name: oj-redis-dev-v2
     ports:
       - "6379:6379"
     volumes:
@@ -15,7 +15,7 @@ services:
   # PostgreSQL Database
   db:
     image: postgres:16-alpine
-    container_name: oj-postgres-dev
+    container_name: oj-postgres-dev-v2
     environment:
       POSTGRES_DB: onlinejudge
       POSTGRES_USER: onlinejudge
@@ -37,7 +37,7 @@ services:
     build:
       context: ./OnlineJudge
       dockerfile: Dockerfile.dev
-    container_name: oj-backend-dev
+    container_name: oj-backend-dev-v2
     command: python manage.py runserver 0.0.0.0:8000
     environment:
       - DEBUG=True
@@ -66,12 +66,12 @@ services:
     build:
       context: ./OnlineJudgeFE
       dockerfile: Dockerfile.dev
-    container_name: oj-frontend-dev
+    container_name: oj-frontend-dev-v2
     command: npm run dev
     environment:
       - NODE_ENV=development
       - VUE_APP_API_HOST=http://localhost:8000
-      - TARGET=http://oj-backend-dev:8000
+      - TARGET=http://oj-backend-dev-v2:8000
     ports:
       - "8080:8080"
     volumes:
@@ -88,17 +88,19 @@ services:
     build:
       context: .
       dockerfile: JudgeServer/Dockerfile
-    container_name: oj-judge-dev
+    container_name: oj-judge-dev-v2
     environment:
       - JUDGE_SERVER_TOKEN=my_token
       - SERVER_LOG_PATH=/var/log/judge_server
-      - BACKEND_URL=http://oj-backend-dev:8000/api/judge_server_heartbeat/
-      - SERVICE_URL=http://oj-judge-dev:8080
+      - BACKEND_URL=http://oj-backend-dev-v2:8000/api/judge_server_heartbeat/
+      - SERVICE_URL=http://oj-judge-dev-v2:8080
     ports:
       - "5050:8080"
     volumes:
       - judge_log_dev:/var/log/judge_server
       - ./OnlineJudge/data/test_case:/test_case:ro
+      - ./JudgeServer/server:/app
+      - /app/.venv
     depends_on:
       - redis
     networks:
@@ -109,7 +111,7 @@ services:
     build:
       context: ./OnlineJudge
       dockerfile: Dockerfile.dev
-    container_name: oj-worker-dev
+    container_name: oj-worker-dev-v2
     command: python manage.py rundramatiq
     environment:
       - DEBUG=True

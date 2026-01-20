@@ -17,10 +17,10 @@ from utils.constants import CacheKey
 from utils.shortcuts import rand_str
 from utils.mail import send_contest_result_email
 from utils.tasks import delete_files
-from ..models import Contest, ContestAnnouncement, ACMContestRank, ContestAttempt, ContestAttemptProblemStat
+from ..models import Contest, ContestAnnouncement, ACMContestRank, OIContestRank, ContestAttempt, ContestAttemptProblemStat
 from ..serializers import (ContestAnnouncementSerializer, ContestAdminSerializer,
-                           CreateConetestSeriaizer, CreateContestAnnouncementSerializer,
-                           EditConetestSeriaizer, EditContestAnnouncementSerializer,
+                           CreateContestSerializer, CreateContestAnnouncementSerializer,
+                           EditContestSerializer, EditContestAnnouncementSerializer,
                            ACMContesHelperSerializer, )
 
 
@@ -52,7 +52,7 @@ def broadcast_contest_notification(contest):
 
 
 class ContestAPI(APIView):
-    @validate_serializer(CreateConetestSeriaizer)
+    @validate_serializer(CreateContestSerializer)
     def post(self, request):
         data = request.data
         data["start_time"] = dateutil.parser.parse(data["start_time"])
@@ -75,7 +75,7 @@ class ContestAPI(APIView):
         
         return self.success(ContestAdminSerializer(contest).data)
 
-    @validate_serializer(EditConetestSeriaizer)
+    @validate_serializer(EditContestSerializer)
     def put(self, request):
         data = request.data
         try:
@@ -87,7 +87,7 @@ class ContestAPI(APIView):
         data["end_time"] = dateutil.parser.parse(data["end_time"])
         if data["end_time"] <= data["start_time"]:
             return self.error("Start time must occur earlier than end time")
-        if not data["password"]:
+        if not data.get("password"):
             data["password"] = None
         for ip_range in data["allowed_ip_ranges"]:
             try:
@@ -308,3 +308,29 @@ class SendContestResultEmailAPI(APIView):
                 # continue sending others even if one fails
                 pass
         return self.success({"sent": sent, "total": attempts.count()})
+
+
+class RemoveContestUserAPI(APIView):
+    @check_contest_permission(check_type="edit")
+    def post(self, request):
+        contest_id = request.data.get("contest_id")
+        user_id = request.data.get("user_id")
+        if not contest_id or not user_id:
+            return self.error("Parameter error")
+        
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return self.error("User does not exist")
+            
+        # Delete rank
+        ACMContestRank.objects.filter(contest=self.contest, user=user).delete()
+        OIContestRank.objects.filter(contest=self.contest, user=user).delete()
+        
+        # Delete attempts
+        ContestAttempt.objects.filter(contest=self.contest, user=user).delete()
+        
+        # We don't delete submissions by default as they might be needed for record
+        # but the user will no longer appear in the leaderboard
+        
+        return self.success()

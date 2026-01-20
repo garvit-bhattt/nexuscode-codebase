@@ -68,8 +68,8 @@ Object.keys(proxyTable).forEach(function (context) {
 const rewrites = {
   rewrites: [
     {
-      from: "/admin/", // 正则或者字符串
-      to: "/admin/index.html", // 字符串或者函数
+      from: /^\/admin(\/.*)?$/,
+      to: "/admin/index.html",
     },
   ],
 };

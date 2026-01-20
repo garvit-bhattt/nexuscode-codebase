@@ -1,4 +1,5 @@
 from django.urls import include, re_path
+import utils.audit_registry
 
 urlpatterns = [
     re_path(r"^api/", include("account.urls.oj")),
