@@ -10,14 +10,15 @@ from asgiref.sync import async_to_sync
 
 from account.decorators import check_contest_permission, ensure_created_by
 from account.models import User
+from account.models_activity import AdminActivityLog
 from submission.models import Submission, JudgeStatus
 from utils.api import APIView, validate_serializer
 from utils.cache import cache
-from utils.constants import CacheKey
+from utils.constants import CacheKey, ContestRuleType
 from utils.shortcuts import rand_str
 from utils.mail import send_contest_result_email
 from utils.tasks import delete_files
-from ..models import Contest, ContestAnnouncement, ACMContestRank, OIContestRank, ContestAttempt, ContestAttemptProblemStat
+from ..models import Contest, ContestAnnouncement, ContestType, ACMContestRank, OIContestRank, ContestAttempt, ContestAttemptProblemStat
 from ..serializers import (ContestAnnouncementSerializer, ContestAdminSerializer,
                            CreateContestSerializer, CreateContestAnnouncementSerializer,
                            EditContestSerializer, EditContestAnnouncementSerializer,
@@ -69,6 +70,16 @@ class ContestAPI(APIView):
                 return self.error(f"{ip_range} is not a valid cidr network")
         contest = Contest.objects.create(**data)
         
+        # Log contest creation
+        AdminActivityLog.log(
+            request=request,
+            action='CREATE',
+            resource_type='Contest',
+            resource_id=contest.id,
+            resource_name=contest.title,
+            details={'rule_type': contest.rule_type, 'visible': contest.visible}
+        )
+        
         # Notify all users about the new contest
         if contest.visible:
             broadcast_contest_notification(contest)
@@ -101,6 +112,17 @@ class ContestAPI(APIView):
         for k, v in data.items():
             setattr(contest, k, v)
         contest.save()
+        
+        # Log contest update
+        AdminActivityLog.log(
+            request=request,
+            action='UPDATE',
+            resource_type='Contest',
+            resource_id=contest.id,
+            resource_name=contest.title,
+            details={'modified_fields': list(data.keys())}
+        )
+        
         return self.success(ContestAdminSerializer(contest).data)
 
     def get(self, request):

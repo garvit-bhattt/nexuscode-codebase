@@ -12,6 +12,7 @@ from django.db.models import Q
 from django.http import StreamingHttpResponse, FileResponse
 
 from account.decorators import problem_permission_required, ensure_created_by
+from account.models_activity import AdminActivityLog
 from contest.models import Contest, ContestStatus
 from fps.parser import FPSHelper, FPSParser
 from judge.dispatcher import SPJCompiler
@@ -222,6 +223,17 @@ class ProblemAPI(ProblemBase):
             except ProblemTag.DoesNotExist:
                 tag = ProblemTag.objects.create(name=item)
             problem.tags.add(tag)
+        
+        # Log problem creation
+        AdminActivityLog.log(
+            request=request,
+            action='CREATE',
+            resource_type='Problem',
+            resource_id=problem.id,
+            resource_name=problem.title,
+            details={'_id': problem._id, 'difficulty': problem.difficulty}
+        )
+        
         return self.success(ProblemAdminSerializer(problem).data)
 
     @problem_permission_required
@@ -287,6 +299,16 @@ class ProblemAPI(ProblemBase):
             except ProblemTag.DoesNotExist:
                 tag = ProblemTag.objects.create(name=tag)
             problem.tags.add(tag)
+        
+        # Log problem update
+        AdminActivityLog.log(
+            request=request,
+            action='UPDATE',
+            resource_type='Problem',
+            resource_id=problem.id,
+            resource_name=problem.title,
+            details={'_id': problem._id}
+        )
 
         return self.success()
 
@@ -300,10 +322,26 @@ class ProblemAPI(ProblemBase):
         except Problem.DoesNotExist:
             return self.error("Problem does not exists")
         ensure_created_by(problem, request.user)
+        
+        # Capture details before deletion
+        problem_title = problem.title
+        problem_display_id = problem._id
+        
         # d = os.path.join(settings.TEST_CASE_DIR, problem.test_case_id)
         # if os.path.isdir(d):
         #     shutil.rmtree(d, ignore_errors=True)
         problem.delete()
+        
+        # Log problem deletion
+        AdminActivityLog.log(
+            request=request,
+            action='DELETE',
+            resource_type='Problem',
+            resource_id=id,
+            resource_name=problem_title,
+            details={'_id': problem_display_id}
+        )
+        
         return self.success()
 
 
@@ -535,11 +573,18 @@ class ExportProblemAPI(APIView):
                 ensure_created_by(problem.contest, request.user)
             else:
                 ensure_created_by(problem, request.user)
-        path = f"/tmp/{rand_str()}.zip"
-        with zipfile.ZipFile(path, "w") as zip_file:
             for index, problem in enumerate(problems):
                 self.process_one_problem(zip_file=zip_file, user=request.user, problem=problem, index=index + 1)
         delete_files.send_with_options(args=(path,), delay=300_000)
+
+        # Log problem export
+        AdminActivityLog.log(
+            request=request,
+            action='EXPORT',
+            resource_type='Problem',
+            details={'count': len(problems), 'problem_ids': [p.id for p in problems]}
+        )
+
         resp = FileResponse(open(path, "rb"))
         resp["Content-Type"] = "application/zip"
         resp["Content-Disposition"] = "attachment;filename=problem-export.zip"
@@ -622,6 +667,15 @@ class ImportProblemAPI(CSRFExemptAPIView, TestCaseZipProcessor):
                         for tag_name in problem_info["tags"]:
                             tag_obj, _ = ProblemTag.objects.get_or_create(name=tag_name)
                             problem_obj.tags.add(tag_obj)
+
+        # Log problem import
+        AdminActivityLog.log(
+            request=request,
+            action='IMPORT',
+            resource_type='Problem',
+            details={'import_count': count}
+        )
+
         return self.success({"import_count": count})
 
 

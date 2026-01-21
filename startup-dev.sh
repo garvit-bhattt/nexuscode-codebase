@@ -29,11 +29,35 @@ if ! docker ps &> /dev/null; then
     exit 1
 fi
 
+echo -e "${BLUE}Cleaning up old containers...${NC}"
+# Stop any existing containers from this project to avoid conflicts
+docker-compose -p oj-dev -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || true
+# Explicitly remove known dev containers if they are stuck
+docker rm -f oj-redis-dev-v2 oj-postgres-dev-v2 oj-backend-dev-v2 oj-frontend-dev-v2 oj-judge-dev-v2 oj-worker-dev-v2 2>/dev/null || true
+# Prune stopped containers to clear out ID conflicts
+docker container prune -f >/dev/null 2>&1 || true
+
 echo -e "${BLUE}Creating volumes and networks...${NC}"
 docker network create oj-network 2>/dev/null || true
 
-echo -e "${BLUE}Starting services with hot reload...${NC}"
-docker-compose -f docker-compose.dev.yml up -d
+echo -e "${BLUE}Starting services with hot reload (Isolated Project)...${NC}"
+# Use -p oj-dev to isolate from and bypass ghost containers tied to other project names
+RETRY_COUNT=0
+while [ $RETRY_COUNT -lt 3 ]; do
+    if docker-compose -p oj-dev -f docker-compose.dev.yml up -d --remove-orphans; then
+        break
+    else
+        echo -e "${YELLOW}⚠️ Docker error during startup, retrying cleanup and restart ($((RETRY_COUNT+1))/3)...${NC}"
+        docker container prune -f >/dev/null 2>&1 || true
+        RETRY_COUNT=$((RETRY_COUNT+1))
+        sleep 2
+    fi
+done
+
+if [ $RETRY_COUNT -eq 3 ]; then
+    echo -e "${RED}❌ Failed to start services after 3 attempts.${NC}"
+    exit 1
+fi
 
 # Wait for services to be ready
 echo -e "${YELLOW}Waiting for services to start...${NC}"

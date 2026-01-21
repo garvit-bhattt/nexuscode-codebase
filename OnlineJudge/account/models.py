@@ -2,6 +2,8 @@ from django.contrib.auth.models import AbstractBaseUser
 from django.conf import settings
 from django.db import models
 from utils.models import JSONField
+from .models_activity import AdminActivityLog
+from .models_report import StudentActivity, HealthAlert
 
 
 class AdminType(object):
@@ -105,6 +107,11 @@ class UserProfile(models.Model):
     total_score = models.BigIntegerField(default=0)
     xp = models.BigIntegerField(default=0)
     submission_number = models.IntegerField(default=0)
+    
+    # Report Card tracking fields
+    current_streak = models.IntegerField(default=0)
+    longest_streak = models.IntegerField(default=0)
+    last_activity_date = models.DateField(null=True, blank=True)
 
     def add_accepted_problem_number(self):
         self.accepted_number = models.F("accepted_number") + 1

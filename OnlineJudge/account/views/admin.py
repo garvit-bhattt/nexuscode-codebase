@@ -14,6 +14,7 @@ from utils.shortcuts import rand_str
 
 from ..decorators import super_admin_required
 from ..models import AdminType, ProblemPermission, User, UserProfile
+from ..models_activity import AdminActivityLog
 from ..serializers import EditUserSerializer, UserAdminSerializer, GenerateUserSerializer
 from ..serializers import ImportUserSeralizer
 
@@ -37,6 +38,14 @@ class UserAdminAPI(APIView):
             with transaction.atomic():
                 ret = User.objects.bulk_create(user_list)
                 UserProfile.objects.bulk_create([UserProfile(user=ret[i], real_name=data[i][3]) for i in range(len(ret))])
+            
+            # Log bulk user import
+            AdminActivityLog.log(
+                request=request,
+                action='IMPORT',
+                resource_type='User',
+                details={'count': len(ret), 'usernames': [u.username for u in ret]}
+            )
             return self.success()
         except IntegrityError as e:
             # Extract detail from exception message
@@ -98,6 +107,27 @@ class UserAdminAPI(APIView):
             Submission.objects.filter(username=pre_username).update(username=user.username)
 
         UserProfile.objects.filter(user=user).update(real_name=data["real_name"])
+        
+        # Log user update
+        modified_fields = []
+        if pre_username != user.username:
+            modified_fields.append('username')
+        if data["password"]:
+            modified_fields.append('password')
+        if 'admin_type' in data:
+            modified_fields.append('admin_type')
+        if 'is_disabled' in data:
+            modified_fields.append('is_disabled')
+        
+        AdminActivityLog.log(
+            request=request,
+            action='UPDATE',
+            resource_type='User',
+            resource_id=user.id,
+            resource_name=user.username,
+            details={'modified_fields': modified_fields, 'admin_type': user.admin_type}
+        )
+        
         return self.success(UserAdminSerializer(user).data)
 
     @super_admin_required
@@ -130,7 +160,21 @@ class UserAdminAPI(APIView):
         ids = id.split(",")
         if str(request.user.id) in ids:
             return self.error("Current user can not be deleted")
-        User.objects.filter(id__in=ids).delete()
+        
+        # Get usernames before deletion for logging
+        users_to_delete = User.objects.filter(id__in=ids)
+        deleted_usernames = list(users_to_delete.values_list('username', flat=True))
+        
+        users_to_delete.delete()
+        
+        # Log user deletion
+        AdminActivityLog.log(
+            request=request,
+            action='DELETE',
+            resource_type='User',
+            details={'count': len(deleted_usernames), 'usernames': deleted_usernames}
+        )
+        
         return self.success()
 
 
@@ -729,3 +773,30 @@ class ContestStatsBatchAPI(APIView):
             }
         
         return self.success(stats_map)
+
+
+class AuditLogsAPI(APIView):
+    """Get recent admin activity logs for the security feed"""
+    
+    @super_admin_required
+    def get(self, request):
+        limit = int(request.GET.get('limit', 30))
+        offset = int(request.GET.get('offset', 0))
+        
+        logs = AdminActivityLog.objects.all().order_by('-timestamp')[offset:offset+limit]
+        
+        # Format to match frontend expectations
+        entries = [{
+            'id': log.id,
+            'actor': log.username,
+            'action': log.get_action_display(),  # Use display name (e.g., "Created" not "CREATE")
+            'model': log.resource_type,
+            'object_repr': log.resource_name or f"{log.resource_type} #{log.resource_id}" if log.resource_id else "",
+            'ip_address': log.ip_address,
+            'timestamp': log.timestamp.isoformat()
+        } for log in logs]
+        
+        return self.success({
+            'entries': entries,  # Changed from 'logs' to 'entries'
+            'total': AdminActivityLog.objects.count()
+        })

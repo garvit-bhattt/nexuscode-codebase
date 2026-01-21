@@ -1,6 +1,7 @@
 from django.urls import re_path
 
-from ..views.admin import UserAdminAPI, GenerateUserAPI, UserMasteryStatsAPI, ClassHealthAPI, IntegrityDashboardAPI, SimilarityCheckAPI, ContestStatsAPI, ContestDetailAPI, ContestStatsBatchAPI
+from ..views.admin import UserAdminAPI, GenerateUserAPI, UserMasteryStatsAPI, ClassHealthAPI, IntegrityDashboardAPI, SimilarityCheckAPI, ContestStatsAPI, ContestDetailAPI, ContestStatsBatchAPI, AuditLogsAPI
+from ..views.report_card import StudentReportCardAPI, StudentSearchAPI, AcknowledgeAlertAPI
 
 urlpatterns = [
     re_path(r"^user/?$", UserAdminAPI.as_view(), name="user_admin_api"),
@@ -12,4 +13,10 @@ urlpatterns = [
     re_path(r"^analytics/contest_stats/?$", ContestStatsAPI.as_view(), name="contest_stats_api"),
     re_path(r"^analytics/contest_detail/?$", ContestDetailAPI.as_view(), name="contest_detail_api"),
     re_path(r"^analytics/contest_stats_batch/?$", ContestStatsBatchAPI.as_view(), name="contest_stats_batch_api"),
+    re_path(r"^analytics/audit_logs/?$", AuditLogsAPI.as_view(), name="audit_logs_api"),
+    
+    # Student Report Card endpoints
+    re_path(r"^report_card/search/?$", StudentSearchAPI.as_view(), name="report_card_search"),
+    re_path(r"^report_card/alert/(?P<alert_id>\d+)/acknowledge/?$", AcknowledgeAlertAPI.as_view(), name="acknowledge_alert"),
+    re_path(r"^report_card/(?P<username>[\w.@+-]+)/?$", StudentReportCardAPI.as_view(), name="report_card_api"),
 ]

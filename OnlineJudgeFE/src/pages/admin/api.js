@@ -356,6 +356,31 @@ export default {
       params,
     });
   },
+  getClassHealthStats(params) {
+    return ajax("admin/analytics/class_health", "get", {
+      params,
+    });
+  },
+  getIntegrityDashboard(params) {
+    return ajax("admin/analytics/integrity", "get", {
+      params,
+    });
+  },
+  checkSubmissionSimilarity(submissionId1, submissionId2) {
+    return ajax("admin/analytics/check_similarity", "post", {
+      data: {
+        submission_id_1: submissionId1,
+        submission_id_2: submissionId2,
+      },
+    });
+  },
+  getUserMasteryStats(userId) {
+    return ajax("admin/user/mastery_stats", "get", {
+      params: {
+        id: userId,
+      },
+    });
+  },
   getReleaseNotes() {
     return ajax("admin/versions", "get");
   },
@@ -416,3 +441,23 @@ function ajax(url, method, options) {
     );
   });
 }
+
+// Student Report Card APIs
+export const reportCardAPI = {
+  // Search for students
+  searchStudents(query) {
+    return ajax("admin/report_card/search", "get", {
+      params: { q: query },
+    });
+  },
+
+  // Get comprehensive report card for a student
+  getReportCard(username) {
+    return ajax(`admin/report_card/${username}`, "get");
+  },
+
+  // Acknowledge a health alert
+  acknowledgeAlert(alertId) {
+    return ajax(`admin/report_card/alert/${alertId}/acknowledge`, "post");
+  },
+};

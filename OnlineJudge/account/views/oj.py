@@ -18,6 +18,7 @@ from utils.api import APIView, validate_serializer, CSRFExemptAPIView
 from utils.captcha import Captcha
 from utils.shortcuts import rand_str, img2base64, datetime2str
 from ..decorators import login_required
+from ..models_activity import AdminActivityLog
 from ..models import User, UserProfile, AdminType
 from ..serializers import (ApplyResetPasswordSerializer, ResetPasswordSerializer,
                            UserChangePasswordSerializer, UserLoginSerializer,
@@ -163,9 +164,11 @@ class UserLoginAPI(APIView):
         # None is returned if username or password is wrong
         if user:
             if user.is_disabled:
+                AdminActivityLog.log(request, 'LOGIN_FAILED', 'User', user.id, user.username, {'reason': 'Account disabled'})
                 return self.error("Your account has been disabled")
             if not user.two_factor_auth:
                 auth.login(request, user)
+                AdminActivityLog.log(request, 'LOGIN', 'User', user.id, user.username)
                 return self.success("Succeeded")
 
             # `tfa_code` not in post data
@@ -174,15 +177,20 @@ class UserLoginAPI(APIView):
 
             if OtpAuth(user.tfa_token).valid_totp(data["tfa_code"]):
                 auth.login(request, user)
+                AdminActivityLog.log(request, 'LOGIN', 'User', user.id, user.username, {'tfa': True})
                 return self.success("Succeeded")
             else:
+                AdminActivityLog.log(request, 'LOGIN_FAILED', 'User', user.id, user.username, {'reason': 'Invalid TFA code'})
                 return self.error("Invalid two factor verification code")
         else:
+            AdminActivityLog.log(request, 'LOGIN_FAILED', '', '', data.get('username', 'Unknown'), {'reason': 'Invalid credentials'})
             return self.error("Invalid username or password")
 
 
 class UserLogoutAPI(APIView):
     def get(self, request):
+        if request.user.is_authenticated:
+            AdminActivityLog.log(request, 'LOGOUT', 'User', request.user.id, request.user.username)
         auth.logout(request)
         return self.success()
 

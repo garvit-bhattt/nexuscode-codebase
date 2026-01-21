@@ -59,34 +59,44 @@
         <info-card color="#409EFF" icon="el-icon-fa-trophy" message="Recent Contests" class="info-item"
                    :value="infoData.recent_contest_count"></info-card>
       </div>
-      <panel style="margin-top: 5px">
-        <span slot="title" v-loading="loadingReleases">Release Notes
-        <el-popover placement="right" trigger="hover">
-          <i slot="reference" class="el-icon-fa-question-circle import-user-icon"></i>
-          <p>Please upgrade to the latest version to enjoy the new features. </p>
-          <p>Reference: <a href="http://docs.onlinejudge.me/#/onlinejudge/guide/upgrade" target="_blank">
-          http://docs.onlinejudge.me/#/onlinejudge/guide/upgrade</a>
-          </p>
-        </el-popover>
-        </span>
 
-        <el-collapse v-model="activeNames" v-for="(release, index) of releases" :key="'release' + index">
-          <el-collapse-item :name="index+1">
-            <template slot="title">
-              <div v-if="release.new_version">{{release.title}}
-                <el-tag size="mini" type="success">New Version</el-tag>
-              </div>
-              <span v-else>{{release.title}}</span>
-            </template>
-            <p>Level: {{release.level}}</p>
-            <p>Details: </p>
-            <div class="release-body">
-              <ul v-for="detail in release.details" :key="detail">
-                <li v-html="detail"></li>
-              </ul>
+      <!-- Security Activity Feed -->
+      <panel style="margin-top: 5px">
+        <span slot="title">
+          <i class="el-icon-fa-shield"></i> Security Activity Feed
+          <el-tag size="mini" type="success" style="margin-left: 8px">Live</el-tag>
+          <el-select v-model="activityFilter" size="mini" style="width: 120px; margin-left: 10px;">
+            <el-option label="All Activity" value="all"></el-option>
+            <el-option label="Logins Only" value="login"></el-option>
+            <el-option label="Changes Only" value="changes"></el-option>
+          </el-select>
+        </span>
+        <div class="activity-feed" v-loading="loadingLogs">
+          <div v-if="filteredLogs.length === 0" class="no-activity">
+            No recent activity
+          </div>
+          <div v-for="log in filteredLogs" :key="log.id" class="activity-item" :class="{'activity-login': isLoginAction(log.action)}">
+            <div class="activity-icon" :class="getActionClass(log.action)">
+              <i :class="getActionIcon(log.action)"></i>
             </div>
-          </el-collapse-item>
-        </el-collapse>
+            <div class="activity-content">
+              <div class="activity-header">
+                <span class="activity-actor">{{ log.actor }}</span>
+                <span class="activity-action" :class="getActionTextClass(log.action)">{{ log.action }}</span>
+                <span class="activity-model">{{ log.model }}</span>
+              </div>
+              <div class="activity-object">{{ log.object_repr }}</div>
+              <div class="activity-meta">
+                <span class="activity-time">
+                  <i class="el-icon-time"></i> {{ formatTime(log.timestamp) }}
+                </span>
+                <span v-if="log.ip_address" class="activity-ip">
+                  <i class="el-icon-fa-map-marker"></i> {{ log.ip_address }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
       </panel>
     </el-col>
   </el-row>
@@ -113,10 +123,11 @@
           judge_server_count: 0,
           env: {}
         },
-        activeNames: [1],
         session: {},
-        loadingReleases: true,
-        releases: []
+        auditLogs: [],
+        loadingLogs: true,
+        pollInterval: null,
+        activityFilter: 'all'
       }
     },
     mounted () {
@@ -128,22 +139,16 @@
         this.parseSession(resp.data.data)
       }, () => {
       })
-      api.getReleaseNotes().then(resp => {
-        this.loadingReleases = false
-        let data = resp.data.data
-        if (!data) {
-          return
-        }
-        let currentVersion = data.local_version
-        data.update.forEach(release => {
-          if (release.version > currentVersion) {
-            release.new_version = true
-          }
-        })
-        this.releases = data.update
-      }, () => {
-        this.loadingReleases = false
-      })
+      this.fetchAuditLogs()
+      // Poll for updates every 30 seconds
+      this.pollInterval = setInterval(() => {
+        this.fetchAuditLogs()
+      }, 30000)
+    },
+    beforeDestroy () {
+      if (this.pollInterval) {
+        clearInterval(this.pollInterval)
+      }
     },
     methods: {
       parseSession (sessions) {
@@ -154,6 +159,57 @@
           })[0]
         }
         this.session = session
+      },
+      fetchAuditLogs () {
+        api.getAuditLogs(30, 0).then(resp => {
+          this.loadingLogs = false
+          if (resp.data.data && resp.data.data.entries) {
+            this.auditLogs = resp.data.data.entries
+          }
+        }, () => {
+          this.loadingLogs = false
+        })
+      },
+      isLoginAction (action) {
+        return ['Login', 'Logout', 'Login Failed'].includes(action)
+      },
+      getActionClass (action) {
+        const classes = {
+          'Created': 'action-create',
+          'Updated': 'action-update',
+          'Deleted': 'action-delete',
+          'Login': 'action-login',
+          'Logout': 'action-logout',
+          'Login Failed': 'action-danger'
+        }
+        return classes[action] || 'action-default'
+      },
+      getActionTextClass (action) {
+        if (action === 'Login Failed') return 'text-danger'
+        if (action === 'Deleted') return 'text-danger'
+        if (action === 'Login') return 'text-success'
+        return ''
+      },
+      getActionIcon (action) {
+        const icons = {
+          'Created': 'el-icon-fa-plus',
+          'Updated': 'el-icon-fa-pencil',
+          'Deleted': 'el-icon-fa-trash',
+          'Login': 'el-icon-fa-sign-in',
+          'Logout': 'el-icon-fa-sign-out',
+          'Login Failed': 'el-icon-fa-ban'
+        }
+        return icons[action] || 'el-icon-fa-info'
+      },
+      formatTime (timestamp) {
+        const date = new Date(timestamp)
+        const now = new Date()
+        const diff = (now - date) / 1000
+
+        if (diff < 60) return 'Just now'
+        if (diff < 3600) return Math.floor(diff / 60) + ' min ago'
+        if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago'
+        return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})
       }
     },
     computed: {
@@ -178,6 +234,15 @@
       os () {
         let b = browserDetector(this.session.user_agent)
         return b.os ? b.os : 'Unknown'
+      },
+      filteredLogs () {
+        if (this.activityFilter === 'all') {
+          return this.auditLogs
+        } else if (this.activityFilter === 'login') {
+          return this.auditLogs.filter(log => this.isLoginAction(log.action))
+        } else {
+          return this.auditLogs.filter(log => !this.isLoginAction(log.action))
+        }
       }
     }
   }
@@ -218,4 +283,127 @@
     }
   }
 
+  .activity-feed {
+    max-height: 450px;
+    overflow-y: auto;
+  }
+
+  .no-activity {
+    text-align: center;
+    color: #909399;
+    padding: 40px;
+  }
+
+  .activity-item {
+    display: flex;
+    padding: 12px 0;
+    border-bottom: 1px solid #ebeef5;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &.activity-login {
+      background: rgba(64, 158, 255, 0.03);
+    }
+  }
+
+  .activity-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    flex-shrink: 0;
+
+    i {
+      color: #fff;
+      font-size: 14px;
+    }
+
+    &.action-create {
+      background: #67C23A;
+    }
+    &.action-update {
+      background: #E6A23C;
+    }
+    &.action-delete {
+      background: #F56C6C;
+    }
+    &.action-login {
+      background: #409EFF;
+    }
+    &.action-logout {
+      background: #909399;
+    }
+    &.action-danger {
+      background: #F56C6C;
+    }
+    &.action-default {
+      background: #909399;
+    }
+  }
+
+  .activity-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .activity-header {
+    margin-bottom: 4px;
+
+    .activity-actor {
+      font-weight: 600;
+      color: #303133;
+    }
+    .activity-action {
+      color: #606266;
+      margin: 0 4px;
+
+      &.text-danger {
+        color: #F56C6C;
+        font-weight: 600;
+      }
+      &.text-success {
+        color: #67C23A;
+      }
+    }
+    .activity-model {
+      background: #f0f2f5;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+      color: #606266;
+    }
+  }
+
+  .activity-object {
+    color: #303133;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .activity-meta {
+    display: flex;
+    gap: 16px;
+    margin-top: 4px;
+  }
+
+  .activity-time, .activity-ip {
+    font-size: 12px;
+    color: #909399;
+
+    i {
+      margin-right: 4px;
+    }
+  }
+
+  .activity-ip {
+    color: #606266;
+    font-family: monospace;
+  }
 </style>

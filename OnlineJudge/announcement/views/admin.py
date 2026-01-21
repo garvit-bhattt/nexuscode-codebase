@@ -1,4 +1,5 @@
 from account.decorators import super_admin_required
+from account.models_activity import AdminActivityLog
 from utils.api import APIView, validate_serializer
 
 from announcement.models import Announcement
@@ -18,6 +19,17 @@ class AnnouncementAdminAPI(APIView):
                                                    content=data["content"],
                                                    created_by=request.user,
                                                    visible=data["visible"])
+        
+        # Log announcement creation
+        AdminActivityLog.log(
+            request=request,
+            action='CREATE',
+            resource_type='Announcement',
+            resource_id=announcement.id,
+            resource_name=announcement.title,
+            details={'visible': data["visible"]}
+        )
+        
         return self.success(AnnouncementSerializer(announcement).data)
 
     @validate_serializer(EditAnnouncementSerializer)
@@ -32,9 +44,22 @@ class AnnouncementAdminAPI(APIView):
         except Announcement.DoesNotExist:
             return self.error("Announcement does not exist")
 
+        # Track modified fields
+        modified_fields = list(data.keys())
+        
         for k, v in data.items():
             setattr(announcement, k, v)
         announcement.save()
+        
+        # Log announcement update
+        AdminActivityLog.log(
+            request=request,
+            action='UPDATE',
+            resource_type='Announcement',
+            resource_id=announcement.id,
+            resource_name=announcement.title,
+            details={'modified_fields': modified_fields}
+        )
 
         return self.success(AnnouncementSerializer(announcement).data)
 
@@ -58,5 +83,23 @@ class AnnouncementAdminAPI(APIView):
     @super_admin_required
     def delete(self, request):
         if request.GET.get("id"):
-            Announcement.objects.filter(id=request.GET["id"]).delete()
+            ann_id = request.GET["id"]
+            
+            # Get title before deletion
+            try:
+                announcement = Announcement.objects.get(id=ann_id)
+                ann_title = announcement.title
+                announcement.delete()
+                
+                # Log announcement deletion
+                AdminActivityLog.log(
+                    request=request,
+                    action='DELETE',
+                    resource_type='Announcement',
+                    resource_id=ann_id,
+                    resource_name=ann_title
+                )
+            except Announcement.DoesNotExist:
+                pass
+        
         return self.success()
