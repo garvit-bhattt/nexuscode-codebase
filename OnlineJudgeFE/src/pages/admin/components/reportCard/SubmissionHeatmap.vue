@@ -1,8 +1,29 @@
 <template>
   <div class="submission-heatmap">
-    <!-- Activity Summary -->
-    <el-row :gutter="20" style="margin-bottom: 20px">
-      <el-col :span="6">
+    <!-- Loading State -->
+    <div v-if="loading" class="loading-container">
+      <el-skeleton :rows="12" animated />
+    </div>
+
+    <!-- Error State -->
+    <div v-else-if="error" class="error-state">
+      <i class="el-icon-warning" style="font-size: 48px; color: #F56C6C"></i>
+      <h3>Failed to load activity data</h3>
+      <el-button @click="$emit('retry')" type="primary">Retry</el-button>
+    </div>
+
+    <!-- Empty State -->
+    <div v-else-if="totalSubmissions === 0" class="empty-state">
+      <i class="el-icon-time" style="font-size: 64px; color: #DCDFE6"></i>
+      <h3>No Submission Activity Yet</h3>
+      <p>Activity patterns will appear once the student starts submitting solutions.</p>
+    </div>
+
+    <!-- Content -->
+    <div v-else>
+      <!-- Activity Summary -->
+      <el-row :gutter="20" style="margin-bottom: 20px">
+        <el-col :span="6">
         <el-card class="stat-mini">
           <div class="stat-value">{{ totalSubmissions }}</div>
           <div class="stat-label">Total Submissions (365d)</div>
@@ -79,6 +100,7 @@
         </el-col>
       </el-row>
     </el-card>
+    </div>
   </div>
 </template>
 
@@ -97,7 +119,9 @@ export default {
     return {
       heatmapChart: null,
       peakHoursChart: null,
-      weeklyChart: null
+      weeklyChart: null,
+      loading: false,
+      error: false
     }
   },
   computed: {
@@ -402,6 +426,22 @@ export default {
         transition: width 0.3s;
       }
     }
+  }
+}
+
+.loading-container,
+.error-state,
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+
+  h3 {
+    margin: 20px 0 10px;
+    color: #303133;
+  }
+
+  p {
+    color: #909399;
   }
 }
 </style>

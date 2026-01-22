@@ -1,8 +1,22 @@
 <template>
   <div class="problem-analytics">
-    <!-- Difficulty Analysis -->
-    <el-row :gutter="20">
-      <el-col :span="12">
+    <!-- Loading State -->
+    <div v-if="loading" class="loading-container">
+      <el-skeleton :rows="10" animated />
+    </div>
+
+    <!-- Error State -->
+    <div v-else-if="error" class="error-state">
+      <i class="el-icon-warning" style="font-size: 48px; color: #F56C6C"></i>
+      <h3>Failed to load problem data</h3>
+      <el-button @click="$emit('retry')" type="primary">Retry</el-button>
+    </div>
+
+    <!-- Content -->
+    <div v-else>
+      <!-- Difficulty Analysis -->
+      <el-row :gutter="20">
+        <el-col :span="12">
         <el-card>
           <div slot="header">Problems by Difficulty</div>
           <div ref="difficultyChart" style="height: 300px"></div>
@@ -82,6 +96,7 @@
         <p style="margin-top: 16px">No submissions yet</p>
       </div>
     </el-card>
+    </div>
   </div>
 </template>
 
@@ -99,7 +114,9 @@ export default {
   data() {
     return {
       difficultyChart: null,
-      languageChart: null
+      languageChart: null,
+      loading: false,
+      error: false
     }
   },
   computed: {
@@ -313,6 +330,17 @@ export default {
 
   .el-timeline-item {
     padding-bottom: 16px;
+  }
+}
+
+.loading-container,
+.error-state {
+  text-align: center;
+  padding: 60px 20px;
+
+  h3 {
+    margin: 20px 0 10px;
+    color: #303133;
   }
 }
 </style>
