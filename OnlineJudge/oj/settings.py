@@ -48,7 +48,7 @@ VENDOR_APPS.append('channels')
 
 
 LOCAL_APPS = [
-    'account',
+    'account.apps.AccountConfig',  # Enable AppConfig to register signals
     'announcement',
     'conf',
     'problem',
