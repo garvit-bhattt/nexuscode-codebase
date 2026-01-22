@@ -29,3 +29,5 @@ django-dbconn-retry==0.1.7
 dj-database-url==2.1.0
 django-auditlog==3.4.1
 reportlab==4.0.9
+matplotlib==3.8.2
+seaborn==0.13.0

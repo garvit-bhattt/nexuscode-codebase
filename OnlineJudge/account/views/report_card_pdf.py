@@ -18,9 +18,170 @@ from reportlab.platypus import (
 )
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
+import matplotlib
+matplotlib.use('Agg')  # Non-GUI backend
+import matplotlib.pyplot as plt
+import numpy as np
+from datetime import datetime, timedelta
+
 from account.models import User
 from account.decorators import super_admin_required
 from account.views.report_card import StudentReportCardAPI
+
+
+# Chart Generation Helper Functions
+def create_difficulty_chart(problem_analytics):
+    """Generate difficulty distribution pie chart"""
+    try:
+        difficulties = problem_analytics['by_difficulty']
+        sizes = [
+            difficulties.get('Easy', {}).get('solved', 0),
+            difficulties.get('Medium', {}).get('solved', 0),
+            difficulties.get('Hard', {}).get('solved', 0)
+        ]
+        
+        if sum(sizes) == 0:
+            return None
+        
+        labels = ['Easy', 'Medium', 'Hard']
+        colors_map = ['#67C23A', '#E6A23C', '#F56C6C']
+        
+        fig, ax = plt.subplots(figsize=(4, 4))
+        wedges, texts, autotexts = ax.pie(
+            sizes, 
+            labels=labels, 
+            colors=colors_map, 
+            autopct='%1.1f%%',
+            startangle=90
+        )
+        
+        for text in texts:
+            text.set_fontsize(10)
+        for autotext in autotexts:
+            autotext.set_color('white')
+            autotext.set_fontweight('bold')
+            autotext.set_fontsize(9)
+        
+        ax.set_title('Problems by Difficulty', fontsize=12, fontweight='bold', pad=20)
+        
+        img_buffer = BytesIO()
+        plt.savefig(img_buffer, format='png', dpi=150, bbox_inches='tight', facecolor='white')
+        img_buffer.seek(0)
+        plt.close()
+        
+        return img_buffer
+    except Exception as e:
+        print(f"Error creating difficulty chart: {e}")
+        return None
+
+
+def create_language_chart(problem_analytics):
+    """Generate language preference pie chart"""
+    try:
+        languages = problem_analytics.get('language_preference', [])
+        if not languages or len(languages) == 0:
+            return None
+        
+        # Top 5 languages
+        top_languages = languages[:5]
+        labels = [l['language'] for l in top_languages]
+        sizes = [l['count'] for l in top_languages]
+        
+        fig, ax = plt.subplots(figsize=(4, 4))
+        wedges, texts, autotexts = ax.pie(
+            sizes,
+            labels=labels,
+            autopct='%1.1f%%',
+            startangle=90
+        )
+        
+        for text in texts:
+            text.set_fontsize(10)
+        for autotext in autotexts:
+            autotext.set_color('white')
+            autotext.set_fontweight('bold')
+            autotext.set_fontsize(9)
+        
+        ax.set_title('Language Preference', fontsize=12, fontweight='bold', pad=20)
+        
+        img_buffer = BytesIO()
+        plt.savefig(img_buffer, format='png', dpi=150, bbox_inches='tight', facecolor='white')
+        img_buffer.seek(0)
+        plt.close()
+        
+        return img_buffer
+    except Exception as e:
+        print(f"Error creating language chart: {e}")
+        return None
+
+
+def create_rank_trend_chart(contest_performance):
+    """Generate contest rank trend line chart"""
+    try:
+        contests = contest_performance.get('contests', [])
+        if not contests or len(contests) == 0:
+            return None
+        
+        # Sort by date and take last 10
+        sorted_contests = sorted(contests, key=lambda x: x['date'])[-10:]
+        
+        dates = [c['date'][:10] for c in sorted_contests]
+        ranks = [c['rank'] for c in sorted_contests]
+        
+        fig, ax = plt.subplots(figsize=(6, 3))
+        ax.plot(dates, ranks, marker='o', color='#409EFF', linewidth=2, markersize=6)
+        ax.set_title('Contest Rank Trend (Lower is Better)', fontsize=11, fontweight='bold')
+        ax.set_ylabel('Rank', fontsize=10)
+        ax.grid(True, alpha=0.3, linestyle='--')
+        ax.invert_yaxis()  # Lower rank = better
+        
+        # Rotate x-axis labels
+        plt.xticks(rotation=45, ha='right', fontsize=8)
+        plt.yticks(fontsize=9)
+        
+        img_buffer = BytesIO()
+        plt.savefig(img_buffer, format='png', dpi=150, bbox_inches='tight', facecolor='white')
+        img_buffer.seek(0)
+        plt.close()
+        
+        return img_buffer
+    except Exception as e:
+        print(f"Error creating rank trend chart: {e}")
+        return None
+
+
+def create_activity_summary_chart(time_analytics):
+    """Generate activity summary bar chart"""
+    try:
+        peak_hours = time_analytics.get('peak_hours', [])
+        if not peak_hours or len(peak_hours) == 0:
+            return None
+        
+        # Top 10 peak hours
+        top_hours = peak_hours[:10]
+        hours = [f"{h['hour']:02d}:00" for h in top_hours]
+        submissions = [h['submissions'] for h in top_hours]
+        
+        fig, ax = plt.subplots(figsize=(6, 3))
+        bars = ax.bar(hours, submissions, color='#67C23A', alpha=0.8)
+        
+        ax.set_title('Top Activity Hours', fontsize=11, fontweight='bold')
+        ax.set_ylabel('Submissions', fontsize=10)
+        ax.set_xlabel('Hour of Day', fontsize=10)
+        ax.grid(True, alpha=0.3, axis='y', linestyle='--')
+        
+        plt.xticks(rotation=45, ha='right', fontsize=8)
+        plt.yticks(fontsize=9)
+        
+        img_buffer = BytesIO()
+        plt.savefig(img_buffer, format='png', dpi=150, bbox_inches='tight', facecolor='white')
+        img_buffer.seek(0)
+        plt.close()
+        
+        return img_buffer
+    except Exception as e:
+        print(f"Error creating activity chart: {e}")
+        return None
 
 
 class ReportCardPDFGenerator:
