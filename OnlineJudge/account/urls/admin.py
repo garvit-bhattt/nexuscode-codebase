@@ -2,6 +2,7 @@ from django.urls import re_path
 
 from ..views.admin import UserAdminAPI, GenerateUserAPI, UserMasteryStatsAPI, ClassHealthAPI, IntegrityDashboardAPI, SimilarityCheckAPI, ContestStatsAPI, ContestDetailAPI, ContestStatsBatchAPI, AuditLogsAPI
 from ..views.report_card import StudentReportCardAPI, StudentSearchAPI, AcknowledgeAlertAPI
+from ..views.report_card_pdf import export_report_card_pdf
 
 urlpatterns = [
     re_path(r"^user/?$", UserAdminAPI.as_view(), name="user_admin_api"),
@@ -18,5 +19,6 @@ urlpatterns = [
     # Student Report Card endpoints
     re_path(r"^report_card/search/?$", StudentSearchAPI.as_view(), name="report_card_search"),
     re_path(r"^report_card/alert/(?P<alert_id>\d+)/acknowledge/?$", AcknowledgeAlertAPI.as_view(), name="acknowledge_alert"),
+    re_path(r"^report_card/(?P<username>[\w.@+-]+)/export/?$", export_report_card_pdf, name="report_card_pdf_export"),
     re_path(r"^report_card/(?P<username>[\w.@+-]+)/?$", StudentReportCardAPI.as_view(), name="report_card_api"),
 ]

@@ -28,15 +28,45 @@
 </template>
 
 <script>
+import api from '@admin/api'
+
 export default {
   name: 'StudentHeader',
   props: {
     student: { type: Object, required: true },
     overview: { type: Object, required: true }
   },
+  data() {
+    return {
+      exporting: false
+    }
+  },
   methods: {
     formatDate(date) {
       return new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+    },
+
+    async exportPDF() {
+      this.exporting = true
+      try {
+        const url = `/api/admin/report_card/${this.student.username}/export/`
+
+        // Create a temporary link to download the PDF
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `report-card-${this.student.username}.pdf`
+        link.target = '_blank'
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+
+        this.$success('PDF export started! Check your downloads.')
+      } catch (error) {
+        this.$error('Failed to export PDF')
+        console.error(error)
+      } finally {
+        this.exporting = false
+      }
     }
   }
 }
