@@ -138,11 +138,19 @@ export default {
     }
   },
   mounted() {
+    this.resizeHandler = () => {
+      if (this.heatmapChart) this.heatmapChart.resize()
+      if (this.peakHoursChart) this.peakHoursChart.resize()
+      if (this.weeklyChart) this.weeklyChart.resize()
+    }
+    window.addEventListener('resize', this.resizeHandler)
+
     this.$nextTick(() => {
       this.initAllCharts()
     })
   },
   beforeDestroy() {
+    window.removeEventListener('resize', this.resizeHandler)
     if (this.heatmapChart) this.heatmapChart.dispose()
     if (this.peakHoursChart) this.peakHoursChart.dispose()
     if (this.weeklyChart) this.weeklyChart.dispose()

@@ -261,6 +261,16 @@ export default {
       // Save to localStorage
       localStorage.setItem(RECENT_VIEWED_KEY, JSON.stringify(this.recentlyViewed))
     }
+  },
+  watch: {
+    activeTab(newTab) {
+      // Trigger chart re-rendering when switching tabs
+      // ECharts needs visible DOM to calculate dimensions
+      this.$nextTick(() => {
+        // Dispatch resize event to trigger chart resize
+        window.dispatchEvent(new Event('resize'))
+      })
+    }
   }
 }
 </script>

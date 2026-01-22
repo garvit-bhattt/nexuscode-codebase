@@ -200,8 +200,9 @@ class StudentReportCardAPI(APIView):
             total = diff_problems.count()
             
             # Get solved problems in this difficulty
-            solved_ids = profile.acm_problems_status.get('problems', {}).keys()
-            solved_in_diff = diff_problems.filter(id__in=solved_ids).count()
+            # Note: acm_problems_status stores _id (string), not id (int)
+            solved_problem_ids = list(profile.acm_problems_status.get('problems', {}).keys())
+            solved_in_diff = diff_problems.filter(_id__in=solved_problem_ids).count()
             
             # Calculate accuracy (submissions vs accepted)
             total_subs = Submission.objects.filter(

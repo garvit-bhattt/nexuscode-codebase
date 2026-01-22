@@ -100,6 +100,13 @@ export default {
     }
   },
   mounted() {
+    this.resizeHandler = () => {
+      if (this.chart) {
+        this.chart.resize()
+      }
+    }
+    window.addEventListener('resize', this.resizeHandler)
+
     if (this.data.contests && this.data.contests.length > 0) {
       this.$nextTick(() => {
         this.initRankChart()
@@ -107,6 +114,7 @@ export default {
     }
   },
   beforeDestroy() {
+    window.removeEventListener('resize', this.resizeHandler)
     if (this.chart) {
       this.chart.dispose()
       this.chart = null

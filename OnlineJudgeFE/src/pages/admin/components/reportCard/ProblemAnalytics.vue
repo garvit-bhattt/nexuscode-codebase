@@ -113,12 +113,19 @@ export default {
     }
   },
   mounted() {
+    this.resizeHandler = () => {
+      if (this.difficultyChart) this.difficultyChart.resize()
+      if (this.languageChart) this.languageChart.resize()
+    }
+    window.addEventListener('resize', this.resizeHandler)
+
     this.$nextTick(() => {
       this.initDifficultyChart()
       this.initLanguageChart()
     })
   },
   beforeDestroy() {
+    window.removeEventListener('resize', this.resizeHandler)
     if (this.difficultyChart) this.difficultyChart.dispose()
     if (this.languageChart) this.languageChart.dispose()
   },
