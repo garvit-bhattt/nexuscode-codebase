@@ -404,8 +404,8 @@ class ReportCardPDFGenerator:
         return elements
 
 
-@api_view(['GET'])
 @super_admin_required
+@api_view(['GET'])
 def export_report_card_pdf(request, username):
     """Export student report card as PDF"""
     try:
