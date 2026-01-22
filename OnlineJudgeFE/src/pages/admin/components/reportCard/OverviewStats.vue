@@ -79,7 +79,7 @@ export default {
   },
   computed: {
     solvedPercentage() {
-      return (this.overview.problems_solved / this.overview.total_problems * 100).toFixed(1)
+      return parseFloat((this.overview.problems_solved / this.overview.total_problems * 100).toFixed(1))
     }
   }
 }

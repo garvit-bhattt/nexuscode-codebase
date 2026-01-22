@@ -171,17 +171,17 @@ export default {
           },
           data: [
             {
-              value: diff.Easy?.solved || 0,
+              value: (diff.Easy && diff.Easy.solved) || 0,
               name: 'Easy',
               itemStyle: { color: '#67C23A' }
             },
             {
-              value: diff.Medium?.solved || 0,
+              value: (diff.Medium && diff.Medium.solved) || 0,
               name: 'Medium',
               itemStyle: { color: '#E6A23C' }
             },
             {
-              value: diff.Hard?.solved || 0,
+              value: (diff.Hard && diff.Hard.solved) || 0,
               name: 'Hard',
               itemStyle: { color: '#F56C6C' }
             }
