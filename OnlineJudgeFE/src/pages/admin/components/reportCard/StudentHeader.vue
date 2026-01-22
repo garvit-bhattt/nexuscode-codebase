@@ -14,14 +14,32 @@
         </div>
       </el-col>
       <el-col :span="6" class="stats-quick">
-        <div class="stat-item">
-          <div class="stat-value">{{ overview.problems_solved }}</div>
-          <div class="stat-label">Problems Solved</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-value">{{ overview.acceptance_rate }}%</div>
-          <div class="stat-label">Acceptance Rate</div>
-        </div>
+        <!-- Export PDF Button -->
+        <el-button
+          type="success"
+          size="medium"
+          icon="el-icon-download"
+          @click="exportPDF"
+          :loading="exporting"
+          style="width: 100%; margin-bottom: 16px"
+        >
+          Export PDF
+        </el-button>
+
+        <el-row :gutter="12">
+          <el-col :span="12">
+            <div class="stat-item">
+              <div class="stat-value">{{ overview.problems_solved }}</div>
+              <div class="stat-label">Problems Solved</div>
+            </div>
+          </el-col>
+          <el-col :span="12">
+            <div class="stat-item">
+              <div class="stat-value">{{ overview.acceptance_rate }}%</div>
+              <div class="stat-label">Acceptance Rate</div>
+            </div>
+          </el-col>
+        </el-row>
       </el-col>
     </el-row>
   </el-card>
@@ -114,20 +132,17 @@ h2 {
 }
 
 .stats-quick {
-  display: flex;
-  justify-content: space-around;
-
   .stat-item {
     text-align: center;
 
     .stat-value {
-      font-size: 32px;
+      font-size: 24px;
       font-weight: bold;
       color: #409EFF;
     }
 
     .stat-label {
-      font-size: 12px;
+      font-size: 11px;
       color: #909399;
       margin-top: 4px;
     }
