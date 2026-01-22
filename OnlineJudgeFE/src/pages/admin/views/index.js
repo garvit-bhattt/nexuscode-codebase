@@ -16,6 +16,7 @@ import IntegrityCenter from "./analytics/IntegrityCenter.vue";
 import ContestAnalysis from "./analytics/ContestAnalysis.vue";
 import ContestDetail from "./analytics/ContestDetail.vue";
 import LiveContestMonitor from "./analytics/LiveContestMonitor.vue";
+import ReportCard from "./reports/ReportCard.vue";
 
 export {
   Announcement,
@@ -36,4 +37,5 @@ export {
   ContestAnalysis,
   ContestDetail,
   LiveContestMonitor,
+  ReportCard,
 };

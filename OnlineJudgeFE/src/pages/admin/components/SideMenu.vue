@@ -77,6 +77,19 @@
         </div>
       </div>
 
+      <!-- Reports -->
+      <div class="rail-group">
+        <div class="rail-item rail-header">
+          <i class="el-icon-fa-graduation-cap"></i>
+          <span class="rail-label">Reports</span>
+        </div>
+        <div class="rail-subitems">
+          <router-link to="/report-card" class="rail-subitem" :class="{ active: isActive('/report-card') }">
+            Student Report Card
+          </router-link>
+        </div>
+      </div>
+
       <!-- System (SuperAdmin) -->
       <div v-if="isSuperAdmin" class="rail-group">
         <div class="rail-item rail-header">

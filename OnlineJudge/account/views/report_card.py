@@ -80,7 +80,7 @@ class StudentReportCardAPI(APIView):
         
         # Contest participation count
         contest_count = Submission.objects.filter(
-            user=user,
+            user_id=user.id,
             contest__isnull=False
         ).values('contest').distinct().count()
         
@@ -116,7 +116,7 @@ class StudentReportCardAPI(APIView):
         """Get contest participation and performance data"""
         # Get contests user participated in
         contest_submissions = Submission.objects.filter(
-            user=user,
+            user_id=user.id,
             contest__isnull=False
         ).values('contest').distinct()
         
@@ -144,7 +144,7 @@ class StudentReportCardAPI(APIView):
             if rank_obj:
                 # Problems solved in this contest
                 problems_solved = Submission.objects.filter(
-                    user=user,
+                    user_id=user.id,
                     contest=contest,
                     result=JudgeStatus.ACCEPTED
                 ).values('problem').distinct().count()
@@ -205,13 +205,13 @@ class StudentReportCardAPI(APIView):
             
             # Calculate accuracy (submissions vs accepted)
             total_subs = Submission.objects.filter(
-                user=user,
+                user_id=user.id,
                 problem__difficulty=db_diff,
                 problem__visible=True
             ).count()
             
             accepted_subs = Submission.objects.filter(
-                user=user,
+                user_id=user.id,
                 problem__difficulty=db_diff,
                 problem__visible=True,
                 result=JudgeStatus.ACCEPTED
@@ -226,7 +226,7 @@ class StudentReportCardAPI(APIView):
             }
         
         # Language preference
-        language_counts = Submission.objects.filter(user=user).values('language').annotate(
+        language_counts = Submission.objects.filter(user_id=user.id).values('language').annotate(
             count=Count('id')
         ).order_by('-count')
         
@@ -238,7 +238,7 @@ class StudentReportCardAPI(APIView):
         } for l in language_counts]
         
         # Recent submissions
-        recent = Submission.objects.filter(user=user).select_related('problem').order_by('-create_time')[:10]
+        recent = Submission.objects.filter(user_id=user.id).select_related('problem').order_by('-create_time')[:10]
         recent_subs = [{
             'problem_id': s.problem._id,
             'problem_title': s.problem.title,
@@ -262,7 +262,7 @@ class StudentReportCardAPI(APIView):
         
         # Get daily submission counts
         daily_counts = Submission.objects.filter(
-            user=user,
+            user_id=user.id,
             create_time__date__gte=start_date,
             create_time__date__lte=end_date
         ).extra(
@@ -272,7 +272,7 @@ class StudentReportCardAPI(APIView):
         heatmap = {str(dc['date']): dc['count'] for dc in daily_counts}
         
         # Peak hours
-        hour_counts = Submission.objects.filter(user=user).extra(
+        hour_counts = Submission.objects.filter(user_id=user.id).extra(
             select={'hour': 'EXTRACT(hour FROM create_time)'}
         ).values('hour').annotate(count=Count('id')).order_by('-count')[:5]
         
@@ -283,7 +283,7 @@ class StudentReportCardAPI(APIView):
         for i in range(7):
             date = end_date - timedelta(days=6-i)
             count = Submission.objects.filter(
-                user=user,
+                user_id=user.id,
                 create_time__date=date
             ).count()
             weekly.append(count)
@@ -294,7 +294,7 @@ class StudentReportCardAPI(APIView):
             month_date = end_date - timedelta(days=30 * i)
             month_key = month_date.strftime('%Y-%m')
             count = Submission.objects.filter(
-                user=user,
+                user_id=user.id,
                 create_time__year=month_date.year,
                 create_time__month=month_date.month
             ).count()
@@ -362,10 +362,14 @@ class StudentReportCardAPI(APIView):
         avg_acceptance = sum(acceptance_rates) / len(acceptance_rates) if acceptance_rates else 0
         
         # Get average contest participation
+        # First get all regular user IDs
+        regular_user_ids = User.objects.filter(admin_type=AdminType.REGULAR_USER).values_list('id', flat=True)
+        
+        # Then calculate contest participation for those users
         avg_contest_participation = Submission.objects.filter(
             contest__isnull=False,
-            user__admin_type=AdminType.REGULAR_USER
-        ).values('user').annotate(
+            user_id__in=regular_user_ids
+        ).values('user_id').annotate(
             contest_count=Count('contest', distinct=True)
         ).aggregate(avg=Avg('contest_count'))['avg'] or 0
         

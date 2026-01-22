@@ -20,6 +20,7 @@ import {
   ContestAnalysis,
   ContestDetail,
   LiveContestMonitor,
+  ReportCard,
 } from "./views";
 Vue.use(VueRouter);
 
@@ -146,6 +147,11 @@ export default new VueRouter({
           path: "/analytics/live-contest/:contestId",
           name: "live-contest-monitor",
           component: LiveContestMonitor,
+        },
+        {
+          path: "/report-card/:username?",
+          name: "student-report-card",
+          component: ReportCard,
         },
       ],
     },
