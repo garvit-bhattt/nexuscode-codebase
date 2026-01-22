@@ -444,6 +444,14 @@ class ReportCardPDFGenerator:
         elements.append(Paragraph(summary_text, self.styles['Normal']))
         elements.append(Spacer(1, 0.2*inch))
         
+        # Add Rank Trend Chart
+        chart_buffer = create_rank_trend_chart(contest)
+        if chart_buffer:
+            img = RLImage(chart_buffer, width=6*inch, height=3*inch)
+            img.hAlign = 'CENTER'
+            elements.append(img)
+            elements.append(Spacer(1, 0.2*inch))
+        
         # Top 5 contests table
         if contest['contests'] and len(contest['contests']) > 0:
             elements.append(Paragraph("<b>Recent Contests:</b>", self.styles['Normal']))
@@ -491,7 +499,31 @@ class ReportCardPDFGenerator:
             self.styles['SectionHeader']
         ))
         
-        # Difficulty breakdown
+        # Charts Row (Side by side Difficulty and Language)
+        diff_img_buffer = create_difficulty_chart(problems)
+        lang_img_buffer = create_language_chart(problems)
+        
+        if diff_img_buffer or lang_img_buffer:
+            chart_data = []
+            row = []
+            if diff_img_buffer:
+                img = RLImage(diff_img_buffer, width=3*inch, height=3*inch)
+                row.append(img)
+            if lang_img_buffer:
+                img = RLImage(lang_img_buffer, width=3*inch, height=3*inch)
+                row.append(img)
+            
+            if row:
+                chart_data.append(row)
+                chart_table = Table(chart_data, colWidths=[3.2*inch, 3.2*inch])
+                chart_table.setStyle(TableStyle([
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ]))
+                elements.append(chart_table)
+                elements.append(Spacer(1, 0.2*inch))
+        
+        # Difficulty breakdown table
         diff_data = [['Difficulty', 'Solved', 'Total', 'Accuracy']]
         for difficulty in ['Easy', 'Medium', 'Hard']:
             d = problems['by_difficulty'].get(difficulty, {})
@@ -518,7 +550,7 @@ class ReportCardPDFGenerator:
         elements.append(table)
         elements.append(Spacer(1, 0.2*inch))
         
-        # Language preference
+        # Language preference text
         if problems['language_preference']:
             elements.append(Paragraph("<b>Language Preference:</b>", self.styles['Normal']))
             lang_text = ", ".join([
@@ -544,16 +576,25 @@ class ReportCardPDFGenerator:
         total_subs = sum(activity['submission_heatmap'].values()) if activity['submission_heatmap'] else 0
         active_days = len([v for v in activity['submission_heatmap'].values() if v > 0]) if activity['submission_heatmap'] else 0
         
+        peak_hour_str = f"{activity['peak_hours'][0]['hour']}:00 ({activity['peak_hours'][0]['submissions']} submissions)" if activity['peak_hours'] else 'N/A'
+        
         summary = f"""
         <b>Total Submissions (365d):</b> {total_subs}<br/>
         <b>Active Days:</b> {active_days}<br/>
-        <b>Peak Hour:</b> {activity['peak_hours'][0]['hour']}:00 ({activity['peak_hours'][0]['submissions']} submissions) if activity['peak_hours'] else 'N/A'<br/>
+        <b>Peak Hour:</b> {peak_hour_str}<br/>
         <b>Average Weekly Activity:</b> {sum(activity['weekly_trend']) / 7:.1f} submissions/day
         """
         
         elements.append(Paragraph(summary, self.styles['Normal']))
-        
         elements.append(Spacer(1, 0.2*inch))
+        
+        # Add Activity Chart
+        chart_buffer = create_activity_summary_chart(activity)
+        if chart_buffer:
+            img = RLImage(chart_buffer, width=6*inch, height=3*inch)
+            img.hAlign = 'CENTER'
+            elements.append(img)
+            elements.append(Spacer(1, 0.2*inch))
         
         # Footer
         elements.append(Spacer(1, 0.5*inch))
