@@ -96,23 +96,11 @@ class SPJCompiler(DispatcherBase):
 
 
 class Judge0Dispatcher(DispatcherBase):
-    def __init__(self, submission, problem):
+    def __init__(self, submission, problem, code=None):
         super().__init__()
         self.submission = submission
         self.problem = problem
-        # Official Judge0 IDs (Generic/Standard)
-        self.language_map = {
-            "C": 50, "C++": 54, "Java": 62, "Python3": 71, "Golang": 60, "JavaScript": 63,
-            "Python2": 70, "Ruby": 72, "Rust": 73, "PHP": 68, "C#": 51, "Swift": 83, 
-            "Kotlin": 78, "Haskell": 61, "Scala": 81, "Perl": 67, "Pascal": 66, 
-            "Fortran": 59, "Lua": 64, "OCaml": 65, "Lisp": 55, "Prolog": 69, 
-            "TypeScript": 74, "Bash": 46, "Assembly": 45, "SQL": 85, "Julia": 76, 
-            "Dart": 90, "F#": 87, "Erlang": 58, "Elixir": 57, "Clojure": 86, 
-            "Groovy": 88, "D": 56, "Basic": 47, "COBOL": 77, "R": 80, "Scheme": 82, 
-            "VB.Net": 84, "Objective-C": 79, "Ada": 91, "Zig": 92, "Smalltalk": 93, 
-            "Tcl": 94, "V": 95, "PowerShell": 96, "Racket": 97, "Nix": 98, 
-            "Nim": 99, "CoffeeScript": 100, "Brainfuck": 101
-        }
+        self.code = code or submission.code
 
     def _map_status(self, judge0_status_id):
         # Maps Judge0 status to NexusCode JudgeStatus
@@ -132,7 +120,12 @@ class Judge0Dispatcher(DispatcherBase):
         return mapping.get(judge0_status_id, JudgeStatus.SYSTEM_ERROR)
 
     def judge(self):
-        language_id = self.language_map.get(self.submission.language, 71) # Default to Python3
+        # Get language config from SysOptions to retrieve judge0_id
+        try:
+            sub_config = list(filter(lambda item: self.submission.language == item["name"], SysOptions.languages))[0]
+            language_id = sub_config.get("judge0_id", 71) # Default to Python3 if missing
+        except Exception:
+            language_id = 71
         
         # Prepare test cases
         test_case_dir = os.path.join(settings.TEST_CASE_DIR, self.problem.test_case_id)
@@ -157,7 +150,7 @@ class Judge0Dispatcher(DispatcherBase):
                     expected_output = base64.b64encode(f.read()).decode("utf-8")
 
             submissions.append({
-                "source_code": base64.b64encode(self.submission.code.encode("utf-8")).decode("utf-8"),
+                "source_code": base64.b64encode(self.code.encode("utf-8")).decode("utf-8"),
                 "language_id": language_id,
                 "stdin": stdin,
                 "expected_output": expected_output,
@@ -185,14 +178,15 @@ class Judge0Dispatcher(DispatcherBase):
 
             status_id = resp["status"]["id"]
             if status_id == 6: # Compile Error
-                return {"err": "Compile Error", "data": resp.get("compile_output", "")}
+                compile_output = base64.b64decode(resp.get("compile_output", "") or "").decode("utf-8", "ignore")
+                return {"err": "Compile Error", "data": compile_output}
 
             results.append({
                 "test_case": tc_indices[i],
                 "result": self._map_status(status_id),
                 "cpu_time": int(float(resp.get("time", 0)) * 1000),
                 "memory": resp.get("memory", 0) * 1024,
-                "output": resp.get("stdout", "")
+                "output": base64.b64decode(resp.get("stdout", "") or "").decode("utf-8", "ignore")
             })
         
         return {"err": None, "data": results}
@@ -278,7 +272,7 @@ class JudgeDispatcher(DispatcherBase):
         }
 
         if settings.JUDGE_ENGINE == "JUDGE0":
-            resp = Judge0Dispatcher(self.submission, self.problem).judge()
+            resp = Judge0Dispatcher(self.submission, self.problem, code=code).judge()
         else:
             with ChooseJudgeServer() as server:
                 if not server:

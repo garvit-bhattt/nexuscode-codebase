@@ -1,5 +1,4 @@
 import ipaddress
-
 from account.decorators import login_required, check_contest_permission
 from contest.models import ContestStatus, ContestRuleType
 from judge.tasks import judge_task
@@ -14,8 +13,6 @@ from ..models import Submission
 from ..serializers import (CreateSubmissionSerializer, SubmissionModelSerializer,
                            ShareSubmissionSerializer)
 from ..serializers import SubmissionSafeModelSerializer, SubmissionListSerializer
-
-
 class SubmissionAPI(APIView):
     def throttling(self, request):
         # No restrictions for open_api requests
@@ -27,13 +24,11 @@ class SubmissionAPI(APIView):
         can_consume, wait = user_bucket.consume()
         if not can_consume:
             return "Please wait %d seconds" % (int(wait))
-
         # ip_bucket = TokenBucket(key=request.session["ip"],
         #                         redis_conn=cache, **SysOptions.throttling["ip"])
         # can_consume, wait = ip_bucket.consume()
         # if not can_consume:
         #     return "Captcha is required"
-
     @check_contest_permission(check_type="problems")
     def check_contest_permission(self, request):
         contest = self.contest
@@ -46,7 +41,6 @@ class SubmissionAPI(APIView):
             if contest.allowed_ip_ranges:
                 if not any(user_ip in ipaddress.ip_network(cidr, strict=False) for cidr in contest.allowed_ip_ranges):
                     return self.error("Your IP is not allowed in this contest")
-
     @validate_serializer(CreateSubmissionSerializer)
     @login_required
     def post(self, request):
@@ -59,14 +53,12 @@ class SubmissionAPI(APIView):
             contest = self.contest
             if not contest.problem_details_permission(request.user):
                 hide_id = True
-
         if data.get("captcha"):
             if not Captcha(request).check(data["captcha"]):
                 return self.error("Invalid captcha")
         error = self.throttling(request)
         if error:
             return self.error(error)
-
         try:
             problem = Problem.objects.get(id=data["problem_id"], contest_id=data.get("contest_id"), visible=True)
         except Problem.DoesNotExist:
@@ -87,7 +79,6 @@ class SubmissionAPI(APIView):
             return self.success()
         else:
             return self.success({"submission_id": submission.id})
-
     @login_required
     def get(self, request):
         submission_id = request.GET.get("id")
@@ -99,7 +90,6 @@ class SubmissionAPI(APIView):
             return self.error("Submission doesn't exist")
         if not submission.check_user_permission(request.user):
             return self.error("No permission for this submission")
-
         if submission.problem.rule_type == ProblemRuleType.OI or request.user.is_admin_role():
             submission_data = SubmissionModelSerializer(submission).data
         else:
@@ -107,7 +97,6 @@ class SubmissionAPI(APIView):
         # Check permission to cancel sharing
         submission_data["can_unshare"] = submission.check_user_permission(request.user, check_share=False)
         return self.success(submission_data)
-
     @validate_serializer(ShareSubmissionSerializer)
     @login_required
     def put(self, request):
@@ -125,15 +114,12 @@ class SubmissionAPI(APIView):
         submission.shared = request.data["shared"]
         submission.save(update_fields=["shared"])
         return self.success()
-
-
 class SubmissionListAPI(APIView):
     def get(self, request):
         if not request.GET.get("limit"):
             return self.error("Limit is needed")
         if request.GET.get("contest_id"):
             return self.error("Parameter error")
-
         submissions = Submission.objects.filter(contest_id__isnull=True).select_related("problem__created_by")
         problem_id = request.GET.get("problem_id")
         myself = request.GET.get("myself")
@@ -154,14 +140,11 @@ class SubmissionListAPI(APIView):
         data = self.paginate_data(request, submissions)
         data["results"] = SubmissionListSerializer(data["results"], many=True, user=request.user).data
         return self.success(data)
-
-
 class ContestSubmissionListAPI(APIView):
     @check_contest_permission(check_type="submissions")
     def get(self, request):
         if not request.GET.get("limit"):
             return self.error("Limit is needed")
-
         contest = self.contest
         submissions = Submission.objects.filter(contest_id=contest.id).select_related("problem__created_by")
         problem_id = request.GET.get("problem_id")
@@ -174,28 +157,22 @@ class ContestSubmissionListAPI(APIView):
             except Problem.DoesNotExist:
                 return self.error("Problem doesn't exist")
             submissions = submissions.filter(problem=problem)
-
         if myself and myself == "1":
             submissions = submissions.filter(user_id=request.user.id)
         elif username:
             submissions = submissions.filter(username__icontains=username)
         if result:
             submissions = submissions.filter(result=result)
-
         # filter the test submissions submitted before contest start
         if contest.status != ContestStatus.CONTEST_NOT_START:
             submissions = submissions.filter(create_time__gte=contest.start_time)
-
         # During freeze period, only show own submissions
         if contest.rule_type == ContestRuleType.ACM:
             if not contest.real_time_rank and not request.user.is_contest_admin(contest):
                 submissions = submissions.filter(user_id=request.user.id)
-
         data = self.paginate_data(request, submissions)
         data["results"] = SubmissionListSerializer(data["results"], many=True, user=request.user).data
         return self.success(data)
-
-
 class SubmissionExistsAPI(APIView):
     def get(self, request):
         if not request.GET.get("problem_id"):
@@ -203,8 +180,6 @@ class SubmissionExistsAPI(APIView):
         return self.success(request.user.is_authenticated and
                             Submission.objects.filter(problem_id=request.GET["problem_id"],
                                                       user_id=request.user.id).exists())
-
-
 class CodeRunAPI(APIView):
     """
     Run code with custom input without creating a submission.
@@ -217,7 +192,6 @@ class CodeRunAPI(APIView):
         from urllib.parse import urljoin
         from conf.models import JudgeServer
         from options.options import SysOptions
-        
         data = request.data
         problem_id = data.get("problem_id")
         code = data.get("code", "")
@@ -226,28 +200,22 @@ class CodeRunAPI(APIView):
         if not isinstance(input_data, str):
             import json
             input_data = json.dumps(input_data)
-        
         if not problem_id or not code or not language:
             return self.error("problem_id, code, and language are required")
-        
         try:
             problem = Problem.objects.get(id=problem_id, visible=True)
         except Problem.DoesNotExist:
             return self.error("Problem not exist")
-        
         if language not in problem.languages:
             return self.error(f"{language} is not allowed for this problem")
-        
         # Get language config
         sub_config = None
         for lang_config in SysOptions.languages:
             if lang_config["name"] == language:
                 sub_config = lang_config
                 break
-        
         if not sub_config:
             return self.error(f"Language {language} not supported")
-        
         # Find an available judge server
         server = None
         if settings.JUDGE_ENGINE != "JUDGE0":
@@ -258,26 +226,10 @@ class CodeRunAPI(APIView):
                     break
             if not server:
                 return self.error("No available judge server")
-        
         # Prepare request to Judge
         token = hashlib.sha256(SysOptions.judge_server_token.encode("utf-8")).hexdigest()
-        
         if settings.JUDGE_ENGINE == "JUDGE0":
-            # Correct Julia ID is 76
-            language_map = {
-                "C": 50, "C++": 54, "Java": 62, "Python3": 71, "Golang": 60, "JavaScript": 63,
-                "Python2": 70, "Ruby": 72, "Rust": 73, "PHP": 68, "C#": 51, "Swift": 83, 
-                "Kotlin": 78, "Haskell": 61, "Scala": 81, "Perl": 67, "Pascal": 66, 
-                "Fortran": 59, "Lua": 64, "OCaml": 65, "Lisp": 55, "Prolog": 69, 
-                "TypeScript": 74, "Bash": 46, "Assembly": 45, "SQL": 85, "Julia": 76, 
-                "Dart": 90, "F#": 87, "Erlang": 58, "Elixir": 57, "Clojure": 86, 
-                "Groovy": 88, "D": 56, "Basic": 47, "COBOL": 77, "R": 80, "Scheme": 82, 
-                "VB.Net": 84, "Objective-C": 79, "Ada": 91, "Zig": 92, "Smalltalk": 93, 
-                "Tcl": 94, "V": 95, "PowerShell": 96, "Racket": 97, "Nix": 98, 
-                "Nim": 99, "CoffeeScript": 100, "Brainfuck": 101
-            }
-            language_id = language_map.get(language, 71)
-            
+            language_id = sub_config.get("judge0_id", 71)
             import base64
             payload = {
                 "source_code": base64.b64encode(code.encode("utf-8")).decode("utf-8"),
@@ -286,7 +238,6 @@ class CodeRunAPI(APIView):
                 "cpu_time_limit": problem.time_limit / 1000,
                 "memory_limit": problem.memory_limit * 1024,
             }
-
             try:
                 resp = requests.post(
                     urljoin(settings.JUDGE0_URL, "submissions/?base64_encoded=true&wait=true"),
@@ -296,13 +247,11 @@ class CodeRunAPI(APIView):
                 result = resp.json()
             except Exception as e:
                 return self.error(f"Judge0 error: {str(e)}")
-
             if result.get("status") and result["status"]["id"] == 6:
                 return self.success({
                     "status": "error",
                     "error": base64.b64decode(result.get("compile_output", "") or "").decode("utf-8", "ignore")
                 })
-            
             return self.success({
                 "status": "success",
                 "result": 0 if result["status"]["id"] == 3 else result["status"]["id"],
@@ -311,7 +260,6 @@ class CodeRunAPI(APIView):
                 "output": base64.b64decode(result.get("stdout", "") or "").decode("utf-8", "ignore"),
                 "error": base64.b64decode(result.get("stderr", "") or "").decode("utf-8", "ignore")
             })
-
         else:
             judge_data = {
                 "language_config": sub_config["config"],
@@ -332,10 +280,8 @@ class CodeRunAPI(APIView):
                 result = resp.json()
             except Exception as e:
                 return self.error(f"Judge server error: {str(e)}")
-            
             if result.get("err"):
                 return self.success({"status": "error", "error": result.get("data", "Unknown error")})
-            
             run_data = result.get("data", [])
             if run_data and len(run_data) > 0:
                 run_result = run_data[0]
@@ -347,36 +293,28 @@ class CodeRunAPI(APIView):
                     "output": run_result.get("output", ""),
                     "error": run_result.get("error")
                 })
-
         return self.error("No result from judge server")
-
 class SubmissionAnalysisAPI(APIView):
     @login_required
     def get(self, request):
         submission_id = request.GET.get("id")
         if not submission_id:
             return self.error("Parameter id is required")
-            
         try:
             submission = Submission.objects.select_related("problem").get(id=submission_id)
         except Submission.DoesNotExist:
             return self.error("Submission doesn't exist")
-            
         if not submission.check_user_permission(request.user):
             return self.error("No permission for this submission")
-            
         problem = submission.problem
         user_id = request.user.id
-        
         # 1. Calculate total attempts by the user for this problem
         user_attempts = Submission.objects.filter(problem=problem, user_id=user_id).count()
-        
         analysis = {
             "user_attempts": user_attempts,
             "runtime_beats": 0,
             "memory_beats": 0,
         }
-        
         # 2. Benchmarking (only for AC submissions)
         if submission.result == 0:
             stats = submission.statistic_info
@@ -386,7 +324,6 @@ class SubmissionAnalysisAPI(APIView):
                     stats = json.loads(stats)
                 except:
                     stats = {}
-            
             # Helper to safely parse metrics as floats (handles "5", "6.60", etc.)
             def get_metric(s, key):
                 val = s.get(key)
@@ -395,17 +332,14 @@ class SubmissionAnalysisAPI(APIView):
                     return float(val)
                 except (ValueError, TypeError): 
                     return None
-
             c_t = get_metric(stats, "time_cost")
             c_m = get_metric(stats, "memory_cost")
-            
             if c_t is not None or c_m is not None:
                 # 1. Fetch all AC submissions for this problem
                 all_ac = list(Submission.objects.filter(
                     problem=problem, 
                     result=0
                 ).values_list('user_id', 'statistic_info'))
-                
                 # 2. Group by user to find best performance
                 user_best_metrics = {}
                 import json
@@ -413,12 +347,9 @@ class SubmissionAnalysisAPI(APIView):
                     try:
                         if isinstance(s_info, str):
                             s_info = json.loads(s_info)
-                        
                         t = get_metric(s_info, "time_cost")
                         m = get_metric(s_info, "memory_cost")
-                        
                         if t is None and m is None: continue
-
                         if uid not in user_best_metrics:
                             user_best_metrics[uid] = {'time': t, 'memory': m}
                         else:
@@ -430,12 +361,10 @@ class SubmissionAnalysisAPI(APIView):
                                     user_best_metrics[uid]['memory'] = m
                     except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
                         continue
-                
                 total_ac_users = len(user_best_metrics)
                 if total_ac_users > 0:
                     beats_time_count = 0
                     beats_memory_count = 0
-                    
                     for metrics in user_best_metrics.values():
                         # Percentile: count users WHO HAVE A BEST RESULT THAT IS WORSE THAN OR EQUAL to current
                         # (Lower cost is better)
@@ -445,12 +374,9 @@ class SubmissionAnalysisAPI(APIView):
                         if c_m is not None and metrics['memory'] is not None:
                             if metrics['memory'] >= c_m:
                                 beats_memory_count += 1
-                    
                     # Fallback to at least 1 (self) if something went wrong but we're here
                     beats_time_count = max(1, beats_time_count)
                     beats_memory_count = max(1, beats_memory_count)
-                            
                     analysis["runtime_beats"] = round((beats_time_count / total_ac_users) * 100, 1)
                     analysis["memory_beats"] = round((beats_memory_count / total_ac_users) * 100, 1)
-        
         return self.success(analysis)
