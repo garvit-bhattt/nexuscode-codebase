@@ -286,7 +286,7 @@ class TestCaseDetailAPI(APIView):
 
         # Delete old test cases
         if old_test_case_id:
-            delete_files.delay(os.path.join(settings.TEST_CASE_DIR, old_test_case_id))
+            delete_files.send(os.path.join(settings.TEST_CASE_DIR, old_test_case_id))
 
         return self.success({"id": test_case_id, "info": test_case_info})
 
