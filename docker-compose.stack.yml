@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   postgres:
@@ -77,6 +77,53 @@ services:
     depends_on:
       - backend
       - redis
+
+  # --- Judge0 Services (Stack) ---
+  judge0-db:
+    image: postgres:16-alpine
+    container_name: judge0-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: judge0-password-change-me
+    networks:
+      - oj-network
+
+  judge0-redis:
+    image: redis:7-alpine
+    container_name: judge0-redis
+    restart: unless-stopped
+    networks:
+      - oj-network
+
+  judge0:
+    image: judge0/judge0:latest
+    container_name: judge0-server
+    restart: unless-stopped
+    environment:
+      JUDGE0_REDIS_URL: redis://judge0-redis:6379/0
+      JUDGE0_DB_URL: postgres://judge0:judge0-password-change-me@judge0-db:5432/judge0
+    depends_on:
+      - judge0-db
+      - judge0-redis
+    networks:
+      - oj-network
+
+  judge0-worker:
+    image: judge0/judge0:latest
+    container_name: judge0-worker
+    restart: unless-stopped
+    command: ["./scripts/worker"]
+    environment:
+      JUDGE0_REDIS_URL: redis://judge0-redis:6379/0
+      JUDGE0_DB_URL: postgres://judge0:judge0-password-change-me@judge0-db:5432/judge0
+    depends_on:
+      - judge0-db
+      - judge0-redis
+    privileged: true
+    networks:
+      - oj-network
 
 networks:
   oj-network:

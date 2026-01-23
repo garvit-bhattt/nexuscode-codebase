@@ -2,7 +2,11 @@ import hashlib
 import json
 import logging
 from urllib.parse import urljoin
+import base64
+import time
+import os
 
+from django.conf import settings
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 
@@ -91,6 +95,103 @@ class SPJCompiler(DispatcherBase):
                 return result["data"]
 
 
+class Judge0Dispatcher(DispatcherBase):
+    def __init__(self, submission, problem):
+        super().__init__()
+        self.submission = submission
+        self.problem = problem
+        # Official Judge0 IDs (Generic/Standard)
+        self.language_map = {
+            "C": 50,      # GCC 9.2.0
+            "C++": 54,    # GCC 9.2.0
+            "Java": 62,   # OpenJDK 13
+            "Python3": 71 # Python 3.8.1
+        }
+
+    def _map_status(self, judge0_status_id):
+        # Maps Judge0 status to NexusCode JudgeStatus
+        mapping = {
+            3: JudgeStatus.ACCEPTED,
+            4: JudgeStatus.WRONG_ANSWER,
+            5: JudgeStatus.TIME_LIMIT_EXCEEDED,
+            6: JudgeStatus.COMPILATION_ERROR,
+            7: JudgeStatus.RUNTIME_ERROR,
+            8: JudgeStatus.RUNTIME_ERROR,
+            9: JudgeStatus.RUNTIME_ERROR,
+            10: JudgeStatus.RUNTIME_ERROR,
+            11: JudgeStatus.RUNTIME_ERROR,
+            12: JudgeStatus.RUNTIME_ERROR,
+            13: JudgeStatus.SYSTEM_ERROR
+        }
+        return mapping.get(judge0_status_id, JudgeStatus.SYSTEM_ERROR)
+
+    def judge(self):
+        language_id = self.language_map.get(self.submission.language, 71) # Default to Python3
+        
+        # Prepare test cases
+        test_case_dir = os.path.join(settings.TEST_CASE_DIR, self.problem.test_case_id)
+        info_file = os.path.join(test_case_dir, "info")
+        with open(info_file, "r") as f:
+            info = json.load(f)
+        
+        Submission.objects.filter(id=self.submission.id).update(result=JudgeStatus.JUDGING)
+        
+        submissions = []
+        tc_indices = []
+        for index, tc_data in info["test_cases"].items():
+            in_path = os.path.join(test_case_dir, tc_data["input_name"])
+            out_path = os.path.join(test_case_dir, tc_data.get("output_name", ""))
+            
+            with open(in_path, "rb") as f:
+                stdin = base64.b64encode(f.read()).decode("utf-8")
+            
+            expected_output = None
+            if os.path.exists(out_path):
+                with open(out_path, "rb") as f:
+                    expected_output = base64.b64encode(f.read()).decode("utf-8")
+
+            submissions.append({
+                "source_code": base64.b64encode(self.submission.code.encode("utf-8")).decode("utf-8"),
+                "language_id": language_id,
+                "stdin": stdin,
+                "expected_output": expected_output,
+                "cpu_time_limit": self.problem.time_limit / 1000,
+                "memory_limit": self.problem.memory_limit * 1024,
+            })
+            tc_indices.append(index)
+
+        # Batch Submit to Judge0
+        try:
+            response = requests.post(
+                urljoin(settings.JUDGE0_URL, "submissions/batch?base64_encoded=true&wait=true"),
+                json={"submissions": submissions},
+                timeout=60
+            ).json()
+        except Exception as e:
+            logger.error(f"Judge0 Batch Error: {e}")
+            return {"err": "System Error", "data": "Judge0 connection failed"}
+
+        results = []
+        for i, resp in enumerate(response):
+            if "status" not in resp:
+                results.append({"result": JudgeStatus.SYSTEM_ERROR, "cpu_time": 0, "memory": 0, "test_case": tc_indices[i]})
+                continue
+
+            status_id = resp["status"]["id"]
+            if status_id == 6: # Compile Error
+                return {"err": "Compile Error", "data": resp.get("compile_output", "")}
+
+            results.append({
+                "test_case": tc_indices[i],
+                "result": self._map_status(status_id),
+                "cpu_time": int(float(resp.get("time", 0)) * 1000),
+                "memory": resp.get("memory", 0) * 1024,
+                "output": resp.get("stdout", "")
+            })
+        
+        return {"err": None, "data": results}
+
+
 class JudgeDispatcher(DispatcherBase):
     def __init__(self, submission_id, problem_id):
         super().__init__()
@@ -170,15 +271,18 @@ class JudgeDispatcher(DispatcherBase):
             "io_mode": self.problem.io_mode
         }
 
-        with ChooseJudgeServer() as server:
-            if not server:
-                data = {"submission_id": self.submission.id, "problem_id": self.problem.id}
-                cache.lpush(CacheKey.waiting_queue, json.dumps(data))
-                return
-            Submission.objects.filter(id=self.submission.id).update(result=JudgeStatus.JUDGING)
-            self.submission.result = JudgeStatus.JUDGING # Update local object to send correct status
-            self._send_socket_update()
-            resp = self._request(urljoin(server.service_url, "/judge"), data=data)
+        if settings.JUDGE_ENGINE == "JUDGE0":
+            resp = Judge0Dispatcher(self.submission, self.problem).judge()
+        else:
+            with ChooseJudgeServer() as server:
+                if not server:
+                    data = {"submission_id": self.submission.id, "problem_id": self.problem.id}
+                    cache.lpush(CacheKey.waiting_queue, json.dumps(data))
+                    return
+                Submission.objects.filter(id=self.submission.id).update(result=JudgeStatus.JUDGING)
+                self.submission.result = JudgeStatus.JUDGING # Update local object to send correct status
+                self._send_socket_update()
+                resp = self._request(urljoin(server.service_url, "/judge"), data=data)
 
         if not resp:
             Submission.objects.filter(id=self.submission.id).update(result=JudgeStatus.SYSTEM_ERROR)

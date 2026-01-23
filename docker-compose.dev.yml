@@ -2,7 +2,6 @@ services:
   # Redis cache & message broker
   redis:
     image: redis:7-alpine
-    container_name: oj-redis-dev-v2
     ports:
       - "6379:6379"
     volumes:
@@ -14,7 +13,6 @@ services:
   # PostgreSQL Database
   db:
     image: postgres:16-alpine
-    container_name: oj-postgres-dev-v2
     environment:
       POSTGRES_DB: onlinejudge
       POSTGRES_USER: onlinejudge
@@ -36,8 +34,7 @@ services:
     build:
       context: ./OnlineJudge
       dockerfile: Dockerfile.dev
-    container_name: oj-backend-dev-v2
-    command: python manage.py runserver 0.0.0.0:8000
+    command: /bin/sh -c "pip install reportlab matplotlib seaborn && python manage.py runserver 0.0.0.0:8000"
     environment:
       - DEBUG=True
       - ALLOWED_HOSTS=*
@@ -65,12 +62,11 @@ services:
     build:
       context: ./OnlineJudgeFE
       dockerfile: Dockerfile.dev
-    container_name: oj-frontend-dev-v2
     command: npm run dev
     environment:
       - NODE_ENV=development
       - VUE_APP_API_HOST=http://localhost:8000
-      - TARGET=http://oj-backend-dev-v2:8000
+      - TARGET=http://backend:8000
     ports:
       - "8080:8080"
     volumes:
@@ -87,12 +83,11 @@ services:
     build:
       context: .
       dockerfile: JudgeServer/Dockerfile
-    container_name: oj-judge-dev-v2
     environment:
       - JUDGE_SERVER_TOKEN=my_token
       - SERVER_LOG_PATH=/var/log/judge_server
-      - BACKEND_URL=http://oj-backend-dev-v2:8000/api/judge_server_heartbeat/
-      - SERVICE_URL=http://oj-judge-dev-v2:8080
+      - BACKEND_URL=http://backend:8000/api/judge_server_heartbeat/
+      - SERVICE_URL=http://judge-server:8080
     ports:
       - "5050:8080"
     volumes:
@@ -110,7 +105,6 @@ services:
     build:
       context: ./OnlineJudge
       dockerfile: Dockerfile.dev
-    container_name: oj-worker-dev-v2
     command: /bin/sh -c "pip install reportlab matplotlib seaborn && python manage.py rundramatiq"
     environment:
       - DEBUG=True
@@ -125,6 +119,63 @@ services:
     depends_on:
       - redis
       - db
+    networks:
+      - oj-network
+
+  # --- Judge0 Services (Development) ---
+  judge0-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: judge0-password-dev
+    networks:
+      - oj-network
+
+  judge0-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - oj-network
+
+  judge0:
+    image: judge0/judge0:latest
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      REDIS_HOST: judge0-redis
+      REDIS_PORT: 6379
+      POSTGRES_HOST: judge0-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: judge0-password-dev
+      RAILS_SERVER_PROCESSES: 1
+    depends_on:
+      - judge0-db
+      - judge0-redis
+    networks:
+      - oj-network
+
+  judge0-worker:
+    image: judge0/judge0:latest
+    platform: linux/amd64
+    restart: unless-stopped
+    command: ["./scripts/workers"]
+    environment:
+      REDIS_HOST: judge0-redis
+      REDIS_PORT: 6379
+      POSTGRES_HOST: judge0-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: judge0-password-dev
+      COUNT: 1
+    depends_on:
+      - judge0-db
+      - judge0-redis
+    privileged: true
     networks:
       - oj-network
 

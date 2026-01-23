@@ -28,7 +28,7 @@ from ..serializers import (CreateContestProblemSerializer, CompileSPJSerializer,
                            ProblemAdminSerializer, TestCaseUploadForm, ContestProblemMakePublicSerializer,
                            AddContestProblemSerializer, ExportProblemSerializer,
                            ExportProblemRequestSerialzier, UploadProblemForm, ImportProblemSerializer,
-                           FPSProblemSerializer)
+                           FPSProblemSerializer, TestCaseListSerializer)
 from ..utils import TEMPLATE_BASE, build_problem_template
 
 
@@ -112,6 +112,7 @@ class TestCaseZipProcessor(object):
                     return sorted(ret, key=natural_sort_key)
 
 
+
 class TestCaseAPI(CSRFExemptAPIView, TestCaseZipProcessor):
     request_parsers = ()
 
@@ -159,6 +160,136 @@ class TestCaseAPI(CSRFExemptAPIView, TestCaseZipProcessor):
         info, test_case_id = self.process_zip(zip_file, spj=spj)
         os.remove(zip_file)
         return self.success({"id": test_case_id, "info": info, "spj": spj})
+
+
+class TestCaseDetailAPI(APIView):
+    def get(self, request):
+        problem_id = request.GET.get("problem_id")
+        if not problem_id:
+            return self.error("Parameter error, problem_id is required")
+        try:
+            problem = Problem.objects.get(id=problem_id)
+        except Problem.DoesNotExist:
+            return self.error("Problem does not exists")
+
+        if problem.contest:
+            ensure_created_by(problem.contest, request.user)
+        else:
+            ensure_created_by(problem, request.user)
+
+        test_case_dir = os.path.join(settings.TEST_CASE_DIR, problem.test_case_id)
+        if not os.path.isdir(test_case_dir):
+            return self.success([])
+
+        try:
+            with open(os.path.join(test_case_dir, "info"), "r") as f:
+                info = json.load(f)
+
+            test_cases = []
+            for index, tc_info in info["test_cases"].items():
+                data = {"id": index}
+                # Read input file
+                with open(os.path.join(test_case_dir, tc_info["input_name"]), "r") as f:
+                    data["input"] = f.read()
+
+                # Read output file if it exists
+                if "output_name" in tc_info:
+                    with open(os.path.join(test_case_dir, tc_info["output_name"]), "r") as f:
+                        data["output"] = f.read()
+
+                # Get score from problem.test_case_score
+                try:
+                    data["score"] = problem.test_case_score[int(index) - 1]["score"]
+                except (IndexError, KeyError, TypeError):
+                    data["score"] = 0
+
+                test_cases.append(data)
+
+            return self.success(test_cases)
+        except Exception as e:
+            return self.error(f"Failed to read test cases: {str(e)}")
+
+    def post(self, request):
+        data = request.data
+        problem_id = data.get("problem_id")
+        test_cases = data.get("test_cases")
+        if not problem_id or test_cases is None:
+            return self.error("problem_id and test_cases are required")
+
+        try:
+            problem = Problem.objects.get(id=problem_id)
+        except Problem.DoesNotExist:
+            return self.error("Problem does not exists")
+
+        if problem.contest:
+            ensure_created_by(problem.contest, request.user)
+        else:
+            ensure_created_by(problem, request.user)
+
+        test_case_id = rand_str()
+        test_case_dir = os.path.join(settings.TEST_CASE_DIR, test_case_id)
+        os.mkdir(test_case_dir)
+        os.chmod(test_case_dir, 0o710)
+
+        size_cache = {}
+        md5_cache = {}
+        test_case_info = {"spj": problem.spj, "test_cases": {}}
+        new_test_case_score = []
+
+        for index, tc in enumerate(test_cases):
+            index_str = str(index + 1)
+            in_name = f"{index_str}.in"
+            out_name = f"{index_str}.out"
+
+            # Write .in file
+            in_content = tc.get("input", "").replace("\r\n", "\n").encode("utf-8")
+            with open(os.path.join(test_case_dir, in_name), "wb") as f:
+                f.write(in_content)
+            size_cache[in_name] = len(in_content)
+
+            tc_data = {"input_name": in_name, "input_size": size_cache[in_name]}
+
+            if not problem.spj:
+                # Write .out file
+                out_content = tc.get("output", "").replace("\r\n", "\n").encode("utf-8")
+                with open(os.path.join(test_case_dir, out_name), "wb") as f:
+                    f.write(out_content)
+                size_cache[out_name] = len(out_content)
+                md5_cache[out_name] = hashlib.md5(out_content.rstrip()).hexdigest()
+
+                tc_data.update({
+                    "output_name": out_name,
+                    "output_size": size_cache[out_name],
+                    "stripped_output_md5": md5_cache[out_name]
+                })
+
+            test_case_info["test_cases"][index_str] = tc_data
+            new_test_case_score.append({
+                "input_name": in_name,
+                "output_name": out_name if not problem.spj else None,
+                "score": int(tc.get("score", 0))
+            })
+
+        # Write info file
+        with open(os.path.join(test_case_dir, "info"), "w", encoding="utf-8") as f:
+            f.write(json.dumps(test_case_info, indent=4))
+
+        # Permissions
+        for item in os.listdir(test_case_dir):
+            os.chmod(os.path.join(test_case_dir, item), 0o640)
+
+        # Update problem
+        old_test_case_id = problem.test_case_id
+        problem.test_case_id = test_case_id
+        problem.test_case_score = new_test_case_score
+        problem.save()
+
+        # Delete old test cases
+        if old_test_case_id:
+            delete_files.delay(os.path.join(settings.TEST_CASE_DIR, old_test_case_id))
+
+        return self.success({"id": test_case_id, "info": test_case_info})
+
 
 
 class CompileSPJAPI(APIView):

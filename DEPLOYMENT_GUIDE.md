@@ -8,6 +8,7 @@
 ## 🔍 PART 1: COMPLETE SYSTEM COMPONENTS
 
 ### **Backend Stack (OnlineJudge/)**
+
 - **Framework:** Django 5.1.3 + Django REST Framework
 - **Server:** Daphne (ASGI for WebSocket support via Django Channels)
 - **Database:** PostgreSQL 16
@@ -25,6 +26,7 @@
   - Logs: `/data/log`
 
 ### **Frontend (OnlineJudgeFE/)**
+
 - **Framework:** Vue 2.5 + iView UI + Element UI
 - **Build:** Webpack 3 (legacy, requires Node 16)
 - **Output:** Static files (`dist/`)
@@ -33,6 +35,7 @@
 - **Special Note:** Uses DLL plugin for vendor chunking
 
 ### **Judge System (JudgeServer/ + Judger/)**
+
 - **Judge Server:** Python Flask service (runs on port 8080)
 - **Judger Binary:** C-based sandbox (compiled from Judger/src/)
 - **Communication:** HTTP polling to Django backend
@@ -41,6 +44,7 @@
 - **Workspace:** `/judger` volume for compilation + execution
 
 ### **Critical Services Summary**
+
 ```
 ┌─────────────────────────────────────────────────────┐
 │  Production Architecture (Single VPS)               │
@@ -134,6 +138,7 @@
 ### **Recommended Setup: All-in-One VPS**
 
 **Why Single VPS:**
+
 - You already have `docker-compose.yml` ready
 - All services communicate via Docker network (fast, no network overhead)
 - Nginx handles routing, TLS, static files
@@ -142,6 +147,7 @@
 **Server Resource Requirements:**
 
 ### **For Testing / Low Traffic (< 50 concurrent users):**
+
 ```
 CPU:     2 cores
 RAM:     4GB
@@ -150,17 +156,20 @@ Cost:    ~$12-24/month
 ```
 
 **Actual Resource Breakdown (Single Judge):**
+
 - PostgreSQL: ~500MB-1GB RAM
 - Redis: ~100MB RAM
 - Django backend: ~300-500MB RAM
 - Dramatiq worker: ~200MB RAM
 - Nginx: ~50MB RAM
 - **Judge Server: ~500MB-1GB RAM + 1-2 CPU cores** ⚡
+- **Judge0 Stack (Optional): ~2GB RAM (Postgres + Redis + Server + Worker)** 🔒
 - **OS + Overhead: ~500MB RAM**
 
-**Total Used: ~2.5-3.5GB RAM, 1-2 CPU cores** → **4GB server is sufficient**
+**Total Used: ~4.5-5.5GB RAM, 2-4 CPU cores** → **8GB server recommended for Judge0**
 
 ### **For Production / Medium Traffic (100-500 users, 10-50 concurrent submissions):**
+
 ```
 CPU:     4 cores ⭐ Recommended
 RAM:     8GB
@@ -169,12 +178,14 @@ Cost:    ~$20-48/month
 ```
 
 **Why More Resources:**
+
 - **Multiple Judge Servers** (2-3 containers for parallel submissions)
 - **Database Growth** (PostgreSQL cache + indexes)
 - **Redis Memory** (cached results, session data)
 - **Peak Load Handling** (contest spikes)
 
 ### **For High Traffic / Multiple Judges (1000+ users, 100+ concurrent submissions):**
+
 ```
 CPU:     8+ cores
 RAM:     16GB+
@@ -185,17 +196,20 @@ Cost:    ~$80-160/month
 **Provider Options by Tier:**
 
 **Budget Tier ($12-24/month):**
+
 - Hetzner Cloud CX21: €5.39/mo (2 vCPU, 4GB) ⭐ Best value
 - DigitalOcean Basic: $24/mo (2 vCPU, 4GB)
 - Contabo VPS S: €4.50/mo (4 vCPU, 8GB) ⚠️ Shared CPU
 
 **Recommended Tier ($20-48/month):**
+
 - Hetzner Cloud CX31: €11.90/mo (2 vCPU, 8GB) ⭐
 - Hetzner Cloud CPX21: €16.90/mo (4 vCPU, 8GB) ⭐ Best performance
 - DigitalOcean Premium: $48/mo (4 vCPU, 8GB)
 - AWS Lightsail: $40/mo (2 vCPU, 8GB)
 
 **Production Tier ($80-160/month):**
+
 - Hetzner Cloud CPX41: €46.90/mo (8 vCPU, 16GB)
 - DigitalOcean: $96/mo (8 vCPU, 16GB)
 - AWS EC2 t3.xlarge: ~$120/mo (4 vCPU, 16GB)
@@ -207,6 +221,7 @@ Cost:    ~$80-160/month
 ### **Current Setup: 1 Judge Server**
 
 Your `docker-compose.yml` has **ONE** judge-server container:
+
 ```yaml
 judge-server:
   image: oj-judge-server:local
@@ -214,6 +229,7 @@ judge-server:
 ```
 
 **This handles:**
+
 - ~5-10 concurrent submissions
 - Sequential processing (one at a time per core)
 - **Bottleneck during contests** when 50+ users submit simultaneously
@@ -233,7 +249,7 @@ judge-server:
   env_file: .env
   environment:
     BACKEND_URL: ${JUDGE_SERVER_BACKEND_URL:-http://oj-backend:8000/api/judge_server_heartbeat/}
-    SERVICE_URL: http://oj-judge-server:8080  # Unique per judge
+    SERVICE_URL: http://oj-judge-server:8080 # Unique per judge
     TOKEN: ${JUDGE_SERVER_TOKEN:-token123}
   networks:
     - oj-network
@@ -248,7 +264,7 @@ judge-server-2:
   env_file: .env
   environment:
     BACKEND_URL: ${JUDGE_SERVER_BACKEND_URL:-http://oj-backend:8000/api/judge_server_heartbeat/}
-    SERVICE_URL: http://oj-judge-server-2:8080  # Different URL
+    SERVICE_URL: http://oj-judge-server-2:8080 # Different URL
     TOKEN: ${JUDGE_SERVER_TOKEN:-token123}
   networks:
     - oj-network
@@ -263,7 +279,7 @@ judge-server-3:
   env_file: .env
   environment:
     BACKEND_URL: ${JUDGE_SERVER_BACKEND_URL:-http://oj-backend:8000/api/judge_server_heartbeat/}
-    SERVICE_URL: http://oj-judge-server-3:8080  # Different URL
+    SERVICE_URL: http://oj-judge-server-3:8080 # Different URL
     TOKEN: ${JUDGE_SERVER_TOKEN:-token123}
   networks:
     - oj-network
@@ -272,11 +288,13 @@ judge-server-3:
 ```
 
 **Step 2:** Start new judges:
+
 ```bash
 docker compose up -d judge-server-2 judge-server-3
 ```
 
 **Step 3:** Verify all judges registered:
+
 ```bash
 # Check Django admin: http://your-domain/admin/judge/judge_server/
 # OR via shell:
@@ -291,20 +309,24 @@ docker compose exec oj-backend python manage.py shell
 ### **Resource Impact of Adding Judges:**
 
 **1 Judge Server:**
+
 - RAM: ~500MB-1GB
 - CPU: 1-2 cores (during execution)
 
 **2 Judge Servers (same VPS):**
+
 - RAM: ~1GB-2GB total
 - CPU: 2-4 cores (can run 2 submissions in parallel)
 - **Recommended:** 4GB RAM, 2 vCPU minimum
 
 **3 Judge Servers (same VPS):**
+
 - RAM: ~1.5GB-3GB total
 - CPU: 4+ cores (3 parallel submissions)
 - **Recommended:** 8GB RAM, 4 vCPU
 
 **4+ Judge Servers:**
+
 - **Split to separate VPS** (see Multi-Server Setup below)
 
 ---
@@ -312,12 +334,14 @@ docker compose exec oj-backend python manage.py shell
 ### **When to Add More Judges:**
 
 **Symptoms you need more judges:**
+
 - ✅ Submissions stuck in "Pending" for > 10 seconds
 - ✅ Contest starts → submission queue backlog
 - ✅ CPU usage constantly at 90%+ on VPS
 - ✅ Users complaining about slow judging
 
 **Rule of Thumb:**
+
 - **1 judge** = ~10 concurrent submissions
 - **2 judges** = ~20 concurrent submissions
 - **3 judges** = ~30 concurrent submissions
@@ -331,19 +355,22 @@ docker compose exec oj-backend python manage.py shell
 **Separate VPS for Judges:**
 
 **Server 1 (Main - 2 vCPU, 4GB):**
+
 - PostgreSQL
-- Redis  
+- Redis
 - Django Backend
 - Nginx
 - Dramatiq Worker
 
 **Server 2 (Judges Only - 4 vCPU, 8GB):**
+
 - judge-server-1
 - judge-server-2
 - judge-server-3
 - judge-server-4
 
 **Configuration:**
+
 ```bash
 # On Judge Server VPS, update .env:
 JUDGE_SERVER_BACKEND_URL=http://main-server-ip:8000/api/judge_server_heartbeat/
@@ -359,22 +386,26 @@ sudo ufw allow from <judge-server-ip> to any port 8000
 ## 💡 RECOMMENDED SCALING PATH
 
 **Phase 1: Solo Founder / Testing**
+
 - **Server:** Hetzner CX21 (2 vCPU, 4GB) - €5.39/mo
 - **Judges:** 1 judge server
 - **Capacity:** 50 users, 10 concurrent submissions
 
 **Phase 2: Small Community (100-300 users)**
+
 - **Server:** Hetzner CPX21 (4 vCPU, 8GB) - €16.90/mo
 - **Judges:** 2-3 judge servers (same VPS)
 - **Capacity:** 300 users, 30 concurrent submissions
 
 **Phase 3: Growing Platform (500-1000 users)**
+
 - **Main Server:** Hetzner CPX31 (4 vCPU, 16GB) - €30.90/mo
 - **Judge Server:** Hetzner CPX21 (4 vCPU, 8GB) - €16.90/mo
 - **Judges:** 4 judge servers (separate VPS)
 - **Capacity:** 1000 users, 50+ concurrent submissions
 
 **Phase 4: High Traffic (1000+ users, contests)**
+
 - **Load Balancer:** Nginx on separate VPS
 - **Main Servers:** 2x redundant (auto-failover)
 - **Judge Cluster:** 8+ judge servers
@@ -601,6 +632,7 @@ docker compose ps
 ```
 
 **Expected Output:**
+
 ```
 NAME                IMAGE                  STATUS         PORTS
 oj-backend          oj-backend:latest      Up (healthy)   0.0.0.0:8000->8000/tcp
@@ -684,19 +716,22 @@ nano docker-compose.yml
 ```
 
 Add to `oj-nginx` service:
+
 ```yaml
 volumes:
   - ./OnlineJudge/data:/data
   - ./OnlineJudgeFE/dist:/app/dist
-  - /etc/letsencrypt:/etc/letsencrypt:ro  # Add this line
+  - /etc/letsencrypt:/etc/letsencrypt:ro # Add this line
 ```
 
 Update Nginx config:
+
 ```bash
 nano OnlineJudge/deploy/nginx/nginx.conf
 ```
 
 Add SSL server block:
+
 ```nginx
 server {
     listen 80;
@@ -707,13 +742,13 @@ server {
 server {
     listen 443 ssl http2;
     server_name nexuscode.dev www.nexuscode.dev;
-    
+
     ssl_certificate /etc/letsencrypt/live/nexuscode.dev/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/nexuscode.dev/privkey.pem;
-    
+
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
-    
+
     client_max_body_size 200M;
 
     # Rest of your existing location blocks...
@@ -752,10 +787,11 @@ nano docker-compose.yml
 ```
 
 Change oj-nginx ports:
+
 ```yaml
 ports:
   - "80:80"
-  - "443:443"  # Add this
+  - "443:443" # Add this
 ```
 
 ```bash
@@ -802,48 +838,62 @@ sudo ufw status
 ## ⚠️ WHAT WILL BREAK IF YOU DO IT WRONG
 
 ### **1. Judge Server Image Not Built**
+
 **Error:**
+
 ```
 Error response from daemon: pull access denied for oj-judge-server
 ```
+
 **Fix:** Build image manually with `docker build -t oj-judge-server:local ./JudgeServer`
 
 ### **2. Secret Key Missing**
+
 **Error:**
+
 ```
 django.core.exceptions.ImproperlyConfigured: The SECRET_KEY setting must not be empty
 ```
+
 **Fix:** Create `OnlineJudge/data/config/secret.key` with random string
 
 ### **3. Frontend Not Built**
+
 **Error:** Nginx shows 404 or empty page
 **Fix:** Run `npm run build` in OnlineJudgeFE/, verify `dist/` exists
 
 ### **4. Database Not Migrated**
+
 **Error:** 500 errors on all API calls
 **Fix:** Run `docker compose exec oj-backend python manage.py migrate`
 
 ### **5. ALLOWED_HOSTS Mismatch**
+
 **Error:** 400 Bad Request
 **Fix:** Add your domain to `ALLOWED_HOSTS` in `.env`
 
 ### **6. Judge Server Token Mismatch**
+
 **Error:** Judge server shows "unauthorized" in logs
 **Fix:** Ensure `JUDGE_SERVER_TOKEN` matches in both `.env` and judge server config
 
 ### **7. Test Cases Directory Empty**
+
 **Error:** All submissions fail with "test case not found"
 **Fix:** Upload test cases to `OnlineJudge/data/test_case/<problem_id>/`
 
 ### **8. WebSocket Not Working**
+
 **Error:** Real-time notifications don't work
 **Fix:** Ensure Nginx has `/ws` location block with `upgrade` headers
 
 ### **9. Dramatiq Worker Not Running**
+
 **Error:** Emails not sent, background tasks stuck
 **Fix:** Check `docker compose logs oj-worker`, restart if needed
 
 ### **10. PostgreSQL Data Lost on Restart**
+
 **Error:** All data disappears after `docker compose down`
 **Fix:** Ensure volume mount `./OnlineJudge/data/postgres:/var/lib/postgresql/data` exists
 
@@ -852,6 +902,7 @@ django.core.exceptions.ImproperlyConfigured: The SECRET_KEY setting must not be 
 ## 📊 MONITORING & MAINTENANCE
 
 ### **Check Service Health**
+
 ```bash
 # All services status
 docker compose ps
@@ -873,6 +924,7 @@ docker compose exec oj-nginx cat /data/log/nginx_access.log | tail -50
 ```
 
 ### **Restart Individual Service**
+
 ```bash
 docker compose restart oj-backend
 docker compose restart oj-nginx
@@ -880,6 +932,7 @@ docker compose restart judge-server
 ```
 
 ### **Update Application Code**
+
 ```bash
 cd ~/nexuscode-codebase
 git pull origin main
@@ -897,6 +950,7 @@ docker compose up -d --no-deps --build oj-backend oj-nginx
 ```
 
 ### **Database Backup**
+
 ```bash
 # Backup
 docker compose exec postgres pg_dump -U onlinejudge_prod onlinejudge > backup_$(date +%Y%m%d).sql
@@ -930,6 +984,7 @@ docker compose exec -T postgres psql -U onlinejudge_prod onlinejudge < backup_20
 ## 📞 TROUBLESHOOTING
 
 ### **Container Won't Start**
+
 ```bash
 # Check specific container logs
 docker compose logs <container-name>
@@ -942,6 +997,7 @@ docker compose down && docker compose up -d
 ```
 
 ### **High CPU Usage**
+
 ```bash
 # Check which container is using CPU
 docker stats
@@ -952,6 +1008,7 @@ docker compose exec postgres psql -U onlinejudge_prod -d onlinejudge -c "SELECT 
 ```
 
 ### **Disk Space Full**
+
 ```bash
 # Check disk usage
 df -h
@@ -983,12 +1040,14 @@ After deployment, test these:
 **Deployment Complete! 🎊**
 
 Your production environment is now running at:
+
 - **Frontend:** https://nexuscode.dev
 - **API:** https://nexuscode.dev/api
 - **Admin:** https://nexuscode.dev/admin
 - **WebSocket:** wss://nexuscode.dev/ws
 
 **Next Steps:**
+
 1. Upload test cases for problems
 2. Configure email SMTP for notifications
 3. Setup monitoring (optional: Sentry, Prometheus)

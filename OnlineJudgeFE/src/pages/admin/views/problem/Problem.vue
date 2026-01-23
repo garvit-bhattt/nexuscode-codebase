@@ -199,15 +199,25 @@
           </el-col>
           <el-col :span="6">
             <el-form-item :label="$t('m.TestCase')" :error="error.testcase">
-              <el-upload
-                action="/api/admin/test_case"
-                name="file"
-                :data="{spj: problem.spj}"
-                :show-file-list="true"
-                :on-success="uploadSucceeded"
-                :on-error="uploadFailed">
-                <el-button size="small" type="primary" icon="el-icon-fa-upload">Choose File</el-button>
-              </el-upload>
+              <el-radio-group v-model="testCaseMode" size="small" style="margin-bottom: 10px;">
+                <el-radio-button label="native">Native Worksheet</el-radio-button>
+                <el-radio-button label="zip">Zip Upload</el-radio-button>
+              </el-radio-group>
+
+              <div v-if="testCaseMode === 'zip'">
+                <el-upload
+                  action="/api/admin/test_case"
+                  name="file"
+                  :data="{spj: problem.spj}"
+                  :show-file-list="true"
+                  :on-success="uploadSucceeded"
+                  :on-error="uploadFailed">
+                  <el-button size="small" type="primary" icon="el-icon-fa-upload">Choose File</el-button>
+                </el-upload>
+              </div>
+              <div v-else>
+                <el-button size="small" type="success" icon="el-icon-plus" @click="addTestCase">Add Test Case</el-button>
+              </div>
             </el-form-item>
           </el-col>
 
@@ -231,7 +241,35 @@
             </el-form-item>
           </el-col>
 
-          <el-col :span="24">
+          <!-- Native Workspace Editor -->
+          <el-col :span="24" v-if="testCaseMode === 'native'">
+            <div v-for="(tc, index) in testCaseList" :key="'tc'+index" class="test-case-card">
+              <Accordion :title="'Test Case #' + (index + 1)">
+                <el-button type="danger" size="mini" icon="el-icon-delete" slot="header" @click="deleteTestCase(index)">
+                  Delete
+                </el-button>
+                <el-row :gutter="20">
+                  <el-col :span="11">
+                    <el-form-item label="Input" required>
+                      <el-input type="textarea" :rows="4" v-model="tc.input" placeholder="Paste input here..."></el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="11">
+                    <el-form-item label="Expected Output" required>
+                      <el-input type="textarea" :rows="4" v-model="tc.output" placeholder="Paste output here..."></el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="2">
+                    <el-form-item label="Score" v-if="problem.rule_type === 'OI'">
+                      <el-input v-model="tc.score" placeholder="0"></el-input>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </Accordion>
+            </div>
+          </el-col>
+
+          <el-col :span="24" v-if="testCaseMode === 'zip'">
             <el-table
               :data="problem.test_case_score"
               style="width: 100%">
@@ -309,6 +347,8 @@
         spjMode: '',
         disableRuleType: false,
         routeName: '',
+        testCaseMode: 'native',
+        testCaseList: [],
         error: {
           tags: '',
           spj: '',
@@ -379,6 +419,7 @@
             data.spj_language = data.spj_language || 'C'
             this.problem = data
             this.testCaseUploaded = true
+            this.getTestCaseDetail()
           })
         } else {
           this.title = this.$i18n.t('m.Add_Problem')
@@ -467,6 +508,18 @@
       deleteSample (index) {
         this.problem.samples.splice(index, 1)
       },
+      addTestCase () {
+        this.testCaseList.push({input: '', output: '', score: 0})
+      },
+      deleteTestCase (index) {
+        this.testCaseList.splice(index, 1)
+      },
+      getTestCaseDetail () {
+        api.getTestCaseDetail(this.problem.id).then(res => {
+          this.testCaseList = res.data.data
+          this.testCaseMode = this.testCaseList.length > 0 ? 'native' : 'zip'
+        })
+      },
       uploadSucceeded (response) {
         if (response.error) {
           this.$error(response.data)
@@ -545,49 +598,84 @@
           this.$error(this.error.languages)
           return
         }
-        if (!this.testCaseUploaded) {
+        if (this.testCaseMode === 'zip' && !this.testCaseUploaded) {
           this.error.testCase = 'Test case is not uploaded yet'
           this.$error(this.error.testCase)
           return
         }
-        if (this.problem.rule_type === 'OI') {
-          for (let item of this.problem.test_case_score) {
-            try {
-              if (parseInt(item.score) <= 0) {
-                this.$error('Invalid test case score')
-                return
-              }
-            } catch (e) {
-              this.$error('Test case score must be an integer')
-              return
+        if (this.testCaseMode === 'native' && this.testCaseList.length === 0) {
+          this.$error('Native test cases cannot be empty')
+          return
+        }
+
+        const submitData = () => {
+          let funcName = {
+            'create-problem': 'createProblem',
+            'edit-problem': 'editProblem',
+            'create-contest-problem': 'createContestProblem',
+            'edit-contest-problem': 'editContestProblem'
+          }[this.routeName]
+          // edit contest problem 时, contest_id会被后来的请求覆盖掉
+          if (funcName === 'editContestProblem') {
+            this.problem.contest_id = this.contest.id
+          }
+          api[funcName](this.problem).then(res => {
+            if (this.routeName === 'create-contest-problem' || this.routeName === 'edit-contest-problem') {
+              this.$router.push({name: 'contest-problem-list', params: {contestId: this.$route.params.contestId}})
+            } else {
+              this.$router.push({name: 'problem-list'})
             }
-          }
+          }).catch(() => {
+          })
         }
-        this.problem.languages = this.problem.languages.sort()
-        this.problem.template = {}
-        for (let k in this.template) {
-          if (this.template[k].checked) {
-            this.problem.template[k] = this.template[k].code
-          }
-        }
-        let funcName = {
-          'create-problem': 'createProblem',
-          'edit-problem': 'editProblem',
-          'create-contest-problem': 'createContestProblem',
-          'edit-contest-problem': 'editContestProblem'
-        }[this.routeName]
-        // edit contest problem 时, contest_id会被后来的请求覆盖掉
-        if (funcName === 'editContestProblem') {
-          this.problem.contest_id = this.contest.id
-        }
-        api[funcName](this.problem).then(res => {
-          if (this.routeName === 'create-contest-problem' || this.routeName === 'edit-contest-problem') {
-            this.$router.push({name: 'contest-problem-list', params: {contestId: this.$route.params.contestId}})
+
+        if (this.testCaseMode === 'native') {
+          // If editing, we have problem.id. If creating, we need to create problem FIRST to get ID, or we use temp test_case_id.
+          // The current backend createProblem expects a test_case_id.
+          // So let's use a temp test_case_id if creating new.
+
+          let problemId = this.problem.id
+          if (!problemId) {
+            // Case: Creating new problem.
+            // We need to save the test cases but we don't have a problem ID.
+            // My backend TestCaseDetailAPI.post currently requires a problem_id to update the model.
+            // Let's modify the backend a bit or change flow.
+            // Actually, we can just save it with a placeholder and then update.
+            // BEST: Modify backend to allow post without problem_id if it's a new upload.
+            // For now, let's assume we create problem with empty test_case_id, then upload.
+            // BUT backend validation might fail.
+            // Let's check Problem model: test_case_id is CharField(32).
+
+            // Temporary fix: create problem with a random test_case_id string first, then update.
+            // Correct fix: Save problem first with empty/temp test_case_id, then save test cases.
+
+            this.problem.test_case_id = 'temp_' + Math.random().toString(36).substring(7)
+            api[this.mode === 'edit' ? 'editProblem' : 'createProblem'](this.problem).then(res => {
+              this.problem.id = res.data.data.id
+              api.saveTestCaseDetail({
+                problem_id: this.problem.id,
+                test_cases: this.testCaseList,
+                spj: this.problem.spj
+              }).then(tcRes => {
+                this.problem.test_case_id = tcRes.data.data.test_case_id
+                this.problem.test_case_score = tcRes.data.data.test_case_score
+                submitData()
+              })
+            })
           } else {
-            this.$router.push({name: 'problem-list'})
+            api.saveTestCaseDetail({
+              problem_id: this.problem.id,
+              test_cases: this.testCaseList,
+              spj: this.problem.spj
+            }).then(res => {
+              this.problem.test_case_id = res.data.data.test_case_id
+              this.problem.test_case_score = res.data.data.test_case_score
+              submitData()
+            })
           }
-        }).catch(() => {
-        })
+        } else {
+          submitData()
+        }
       }
     }
   }

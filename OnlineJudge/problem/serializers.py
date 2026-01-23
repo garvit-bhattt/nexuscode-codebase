@@ -23,9 +23,16 @@ class CreateSampleSerializer(serializers.Serializer):
 
 
 class CreateTestCaseScoreSerializer(serializers.Serializer):
-    input_name = serializers.CharField(max_length=32)
-    output_name = serializers.CharField(max_length=32)
+    input_name = serializers.CharField(max_length=64)
+    output_name = serializers.CharField(max_length=64)
     score = serializers.IntegerField(min_value=0)
+
+
+class TestCaseListSerializer(serializers.Serializer):
+    id = serializers.CharField(max_length=32, required=False)
+    input = serializers.CharField(trim_whitespace=False, allow_blank=True)
+    output = serializers.CharField(trim_whitespace=False, allow_blank=True)
+    score = serializers.IntegerField(min_value=0, required=False)
 
 
 class CreateProblemCodeTemplateSerializer(serializers.Serializer):

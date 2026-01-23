@@ -208,6 +208,18 @@ export default {
       params,
     });
   },
+  getTestCaseDetail(problemId) {
+    return ajax("admin/test_case/detail", "get", {
+      params: {
+        problem_id: problemId,
+      },
+    });
+  },
+  saveTestCaseDetail(data) {
+    return ajax("admin/test_case/detail", "post", {
+      data,
+    });
+  },
   compileSPJ(data) {
     return ajax("admin/compile_spj", "post", {
       data,

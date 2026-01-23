@@ -33,7 +33,7 @@ echo -e "${BLUE}Cleaning up old containers...${NC}"
 # Stop any existing containers from this project to avoid conflicts
 docker-compose -p oj-dev -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || true
 # Explicitly remove known dev containers if they are stuck
-docker rm -f oj-redis-dev-v2 oj-postgres-dev-v2 oj-backend-dev-v2 oj-frontend-dev-v2 oj-judge-dev-v2 oj-worker-dev-v2 2>/dev/null || true
+docker rm -f oj-redis-dev-v2 oj-postgres-dev-v2 oj-backend-dev-v2 oj-frontend-dev-v2 oj-judge-dev-v2 oj-worker-dev-v2 judge0-db-dev judge0-redis-dev judge0-server-dev judge0-worker-dev 2>/dev/null || true
 # Prune stopped containers to clear out ID conflicts
 docker container prune -f >/dev/null 2>&1 || true
 
@@ -75,6 +75,8 @@ echo -e "   ${GREEN}Backend (Django API):${NC}          http://localhost:8000"
 echo -e "   ${GREEN}Admin Panel:${NC}                   http://localhost:8000/admin"
 echo -e "   ${GREEN}Redis:${NC}                         localhost:6379"
 echo -e "   ${GREEN}Postgres:${NC}                      localhost:5432"
+echo -e "   ${GREEN}Judge0 Server:${NC}               http://localhost:2358"
+echo -e "   ${GREEN}Judge0 DB/Redis:${NC}             Internal (Isolated)"
 echo ""
 echo "🔥 Features:"
 echo "   • Frontend Hot Module Reload (HMR) - Save and see changes instantly"

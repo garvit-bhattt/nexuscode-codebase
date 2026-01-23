@@ -52,7 +52,9 @@ delete_paths=(
   "OnlineJudge/data"
   "JudgeServer/log"
   "Judger/log"
+  "OnlineJudge/data/log/judge-server"
 )
+
 
 for path in "${delete_paths[@]}"; do
   if [[ -e $path ]]; then

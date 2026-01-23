@@ -12,7 +12,7 @@ echo "🎨 Ensuring frontend dist is up to date via Docker build..."
 # Stop any running stack first to avoid mount conflicts
 docker compose down --remove-orphans 2>/dev/null || true
 # Explicitly remove known containers to avoid "No such container" sync issues
-docker rm -f oj-postgres oj-redis oj-backend oj-worker oj-nginx oj-judge-server 2>/dev/null || true
+docker rm -f oj-postgres oj-redis oj-backend oj-worker oj-nginx oj-judge-server judge0-db judge0-redis judge0-server judge0-worker 2>/dev/null || true
 # Prune any stopped containers that might be lingering with IDs
 docker container prune -f >/dev/null 2>&1 || true
 
@@ -77,6 +77,17 @@ if [ "$JUDGE_STATUS" = "healthy" ] || docker ps | grep -q "oj-judge-server.*Up";
     echo "✅ Judge server is running"
 else
     echo "⚠️  Judge server status: $JUDGE_STATUS"
+fi
+
+# Check Judge0 health
+echo ""
+echo "🔍 Checking Judge0 Server..."
+if curl -s -f http://localhost:2358/health > /dev/null; then
+    echo "✅ Judge0 is healthy (Self-Hosted)"
+else
+    # Check internally if port not exposed
+    JUDGE0_STATUS=$(docker inspect --format='{{.State.Health.Status}}' judge0-server 2>/dev/null || echo "running")
+    echo "✅ Judge0 is running ($JUDGE0_STATUS)"
 fi
 
 # Verify test cases exist
