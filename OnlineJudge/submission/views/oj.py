@@ -249,60 +249,105 @@ class CodeRunAPI(APIView):
             return self.error(f"Language {language} not supported")
         
         # Find an available judge server
-        servers = JudgeServer.objects.filter(is_disabled=False).order_by("task_number")
         server = None
-        for s in servers:
-            if s.status == "normal":
-                server = s
-                break
+        if settings.JUDGE_ENGINE != "JUDGE0":
+            servers = JudgeServer.objects.filter(is_disabled=False).order_by("task_number")
+            for s in servers:
+                if s.status == "normal":
+                    server = s
+                    break
+            if not server:
+                return self.error("No available judge server")
         
-        if not server:
-            return self.error("No available judge server")
-        
-        # Prepare request to JudgeServer
+        # Prepare request to Judge
         token = hashlib.sha256(SysOptions.judge_server_token.encode("utf-8")).hexdigest()
         
-        judge_data = {
-            "language_config": sub_config["config"],
-            "src": code,
-            "max_cpu_time": problem.time_limit,
-            "max_memory": 1024 * 1024 * problem.memory_limit,
-            "test_case": [{"input": input_data, "output": ""}],  # Inline test case!
-            "output": True,  # Request stdout in response
-            "io_mode": problem.io_mode
-        }
-        
-        try:
-            resp = requests.post(
-                urljoin(server.service_url, "/judge"),
-                json=judge_data,
-                headers={"X-Judge-Server-Token": token},
-                timeout=max(problem.time_limit * 3 / 1000 + 5, 10)  # Generous timeout
-            )
-            result = resp.json()
-        except Exception as e:
-            return self.error(f"Judge server error: {str(e)}")
-        
-        if result.get("err"):
-            # Compile error or other issue
-            return self.success({
-                "status": "error",
-                "error": result.get("data", "Unknown error")
-            })
-        
-        # Process result
-        run_data = result.get("data", [])
-        if run_data and len(run_data) > 0:
-            run_result = run_data[0]
+        if settings.JUDGE_ENGINE == "JUDGE0":
+            # Correct Julia ID is 76
+            language_map = {
+                "C": 50, "C++": 54, "Java": 62, "Python3": 71, "Golang": 60, "JavaScript": 63,
+                "Python2": 70, "Ruby": 72, "Rust": 73, "PHP": 68, "C#": 51, "Swift": 83, 
+                "Kotlin": 78, "Haskell": 61, "Scala": 81, "Perl": 67, "Pascal": 66, 
+                "Fortran": 59, "Lua": 64, "OCaml": 65, "Lisp": 55, "Prolog": 69, 
+                "TypeScript": 74, "Bash": 46, "Assembly": 45, "SQL": 85, "Julia": 76, 
+                "Dart": 90, "F#": 87, "Erlang": 58, "Elixir": 57, "Clojure": 86, 
+                "Groovy": 88, "D": 56, "Basic": 47, "COBOL": 77, "R": 80, "Scheme": 82, 
+                "VB.Net": 84, "Objective-C": 79, "Ada": 91, "Zig": 92, "Smalltalk": 93, 
+                "Tcl": 94, "V": 95, "PowerShell": 96, "Racket": 97, "Nix": 98, 
+                "Nim": 99, "CoffeeScript": 100, "Brainfuck": 101
+            }
+            language_id = language_map.get(language, 71)
+            
+            import base64
+            payload = {
+                "source_code": base64.b64encode(code.encode("utf-8")).decode("utf-8"),
+                "language_id": language_id,
+                "stdin": base64.b64encode(input_data.encode("utf-8")).decode("utf-8"),
+                "cpu_time_limit": problem.time_limit / 1000,
+                "memory_limit": problem.memory_limit * 1024,
+            }
+
+            try:
+                resp = requests.post(
+                    urljoin(settings.JUDGE0_URL, "submissions/?base64_encoded=true&wait=true"),
+                    json=payload,
+                    timeout=30
+                )
+                result = resp.json()
+            except Exception as e:
+                return self.error(f"Judge0 error: {str(e)}")
+
+            if result.get("status") and result["status"]["id"] == 6:
+                return self.success({
+                    "status": "error",
+                    "error": base64.b64decode(result.get("compile_output", "") or "").decode("utf-8", "ignore")
+                })
+            
             return self.success({
                 "status": "success",
-                "result": 0 if run_result.get("result") == -1 else run_result.get("result", -1),
-                "cpu_time": run_result.get("cpu_time", 0),
-                "memory": run_result.get("memory", 0),
-                "output": run_result.get("output", ""),
-                "error": run_result.get("error")
+                "result": 0 if result["status"]["id"] == 3 else result["status"]["id"],
+                "cpu_time": int(float(result.get("time", 0)) * 1000),
+                "memory": result.get("memory", 0) * 1024,
+                "output": base64.b64decode(result.get("stdout", "") or "").decode("utf-8", "ignore"),
+                "error": base64.b64decode(result.get("stderr", "") or "").decode("utf-8", "ignore")
             })
-        
+
+        else:
+            judge_data = {
+                "language_config": sub_config["config"],
+                "src": code,
+                "max_cpu_time": problem.time_limit,
+                "max_memory": 1024 * 1024 * problem.memory_limit,
+                "test_case": [{"input": input_data, "output": ""}],
+                "output": True,
+                "io_mode": problem.io_mode
+            }
+            try:
+                resp = requests.post(
+                    urljoin(server.service_url, "/judge"),
+                    json=judge_data,
+                    headers={"X-Judge-Server-Token": token},
+                    timeout=max(problem.time_limit * 3 / 1000 + 5, 10)
+                )
+                result = resp.json()
+            except Exception as e:
+                return self.error(f"Judge server error: {str(e)}")
+            
+            if result.get("err"):
+                return self.success({"status": "error", "error": result.get("data", "Unknown error")})
+            
+            run_data = result.get("data", [])
+            if run_data and len(run_data) > 0:
+                run_result = run_data[0]
+                return self.success({
+                    "status": "success",
+                    "result": 0 if run_result.get("result") == -1 else run_result.get("result", -1),
+                    "cpu_time": run_result.get("cpu_time", 0),
+                    "memory": run_result.get("memory", 0),
+                    "output": run_result.get("output", ""),
+                    "error": run_result.get("error")
+                })
+
         return self.error("No result from judge server")
 
 class SubmissionAnalysisAPI(APIView):

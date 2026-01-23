@@ -106,7 +106,7 @@ class Judge0Dispatcher(DispatcherBase):
             "Python2": 70, "Ruby": 72, "Rust": 73, "PHP": 68, "C#": 51, "Swift": 83, 
             "Kotlin": 78, "Haskell": 61, "Scala": 81, "Perl": 67, "Pascal": 66, 
             "Fortran": 59, "Lua": 64, "OCaml": 65, "Lisp": 55, "Prolog": 69, 
-            "TypeScript": 74, "Bash": 46, "Assembly": 45, "SQL": 85, "Julia": 80, 
+            "TypeScript": 74, "Bash": 46, "Assembly": 45, "SQL": 85, "Julia": 76, 
             "Dart": 90, "F#": 87, "Erlang": 58, "Elixir": 57, "Clojure": 86, 
             "Groovy": 88, "D": 56, "Basic": 47, "COBOL": 77, "R": 80, "Scheme": 82, 
             "VB.Net": 84, "Objective-C": 79, "Ada": 91, "Zig": 92, "Smalltalk": 93, 
