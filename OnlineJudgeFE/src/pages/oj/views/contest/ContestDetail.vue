@@ -316,6 +316,9 @@ export default {
             contestID: this.contestID,
             attempt: attempt
           })
+          // Set practice mode flag for ended contests
+          localStorage.setItem(`practice_mode_${this.contestID}`, 'true')
+
           this.$Message.success('Entering practice mode...')
           this.$router.push({
             name: 'contest-lobby',

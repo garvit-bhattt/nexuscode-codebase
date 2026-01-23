@@ -3,6 +3,7 @@ from django.db.models import Q, Count, F
 from django.utils import timezone
 from utils.api import APIView, CSRFExemptAPIView
 from problem.models import Problem
+from contest.models import Contest, ContestStatus
 from account.models import User
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
@@ -155,10 +156,11 @@ class DiscussionThreadCreateAPI(CSRFExemptAPIView):
                         problem = Problem.objects.get(_id=problem_id)
             except Problem.DoesNotExist:
                 return self.error('Problem not found')
-            except Problem.MultipleObjectsReturned:
-                # This should only happen if there are multiple public problems with same _id (unlikely)
-                # or if the fallback get() hits multiple contest problems
-                problem = Problem.objects.filter(_id=problem_id).first()
+            
+            # Lockdown: Prevent discussions during live contests
+            if problem.contest and problem.contest.status == ContestStatus.CONTEST_UNDERWAY:
+                if not getattr(request.user, 'is_staff', False):
+                    return self.error('Discussions are locked while the contest is live to prevent cheating.')
             
             # Check for existing thread by same author for this problem
             if DiscussionThread.objects.filter(author=request.user, problem=problem).exists():
@@ -288,6 +290,11 @@ class DiscussionReplyCreateAPI(CSRFExemptAPIView):
         
         if thread.is_locked:
             return self.error('Thread is locked')
+        
+        # Lockdown: Prevent replies during live contests
+        if thread.problem and thread.problem.contest and thread.problem.contest.status == ContestStatus.CONTEST_UNDERWAY:
+            if not getattr(request.user, 'is_staff', False):
+                return self.error('Replies are disabled while the contest is live.')
         
         content = request.data.get('content', '').strip()
         parent_reply_id = request.data.get('parent_reply_id')

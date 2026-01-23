@@ -111,7 +111,7 @@ services:
       context: ./OnlineJudge
       dockerfile: Dockerfile.dev
     container_name: oj-worker-dev-v2
-    command: python manage.py rundramatiq
+    command: /bin/sh -c "pip install reportlab matplotlib seaborn && python manage.py rundramatiq"
     environment:
       - DEBUG=True
       - DATABASE_URL=postgres://onlinejudge:onlinejudge@db:5432/onlinejudge

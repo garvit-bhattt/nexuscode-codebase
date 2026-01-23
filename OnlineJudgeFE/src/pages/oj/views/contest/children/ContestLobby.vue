@@ -484,6 +484,9 @@ export default {
       }
     },
     goProblem(problemID) {
+      if (this.contestStatus === CONTEST_STATUS.ENDED) {
+        localStorage.setItem(`practice_mode_${this.contestID}`, 'true')
+      }
       this.$router.push({
         name: "contest-problem-details",
         params: {

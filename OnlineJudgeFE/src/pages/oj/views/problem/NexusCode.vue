@@ -319,7 +319,9 @@ export default {
             const data = {
                 problem_id: this.problem.id,
                 language: this.language,
-                code: this.code
+                code: this.code,
+                contest_id: this.$route.params.contestID || null,
+                practice_mode: !!(this.$route.params.contestID && localStorage.getItem(`practice_mode_${this.$route.params.contestID}`) === 'true')
             }
             console.log('[NexusCode] Submitting code with data:', data)
 

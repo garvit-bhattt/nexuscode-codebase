@@ -27,6 +27,11 @@
                   <Icon type="ios-time-outline" />
                   <span>{{ countdown }}</span>
                 </div>
+                <!-- Practice Mode Badge -->
+                <div v-if="contestEnded && isPracticeMode" class="practice-mode-badge pulse-tiny">
+                  <Icon type="ios-flask" />
+                  <span>Practice Mode</span>
+                </div>
               </div>
             </template>
           </div>
@@ -40,7 +45,7 @@
             @click="activePanel = 'info'">Information</button>
           <button v-if="showEditorial" class="tab-item" :class="{ active: activePanel === 'editorial' }"
             @click="activePanel = 'editorial'">Editorial</button>
-          <button v-if="showDiscussion" class="tab-item" :class="{ active: activePanel === 'discussion' }"
+          <button v-if="showDiscussion && !isContestUnderway" class="tab-item" :class="{ active: activePanel === 'discussion' }"
             @click="activePanel = 'discussion'">Discussion</button>
           <button class="tab-item" :class="{ active: activePanel === 'submissions' }"
             @click="activePanel = 'submissions'">Submissions</button>
@@ -303,6 +308,13 @@
                 <span>Submit</span>
               </button>
             </div>
+          </div>
+
+          <!-- Practice Mode Trigger (if ended and not in practice mode) -->
+          <div v-if="contestID && contestEnded && !isPracticeMode" class="practice-mode-recovery-bar">
+            <Icon type="ios-information-circle-outline" />
+            <span>Contest has ended. Enable practice mode to submit.</span>
+            <Button type="success" size="small" @click="enablePracticeMode" ghost>Solve for Practice</Button>
           </div>
 
           <!-- Status Indicator Bar -->
@@ -666,6 +678,13 @@ export default {
     window.removeEventListener('beforeunload', this.handleBeforeUnload)
   },
   methods: {
+    enablePracticeMode() {
+      if (this.contestID) {
+        localStorage.setItem(`practice_mode_${this.contestID}`, 'true')
+        this.init()
+        this.$success('Practice mode enabled!')
+      }
+    },
     handleTabClick(name) {
       if (name === 'my-submissions') {
         this.fetchSubmissions(true)
@@ -1477,6 +1496,9 @@ export default {
     contestStarted() { return this.$store.state.contest.started },
     contestEnded() {
       return this.contestStatus === CONTEST_STATUS.ENDED
+    },
+    isContestUnderway() {
+      return this.contestStatus === CONTEST_STATUS.UNDERWAY
     },
     submissionStatus() {
       return {
@@ -2945,5 +2967,53 @@ export default {
     color: @nexus-primary;
     opacity: 0.8;
   }
+}
+
+.practice-mode-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  font-size: 12px;
+  font-weight: 600;
+
+  i {
+    font-size: 14px;
+  }
+}
+
+.practice-mode-recovery-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(251, 191, 36, 0.05);
+  border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #fbbf24;
+
+  i {
+    font-size: 16px;
+  }
+
+  span {
+    flex: 1;
+    text-align: left;
+  }
+}
+
+.pulse-tiny {
+  animation: pulse-tiny 2s infinite;
+}
+
+@keyframes pulse-tiny {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.98); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
 }
 </style>
