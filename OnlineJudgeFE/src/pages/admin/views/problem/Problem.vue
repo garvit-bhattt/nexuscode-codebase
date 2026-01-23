@@ -628,14 +628,19 @@
         }
 
         const submitData = () => {
-          let funcName = {
-            'create-problem': 'createProblem',
-            'edit-problem': 'editProblem',
-            'create-contest-problem': 'createContestProblem',
-            'edit-contest-problem': 'editContestProblem'
-          }[this.routeName]
+          let funcName = ''
+          if (this.problem.id) {
+            funcName = (this.routeName === 'create-contest-problem' || this.routeName === 'edit-contest-problem') ? 'editContestProblem' : 'editProblem'
+          } else {
+            funcName = {
+              'create-problem': 'createProblem',
+              'edit-problem': 'editProblem',
+              'create-contest-problem': 'createContestProblem',
+              'edit-contest-problem': 'editContestProblem'
+            }[this.routeName]
+          }
           // edit contest problem 时, contest_id会被后来的请求覆盖掉
-          if (funcName === 'editContestProblem') {
+          if (funcName === 'editContestProblem' || (this.problem.id && (this.routeName === 'create-contest-problem' || this.routeName === 'edit-contest-problem'))) {
             this.problem.contest_id = this.contest.id
           }
           api[funcName](this.problem).then(res => {
@@ -676,7 +681,7 @@
                 test_cases: this.testCaseList,
                 spj: this.problem.spj
               }).then(tcRes => {
-                this.problem.test_case_id = tcRes.data.data.test_case_id
+                this.problem.test_case_id = tcRes.data.data.id
                 this.problem.test_case_score = tcRes.data.data.test_case_score
                 submitData()
               })
@@ -687,7 +692,7 @@
               test_cases: this.testCaseList,
               spj: this.problem.spj
             }).then(res => {
-              this.problem.test_case_id = res.data.data.test_case_id
+              this.problem.test_case_id = res.data.data.id
               this.problem.test_case_score = res.data.data.test_case_score
               submitData()
             })
