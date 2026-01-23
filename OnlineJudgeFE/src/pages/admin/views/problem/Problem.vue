@@ -101,14 +101,18 @@
               <el-button class="button-new-tag" v-else size="small" @click="inputVisible = true">+ {{$t('m.New_Tag')}}</el-button>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item :label="$t('m.Languages')" :error="error.languages" required>
-              <el-checkbox-group v-model="problem.languages">
-                <el-tooltip class="spj-radio" v-for="lang in allLanguage.languages" :key="'spj'+lang.name" effect="dark"
-                            :content="lang.description" placement="top-start">
-                  <el-checkbox :label="lang.name"></el-checkbox>
-                </el-tooltip>
-              </el-checkbox-group>
+              <el-select v-model="problem.languages" multiple filterable :placeholder="$t('m.Select_Languages')" style="width: 100%">
+                <el-option
+                  v-for="lang in allLanguage.languages"
+                  :key="lang.name"
+                  :label="lang.name"
+                  :value="lang.name">
+                  <span style="float: left">{{ lang.name }}</span>
+                  <span style="float: right; color: #8492a6; font-size: 13px">{{ lang.description }}</span>
+                </el-option>
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -155,11 +159,21 @@
         </el-form-item>
         <el-form-item :label="$t('m.Code_Template')">
           <el-row>
-            <el-col :span="24" v-for="(v, k) in template" :key="'template'+k">
+            <el-col :span="24">
+              <el-select v-model="selectedTemplateLanguage" filterable :placeholder="$t('m.Select_Template_Language')" style="width: 100%; margin-bottom: 10px;">
+                <el-option
+                  v-for="(v, k) in template"
+                  :key="k"
+                  :label="k"
+                  :value="k">
+                </el-option>
+              </el-select>
+            </el-col>
+            <el-col :span="24" v-if="selectedTemplateLanguage && template[selectedTemplateLanguage]">
               <el-form-item>
-                <el-checkbox v-model="v.checked">{{ k }}</el-checkbox>
-                <div v-if="v.checked">
-                  <code-mirror v-model="v.code" :mode="v.mode"></code-mirror>
+                <el-checkbox v-model="template[selectedTemplateLanguage].checked">{{ selectedTemplateLanguage }} Enabled</el-checkbox>
+                <div v-if="template[selectedTemplateLanguage].checked" style="margin-top: 10px;">
+                  <code-mirror v-model="template[selectedTemplateLanguage].code" :mode="template[selectedTemplateLanguage].mode"></code-mirror>
                 </div>
               </el-form-item>
             </el-col>
@@ -174,12 +188,16 @@
           <Accordion :title="$t('m.Special_Judge_Code')">
             <template slot="header">
               <span>{{$t('m.SPJ_language')}}</span>
-              <el-radio-group v-model="problem.spj_language">
-                <el-tooltip class="spj-radio" v-for="lang in allLanguage.spj_languages" :key="lang.name" effect="dark"
-                            :content="lang.description" placement="top-start">
-                  <el-radio :label="lang.name">{{ lang.name }}</el-radio>
-                </el-tooltip>
-              </el-radio-group>
+              <el-select v-model="problem.spj_language" filterable :placeholder="$t('m.Select_SPJ_Language')" style="width: 200px; margin-right: 15px;">
+                <el-option
+                  v-for="lang in allLanguage.spj_languages"
+                  :key="lang.name"
+                  :label="lang.name"
+                  :value="lang.name">
+                  <span style="float: left">{{ lang.name }}</span>
+                  <span style="float: right; color: #8492a6; font-size: 13px">{{ lang.description }}</span>
+                </el-option>
+              </el-select>
               <el-button type="primary" size="small" icon="el-icon-fa-random" @click="compileSPJ"
                          :loading="loadingCompile">
                 {{$t('m.Compile')}}
@@ -347,6 +365,7 @@
         spjMode: '',
         disableRuleType: false,
         routeName: '',
+        selectedTemplateLanguage: '',
         testCaseMode: 'native',
         testCaseList: [],
         error: {

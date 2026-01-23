@@ -237,6 +237,32 @@ console.log(add(1, 2))
     }
 }
 
+_generic_lang_config = {
+    "template": """//PREPEND BEGIN
+//PREPEND END
+
+//TEMPLATE BEGIN
+// code
+//TEMPLATE END
+
+//APPEND BEGIN
+//APPEND END""",
+    "compile": {
+        "src_name": "solution",
+        "exe_name": "solution",
+        "max_cpu_time": 3000,
+        "max_real_time": 5000,
+        "max_memory": 1024 * 1024 * 1024,
+        "compile_command": "/usr/bin/true",
+    },
+    "run": {
+        "command": "/usr/bin/true",
+        "seccomp_rule": None,
+        "env": default_env,
+        "memory_limit_check_only": 1
+    }
+}
+
 languages = [
     {"config": _c_lang_config, "name": "C", "description": "GCC 13", "content_type": "text/x-csrc",
       "spj": {"compile": _c_lang_spj_compile, "config": _c_lang_spj_config}},
@@ -246,4 +272,50 @@ languages = [
     {"config": _py3_lang_config, "name": "Python3", "description": "Python 3.12", "content_type": "text/x-python"},
     {"config": _go_lang_config, "name": "Golang", "description": "Golang 1.22", "content_type": "text/x-go"},
     {"config": _node_lang_config, "name": "JavaScript", "description": "Node.js 20", "content_type": "text/javascript"},
+    {"config": _generic_lang_config, "name": "Python2", "description": "Python 2.7", "content_type": "text/x-python"},
+    {"config": _generic_lang_config, "name": "Ruby", "description": "Ruby 3.3", "content_type": "text/x-ruby"},
+    {"config": _generic_lang_config, "name": "Rust", "description": "Rust 1.75", "content_type": "text/x-rustsrc"},
+    {"config": _generic_lang_config, "name": "PHP", "description": "PHP 8.3", "content_type": "text/x-php"},
+    {"config": _generic_lang_config, "name": "C#", "description": "Mono 6.12", "content_type": "text/x-csharp"},
+    {"config": _generic_lang_config, "name": "Swift", "description": "Swift 5.9", "content_type": "text/x-swift"},
+    {"config": _generic_lang_config, "name": "Kotlin", "description": "Kotlin 1.9", "content_type": "text/x-kotlin"},
+    {"config": _generic_lang_config, "name": "Haskell", "description": "GHC 9.4", "content_type": "text/x-haskell"},
+    {"config": _generic_lang_config, "name": "Scala", "description": "Scala 3.3", "content_type": "text/x-scala"},
+    {"config": _generic_lang_config, "name": "Perl", "description": "Perl 5.38", "content_type": "text/x-perl"},
+    {"config": _generic_lang_config, "name": "Pascal", "description": "FPC 3.2", "content_type": "text/x-pascal"},
+    {"config": _generic_lang_config, "name": "Fortran", "description": "GFortran 13", "content_type": "text/x-fortran"},
+    {"config": _generic_lang_config, "name": "Lua", "description": "Lua 5.4", "content_type": "text/x-lua"},
+    {"config": _generic_lang_config, "name": "OCaml", "description": "OCaml 5.1", "content_type": "text/x-ocaml"},
+    {"config": _generic_lang_config, "name": "Lisp", "description": "SBCL 2.3", "content_type": "text/x-common-lisp"},
+    {"config": _generic_lang_config, "name": "Prolog", "description": "SWI-Prolog 9.0", "content_type": "text/x-prolog"},
+    {"config": _generic_lang_config, "name": "TypeScript", "description": "TypeScript 5.3", "content_type": "text/typescript"},
+    {"config": _generic_lang_config, "name": "Bash", "description": "Bash 5.2", "content_type": "text/x-sh"},
+    {"config": _generic_lang_config, "name": "Assembly", "description": "NASM 2.16", "content_type": "text/x-nasm"},
+    {"config": _generic_lang_config, "name": "SQL", "description": "SQLite 3.44", "content_type": "text/x-sql"},
+    {"config": _generic_lang_config, "name": "Julia", "description": "Julia 1.10", "content_type": "text/x-julia"},
+    {"config": _generic_lang_config, "name": "Dart", "description": "Dart 3.2", "content_type": "text/x-dart"},
+    {"config": _generic_lang_config, "name": "F#", "description": ".NET 8", "content_type": "text/x-fsharp"},
+    {"config": _generic_lang_config, "name": "Erlang", "description": "OTP 26", "content_type": "text/x-erlang"},
+    {"config": _generic_lang_config, "name": "Elixir", "description": "Elixir 1.15", "content_type": "text/x-elixir"},
+    {"config": _generic_lang_config, "name": "Clojure", "description": "Clojure 1.11", "content_type": "text/x-clojure"},
+    {"config": _generic_lang_config, "name": "Groovy", "description": "Groovy 4.0", "content_type": "text/x-groovy"},
+    {"config": _generic_lang_config, "name": "D", "description": "DMD 2.106", "content_type": "text/x-dsrc"},
+    {"config": _generic_lang_config, "name": "Basic", "description": "FreeBASIC 1.10", "content_type": "text/x-basic"},
+    {"config": _generic_lang_config, "name": "COBOL", "description": "GnuCOBOL 3.2", "content_type": "text/x-cobol"},
+    {"config": _generic_lang_config, "name": "R", "description": "R 4.3", "content_type": "text/x-rsrc"},
+    {"config": _generic_lang_config, "name": "Scheme", "description": "Gauche 0.9.12", "content_type": "text/x-scheme"},
+    {"config": _generic_lang_config, "name": "VB.Net", "description": "vbnc 0.0", "content_type": "text/x-vb"},
+    {"config": _generic_lang_config, "name": "Objective-C", "description": "Clang 17", "content_type": "text/x-objectivec"},
+    {"config": _generic_lang_config, "name": "Ada", "description": "GNAT 13", "content_type": "text/x-ada"},
+    {"config": _generic_lang_config, "name": "Fortran", "description": "GFortran 13", "content_type": "text/x-fortran"},
+    {"config": _generic_lang_config, "name": "Zig", "description": "Zig 0.11", "content_type": "text/x-zig"},
+    {"config": _generic_lang_config, "name": "Smalltalk", "description": "GNU Smalltalk 3.2.5", "content_type": "text/x-stsrc"},
+    {"config": _generic_lang_config, "name": "Tcl", "description": "Tcl 8.6", "content_type": "text/x-tcl"},
+    {"config": _generic_lang_config, "name": "V", "description": "V 0.4.4", "content_type": "text/x-vsrc"},
+    {"config": _generic_lang_config, "name": "PowerShell", "description": "PowerShell 7.4", "content_type": "application/x-powershell"},
+    {"config": _generic_lang_config, "name": "Racket", "description": "Racket 8.11", "content_type": "text/x-racket"},
+    {"config": _generic_lang_config, "name": "Nix", "description": "Nix 2.18", "content_type": "text/x-nix"},
+    {"config": _generic_lang_config, "name": "Nim", "description": "Nim 2.0.2", "content_type": "text/x-nim"},
+    {"config": _generic_lang_config, "name": "CoffeeScript", "description": "CoffeeScript 2.7", "content_type": "text/coffeescript"},
+    {"config": _generic_lang_config, "name": "Brainfuck", "description": "Brainfuck 0.1", "content_type": "text/x-brainfuck"},
 ]

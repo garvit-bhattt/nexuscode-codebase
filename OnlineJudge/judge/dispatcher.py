@@ -102,10 +102,16 @@ class Judge0Dispatcher(DispatcherBase):
         self.problem = problem
         # Official Judge0 IDs (Generic/Standard)
         self.language_map = {
-            "C": 50,      # GCC 9.2.0
-            "C++": 54,    # GCC 9.2.0
-            "Java": 62,   # OpenJDK 13
-            "Python3": 71 # Python 3.8.1
+            "C": 50, "C++": 54, "Java": 62, "Python3": 71, "Golang": 60, "JavaScript": 63,
+            "Python2": 70, "Ruby": 72, "Rust": 73, "PHP": 68, "C#": 51, "Swift": 83, 
+            "Kotlin": 78, "Haskell": 61, "Scala": 81, "Perl": 67, "Pascal": 66, 
+            "Fortran": 59, "Lua": 64, "OCaml": 65, "Lisp": 55, "Prolog": 69, 
+            "TypeScript": 74, "Bash": 46, "Assembly": 45, "SQL": 85, "Julia": 80, 
+            "Dart": 90, "F#": 87, "Erlang": 58, "Elixir": 57, "Clojure": 86, 
+            "Groovy": 88, "D": 56, "Basic": 47, "COBOL": 77, "R": 80, "Scheme": 82, 
+            "VB.Net": 84, "Objective-C": 79, "Ada": 91, "Zig": 92, "Smalltalk": 93, 
+            "Tcl": 94, "V": 95, "PowerShell": 96, "Racket": 97, "Nix": 98, 
+            "Nim": 99, "CoffeeScript": 100, "Brainfuck": 101
         }
 
     def _map_status(self, judge0_status_id):
