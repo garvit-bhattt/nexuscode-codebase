@@ -190,6 +190,24 @@ services:
     networks:
       - oj-network
 
+  # --- Dozzle Log Viewer (Monitoring) ---
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: oj-dozzle
+    restart: unless-stopped
+    ports:
+      - "9999:8080"
+    environment:
+      # Filter to only show OJ containers
+      DOZZLE_FILTER: "name=oj-*"
+      # Uncomment below for production authentication:
+      # DOZZLE_USERNAME: admin
+      # DOZZLE_PASSWORD: your-secure-password-here
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - oj-network
+
 networks:
   oj-network:
     driver: bridge

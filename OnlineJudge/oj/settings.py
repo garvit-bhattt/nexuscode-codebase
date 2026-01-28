@@ -162,7 +162,11 @@ LOGGING = {
    'disable_existing_loggers': False,
    'formatters': {
        'standard': {
-           'format': '[%(asctime)s] - [%(levelname)s] - [%(name)s:%(lineno)d]  - %(message)s',
+           'format': '[%(asctime)s] %(levelname)s | %(message)s',
+           'datefmt': '%H:%M:%S'
+       },
+       'detailed': {
+           'format': '[%(asctime)s] [%(name)s] %(levelname)s | %(message)s',
            'datefmt': '%Y-%m-%d %H:%M:%S'
        }
    },
@@ -172,11 +176,6 @@ LOGGING = {
            'class': 'logging.StreamHandler',
            'formatter': 'standard'
        },
-       # 'sentry': {
-       #     'level': 'ERROR',
-       #     'class': 'raven.contrib.django.raven_compat.handlers.SentryHandler',
-       #     'formatter': 'standard'
-       # },
    },
    'loggers': {
        'django.request': {
@@ -198,6 +197,16 @@ LOGGING = {
            'handlers': LOGGING_HANDLERS,
            'level': 'WARNING',
            'propagate': True,
+       },
+       'judge': {
+           'handlers': LOGGING_HANDLERS,
+           'level': 'INFO',
+           'propagate': False,
+       },
+       'nexus': {
+           'handlers': LOGGING_HANDLERS,
+           'level': 'INFO',
+           'propagate': False,
        }
    },
 }
@@ -281,7 +290,7 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # --- Judge Configuration (Phase 6) ---
 # Options: "INTERNAL" (Old Judger), "JUDGE0" (Self-hosted Judge0)
-JUDGE_ENGINE = get_env("JUDGE_ENGINE", "INTERNAL")
+JUDGE_ENGINE = get_env("JUDGE_ENGINE", "JUDGE0")
 JUDGE0_URL = get_env("JUDGE0_URL", "http://judge0:2358")
 # ------------------------------------
 

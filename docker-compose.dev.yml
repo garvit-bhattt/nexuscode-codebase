@@ -44,6 +44,10 @@ services:
       - REDIS_PORT=6379
       - PYTHONUNBUFFERED=1
       - JUDGE_SERVER_TOKEN=my_token
+      - JUDGE_ENGINE=JUDGE0
+      - JUDGE0_URL=http://judge0:2358
+      - JUDGE_ENGINE=JUDGE0
+      - JUDGE0_URL=http://judge0:2358
     ports:
       - "8000:8000"
     volumes:
@@ -85,6 +89,8 @@ services:
       dockerfile: JudgeServer/Dockerfile
     environment:
       - JUDGE_SERVER_TOKEN=my_token
+      - JUDGE_ENGINE=JUDGE0
+      - JUDGE0_URL=http://judge0:2358
       - SERVER_LOG_PATH=/var/log/judge_server
       - BACKEND_URL=http://backend:8000/api/judge_server_heartbeat/
       - SERVICE_URL=http://judge-server:8080
@@ -114,6 +120,8 @@ services:
       - REDIS_PORT=6379
       - PYTHONUNBUFFERED=1
       - JUDGE_SERVER_TOKEN=my_token
+      - JUDGE_ENGINE=JUDGE0
+      - JUDGE0_URL=http://judge0:2358
     volumes:
       - ./OnlineJudge:/app
     depends_on:
@@ -155,6 +163,7 @@ services:
     depends_on:
       - judge0-db
       - judge0-redis
+    privileged: true
     networks:
       - oj-network
 

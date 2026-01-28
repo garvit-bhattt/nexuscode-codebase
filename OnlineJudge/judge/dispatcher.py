@@ -104,27 +104,37 @@ class Judge0Dispatcher(DispatcherBase):
 
     def _map_status(self, judge0_status_id):
         # Maps Judge0 status to NexusCode JudgeStatus
+        # Judge0 Status IDs: https://github.com/judge0/judge0/blob/master/docs/api.md#statuses-and-languages
+        # 1: In Queue, 2: Processing, 3: Accepted, 4: Wrong Answer, 5: Time Limit Exceeded
+        # 6: Compilation Error, 7-12: Runtime Errors, 13: Internal Error, 14: Exec Format Error
         mapping = {
             3: JudgeStatus.ACCEPTED,
             4: JudgeStatus.WRONG_ANSWER,
-            5: JudgeStatus.TIME_LIMIT_EXCEEDED,
-            6: JudgeStatus.COMPILATION_ERROR,
-            7: JudgeStatus.RUNTIME_ERROR,
-            8: JudgeStatus.RUNTIME_ERROR,
-            9: JudgeStatus.RUNTIME_ERROR,
-            10: JudgeStatus.RUNTIME_ERROR,
-            11: JudgeStatus.RUNTIME_ERROR,
-            12: JudgeStatus.RUNTIME_ERROR,
-            13: JudgeStatus.SYSTEM_ERROR
+            5: JudgeStatus.CPU_TIME_LIMIT_EXCEEDED,
+            6: JudgeStatus.COMPILE_ERROR,
+            7: JudgeStatus.RUNTIME_ERROR,  # SIGSEGV
+            8: JudgeStatus.RUNTIME_ERROR,  # SIGXFSZ
+            9: JudgeStatus.RUNTIME_ERROR,  # SIGFPE
+            10: JudgeStatus.RUNTIME_ERROR, # SIGABRT
+            11: JudgeStatus.RUNTIME_ERROR, # NZEC
+            12: JudgeStatus.RUNTIME_ERROR, # Other
+            13: JudgeStatus.SYSTEM_ERROR,  # Internal Error
+            14: JudgeStatus.SYSTEM_ERROR   # Exec Format Error
         }
-        return mapping.get(judge0_status_id, JudgeStatus.SYSTEM_ERROR)
+        result = mapping.get(judge0_status_id, JudgeStatus.SYSTEM_ERROR)
+        if judge0_status_id not in mapping:
+            logger.warning(f"⚠️  UNKNOWN STATUS | Judge0 returned status {judge0_status_id}, treating as SYSTEM_ERROR")
+        return result
 
     def judge(self):
+        logger.info(f"📥 NEW SUBMISSION | ID: {self.submission.id} | Language: {self.submission.language} | User: {self.submission.user_id}")
         # Get language config from SysOptions to retrieve judge0_id
         try:
             sub_config = list(filter(lambda item: self.submission.language == item["name"], SysOptions.languages))[0]
             language_id = sub_config.get("judge0_id", 71) # Default to Python3 if missing
-        except Exception:
+            logger.info(f"🔧 LANGUAGE CONFIG | {sub_config['name']} → Judge0 ID {language_id}")
+        except Exception as e:
+            logger.warning(f"⚠️  LANGUAGE NOT FOUND | '{self.submission.language}' not in config, using Python3 (ID:71) as fallback")
             language_id = 71
         
         # Prepare test cases
@@ -160,19 +170,57 @@ class Judge0Dispatcher(DispatcherBase):
             tc_indices.append(index)
 
         # Batch Submit to Judge0
+        logger.info(f"🚀 SENDING TO JUDGE | {len(submissions)} test cases → Judge0")
         try:
             response = requests.post(
                 urljoin(settings.JUDGE0_URL, "submissions/batch?base64_encoded=true&wait=true"),
                 json={"submissions": submissions},
                 timeout=60
-            ).json()
+            )
+            response_data = response.json()
+            logger.info(f"📨 JUDGE0 RESPONSE | Received batch response")
         except Exception as e:
-            logger.error(f"Judge0 Batch Error: {e}")
-            return {"err": "System Error", "data": "Judge0 connection failed"}
+            logger.error(f"❌ CONNECTION ERROR | Judge0 unreachable: {e}")
+            return {"err": "System Error", "data": f"Judge0 connection failed: {str(e)}"}
+
+        # Handle Async Response (Tokens)
+        if isinstance(response_data, list) and len(response_data) > 0 and "token" in response_data[0] and "status" not in response_data[0]:
+            logger.info("⏳ WAITING | Polling Judge0 for results...")
+            tokens = [x["token"] for x in response_data]
+            queries = "&".join([f"tokens={t}" for t in tokens])
+            poll_url = urljoin(settings.JUDGE0_URL, f"submissions/batch?{queries}&base64_encoded=true&fields=token,stdout,stderr,status,memory,time,compile_output")
+            
+            for _ in range(300): # Poll for up to 30 seconds (0.1s * 300)
+                time.sleep(0.1)
+                try:
+                    poll_resp = requests.get(poll_url, timeout=30).json()
+                    # Judge0 batch GET returns {"submissions": [...]}
+                    poll_data = poll_resp.get("submissions", [])
+                    
+                    if not poll_data:
+                        continue
+
+                    # Check if all finished (status_id > 2 means processed)
+                    all_finished = True
+                    for item in poll_data:
+                        # Safety check: if status is None/missing, assume finished or processed
+                        status_id = item.get("status", {}).get("id", 1) if item.get("status") else 1
+                        if status_id <= 2:
+                            all_finished = False
+                            break
+                    
+                    if all_finished:
+                        logger.info(f"✅ EXECUTION DONE | All test cases completed in {(_+1)*0.1:.1f}s")
+                        response_data = poll_data
+                        break
+                except Exception as e:
+                    logger.error(f"⚠️  POLLING ERROR | {e}")
+                    pass
 
         results = []
-        for i, resp in enumerate(response):
-            if "status" not in resp:
+        for i, resp in enumerate(response_data):
+            if not resp.get("status"):
+                logger.error(f"❌ MISSING STATUS | Test case {tc_indices[i]} returned no status")
                 results.append({"result": JudgeStatus.SYSTEM_ERROR, "cpu_time": 0, "memory": 0, "test_case": tc_indices[i]})
                 continue
 
@@ -184,12 +232,96 @@ class Judge0Dispatcher(DispatcherBase):
             results.append({
                 "test_case": tc_indices[i],
                 "result": self._map_status(status_id),
-                "cpu_time": int(float(resp.get("time", 0)) * 1000),
-                "memory": resp.get("memory", 0) * 1024,
+                "cpu_time": int(float(resp.get("time") or 0) * 1000),
+                "memory": int(resp.get("memory") or 0) * 1024,
                 "output": base64.b64decode(resp.get("stdout", "") or "").decode("utf-8", "ignore")
             })
         
+        # Log final result summary
+        accepted = sum(1 for r in results if r['result'] == JudgeStatus.ACCEPTED)
+        total = len(results)
+        if accepted == total:
+            logger.info(f"✅ ACCEPTED | All {total} test cases passed!")
+        else:
+            logger.info(f"📊 RESULT | {accepted}/{total} test cases passed")
         return {"err": None, "data": results}
+
+
+class Judge0IdeDispatcher(Judge0Dispatcher):
+    def __init__(self, code, language, input_data, time_limit, memory_limit):
+        # We don't need submission or problem objects for IDE run
+        super(DispatcherBase, self).__init__()
+        self.code = code
+        self.language = language
+        self.input_data = input_data
+        self.time_limit = time_limit
+        self.memory_limit = memory_limit
+
+    def judge(self):
+        # Get language config to retrieve judge0_id
+        try:
+            sub_config = list(filter(lambda item: self.language == item["name"], SysOptions.languages))[0]
+            language_id = sub_config.get("judge0_id", 71)
+        except Exception:
+            language_id = 71
+        
+        stdin = base64.b64encode(self.input_data.encode("utf-8")).decode("utf-8")
+        
+        payload = {
+            "source_code": base64.b64encode(self.code.encode("utf-8")).decode("utf-8"),
+            "language_id": language_id,
+            "stdin": stdin,
+            "cpu_time_limit": self.time_limit / 1000,
+            "memory_limit": self.memory_limit * 1024,
+        }
+
+        try:
+            resp = requests.post(
+                urljoin(settings.JUDGE0_URL, "submissions/?base64_encoded=true&wait=true"),
+                json=payload,
+                timeout=30
+            ).json()
+        except Exception as e:
+            logger.error(f"Judge0 IDE Error: {e}")
+            return {"err": "System Error", "data": f"Judge0 connection failed: {str(e)}"}
+
+        # Handle Async Response (Single Token)
+        if "token" in resp and "status" not in resp:
+            token = resp["token"]
+            for _ in range(20): # Poll for up to 20 seconds
+                time.sleep(1)
+                try:
+                    poll_resp = requests.get(
+                        urljoin(settings.JUDGE0_URL, f"submissions/{token}?base64_encoded=true&fields=token,stdout,stderr,status,memory,time,compile_output"),
+                        timeout=30
+                    ).json()
+                    
+                    # Safety check: if status is None/missing, assume processing
+                    status_id = poll_resp.get("status", {}).get("id", 1) if poll_resp.get("status") else 1
+                    if status_id > 2:
+                        resp = poll_resp
+                        break
+                except Exception as e:
+                    logger.error(f"Polling error (IDE): {e}")
+                    pass
+
+        if "status" not in resp:
+            return {"err": "System Error", "data": f"Invalid response from Judge0: {str(resp)[:100]}..."}
+
+        status_id = resp["status"]["id"]
+        if status_id == 6: # Compile Error
+            return {"err": "Compile Error", "data": base64.b64decode(resp.get("compile_output", "") or "").decode("utf-8", "ignore")}
+
+        return {
+            "err": None,
+            "data": [{
+                "result": self._map_status(status_id),
+                "cpu_time": int(float(resp.get("time") or 0) * 1000),
+                "memory": int(resp.get("memory") or 0) * 1024,
+                "output": base64.b64decode(resp.get("stdout", "") or "").decode("utf-8", "ignore"),
+                "error": base64.b64decode(resp.get("stderr", "") or "").decode("utf-8", "ignore")
+            }]
+        }
 
 
 class JudgeDispatcher(DispatcherBase):
@@ -289,7 +421,10 @@ class JudgeDispatcher(DispatcherBase):
             return
 
         if resp["err"]:
-            self.submission.result = JudgeStatus.COMPILE_ERROR
+            if resp["err"] == "Compile Error":
+                self.submission.result = JudgeStatus.COMPILE_ERROR
+            else:
+                self.submission.result = JudgeStatus.SYSTEM_ERROR
             self.submission.statistic_info["err_info"] = resp["data"]
             self.submission.statistic_info["score"] = 0
         else:
