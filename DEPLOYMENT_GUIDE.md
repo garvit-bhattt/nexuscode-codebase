@@ -1,7 +1,8 @@
 # Production Deployment Guide - NexusCode Online Judge
 
-**Date:** January 4, 2026  
-**Architecture Analysis:** Based on complete codebase scan
+**Date:** February 2, 2026  
+**Architecture Analysis:** Based on complete codebase scan  
+**Latest Update:** Phase 16 - Real Name Registration, Streak Calendar Navigation
 
 ---
 
@@ -1018,6 +1019,43 @@ docker system prune -a
 
 # Clean old logs
 rm -rf OnlineJudge/data/log/*.log.old
+```
+
+---
+
+## 🆕 RECENT FEATURE UPDATES (February 2026)
+
+### **Phase 15: Streak Calendar Navigation**
+
+- Users can now navigate to previous months in the daily streak calendar
+- Navigation limited to user's join date (no empty months)
+- Located in the Problem List sidebar
+
+### **Phase 16: Real Name Registration**
+
+- Registration form now collects user's real name
+- Real names are displayed in Admin Panel → User Management
+- Backend serializer and API updated for the new field
+
+### **Auto-Scaling Scripts**
+
+New scripts in `scripts/` directory:
+
+- `autoscaler.py`: Monitors Redis queue and scales Judge0 workers automatically
+- `health-check.sh`: Verifies all services are running correctly
+- `scale-workers.sh`: Manual worker scaling utility
+
+**Usage:**
+
+```bash
+# Start autoscaler in background
+screen -dmS autoscaler python3 scripts/autoscaler.py
+
+# Manual health check
+./scripts/health-check.sh
+
+# Scale workers manually
+./scripts/scale-workers.sh 3  # Scale to 3 workers
 ```
 
 ---

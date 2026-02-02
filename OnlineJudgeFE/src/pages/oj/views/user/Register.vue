@@ -7,6 +7,12 @@
     </div>
 
     <Form ref="formRegister" :model="formRegister" :rules="ruleRegister" class="auth-form">
+      <FormItem prop="real_name">
+        <Input type="text" v-model="formRegister.real_name" placeholder="Real Name" size="large"
+          @on-enter="handleRegister" class="dark-input">
+        </Input>
+      </FormItem>
+
       <FormItem prop="username">
         <Input type="text" v-model="formRegister.username" placeholder="Username" size="large"
           @on-enter="handleRegister" class="dark-input">
@@ -104,6 +110,7 @@ export default {
     return {
       btnRegisterLoading: false,
       formRegister: {
+        real_name: '',
         username: '',
         password: '',
         passwordAgain: '',
@@ -111,6 +118,10 @@ export default {
         captcha: ''
       },
       ruleRegister: {
+        real_name: [
+          { required: true, trigger: 'blur' },
+          { max: 32, trigger: 'blur' }
+        ],
         username: [
           { required: true, trigger: 'blur' },
           { validator: CheckUsernameNotExist, trigger: 'blur' }
@@ -364,16 +375,16 @@ export default {
       animation: fadeInUp 0.5s ease-out 0.4s both;
     }
 
-    &:nth-child(3) {
-      animation: fadeInUp 0.5s ease-out 0.5s both;
-    }
-
     &:nth-child(4) {
       animation: fadeInUp 0.5s ease-out 0.6s both;
     }
 
     &:nth-child(5) {
       animation: fadeInUp 0.5s ease-out 0.7s both;
+    }
+
+    &:nth-child(6) {
+      animation: fadeInUp 0.5s ease-out 0.8s both;
     }
   }
 }

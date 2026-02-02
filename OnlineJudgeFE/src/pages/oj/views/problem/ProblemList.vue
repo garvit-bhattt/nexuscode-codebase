@@ -147,6 +147,15 @@
             <span class="streak-count">🔥 {{ currentStreak }} {{ currentStreak === 1 ? 'day' : 'days' }}</span>
           </div>
           <div class="calendar-placeholder">
+            <div class="calendar-nav">
+              <Button type="text" size="small" :disabled="!canGoPrev" @click="changeMonth(-1)">
+                <Icon type="ios-arrow-back" />
+              </Button>
+              <span class="view-month">{{ viewMonthDisplay }}</span>
+              <Button type="text" size="small" :disabled="!canGoNext" @click="changeMonth(1)">
+                <Icon type="ios-arrow-forward" />
+              </Button>
+            </div>
             <div class="calendar-grid">
               <div v-for="dayData in calendarDays" :key="dayData.day"
                 :class="['day-cell', { 'current': dayData.isToday, 'active': dayData.hasActivity }]">
@@ -318,11 +327,14 @@ export default {
       // Calendar data
       calendarDays: [],
       currentStreak: 0,
-      submissionDates: new Set()
+      submissionDates: new Set(),
+      viewDate: new Date() // Date tracking the month being viewed
     }
   },
   mounted() {
     this.init()
+    this.viewDate = new Date()
+    this.viewDate.setDate(1) // Avoid month jumping issues
     this.initCalendar()
     // Refresh user profile to get latest stats (score, solved count)
     if (this.isAuthenticated) {
@@ -460,18 +472,23 @@ export default {
       return 'default'
     },
     initCalendar() {
-      // Generate calendar for the current month
-      const today = new Date()
-      const year = today.getFullYear()
-      const month = today.getMonth()
+      // Generate calendar for the viewed month
+      const year = this.viewDate.getFullYear()
+      const month = this.viewDate.getMonth()
       const daysInMonth = new Date(year, month + 1, 0).getDate()
+      const today = new Date()
 
       this.calendarDays = []
       for (let day = 1; day <= daysInMonth; day++) {
+        const dateObj = new Date(year, month, day)
+        const isToday = day === today.getDate() &&
+          month === today.getMonth() &&
+          year === today.getFullYear()
+
         this.calendarDays.push({
           day: day,
-          date: new Date(year, month, day),
-          isToday: day === today.getDate(),
+          date: dateObj,
+          isToday: isToday,
           hasActivity: false
         })
       }
@@ -481,6 +498,12 @@ export default {
         this.fetchSubmissionActivity()
       }
     },
+    changeMonth(delta) {
+      const newDate = new Date(this.viewDate)
+      newDate.setMonth(newDate.getMonth() + delta)
+      this.viewDate = newDate
+      this.initCalendar()
+    },
     fetchSubmissionActivity() {
       // Fetch user's recent submissions to mark active days
       const params = {
@@ -488,18 +511,18 @@ export default {
         username: this.$store.getters.user.username
       }
 
-      api.getSubmissionList(0, 100, params).then(res => {
+      // Increased limit to 250 to cover more historical activity
+      api.getSubmissionList(0, 250, params).then(res => {
         const submissions = res.data.data.results
-        const today = new Date()
-        const currentMonth = today.getMonth()
-        const currentYear = today.getFullYear()
+        const viewMonth = this.viewDate.getMonth()
+        const viewYear = this.viewDate.getFullYear()
 
-        // Process submissions to find unique days with accepted solutions
+        // Process submissions to find unique days for the viewed month
         const activeDates = new Set()
         submissions.forEach(sub => {
           if (sub.result === 0) { // Accepted
             const subDate = new Date(sub.create_time)
-            if (subDate.getMonth() === currentMonth && subDate.getFullYear() === currentYear) {
+            if (subDate.getMonth() === viewMonth && subDate.getFullYear() === viewYear) {
               activeDates.add(subDate.getDate())
             }
           }
@@ -510,7 +533,7 @@ export default {
           day.hasActivity = activeDates.has(day.day)
         })
 
-        // Calculate current streak
+        // Always calculate streak from the most recent submissions
         this.calculateStreak(submissions)
       }).catch(err => {
         console.error('Failed to fetch submission activity:', err)
@@ -603,6 +626,30 @@ export default {
         }
         return true
       })
+    },
+    viewMonthDisplay() {
+      const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+      return `${months[this.viewDate.getMonth()]} ${this.viewDate.getFullYear()}`
+    },
+    canGoPrev() {
+      if (!this.isAuthenticated) return false
+      const joinDateStr = this.$store.getters.user.create_time
+      if (!joinDateStr) return true // Fallback if no join date
+      const joinDate = new Date(joinDateStr)
+      // Only check month/year
+      if (this.viewDate.getFullYear() > joinDate.getFullYear()) return true
+      if (this.viewDate.getFullYear() === joinDate.getFullYear()) {
+        return this.viewDate.getMonth() > joinDate.getMonth()
+      }
+      return false
+    },
+    canGoNext() {
+      const today = new Date()
+      if (this.viewDate.getFullYear() < today.getFullYear()) return true
+      if (this.viewDate.getFullYear() === today.getFullYear()) {
+        return this.viewDate.getMonth() < today.getMonth()
+      }
+      return false
     }
   },
   watch: {
@@ -938,10 +985,41 @@ export default {
 }
 
 /* Calendar */
+.calendar-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0 4px;
+
+  .view-month {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f1f5f9;
+    letter-spacing: 0.02em;
+  }
+
+  button {
+    color: #64748b;
+    padding: 2px;
+    height: auto;
+
+    &:hover:not(:disabled) {
+      color: #f97316;
+      background: rgba(249, 115, 22, 0.1);
+    }
+
+    &:disabled {
+      color: #334155;
+      cursor: not-allowed;
+    }
+  }
+}
+
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  gap: 8px;
 
   .day-cell {
     aspect-ratio: 1;

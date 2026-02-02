@@ -236,7 +236,7 @@ class UserRegisterAPI(APIView):
         user = User.objects.create(username=data["username"], email=data["email"])
         user.set_password(data["password"])
         user.save()
-        UserProfile.objects.create(user=user)
+        UserProfile.objects.create(user=user, real_name=data.get("real_name"))
         # send email verification if smtp configured
         if user.email and SysOptions.smtp_config:
             user.email_verify_token = rand_str()
