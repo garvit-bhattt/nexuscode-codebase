@@ -36,7 +36,7 @@
         <div class="metric-info">
           <div class="metric-header">
             <span class="label">Runtime</span>
-            <span class="value">{{ submission.statistic_info.time_cost || 0 }} ms</span>
+            <span class="value">{{ submission.algorithm_time !== undefined ? submission.algorithm_time : (submission.statistic_info.time_cost || 0) }} ms</span>
           </div>
           <!-- Benchmarking hidden for now -->
           <!-- <div class="beats-container" v-if="submission.result === 0">

@@ -188,6 +188,20 @@ services:
     networks:
       - oj-network
 
+  # Dozzle - Real-time log viewer
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: oj-dev-dozzle
+    restart: unless-stopped
+    ports:
+      - "9999:8080"
+    environment:
+      DOZZLE_FILTER: "name=oj-dev-*"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - oj-network
+
 volumes:
   redis_data_dev:
   judge_log_dev:

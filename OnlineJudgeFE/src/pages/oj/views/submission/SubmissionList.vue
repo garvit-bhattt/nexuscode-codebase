@@ -142,7 +142,10 @@ export default {
           title: this.$i18n.t('m.Time'),
           align: 'center',
           render: (h, params) => {
-            return h('span', utils.submissionTimeFormat(params.row.statistic_info.time_cost))
+            // Use algorithm_time (pure execution) if available, fallback to time_cost
+            const time = params.row.algorithm_time !== undefined ? params.row.algorithm_time :
+                         (params.row.statistic_info && params.row.statistic_info.time_cost)
+            return h('span', time !== undefined ? utils.submissionTimeFormat(time) : '--')
           }
         },
         {

@@ -493,7 +493,9 @@ export default {
             if (!params.row.statistic_info) {
               console.log('Missing statistic_info for row:', params.row)
             }
-            const time = params.row.statistic_info && params.row.statistic_info.time_cost
+            // Use algorithm_time (pure execution) if available, fallback to time_cost
+            const time = params.row.algorithm_time !== undefined ? params.row.algorithm_time :
+                         (params.row.statistic_info && params.row.statistic_info.time_cost)
             return h('span', time !== undefined ? time + 'ms' : '--')
           }
         },
@@ -534,7 +536,9 @@ export default {
           title: 'Time',
           align: 'center',
           render: (h, params) => {
-            const time = params.row.statistic_info && params.row.statistic_info.time_cost
+            // Use algorithm_time (pure execution) if available, fallback to time_cost
+            const time = params.row.algorithm_time !== undefined ? params.row.algorithm_time :
+                         (params.row.statistic_info && params.row.statistic_info.time_cost)
             return h('span', time !== undefined ? time + 'ms' : '--')
           }
         },
@@ -731,6 +735,10 @@ export default {
     },
 
     getTimeDisplay(submission) {
+      // Use algorithm_time (pure execution) if available, fallback to time_cost
+      if (submission.algorithm_time !== undefined) {
+        return submission.algorithm_time + 'ms'
+      }
       if (!submission.statistic_info || !submission.statistic_info.time_cost) {
         return '--'
       }
@@ -1055,7 +1063,9 @@ export default {
 
             // Log details
             if (this.result.result === 0) {
-              this.logs.push({ type: 'info', message: `Time: ${this.result.statistic_info.time_cost}ms | Memory: ${(this.result.statistic_info.memory_cost / 1024 / 1024).toFixed(2)}MB` })
+              // Use algorithm_time (pure execution) if available, fallback to time_cost
+              const execTime = this.result.algorithm_time !== undefined ? this.result.algorithm_time : this.result.statistic_info.time_cost
+              this.logs.push({ type: 'info', message: `Time: ${execTime}ms | Memory: ${(this.result.statistic_info.memory_cost / 1024 / 1024).toFixed(2)}MB` })
             } else {
               if (this.result.statistic_info.err_info) {
                 this.logs.push({ type: 'error', message: 'Error Info:' })

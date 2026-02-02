@@ -353,7 +353,9 @@ export default {
                         }
                         this.addLog('system', `Final Result: ${status.name}`)
                         if (result.statistic_info) {
-                            this.addLog('system', `Time: ${result.statistic_info.time_cost}ms | Memory: ${(result.statistic_info.memory_cost / 1024).toFixed(2)}KB`)
+                            // Use algorithm_time (pure execution) if available, fallback to time_cost
+                            const execTime = result.algorithm_time !== undefined ? result.algorithm_time : result.statistic_info.time_cost
+                            this.addLog('system', `Time: ${execTime}ms | Memory: ${(result.statistic_info.memory_cost / 1024).toFixed(2)}KB`)
                         }
                         if (result.result !== 0 && result.statistic_info && result.statistic_info.err_info) {
                             this.addLog('error', result.statistic_info.err_info)

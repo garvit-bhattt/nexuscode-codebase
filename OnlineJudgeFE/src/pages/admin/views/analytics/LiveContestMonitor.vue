@@ -76,7 +76,7 @@
               <el-table-column prop="language" label="Language" width="100"></el-table-column>
               <el-table-column label="Time" width="100">
                 <template slot-scope="scope">
-                  {{ scope.row.statistic_info.time_cost || '-' }} ms
+                  {{ scope.row.algorithm_time !== undefined ? scope.row.algorithm_time : (scope.row.statistic_info.time_cost || '-') }} ms
                 </template>
               </el-table-column>
               <el-table-column label="Memory" width="100">

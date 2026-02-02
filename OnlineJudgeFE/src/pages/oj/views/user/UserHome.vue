@@ -220,7 +220,7 @@
       <div v-else>
         <div class="submission-meta" v-if="currentSubmission.statistic_info">
           <div class="meta-item"><strong>Language:</strong> {{ currentSubmission.language }}</div>
-          <div class="meta-item"><strong>Time:</strong> {{ currentSubmission.statistic_info.time_cost }}ms</div>
+          <div class="meta-item"><strong>Time:</strong> {{ currentSubmission.algorithm_time !== undefined ? currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}ms</div>
           <div class="meta-item"><strong>Memory:</strong> {{ formatMemory(currentSubmission.statistic_info.memory_cost)
           }}</div>
         </div>

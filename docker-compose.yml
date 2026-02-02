@@ -177,7 +177,7 @@ services:
 
   judge0-worker:
     image: judge0/judge0:latest
-    container_name: judge0-worker
+    # container_name removed to allow scaling with: docker-compose up --scale judge0-worker=3
     restart: unless-stopped
     command: ["./scripts/worker"]
     environment:
@@ -187,6 +187,15 @@ services:
       - judge0-db
       - judge0-redis
     privileged: true # Required for Judge0 sandboxing
+    # Resource limits to prevent CPU runaway (adjust for your server)
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0" # Max 2 CPU cores for Judge0 worker
+          memory: 2G # Max 2GB RAM
+        reservations:
+          cpus: "0.5" # Reserve 0.5 CPU cores
+          memory: 512M # Reserve 512MB RAM
     networks:
       - oj-network
 

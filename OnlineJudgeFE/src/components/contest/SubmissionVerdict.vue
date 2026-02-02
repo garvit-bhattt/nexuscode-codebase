@@ -32,7 +32,7 @@
             <div class="stat-item">
                 <Icon type="ios-speedometer" />
                 <span class="stat-label">Time</span>
-                <span class="stat-value">{{ submission.statistic_info && submission.statistic_info.time_cost || '--'
+                <span class="stat-value">{{ submission.algorithm_time !== undefined ? submission.algorithm_time : (submission.statistic_info && submission.statistic_info.time_cost || '--')
                 }}ms</span>
             </div>
             <div class="stat-item">
