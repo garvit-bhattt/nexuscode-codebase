@@ -517,14 +517,14 @@ class ContestBlackBoxAPI(APIView):
                 "violations": attempt.violations
             })
         
-        # Submissions
-        submissions = Submission.objects.filter(contest=contest).select_related('user', 'problem')
+        # Submissions (note: Submission stores user_id/username directly, not as ForeignKey)
+        submissions = Submission.objects.filter(contest=contest).select_related('problem')
         submission_data = []
         for sub in submissions:
             submission_data.append({
                 "id": sub.id,
-                "user_id": sub.user.id,
-                "username": sub.user.username,
+                "user_id": sub.user_id,
+                "username": sub.username,
                 "problem_id": sub.problem.id,
                 "problem_display_id": sub.problem._id,
                 "language": sub.language,
@@ -674,9 +674,9 @@ class ContestBlackBoxAPI(APIView):
             zf.writestr('summary.txt', summary_text)
             
             # Individual submission codes
-            submissions_with_code = Submission.objects.filter(contest=contest).select_related('user', 'problem')
+            submissions_with_code = Submission.objects.filter(contest=contest).select_related('problem')
             for sub in submissions_with_code:
-                filename = f"code/{sub.user.username}/{sub.problem._id}_{sub.id}.txt"
+                filename = f"code/{sub.username}/{sub.problem._id}_{sub.id}.txt"
                 zf.writestr(filename, sub.code or "")
         
         buffer.seek(0)
