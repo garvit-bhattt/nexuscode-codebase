@@ -456,11 +456,14 @@ class ContestBlackBoxAPI(APIView):
     """
     Generate and download complete contest audit trail (Black Box).
     Includes all submissions, violations, announcements, time extensions, and system data.
+    
+    Available to contest admins both DURING and AFTER contest ends.
+    This is particularly useful for post-contest auditing and reporting.
     """
     
     @check_contest_permission(check_type="edit")
     def get(self, request):
-        """Download contest black box in specified format."""
+        """Download contest black box in specified format. Works during and after contest."""
         format_type = request.GET.get("format", "zip")  # zip, json, csv
         
         contest = self.contest
