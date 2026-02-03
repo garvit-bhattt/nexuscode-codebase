@@ -431,8 +431,9 @@ export default {
   // Black Box APIs
   downloadBlackBox(contestId, format = "zip") {
     // For file downloads, we need to handle differently
+    // Note: baseURL is already /api, so we don't include /api prefix here
     return axios({
-      url: `/api/admin/contest/blackbox?contest_id=${contestId}&format=${format}`,
+      url: `admin/contest/blackbox?contest_id=${contestId}&format=${format}`,
       method: "GET",
       responseType: "blob",
     });
