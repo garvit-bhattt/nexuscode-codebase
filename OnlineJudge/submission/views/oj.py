@@ -31,11 +31,28 @@ class SubmissionAPI(APIView):
         #     return "Captcha is required"
     @check_contest_permission(check_type="problems")
     def check_contest_permission(self, request):
+        from contest.models import ContestUserTimeExtension
+        from datetime import timedelta
+        from django.utils import timezone
+        
         contest = self.contest
         # Allow practice mode for ended contests
         practice_mode = request.data.get("practice_mode", False)
         if contest.status == ContestStatus.CONTEST_ENDED and not practice_mode:
-            return self.error("The contest have ended")
+            # Check if user has a time extension that allows them to continue
+            try:
+                extension = ContestUserTimeExtension.objects.get(
+                    user=request.user, 
+                    contest=contest
+                )
+                extended_end = contest.end_time + timedelta(minutes=extension.extra_minutes)
+                if timezone.now() <= extended_end:
+                    # User is still within their extended time, allow submission
+                    pass
+                else:
+                    return self.error("The contest have ended (including your extended time)")
+            except ContestUserTimeExtension.DoesNotExist:
+                return self.error("The contest have ended")
         if not request.user.is_contest_admin(contest):
             user_ip = ipaddress.ip_address(request.session.get("ip"))
             if contest.allowed_ip_ranges:

@@ -1,10 +1,15 @@
 import copy
+import csv
+import io
+import json
 import os
 import zipfile
+from datetime import timedelta
 from ipaddress import ip_network
 
 import dateutil.parser
-from django.http import FileResponse
+from django.http import FileResponse, HttpResponse
+from django.utils.timezone import now
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 
@@ -18,11 +23,12 @@ from utils.constants import CacheKey, ContestRuleType
 from utils.shortcuts import rand_str
 from utils.mail import send_contest_result_email
 from utils.tasks import delete_files
-from ..models import Contest, ContestAnnouncement, ContestType, ACMContestRank, OIContestRank, ContestAttempt, ContestAttemptProblemStat
+from ..models import Contest, ContestAnnouncement, ContestType, ACMContestRank, OIContestRank, ContestAttempt, ContestAttemptProblemStat, ContestUserTimeExtension
 from ..serializers import (ContestAnnouncementSerializer, ContestAdminSerializer,
                            CreateContestSerializer, CreateContestAnnouncementSerializer,
                            EditContestSerializer, EditContestAnnouncementSerializer,
-                           ACMContesHelperSerializer, )
+                           ACMContesHelperSerializer, ContestTimeExtensionSerializer,
+                           CreateTimeExtensionSerializer)
 
 
 def broadcast_contest_notification(contest):
@@ -356,3 +362,379 @@ class RemoveContestUserAPI(APIView):
         # but the user will no longer appear in the leaderboard
         
         return self.success()
+
+
+class ContestTimeExtensionAPI(APIView):
+    """
+    Grant extra time or clear penalty for individual users during a contest.
+    Used when a user has technical issues, accidental submissions, or other problems.
+    """
+    
+    @check_contest_permission(check_type="edit")
+    def get(self, request):
+        """Get all time extensions for a contest."""
+        extensions = ContestUserTimeExtension.objects.filter(
+            contest=self.contest
+        ).select_related('user', 'granted_by')
+        return self.success(ContestTimeExtensionSerializer(extensions, many=True).data)
+    
+    @check_contest_permission(check_type="edit")
+    @validate_serializer(CreateTimeExtensionSerializer)
+    def post(self, request):
+        """Grant extra time or penalty clearing to a user."""
+        data = request.data
+        
+        try:
+            user = User.objects.get(id=data['user_id'])
+        except User.DoesNotExist:
+            return self.error("User does not exist")
+        
+        extra_minutes = data.get('extra_minutes', 0)
+        penalty_cleared = data.get('penalty_cleared_minutes', 0)
+        reason = data.get('reason', 'Admin granted extension')
+        
+        # Create or update time extension
+        extension, created = ContestUserTimeExtension.objects.update_or_create(
+            user=user,
+            contest=self.contest,
+            defaults={
+                'extra_minutes': extra_minutes,
+                'penalty_cleared_minutes': penalty_cleared,
+                'reason': reason,
+                'granted_by': request.user
+            }
+        )
+        
+        # If penalty is being cleared for ACM contest, adjust the rank
+        if penalty_cleared > 0 and self.contest.rule_type == ContestRuleType.ACM:
+            try:
+                rank = ACMContestRank.objects.get(user=user, contest=self.contest)
+                # Reduce total_time by penalty_cleared minutes (in seconds)
+                rank.total_time = max(0, rank.total_time - (penalty_cleared * 60))
+                rank.save()
+            except ACMContestRank.DoesNotExist:
+                pass
+        
+        # Log the action
+        AdminActivityLog.log(
+            request=request,
+            action='CREATE' if created else 'UPDATE',
+            resource_type='TimeExtension',
+            resource_id=extension.id,
+            resource_name=f"{user.username} - Contest {self.contest.id}",
+            details={
+                'extra_minutes': extra_minutes,
+                'penalty_cleared_minutes': penalty_cleared,
+                'reason': reason
+            }
+        )
+        
+        return self.success({
+            'id': extension.id,
+            'user': user.username,
+            'extra_minutes': extension.extra_minutes,
+            'penalty_cleared_minutes': extension.penalty_cleared_minutes,
+            'created': created
+        })
+    
+    @check_contest_permission(check_type="edit")
+    def delete(self, request):
+        """Remove a time extension."""
+        extension_id = request.GET.get("id")
+        if not extension_id:
+            return self.error("Extension ID required")
+        
+        try:
+            extension = ContestUserTimeExtension.objects.get(id=extension_id, contest=self.contest)
+            extension.delete()
+            return self.success()
+        except ContestUserTimeExtension.DoesNotExist:
+            return self.error("Extension not found")
+
+
+class ContestBlackBoxAPI(APIView):
+    """
+    Generate and download complete contest audit trail (Black Box).
+    Includes all submissions, violations, announcements, time extensions, and system data.
+    """
+    
+    @check_contest_permission(check_type="edit")
+    def get(self, request):
+        """Download contest black box in specified format."""
+        format_type = request.GET.get("format", "zip")  # zip, json, csv
+        
+        contest = self.contest
+        
+        # Gather all data
+        black_box = self._compile_black_box_data(contest)
+        
+        if format_type == "json":
+            response = HttpResponse(
+                json.dumps(black_box, indent=2, default=str),
+                content_type='application/json'
+            )
+            response['Content-Disposition'] = f'attachment; filename="contest_{contest.id}_blackbox.json"'
+            return response
+        
+        elif format_type == "csv":
+            return self._generate_csv_response(black_box, contest)
+        
+        else:  # zip (default)
+            return self._generate_zip_response(black_box, contest)
+    
+    def _compile_black_box_data(self, contest):
+        """Compile all contest data into a dictionary."""
+        
+        # Contest Info
+        contest_info = {
+            "id": contest.id,
+            "title": contest.title,
+            "description": contest.description,
+            "start_time": str(contest.start_time),
+            "end_time": str(contest.end_time),
+            "rule_type": contest.rule_type,
+            "created_by": contest.created_by.username,
+            "visible": contest.visible,
+            "generated_at": str(now())
+        }
+        
+        # Participants
+        attempts = ContestAttempt.objects.filter(contest=contest).select_related('user')
+        participants = []
+        for attempt in attempts:
+            participants.append({
+                "user_id": attempt.user.id,
+                "username": attempt.user.username,
+                "real_name": getattr(attempt.user.userprofile, 'real_name', '') if hasattr(attempt.user, 'userprofile') else '',
+                "attempt_no": attempt.attempt_no,
+                "started": attempt.started,
+                "started_at": str(attempt.started_at) if attempt.started_at else None,
+                "finished_at": str(attempt.finished_at) if attempt.finished_at else None,
+                "fullscreen_exit_count": attempt.fullscreen_exit_count,
+                "violations": attempt.violations
+            })
+        
+        # Submissions
+        submissions = Submission.objects.filter(contest=contest).select_related('user', 'problem')
+        submission_data = []
+        for sub in submissions:
+            submission_data.append({
+                "id": sub.id,
+                "user_id": sub.user.id,
+                "username": sub.user.username,
+                "problem_id": sub.problem.id,
+                "problem_display_id": sub.problem._id,
+                "language": sub.language,
+                "result": sub.result,
+                "statistic_info": sub.statistic_info,
+                "create_time": str(sub.create_time),
+                "code_length": len(sub.code) if sub.code else 0,
+                # Don't include full code in JSON for size, but include in ZIP
+            })
+        
+        # Announcements
+        announcements = ContestAnnouncement.objects.filter(contest=contest)
+        announcement_data = [{
+            "id": ann.id,
+            "title": ann.title,
+            "content": ann.content,
+            "created_by": ann.created_by.username,
+            "create_time": str(ann.create_time),
+            "visible": ann.visible
+        } for ann in announcements]
+        
+        # Time Extensions
+        extensions = ContestUserTimeExtension.objects.filter(contest=contest).select_related('user', 'granted_by')
+        extension_data = [{
+            "user_id": ext.user.id,
+            "username": ext.user.username,
+            "extra_minutes": ext.extra_minutes,
+            "penalty_cleared_minutes": ext.penalty_cleared_minutes,
+            "reason": ext.reason,
+            "granted_by": ext.granted_by.username if ext.granted_by else None,
+            "granted_at": str(ext.granted_at)
+        } for ext in extensions]
+        
+        # Rankings
+        if contest.rule_type == ContestRuleType.ACM:
+            ranks = ACMContestRank.objects.filter(contest=contest).select_related('user')
+            rank_data = [{
+                "user_id": rank.user.id,
+                "username": rank.user.username,
+                "accepted_number": rank.accepted_number,
+                "total_time": rank.total_time,
+                "submission_number": rank.submission_number,
+                "submission_info": rank.submission_info
+            } for rank in ranks]
+        else:
+            ranks = OIContestRank.objects.filter(contest=contest).select_related('user')
+            rank_data = [{
+                "user_id": rank.user.id,
+                "username": rank.user.username,
+                "total_score": rank.total_score,
+                "submission_number": rank.submission_number,
+                "submission_info": rank.submission_info
+            } for rank in ranks]
+        
+        # Problem Stats per Attempt
+        problem_stats = []
+        for attempt in attempts:
+            stats = ContestAttemptProblemStat.objects.filter(attempt=attempt).select_related('problem')
+            for stat in stats:
+                problem_stats.append({
+                    "user_id": attempt.user.id,
+                    "username": attempt.user.username,
+                    "problem_id": stat.problem.id,
+                    "problem_display_id": stat.problem._id,
+                    "attempts": stat.attempts,
+                    "best_result": stat.best_result,
+                    "passed_cases": stat.passed_cases,
+                    "total_cases": stat.total_cases,
+                    "score": stat.score
+                })
+        
+        return {
+            "contest_info": contest_info,
+            "participants": participants,
+            "submissions": submission_data,
+            "announcements": announcement_data,
+            "time_extensions": extension_data,
+            "rankings": rank_data,
+            "problem_stats": problem_stats,
+            "summary": {
+                "total_participants": len(participants),
+                "total_submissions": len(submission_data),
+                "total_announcements": len(announcement_data),
+                "total_time_extensions": len(extension_data),
+                "total_violations": sum(p.get('fullscreen_exit_count', 0) for p in participants)
+            }
+        }
+    
+    def _generate_csv_response(self, black_box, contest):
+        """Generate CSV files as a ZIP archive."""
+        buffer = io.BytesIO()
+        
+        with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
+            # Submissions CSV
+            if black_box['submissions']:
+                csv_buffer = io.StringIO()
+                writer = csv.DictWriter(csv_buffer, fieldnames=black_box['submissions'][0].keys())
+                writer.writeheader()
+                writer.writerows(black_box['submissions'])
+                zf.writestr('submissions.csv', csv_buffer.getvalue())
+            
+            # Participants CSV
+            if black_box['participants']:
+                csv_buffer = io.StringIO()
+                writer = csv.DictWriter(csv_buffer, fieldnames=['user_id', 'username', 'real_name', 'started_at', 'finished_at', 'violations'])
+                writer.writeheader()
+                for p in black_box['participants']:
+                    writer.writerow({
+                        'user_id': p['user_id'],
+                        'username': p['username'],
+                        'real_name': p['real_name'],
+                        'started_at': p['started_at'],
+                        'finished_at': p['finished_at'],
+                        'violations': json.dumps(p['violations'])
+                    })
+                zf.writestr('participants.csv', csv_buffer.getvalue())
+            
+            # Rankings CSV
+            if black_box['rankings']:
+                csv_buffer = io.StringIO()
+                writer = csv.DictWriter(csv_buffer, fieldnames=black_box['rankings'][0].keys())
+                writer.writeheader()
+                for r in black_box['rankings']:
+                    row = dict(r)
+                    row['submission_info'] = json.dumps(r.get('submission_info', {}))
+                    writer.writerow(row)
+                zf.writestr('rankings.csv', csv_buffer.getvalue())
+            
+            # Summary
+            zf.writestr('summary.json', json.dumps(black_box['summary'], indent=2))
+        
+        buffer.seek(0)
+        response = HttpResponse(buffer.getvalue(), content_type='application/zip')
+        response['Content-Disposition'] = f'attachment; filename="contest_{contest.id}_blackbox_csv.zip"'
+        return response
+    
+    def _generate_zip_response(self, black_box, contest):
+        """Generate comprehensive ZIP with all data."""
+        buffer = io.BytesIO()
+        
+        with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
+            # Main JSON data
+            zf.writestr('data.json', json.dumps(black_box, indent=2, default=str))
+            
+            # Readable summary
+            summary_text = self._generate_summary_text(black_box)
+            zf.writestr('summary.txt', summary_text)
+            
+            # Individual submission codes
+            submissions_with_code = Submission.objects.filter(contest=contest).select_related('user', 'problem')
+            for sub in submissions_with_code:
+                filename = f"code/{sub.user.username}/{sub.problem._id}_{sub.id}.txt"
+                zf.writestr(filename, sub.code or "")
+        
+        buffer.seek(0)
+        response = HttpResponse(buffer.getvalue(), content_type='application/zip')
+        response['Content-Disposition'] = f'attachment; filename="contest_{contest.id}_blackbox.zip"'
+        return response
+    
+    def _generate_summary_text(self, black_box):
+        """Generate human-readable summary."""
+        info = black_box['contest_info']
+        summary = black_box['summary']
+        
+        lines = [
+            "=" * 60,
+            "CONTEST BLACK BOX - AUDIT TRAIL",
+            "=" * 60,
+            "",
+            f"Contest: {info['title']}",
+            f"ID: {info['id']}",
+            f"Rule Type: {info['rule_type']}",
+            f"Start Time: {info['start_time']}",
+            f"End Time: {info['end_time']}",
+            f"Created By: {info['created_by']}",
+            f"Report Generated: {info['generated_at']}",
+            "",
+            "-" * 60,
+            "SUMMARY",
+            "-" * 60,
+            f"Total Participants: {summary['total_participants']}",
+            f"Total Submissions: {summary['total_submissions']}",
+            f"Total Announcements: {summary['total_announcements']}",
+            f"Time Extensions Granted: {summary['total_time_extensions']}",
+            f"Total Integrity Violations: {summary['total_violations']}",
+            "",
+            "-" * 60,
+            "TIME EXTENSIONS",
+            "-" * 60,
+        ]
+        
+        for ext in black_box['time_extensions']:
+            lines.append(f"  - {ext['username']}: +{ext['extra_minutes']}min, -{ext['penalty_cleared_minutes']}min penalty")
+            lines.append(f"    Reason: {ext['reason']}")
+            lines.append(f"    Granted by: {ext['granted_by']} at {ext['granted_at']}")
+            lines.append("")
+        
+        if not black_box['time_extensions']:
+            lines.append("  No time extensions granted.")
+        
+        lines.extend([
+            "",
+            "-" * 60,
+            "FILES INCLUDED",
+            "-" * 60,
+            "  data.json      - Complete structured data",
+            "  summary.txt    - This file",
+            "  code/          - All submission source codes",
+            "",
+            "=" * 60,
+            "END OF REPORT",
+            "=" * 60,
+        ])
+        
+        return "\n".join(lines)
+

@@ -142,3 +142,30 @@ class ContestAnnouncement(models.Model):
     class Meta:
         db_table = "contest_announcement"
         ordering = ("-create_time",)
+
+
+class ContestUserTimeExtension(models.Model):
+    """
+    Track extra time or penalty adjustments granted to individual users during a contest.
+    Used when a user has technical issues, accidental submissions, or other problems.
+    """
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    contest = models.ForeignKey(Contest, on_delete=models.CASCADE)
+    # Extra time in minutes (added to their personal end time)
+    extra_minutes = models.IntegerField(default=0)
+    # Penalty minutes to clear (for ACM-style: removes X minutes of penalty)
+    penalty_cleared_minutes = models.IntegerField(default=0)
+    # Reason for the extension (for audit trail)
+    reason = models.TextField()
+    # Admin who granted this extension
+    granted_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='time_extensions_granted')
+    granted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "contest_user_time_extension"
+        unique_together = (("user", "contest"),)
+        ordering = ("-granted_at",)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.contest.title}: +{self.extra_minutes}min"
+

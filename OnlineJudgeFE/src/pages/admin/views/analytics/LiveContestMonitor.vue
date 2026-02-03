@@ -40,6 +40,8 @@
         <el-button type="primary" icon="el-icon-view" @click="viewLeaderboard">View Live Leaderboard</el-button>
         <el-button type="warning" icon="el-icon-bell" @click="showAnnouncementDialog = true">Broadcast
           Announcement</el-button>
+        <el-button type="success" icon="el-icon-time" @click="showTimeExtensionDialog = true">Time Extension</el-button>
+        <el-button type="info" icon="el-icon-download" @click="showBlackBoxDialog = true">Download Black Box</el-button>
         <el-button type="danger" icon="el-icon-circle-close" @click="endContestEarly">End Contest
           Early</el-button>
       </el-card>
@@ -154,6 +156,97 @@
         <el-button type="primary" @click="broadcastAnnouncement">Broadcast</el-button>
       </span>
     </el-dialog>
+
+    <!-- Time Extension Dialog -->
+    <el-dialog title="Grant Time Extension" :visible.sync="showTimeExtensionDialog" width="50%">
+      <el-tabs v-model="timeExtensionTab">
+        <el-tab-pane label="Grant Extension" name="grant">
+          <el-form :model="timeExtension" label-width="150px">
+            <el-form-item label="Search User">
+              <el-select v-model="timeExtension.user_id" filterable remote
+                :remote-method="searchUsers" :loading="searchingUsers"
+                placeholder="Search by username">
+                <el-option v-for="user in userSearchResults" :key="user.id"
+                  :label="user.username" :value="user.id">
+                  <span>{{ user.username }}</span>
+                  <span style="color: #8492a6; font-size: 13px; margin-left: 10px">{{ user.real_name }}</span>
+                </el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="Extra Time (minutes)">
+              <el-input-number v-model="timeExtension.extra_minutes" :min="0" :max="180"></el-input-number>
+            </el-form-item>
+            <el-form-item label="Clear Penalty (minutes)">
+              <el-input-number v-model="timeExtension.penalty_cleared_minutes" :min="0" :max="300"></el-input-number>
+              <el-tooltip content="Removes penalty time from the user's total score (ACM mode only)" placement="top">
+                <i class="el-icon-question" style="margin-left: 8px; color: #909399"></i>
+              </el-tooltip>
+            </el-form-item>
+            <el-form-item label="Reason">
+              <el-input type="textarea" v-model="timeExtension.reason" :rows="2"
+                placeholder="Reason for the extension (e.g., technical issues)"></el-input>
+            </el-form-item>
+          </el-form>
+        </el-tab-pane>
+        <el-tab-pane label="Active Extensions" name="list">
+          <el-table :data="timeExtensions" border stripe v-loading="loadingExtensions">
+            <el-table-column prop="username" label="User" width="150"></el-table-column>
+            <el-table-column prop="extra_minutes" label="Extra Time" width="100">
+              <template slot-scope="scope">
+                +{{ scope.row.extra_minutes }} min
+              </template>
+            </el-table-column>
+            <el-table-column prop="penalty_cleared_minutes" label="Penalty Cleared" width="120">
+              <template slot-scope="scope">
+                -{{ scope.row.penalty_cleared_minutes }} min
+              </template>
+            </el-table-column>
+            <el-table-column prop="reason" label="Reason"></el-table-column>
+            <el-table-column prop="granted_by_username" label="Granted By" width="120"></el-table-column>
+            <el-table-column label="Actions" width="100">
+              <template slot-scope="scope">
+                <el-button size="mini" type="danger" @click="deleteTimeExtension(scope.row.id)">
+                  Remove
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+      </el-tabs>
+      <span slot="footer" v-if="timeExtensionTab === 'grant'">
+        <el-button @click="showTimeExtensionDialog = false">Cancel</el-button>
+        <el-button type="primary" @click="grantTimeExtension" :loading="submittingExtension">
+          Grant Extension
+        </el-button>
+      </span>
+    </el-dialog>
+
+    <!-- Black Box Download Dialog -->
+    <el-dialog title="Download Contest Black Box" :visible.sync="showBlackBoxDialog" width="40%">
+      <div style="text-align: center; padding: 20px">
+        <p>Download a comprehensive audit trail of this contest including:</p>
+        <ul style="text-align: left; margin: 20px 40px">
+          <li>All submissions with source code</li>
+          <li>Participant details and violations</li>
+          <li>Time extensions granted</li>
+          <li>Announcements made</li>
+          <li>Rankings and problem statistics</li>
+        </ul>
+        <el-divider></el-divider>
+        <p>Select download format:</p>
+        <el-button-group>
+          <el-button type="primary" icon="el-icon-download" @click="downloadBlackBox('zip')" :loading="downloadingBlackBox">
+            ZIP (with code)
+          </el-button>
+          <el-button type="info" icon="el-icon-document" @click="downloadBlackBox('json')" :loading="downloadingBlackBox">
+            JSON
+          </el-button>
+          <el-button type="success" icon="el-icon-document" @click="downloadBlackBox('csv')" :loading="downloadingBlackBox">
+            CSV
+          </el-button>
+        </el-button-group>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -184,6 +277,23 @@ export default {
         title: '',
         content: ''
       },
+      // Time Extension state
+      showTimeExtensionDialog: false,
+      timeExtensionTab: 'grant',
+      timeExtension: {
+        user_id: null,
+        extra_minutes: 0,
+        penalty_cleared_minutes: 0,
+        reason: ''
+      },
+      timeExtensions: [],
+      loadingExtensions: false,
+      submittingExtension: false,
+      searchingUsers: false,
+      userSearchResults: [],
+      // Black Box state
+      showBlackBoxDialog: false,
+      downloadingBlackBox: false,
       heatmapOptions: {
         tooltip: {
           position: 'top'
@@ -250,6 +360,13 @@ export default {
           areaStyle: {},
           data: []
         }]
+      }
+    }
+  },
+  watch: {
+    showTimeExtensionDialog(val) {
+      if (val) {
+        this.loadTimeExtensions()
       }
     }
   },
@@ -534,6 +651,96 @@ export default {
         }).catch(() => {
           this.$message.error('Failed to end contest')
         })
+      })
+    },
+    // Time Extension Methods
+    loadTimeExtensions() {
+      this.loadingExtensions = true
+      api.getTimeExtensions(this.contestId).then(res => {
+        this.timeExtensions = res.data.data
+        this.loadingExtensions = false
+      }).catch(() => {
+        this.loadingExtensions = false
+      })
+    },
+    searchUsers(query) {
+      if (query.length < 2) {
+        this.userSearchResults = []
+        return
+      }
+      this.searchingUsers = true
+      api.getUserList(0, 20, query).then(res => {
+        this.userSearchResults = res.data.data.results
+        this.searchingUsers = false
+      }).catch(() => {
+        this.searchingUsers = false
+      })
+    },
+    grantTimeExtension() {
+      if (!this.timeExtension.user_id) {
+        this.$message.warning('Please select a user')
+        return
+      }
+      if (this.timeExtension.extra_minutes === 0 && this.timeExtension.penalty_cleared_minutes === 0) {
+        this.$message.warning('Please specify extra time or penalty to clear')
+        return
+      }
+      this.submittingExtension = true
+      api.grantTimeExtension({
+        contest_id: this.contestId,
+        user_id: this.timeExtension.user_id,
+        extra_minutes: this.timeExtension.extra_minutes,
+        penalty_cleared_minutes: this.timeExtension.penalty_cleared_minutes,
+        reason: this.timeExtension.reason || 'Admin granted extension'
+      }).then(res => {
+        this.$message.success(`Extension granted for ${res.data.data.user}`)
+        this.submittingExtension = false
+        this.timeExtension = {
+          user_id: null,
+          extra_minutes: 0,
+          penalty_cleared_minutes: 0,
+          reason: ''
+        }
+        this.loadTimeExtensions()
+        this.timeExtensionTab = 'list'
+      }).catch(() => {
+        this.submittingExtension = false
+      })
+    },
+    deleteTimeExtension(extensionId) {
+      this.$confirm('Remove this time extension?', 'Confirm', {
+        type: 'warning'
+      }).then(() => {
+        api.deleteTimeExtension(this.contestId, extensionId).then(() => {
+          this.$message.success('Extension removed')
+          this.loadTimeExtensions()
+        })
+      })
+    },
+    // Black Box Methods
+    downloadBlackBox(format) {
+      this.downloadingBlackBox = true
+      api.downloadBlackBox(this.contestId, format).then(response => {
+        const blob = new Blob([response.data])
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+
+        // Set filename based on format
+        const ext = format === 'zip' || format === 'csv' ? 'zip' : 'json'
+        link.setAttribute('download', `contest_${this.contestId}_blackbox.${ext}`)
+
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+
+        this.downloadingBlackBox = false
+        this.showBlackBoxDialog = false
+        this.$message.success('Black box downloaded successfully')
+      }).catch(() => {
+        this.downloadingBlackBox = false
+        this.$message.error('Failed to download black box')
       })
     }
   }

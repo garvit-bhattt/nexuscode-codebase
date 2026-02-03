@@ -407,6 +407,36 @@ export default {
       data,
     });
   },
+  // Time Extension APIs
+  getTimeExtensions(contestId) {
+    return ajax("admin/contest/time_extension", "get", {
+      params: {
+        contest_id: contestId,
+      },
+    });
+  },
+  grantTimeExtension(data) {
+    return ajax("admin/contest/time_extension", "post", {
+      data,
+    });
+  },
+  deleteTimeExtension(contestId, extensionId) {
+    return ajax("admin/contest/time_extension", "delete", {
+      params: {
+        contest_id: contestId,
+        id: extensionId,
+      },
+    });
+  },
+  // Black Box APIs
+  downloadBlackBox(contestId, format = "zip") {
+    // For file downloads, we need to handle differently
+    return axios({
+      url: `/api/admin/contest/blackbox?contest_id=${contestId}&format=${format}`,
+      method: "GET",
+      responseType: "blob",
+    });
+  },
 };
 
 /**

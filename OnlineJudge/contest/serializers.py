@@ -1,7 +1,7 @@
 from utils.api import UsernameSerializer, serializers
 from django.db.models import Q
 from account.models import AdminType, User
-from .models import Contest, ContestAnnouncement, ContestRuleType
+from .models import Contest, ContestAnnouncement, ContestRuleType, ContestUserTimeExtension
 from .models import ContestAttempt, ContestAttemptProblemStat
 from .models import ACMContestRank, OIContestRank
 
@@ -171,3 +171,24 @@ class ContestAttemptSerializer(serializers.ModelSerializer):
 
     def get_ac_number(self, obj):
         return sum(1 for stat in obj.problem_stats.all() if stat.best_result == 0 and stat.attempts > 0)
+
+
+class ContestTimeExtensionSerializer(serializers.ModelSerializer):
+    """Serializer for viewing time extensions."""
+    user = UsernameSerializer()
+    granted_by = UsernameSerializer()
+
+    class Meta:
+        model = ContestUserTimeExtension
+        fields = ['id', 'user', 'contest', 'extra_minutes', 'penalty_cleared_minutes', 
+                  'reason', 'granted_by', 'granted_at']
+
+
+class CreateTimeExtensionSerializer(serializers.Serializer):
+    """Serializer for granting time extensions."""
+    contest_id = serializers.IntegerField()
+    user_id = serializers.IntegerField()
+    extra_minutes = serializers.IntegerField(required=False, default=0)
+    penalty_cleared_minutes = serializers.IntegerField(required=False, default=0)
+    reason = serializers.CharField(max_length=500)
+
