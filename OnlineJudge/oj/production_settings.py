@@ -1,4 +1,31 @@
+import socket
+
 from utils.shortcuts import get_env
+
+
+def get_local_ips():
+    """Get all local IP addresses for LAN access"""
+    ips = ['127.0.0.1', 'localhost']
+    try:
+        # Get hostname-based IP
+        hostname = socket.gethostname()
+        host_ip = socket.gethostbyname(hostname)
+        if host_ip and host_ip not in ips:
+            ips.append(host_ip)
+    except Exception:
+        pass
+    
+    try:
+        # Get all network interfaces
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip not in ips and not ip.startswith('127.'):
+                ips.append(ip)
+    except Exception:
+        pass
+    
+    return ips
+
 
 DATABASES = {
     'default': {
@@ -24,9 +51,30 @@ REDIS_URL = f"redis://{auth}{REDIS_CONF['host']}:{REDIS_CONF['port']}"
 DEBUG = False
 
 ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "*").split(",")
-CSRF_TRUSTED_ORIGINS = get_env("TRUSTED_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080,http://localhost:8000").split(",")
+
+# Build CSRF trusted origins from environment + auto-detected local IPs
+_env_origins = get_env("TRUSTED_ORIGINS", "")
+_trusted = [o.strip() for o in _env_origins.split(",") if o.strip()] if _env_origins else []
+
+# Add common localhost origins
+_trusted.extend([
+    "http://localhost",
+    "http://localhost:8080",
+    "http://localhost:8000",
+    "http://127.0.0.1",
+    "http://127.0.0.1:8080",
+    "http://127.0.0.1:8000",
+])
+
+# Add all detected local IPs for LAN access
+for _ip in get_local_ips():
+    _trusted.extend([f"http://{_ip}", f"http://{_ip}:8080", f"http://{_ip}:8000"])
+
+# Remove duplicates while preserving order
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(_trusted))
 
 # SESSION_COOKIE_DOMAIN = "app.nexuscode.codes"
 # CSRF_COOKIE_DOMAIN = "app.nexuscode.codes"
 
 DATA_DIR = "/data"
+

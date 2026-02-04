@@ -100,18 +100,30 @@ else
     echo "⚠️  No test case files found - judging may fail"
 fi
 
+# Detect local IP for LAN access
+LOCAL_IP=$(ipconfig getifaddr en0 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}' || echo "")
+
 echo ""
 echo "✨ System is ready in PRODUCTION MODE!"
 echo ""
-echo "📌 Access URLs (Requires /etc/hosts entries for domains):"
-echo "   Landing Page:  http://nexuscode.codes      (or http://localhost)"
-echo "   Application:   http://app.nexuscode.codes  (or http://localhost:8080)"
-echo "   Admin Panel:   http://app.nexuscode.codes/admin"
+echo "📌 Access URLs:"
+echo "   Landing Page:  http://localhost"
+echo "   Application:   http://localhost:8080"
+echo "   Admin Panel:   http://localhost:8080/admin"
 echo "   Backend API:   http://localhost:8000"
+if [ -n "$LOCAL_IP" ]; then
+    echo ""
+    echo "🌐 LAN Access (share with others on same network):"
+    echo "   Application:   http://$LOCAL_IP:8080"
+    echo "   Admin Panel:   http://$LOCAL_IP:8080/admin"
+fi
 echo ""
-echo "💡 Tip: Add '127.0.0.1 nexuscode.codes app.nexuscode.codes' to your /etc/hosts for local testing."
+echo "💡 Tips:"
+echo "   • For domain access: Add '127.0.0.1 nexuscode.codes app.nexuscode.codes' to /etc/hosts"
+echo "   • For cloud deploy: Set TRUSTED_ORIGINS env var to your domain"
 echo ""
 echo "🔑 Default admin credentials:"
 echo "   Username: root"
 echo "   Password: rootroot"
 echo ""
+
