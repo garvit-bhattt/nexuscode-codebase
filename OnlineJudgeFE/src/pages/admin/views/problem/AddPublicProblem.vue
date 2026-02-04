@@ -68,11 +68,12 @@
     methods: {
       getPublicProblem (page) {
         this.loading = true
+        // Show all public problems regardless of rule_type
+        // The backend will validate when actually adding to contest
         let params = {
           keyword: this.keyword,
           offset: (page - 1) * this.limit,
-          limit: this.limit,
-          rule_type: this.contest.rule_type
+          limit: this.limit
         }
         api.getProblemList(params).then(res => {
           this.loading = false
