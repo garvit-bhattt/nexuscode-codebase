@@ -304,6 +304,12 @@ class CodeRunAPI(CSRFExemptAPIView):
                 except Exception as e:
                     return self.error(f"Judge server error: {str(e)}")
                 if result.get("err"):
+                    if result["err"] == "CompileError":
+                        return self.success({
+                            "status": "success",
+                            "result": -2,
+                            "error": result.get("data")
+                        })
                     return self.success({"status": "error", "error": result.get("data", "Unknown error")})
                 run_data = result.get("data", [])
                 if run_data and len(run_data) > 0:

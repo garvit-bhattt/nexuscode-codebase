@@ -1312,12 +1312,12 @@ export default {
         const result = res.data.data
 
         if (result.status === 'error') {
-          this.logs.push({ type: 'error', message: 'Error encountered:' })
+          this.logs.push({ type: 'error', message: 'Nexus Engine Error:' })
           this.logs.push({ type: 'error', message: result.error })
           this.runError = true
 
           // Redirect error to terminal-style interactive box
-          this.writeToTerminal(`[System Error] ${result.error || 'Unknown'}`, 'error')
+          this.writeToTerminal(`[System Error] Internal Engine Fault: ${result.error || 'Unknown'}`, 'error')
         } else {
           // Check execution result
           // For Run Test, -1 (Wrong Answer) is fine, we just want output.
@@ -1340,7 +1340,8 @@ export default {
 
             // Redirect failure to terminal-style interactive box
             const detailedError = result.error ? `${errorMsg}\n${result.error}` : errorMsg
-            this.writeToTerminal(`[Execution Failed] ${detailedError}`, 'error')
+            const label = result.result === -2 ? '[Compile Error]' : `[${errorMsg}]`
+            this.writeToTerminal(`${label} ${detailedError}`, 'error')
           } else {
             // Success (0) or Wrong Answer (-1) -> Both mean code ran and produced output
             if (result.result === 0) {
