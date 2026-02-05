@@ -29,11 +29,24 @@ if ! docker ps &> /dev/null; then
     exit 1
 fi
 
-echo -e "${BLUE}Cleaning up old containers...${NC}"
-# Stop any existing containers from this project to avoid conflicts
+echo -e "${BLUE}🧹 Clearing residual processes and containers...${NC}"
+
+# Kill any process using ports we need (Django, Vue)
+echo -n "🔪 Freeing ports 8000, 8080... "
+lsof -ti:8000,8080 | xargs kill -9 2>/dev/null || true
+echo "Done"
+
+# Stop ANY container that might be using port 8000 or 80 from either stack
+echo -e "${BLUE}🛑 Stopping ALL potentially conflicting OJ containers...${NC}"
+# Stop production stack if it's running
+docker-compose down --remove-orphans 2>/dev/null || true
+# Stop dev stack
 docker-compose -p oj-dev -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || true
-# Explicitly remove known dev containers if they are stuck
-docker rm -f oj-redis-dev-v2 oj-postgres-dev-v2 oj-backend-dev-v2 oj-frontend-dev-v2 oj-judge-dev-v2 oj-worker-dev-v2 judge0-db-dev judge0-redis-dev judge0-server-dev judge0-worker-dev 2>/dev/null || true
+
+# Force remove any stuck oj containers
+docker rm -f $(docker ps -a -q --filter "name=oj-") 2>/dev/null || true
+docker rm -f $(docker ps -a -q --filter "name=judge0") 2>/dev/null || true
+
 # Prune stopped containers to clear out ID conflicts
 docker container prune -f >/dev/null 2>&1 || true
 

@@ -9,10 +9,23 @@ echo "🚀 Starting OnlineJudge System..."
 ## Frontend build handled inside Docker; ensure local dist exists for nginx mount
 echo "🎨 Ensuring frontend dist is up to date via Docker build..."
 
-# Stop any running stack first to avoid mount conflicts
-docker compose down --remove-orphans 2>/dev/null || true
-# Explicitly remove known containers to avoid "No such container" sync issues
-docker rm -f oj-postgres oj-redis oj-backend oj-worker oj-nginx oj-judge-server judge0-db judge0-redis judge0-server judge0-worker 2>/dev/null || true
+echo "🧹 Clearing residual processes and containers..."
+
+# Kill any process using ports we need (Django, Nginx)
+echo "🔪 Freeing ports 80, 8000..."
+lsof -ti:80,8000 | xargs kill -9 2>/dev/null || true
+
+# Stop ANY container that might be using port 8000 or 80 from either stack
+echo "🛑 Stopping ALL potentially conflicting OJ containers..."
+# Stop dev stack if it's running (using the -p oj-dev prefix)
+docker-compose -p oj-dev -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || true
+# Stop production stack
+docker-compose down --remove-orphans 2>/dev/null || true
+
+# Force remove any stuck oj containers
+docker rm -f $(docker ps -a -q --filter "name=oj-") 2>/dev/null || true
+docker rm -f $(docker ps -a -q --filter "name=judge0") 2>/dev/null || true
+
 # Prune any stopped containers that might be lingering with IDs
 docker container prune -f >/dev/null 2>&1 || true
 
@@ -29,12 +42,6 @@ docker run --rm -v "$(pwd)/OnlineJudgeFE/dist:/out_fe" -v "$(pwd)/LandingPage/di
 # Ensure test_case permissions
 echo "📁 Setting test case permissions..."
 chmod -R 755 OnlineJudge/data/test_case 2>/dev/null || true
-
-echo "🧹 Cleaning up residual processes..."
-
-# Kill any process using port 8000 (leftover from previous runs)
-echo "🔪 Freeing port 8000..."
-lsof -ti:8000 | xargs kill -9 2>/dev/null || true
 
 # Start all services (ignore phantom container errors)
 echo "🐳 Starting Docker containers..."
