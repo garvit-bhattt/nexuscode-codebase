@@ -300,6 +300,7 @@ class CodeRunAPI(CSRFExemptAPIView):
                         timeout=max(problem.time_limit * 3 / 1000 + 5, 10)
                     )
                     result = resp.json()
+                    logger.warning(f"⚖️  JUDGE RESPONSE | {result}")
                 except Exception as e:
                     return self.error(f"Judge server error: {str(e)}")
                 if result.get("err"):
@@ -307,13 +308,18 @@ class CodeRunAPI(CSRFExemptAPIView):
                 run_data = result.get("data", [])
                 if run_data and len(run_data) > 0:
                     run_result = run_data[0]
+                    # If it's a runtime error (result=4), merge output into error so user sees traceback
+                    error_msg = run_result.get("error")
+                    if run_result.get("result") == 4 and run_result.get("output"):
+                        error_msg = (error_msg + "\n" if error_msg else "") + run_result.get("output")
+
                     return self.success({
                         "status": "success",
                         "result": 0 if run_result.get("result") == -1 else run_result.get("result", -1),
                         "cpu_time": run_result.get("cpu_time", 0),
                         "memory": run_result.get("memory", 0),
                         "output": run_result.get("output", ""),
-                        "error": run_result.get("error")
+                        "error": error_msg
                     })
             return self.error("No result from judge server")
         except Exception as e:

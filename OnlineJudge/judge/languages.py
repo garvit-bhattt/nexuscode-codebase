@@ -167,7 +167,7 @@ print(add(1, 2))
     },
     "run": {
         "command": "/usr/bin/python3 -BS {exe_path}",
-        "seccomp_rule": "general",
+        "seccomp_rule": None,
         "env": default_env + ["PYTHONIOENCODING=utf-8"]
     }
 }
