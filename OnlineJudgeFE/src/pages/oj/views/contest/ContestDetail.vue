@@ -173,15 +173,15 @@
                 <!-- Action Buttons -->
                 <div v-else class="split-action-buttons">
                   <Button v-if="!isContestEnded" type="primary" size="large" class="split-action-btn split-primary-btn"
-                    @click="enterContest" block>
+                    :disabled="contestStatus === CONTEST_STATUS.NOT_START" @click="enterContest" block>
                     <Icon type="ios-rocket" />
-                    <span>Enter Contest</span>
+                    <span>{{ contestStatus === CONTEST_STATUS.NOT_START ? 'Contest Not Started' : 'Enter Contest' }}</span>
                   </Button>
 
                   <Button v-if="isContestEnded" type="default" size="large" class="split-action-btn split-secondary-btn"
                     @click="goToProblems" block>
                     <Icon type="ios-list-box" />
-                    <span>View Problems</span>
+                    <span>Enter Practice Mode</span>
                     <span class="split-btn-badge">{{ contestProblems.length }}</span>
                   </Button>
 
