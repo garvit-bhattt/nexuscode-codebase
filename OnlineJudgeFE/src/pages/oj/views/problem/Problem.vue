@@ -1407,7 +1407,9 @@ export default {
           cursor: '#3b82f6',
           selection: 'rgba(59, 130, 246, 0.3)'
         },
-        convertEol: true
+        convertEol: true,
+        scrollback: 5000,
+        disableStdin: false
       })
 
       this.fitAddon = new FitAddon()
@@ -1452,6 +1454,7 @@ export default {
         this.term.writeln(text)
       }
       this.term.write('\x1b[1;34m$ \x1b[0m')
+      this.term.scrollToBottom()
     },
     resetTerminal() {
       if (!this.term) return
@@ -2887,8 +2890,9 @@ export default {
 #xterm-container {
   flex: 1;
   width: 100%;
-  height: auto;
-  min-height: 140px;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
   padding: 8px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.05);
