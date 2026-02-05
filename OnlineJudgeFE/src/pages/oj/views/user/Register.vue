@@ -375,6 +375,10 @@ export default {
       animation: fadeInUp 0.5s ease-out 0.4s both;
     }
 
+    &:nth-child(3) {
+      animation: fadeInUp 0.5s ease-out 0.5s both;
+    }
+
     &:nth-child(4) {
       animation: fadeInUp 0.5s ease-out 0.6s both;
     }

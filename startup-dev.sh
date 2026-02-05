@@ -61,10 +61,28 @@ fi
 
 # Wait for services to be ready
 echo -e "${YELLOW}Waiting for services to start...${NC}"
-sleep 10
+sleep 5
+
+# Wait for backend to be healthy before running migrations
+echo -e "${BLUE}Waiting for backend to be healthy...${NC}"
+WAIT_COUNT=0
+MAX_WAIT=30
+while [ $WAIT_COUNT -lt $MAX_WAIT ]; do
+    if docker-compose -p oj-dev -f docker-compose.dev.yml exec -T backend curl -s http://localhost:8000/api/website > /dev/null 2>&1; then
+        echo -e "${GREEN}Backend is ready!${NC}"
+        break
+    fi
+    echo -n "."
+    sleep 2
+    WAIT_COUNT=$((WAIT_COUNT+1))
+done
+
+if [ $WAIT_COUNT -eq $MAX_WAIT ]; then
+    echo -e "${YELLOW}⚠️ Backend health check timed out, proceeding anyway...${NC}"
+fi
 
 echo -e "${BLUE}Running database migrations...${NC}"
-docker-compose -f docker-compose.dev.yml exec -T backend python manage.py migrate || true
+docker-compose -p oj-dev -f docker-compose.dev.yml exec -T backend python manage.py migrate || true
 
 echo ""
 echo -e "${GREEN}✅ Development environment is ready!${NC}"

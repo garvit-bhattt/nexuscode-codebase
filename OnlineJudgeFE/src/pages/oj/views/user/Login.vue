@@ -8,7 +8,7 @@
 
     <Form ref="formLogin" :model="formLogin" :rules="ruleLogin" class="auth-form">
       <FormItem prop="username">
-        <Input type="text" v-model="formLogin.username" placeholder="email address" size="large" @on-enter="handleLogin"
+        <Input type="text" v-model="formLogin.username" placeholder="Username" size="large" @on-enter="handleLogin"
           class="dark-input">
         </Input>
       </FormItem>
