@@ -319,7 +319,7 @@
 
           <!-- Status Indicator Bar -->
           <div v-if="submitting || submitted || runningCode" class="status-indicator-bar"
-            :class="{ 'submitting': submitting, 'running': runningCode, 'accepted': result.result === 0, 'error': result.result !== 0 && result.result !== 9 && !submitting && !runningCode }">
+            :class="{ 'submitting': submitting, 'running': runningCode, 'accepted': result.result === 0, 'error': result.result !== 0 && result.result !== 9 && result.result !== 7 && result.result !== 6 && !submitting && !runningCode }">
             <template v-if="submitting">
               <Icon type="load-c" class="ivu-load-loop"></Icon>
               <span>Submitting to Judge...</span>
@@ -338,7 +338,6 @@
               <span class="metrics" v-if="result.time && result.memory">
                 ({{ result.time }}ms, {{ result.memory }}KB)
               </span>
-              <span>{{ getResultName(result.result) }}</span>
             </template>
             <template v-else>
               <span class="status-label">Terminal</span>
