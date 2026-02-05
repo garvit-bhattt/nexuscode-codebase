@@ -219,6 +219,7 @@ class CodeRunAPI(CSRFExemptAPIView):
             code = data.get("code", "")
             language = data.get("language")
             input_data = data.get("input", "")
+            logger.warning(f"📥 CODERUN DATA | Lang: {language} | Input: {repr(input_data)}")
             if not isinstance(input_data, str):
                 import json
                 input_data = json.dumps(input_data)

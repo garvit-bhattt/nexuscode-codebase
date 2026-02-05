@@ -1440,7 +1440,7 @@ export default {
     handleTerminalCommand() {
       const input = this.terminalInputBuffer.trim()
       if (input) {
-        this.runCode(input)
+        this.runCode(input + '\n')
       }
       this.terminalInputBuffer = ''
       this.term.write('\x1b[1;34m$ \x1b[0m')
