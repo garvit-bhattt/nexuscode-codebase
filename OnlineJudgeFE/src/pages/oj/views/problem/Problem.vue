@@ -1298,7 +1298,10 @@ export default {
       this.scrollToBottom()
 
       // v2.9.2 Logic: Correctly resolve input from override (string only) or fallback to customInput
-      const sanitizedInput = (typeof inputOverride === 'string') ? inputOverride : (this.customInput || '')
+      let sanitizedInput = (typeof inputOverride === 'string') ? inputOverride : (this.customInput || '')
+      if (sanitizedInput && !sanitizedInput.endsWith('\n')) {
+        sanitizedInput += '\n'
+      }
 
       let data = {
         problem_id: this.problem.id,
