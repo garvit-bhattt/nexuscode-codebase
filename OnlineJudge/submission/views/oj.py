@@ -8,27 +8,9 @@ from problem.models import Problem, ProblemRuleType
 from utils.api import APIView, validate_serializer, CSRFExemptAPIView
 from utils.cache import cache
 from utils.captcha import Captcha
-from utils.throttling import TokenBucket
-from ..models import Submission
-from ..serializers import (CreateSubmissionSerializer, SubmissionModelSerializer,
-                           ShareSubmissionSerializer)
-from ..serializers import SubmissionSafeModelSerializer, SubmissionListSerializer
-class SubmissionAPI(CSRFExemptAPIView):
-    def throttling(self, request):
-        # No restrictions for open_api requests
-        auth_method = getattr(request, "auth_method", "")
-        if auth_method == "api_key":
-            return
-        user_bucket = TokenBucket(key=str(request.user.id),
-                                  redis_conn=cache, **SysOptions.throttling["user"])
-        can_consume, wait = user_bucket.consume()
-        if not can_consume:
-            return "Please wait %d seconds" % (int(wait))
-        # ip_bucket = TokenBucket(key=request.session["ip"],
-        #                         redis_conn=cache, **SysOptions.throttling["ip"])
-        # can_consume, wait = ip_bucket.consume()
-        # if not can_consume:
-        #     return "Captcha is required"
+from utils.throttling import TokenBucket, throttle
+class SubmissionAPI(APIView):
+    @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
     @check_contest_permission(check_type="problems")
     def check_contest_permission(self, request):
         from contest.models import ContestUserTimeExtension
@@ -73,9 +55,9 @@ class SubmissionAPI(CSRFExemptAPIView):
         if data.get("captcha"):
             if not Captcha(request).check(data["captcha"]):
                 return self.error("Invalid captcha")
-        error = self.throttling(request)
-        if error:
-            return self.error(error)
+        if data.get("captcha"):
+            if not Captcha(request).check(data["captcha"]):
+                return self.error("Invalid captcha")
         try:
             problem = Problem.objects.get(id=data["problem_id"], contest_id=data.get("contest_id"), visible=True)
         except Problem.DoesNotExist:
@@ -197,11 +179,12 @@ class SubmissionExistsAPI(APIView):
         return self.success(request.user.is_authenticated and
                             Submission.objects.filter(problem_id=request.GET["problem_id"],
                                                       user_id=request.user.id).exists())
-class CodeRunAPI(CSRFExemptAPIView):
+class CodeRunAPI(APIView):
     """
     Run code with custom input without creating a submission.
     Uses JudgeServer's inline test_case support.
     """
+    @throttle(capacity=5, fill_rate=0.1)
     @login_required
     def post(self, request):
         import traceback

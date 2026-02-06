@@ -1,4 +1,5 @@
 import time
+import functools
 
 
 class TokenBucket:
@@ -87,3 +88,47 @@ class TokenBucket:
                 return True, 0
             else:
                 return False, (num - cur_num) / self._fill_rate
+
+
+def throttle(capacity, fill_rate):
+    """
+    Throttling decorator for APIView methods.
+    Usage:
+        @throttle(capacity=5, fill_rate=1)
+        def post(self, request):
+            ...
+    """
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            self = args[0]
+            request = args[1]
+            
+            # Use user_id if authenticated, otherwise fallback to IP
+            if request.user.is_authenticated:
+                key = f"throttle:user:{request.user.id}:{func.__name__}"
+            else:
+                from utils.shortcuts import get_env
+                ip = request.META.get(get_env("IP_HEADER", "HTTP_X_REAL_IP"), request.META.get("REMOTE_ADDR"))
+                key = f"throttle:ip:{ip}:{func.__name__}"
+            
+            from django.core.cache import cache
+            # Get raw redis connection from django cache
+            redis_conn = cache.client.get_client()
+            
+            bucket = TokenBucket(key=key, 
+                                 capacity=capacity, 
+                                 fill_rate=fill_rate, 
+                                 default_capacity=capacity, 
+                                 redis_conn=redis_conn)
+            
+            can_consume, wait_time = bucket.consume()
+            if not can_consume:
+                return self.error(err="throtlle-error", msg=f"Too many requests. Please try again in {int(wait_time) + 1}s")
+            
+            return func(*args, **kwargs)
+        return wrapper
+    return decorator
+
+
+import functools

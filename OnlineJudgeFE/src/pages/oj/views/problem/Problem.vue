@@ -45,8 +45,8 @@
             @click="activePanel = 'info'">Information</button>
           <button v-if="showEditorial" class="tab-item" :class="{ active: activePanel === 'editorial' }"
             @click="activePanel = 'editorial'">Editorial</button>
-          <button v-if="showDiscussion && !isContestUnderway" class="tab-item" :class="{ active: activePanel === 'discussion' }"
-            @click="activePanel = 'discussion'">Discussion</button>
+          <button v-if="showDiscussion && !isContestUnderway" class="tab-item"
+            :class="{ active: activePanel === 'discussion' }" @click="activePanel = 'discussion'">Discussion</button>
           <button class="tab-item" :class="{ active: activePanel === 'submissions' }"
             @click="activePanel = 'submissions'">Submissions</button>
         </div>
@@ -222,7 +222,7 @@
                       <div class="row-details">
                         <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
                         <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
-                        }}</span>
+                          }}</span>
                         <span class="row-language">{{ submission.language }}</span>
                       </div>
                     </div>
@@ -358,7 +358,7 @@
                 <div v-else class="logs-container">
                   <div v-for="(log, index) in logs" :key="index" class="log-entry" :class="log.type">
                     <div v-if="log.type === 'output'" class="output-block-wrapper">
-                      <span class="log-content output-block" v-html="log.message"></span>
+                      <span class="log-content output-block">{{ log.message }}</span>
                       <button v-if="log.raw" class="copy-output-btn" v-clipboard:copy="log.raw"
                         v-clipboard:success="onCopy">
                         <Icon type="ios-copy-outline" /> Copy Result
@@ -494,7 +494,7 @@ export default {
             }
             // Use algorithm_time (pure execution) if available, fallback to time_cost
             const time = params.row.algorithm_time !== undefined ? params.row.algorithm_time :
-                         (params.row.statistic_info && params.row.statistic_info.time_cost)
+              (params.row.statistic_info && params.row.statistic_info.time_cost)
             return h('span', time !== undefined ? time + 'ms' : '--')
           }
         },
@@ -537,7 +537,7 @@ export default {
           render: (h, params) => {
             // Use algorithm_time (pure execution) if available, fallback to time_cost
             const time = params.row.algorithm_time !== undefined ? params.row.algorithm_time :
-                         (params.row.statistic_info && params.row.statistic_info.time_cost)
+              (params.row.statistic_info && params.row.statistic_info.time_cost)
             return h('span', time !== undefined ? time + 'ms' : '--')
           }
         },
@@ -3066,8 +3066,19 @@ export default {
 }
 
 @keyframes pulse-tiny {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(0.98); opacity: 0.8; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(0.98);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 </style>

@@ -223,7 +223,17 @@ import ReplyItem from './components/ReplyItem.vue'
 import MarkdownIt from 'markdown-it'
 import DiscussionWebSocket from '@/pages/oj/utils/discussionWebSocket'
 
-const md = new MarkdownIt()
+const md = new MarkdownIt({
+  html: false,
+  linkify: true,
+  typographer: true
+})
+
+// Prevent XSS via javascript: links
+md.validateLink = function (url) {
+  const str = url.trim().toLowerCase()
+  return str.indexOf('javascript:') !== 0 && str.indexOf('vbscript:') !== 0 && str.indexOf('data:') !== 0
+}
 
 export default {
   name: 'DiscussionThreadDetail',

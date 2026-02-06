@@ -1,12 +1,8 @@
 <template>
   <div class="reply-item" :class="{ 'is-accepted': isAccepted }">
     <!-- Vote Section -->
-    <VoteButtons 
-      :upvote-count="reply.upvote_count || 0"
-      :downvote-count="reply.downvote_count || 0"
-      :user-vote="reply.user_vote || 0"
-      @vote="$emit('vote', $event)"
-    />
+    <VoteButtons :upvote-count="reply.upvote_count || 0" :downvote-count="reply.downvote_count || 0"
+      :user-vote="reply.user_vote || 0" @vote="$emit('vote', $event)" />
 
     <!-- Main Content -->
     <div class="reply-main">
@@ -38,13 +34,8 @@
         <Button size="small" icon="md-chatbubble" @click="$emit('reply', reply.id)" v-if="isAuthenticated">
           Reply
         </Button>
-        <Button 
-          v-if="canAcceptReply" 
-          size="small" 
-          type="success" 
-          icon="md-checkmark"
-          @click="$emit('accept', reply.id)"
-        >
+        <Button v-if="canAcceptReply" size="small" type="success" icon="md-checkmark"
+          @click="$emit('accept', reply.id)">
           Accept Answer
         </Button>
         <Dropdown v-if="canEditReply" @on-click="handleAction" trigger="click">
@@ -58,22 +49,15 @@
 
       <!-- Child Replies -->
       <div v-if="reply.child_replies && reply.child_replies.length > 0" class="child-replies">
-        <ReplyItem 
-          v-for="childReply in reply.child_replies" 
-          :key="childReply.id" 
-          :reply="childReply"
-          :thread-author-id="threadAuthorId"
-          :accepted-reply-id="acceptedReplyId"
-          @vote="(voteValue) => $emit('vote-child', childReply.id, voteValue)"
-          @reply="$emit('reply', $event)"
-          @accept="$emit('accept', $event)"
-          @edit="$emit('edit', $event)"
-          @delete="$emit('delete', $event)"
-        />
+        <ReplyItem v-for="childReply in reply.child_replies" :key="childReply.id" :reply="childReply"
+          :thread-author-id="threadAuthorId" :accepted-reply-id="acceptedReplyId"
+          @vote="(voteValue) => $emit('vote-child', childReply.id, voteValue)" @reply="$emit('reply', $event)"
+          @accept="$emit('accept', $event)" @edit="$emit('edit', $event)" @delete="$emit('delete', $event)" />
       </div>
 
       <!-- Show More Replies -->
-      <div v-if="reply.child_replies_count > 0 && (!reply.child_replies || reply.child_replies.length === 0)" class="show-more-replies">
+      <div v-if="reply.child_replies_count > 0 && (!reply.child_replies || reply.child_replies.length === 0)"
+        class="show-more-replies">
         <Button size="small" type="text" @click="loadChildReplies">
           Show {{ reply.child_replies_count }} {{ reply.child_replies_count === 1 ? 'reply' : 'replies' }}
         </Button>
@@ -88,7 +72,17 @@ import moment from 'moment'
 import VoteButtons from './VoteButtons.vue'
 import MarkdownIt from 'markdown-it'
 
-const md = new MarkdownIt()
+const md = new MarkdownIt({
+  html: false,
+  linkify: true,
+  typographer: true
+})
+
+// Prevent XSS via javascript: links
+md.validateLink = function (url) {
+  const str = url.trim().toLowerCase()
+  return str.indexOf('javascript:') !== 0 && str.indexOf('vbscript:') !== 0 && str.indexOf('data:') !== 0
+}
 
 export default {
   name: 'ReplyItem',
@@ -111,41 +105,41 @@ export default {
   },
   computed: {
     ...mapGetters(['user', 'isAuthenticated']),
-    isThreadAuthor () {
+    isThreadAuthor() {
       return this.reply.author_id === this.threadAuthorId
     },
-    isAccepted () {
+    isAccepted() {
       return this.reply.id === this.acceptedReplyId
     },
-    canEditReply () {
+    canEditReply() {
       return this.user && (
-        this.reply.author_id === this.user.id || 
+        this.reply.author_id === this.user.id ||
         this.user.admin_type === 'Super Admin'
       )
     },
-    canAcceptReply () {
-      return this.user && 
-             this.user.id === this.threadAuthorId && 
-             !this.acceptedReplyId &&
-             !this.reply.parent_reply_id // Only top-level replies can be accepted
+    canAcceptReply() {
+      return this.user &&
+        this.user.id === this.threadAuthorId &&
+        !this.acceptedReplyId &&
+        !this.reply.parent_reply_id // Only top-level replies can be accepted
     }
   },
   methods: {
-    handleAction (action) {
+    handleAction(action) {
       if (action === 'edit') {
         this.$emit('edit', this.reply)
       } else if (action === 'delete') {
         this.$emit('delete', this.reply.id)
       }
     },
-    loadChildReplies () {
+    loadChildReplies() {
       // TODO: Implement lazy loading of child replies
       this.$Message.info('Loading child replies...')
     },
-    renderMarkdown (content) {
+    renderMarkdown(content) {
       return md.render(content || '')
     },
-    formatTime (time) {
+    formatTime(time) {
       return moment(time).fromNow()
     }
   }

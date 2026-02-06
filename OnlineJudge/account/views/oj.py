@@ -154,6 +154,7 @@ class CheckTFARequiredAPI(APIView):
 
 
 class UserLoginAPI(APIView):
+    @throttle(capacity=5, fill_rate=0.1)  # 5 requests burst, 1 request per 10s fill
     @validate_serializer(UserLoginSerializer)
     def post(self, request):
         """
@@ -420,6 +421,7 @@ class SessionManagementAPI(APIView):
 
 
 class UserRankAPI(APIView):
+    @throttle(capacity=10, fill_rate=0.5)  # 10 requests burst, 1 request per 2s fill
     def get(self, request):
         rule_type = request.GET.get("rule")
         if rule_type not in ContestRuleType.choices():

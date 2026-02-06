@@ -67,7 +67,7 @@ class UserAdminSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "username", "email", "admin_type", "problem_permission",
+        fields = ["id", "username", "admin_type", "problem_permission",
                   "create_time", "last_login", "two_factor_auth", "open_api", "is_disabled"]
 
 
@@ -144,7 +144,7 @@ class RankInfoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = UserProfile
-        fields = "__all__"
+        fields = ["id", "user", "real_name", "avatar", "mood", "accepted_number", "submission_number", "total_score"]
 
 
 class EmailVerifySerializer(serializers.Serializer):
