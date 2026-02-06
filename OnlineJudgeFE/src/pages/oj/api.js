@@ -193,8 +193,10 @@ export default {
   contestStart(contestID) {
     return ajax("contest/start", "post", { data: { contest_id: contestID } });
   },
-  contestStop(attemptId) {
-    return ajax("contest/stop", "post", { data: { attempt_id: attemptId } });
+  contestStop(attemptId, payload = {}) {
+    return ajax("contest/stop", "post", {
+      data: { attempt_id: attemptId, ...payload },
+    });
   },
   contestProctor(attemptId, payload = {}) {
     return ajax("contest/proctor", "post", {

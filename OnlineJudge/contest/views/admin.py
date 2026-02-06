@@ -364,6 +364,46 @@ class RemoveContestUserAPI(APIView):
         return self.success()
 
 
+class ReallowContestUserAPI(APIView):
+    @check_contest_permission(check_type="edit")
+    def post(self, request):
+        contest_id = request.data.get("contest_id")
+        user_id = request.data.get("user_id")
+        if not contest_id or not user_id:
+            return self.error("Parameter error")
+
+        try:
+            # Find the latest attempt for this user in this contest
+            attempt = ContestAttempt.objects.filter(contest=self.contest, user_id=user_id).order_by('-attempt_no').first()
+            if not attempt:
+                return self.error("No attempt found for this user")
+
+            # Unflag and re-open if it was auto-closed
+            # We also reset 'started' to False so ContestStartAPI doesn't see it as 
+            # an unauthorized re-entry when the user clicks 'Enter Contest' again.
+            attempt.flagged = False
+            attempt.flagged_reason = None
+            attempt.finished_at = None
+            attempt.started = False
+            attempt.save()
+
+            # Log the action
+            AdminActivityLog.log(
+                request=request,
+                action='UPDATE',
+                resource_type='ContestAttempt',
+                resource_id=attempt.id,
+                resource_name=f"{attempt.user.username} - Contest {self.contest.id}",
+                details={'action': 'reallow_user', 'reason': 'Admin unflagged and re-opened attempt'}
+            )
+
+            return self.success()
+        except Exception as e:
+            return self.error(f"Failed to re-allow user: {str(e)}")
+
+
+
+
 class ContestTimeExtensionAPI(APIView):
     """
     Grant extra time or clear penalty for individual users during a contest.

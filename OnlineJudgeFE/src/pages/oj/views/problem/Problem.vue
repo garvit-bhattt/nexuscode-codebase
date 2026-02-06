@@ -1299,6 +1299,13 @@ export default {
 
       // v2.9.2 Logic: Correctly resolve input from override (string only) or fallback to customInput
       let sanitizedInput = (typeof inputOverride === 'string') ? inputOverride : (this.customInput || '')
+
+      // AUTO-FILL: If input is empty, try to use the first sample input
+      if (!sanitizedInput.trim() && this.problem.samples && this.problem.samples.length > 0) {
+        sanitizedInput = this.problem.samples[0].input
+        this.writeToTerminal('Input was empty. Using first example case as default.', 'info')
+      }
+
       if (sanitizedInput && !sanitizedInput.endsWith('\n')) {
         sanitizedInput += '\n'
       }
@@ -1570,14 +1577,44 @@ export default {
     }
   },
   beforeRouteLeave(to, from, next) {
-    clearInterval(this.refreshStatus)
-    this.$store.commit(types.CHANGE_CONTEST_ITEM_VISIBLE, { menu: true })
+    // Check if in active contest
+    const contestID = from.params.contestID;
+    if (contestID && this.contestStatus === CONTEST_STATUS.UNDERWAY && !this.isFinished) {
+      const internalRoutes = ['contest-problem-details', 'contest-lobby', 'contest-rank'];
+      if (!internalRoutes.includes(to.name)) {
+        this.$Modal.confirm({
+          title: 'Exit Contest Problem?',
+          content: '<p><strong>Warning:</strong> Leaving now will <strong>auto-submit your contest and flag your attempt</strong> for admin review. You will not be able to re-enter.</p>',
+          okText: 'Stay',
+          cancelText: 'Leave Anyway',
+          onOk: () => {
+            // User clicked Stay - cancel navigation
+            next(false);
+          },
+          onCancel: () => {
+            // User clicked Leave Anyway - flag and submit
+            if (this.userOverview && this.userOverview.id) {
+              api.contestStop(this.userOverview.id, { flagged: true, flagged_reason: 'User left problem page during contest' }).then(res => {
+                this.$warning('Contest submitted and flagged for review.');
+              }).catch(err => {
+                console.error('Flag and submit error:', err);
+              });
+            }
+            next();
+          }
+        });
+        return; // Important: prevent default navigation until modal is handled
+      }
+    }
+    // Normal cleanup for non-contest navigation or when staying within contest pages
+    clearInterval(this.refreshStatus);
+    this.$store.commit(types.CHANGE_CONTEST_ITEM_VISIBLE, { menu: true });
     storage.set(buildProblemCodeKey(this.problem._id, from.params.contestID), {
       code: this.code,
       language: this.language,
       theme: this.theme
-    })
-    next()
+    });
+    next();
   }
 }
 </script>

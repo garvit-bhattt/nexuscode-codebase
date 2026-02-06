@@ -18,6 +18,9 @@ class ContestAttempt(models.Model):
     finished_at = models.DateTimeField(null=True)
     fullscreen_exit_count = models.IntegerField(default=0)
     violations = JSONField(default=list)
+    # Anti-cheat flagging
+    flagged = models.BooleanField(default=False)
+    flagged_reason = models.TextField(null=True, blank=True)
 
     class Meta:
         db_table = 'contest_attempt'

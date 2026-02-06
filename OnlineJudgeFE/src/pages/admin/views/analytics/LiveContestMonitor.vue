@@ -78,7 +78,8 @@
               <el-table-column prop="language" label="Language" width="100"></el-table-column>
               <el-table-column label="Time" width="100">
                 <template slot-scope="scope">
-                  {{ scope.row.algorithm_time !== undefined ? scope.row.algorithm_time : (scope.row.statistic_info.time_cost || '-') }} ms
+                  {{ scope.row.algorithm_time !== undefined ? scope.row.algorithm_time :
+                    (scope.row.statistic_info.time_cost || '-') }} ms
                 </template>
               </el-table-column>
               <el-table-column label="Memory" width="100">
@@ -105,10 +106,22 @@
               <el-table-column prop="username" label="User" width="150"></el-table-column>
               <el-table-column prop="score" label="Score" width="100"></el-table-column>
               <el-table-column prop="solved" label="Solved" width="100"></el-table-column>
-              <el-table-column label="Actions" width="200">
+              <el-table-column label="Security Status" width="200">
+                <template slot-scope="scope">
+                  <el-tooltip v-if="scope.row.flagged" :content="scope.row.flagged_reason" placement="top">
+                    <el-tag type="danger" size="mini">Flagged</el-tag>
+                  </el-tooltip>
+                  <el-tag v-else type="success" size="mini">Clear</el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="Actions" width="250">
                 <template slot-scope="scope">
                   <el-button size="mini" type="danger" @click="removeUserFromContest(scope.row.user_id)">
-                    Remove from Contest
+                    Remove
+                  </el-button>
+                  <el-button v-if="scope.row.flagged" size="mini" type="warning"
+                    @click="reallowUser(scope.row.user_id)">
+                    Re-allow
                   </el-button>
                 </template>
               </el-table-column>
@@ -163,11 +176,9 @@
         <el-tab-pane label="Grant Extension" name="grant">
           <el-form :model="timeExtension" label-width="150px">
             <el-form-item label="Search User">
-              <el-select v-model="timeExtension.user_id" filterable remote
-                :remote-method="searchUsers" :loading="searchingUsers"
-                placeholder="Search by username">
-                <el-option v-for="user in userSearchResults" :key="user.id"
-                  :label="user.username" :value="user.id">
+              <el-select v-model="timeExtension.user_id" filterable remote :remote-method="searchUsers"
+                :loading="searchingUsers" placeholder="Search by username">
+                <el-option v-for="user in userSearchResults" :key="user.id" :label="user.username" :value="user.id">
                   <span>{{ user.username }}</span>
                   <span style="color: #8492a6; font-size: 13px; margin-left: 10px">{{ user.real_name }}</span>
                 </el-option>
@@ -235,13 +246,16 @@
         <el-divider></el-divider>
         <p>Select download format:</p>
         <el-button-group>
-          <el-button type="primary" icon="el-icon-download" @click="downloadBlackBox('zip')" :loading="downloadingBlackBox">
+          <el-button type="primary" icon="el-icon-download" @click="downloadBlackBox('zip')"
+            :loading="downloadingBlackBox">
             ZIP (with code)
           </el-button>
-          <el-button type="info" icon="el-icon-document" @click="downloadBlackBox('json')" :loading="downloadingBlackBox">
+          <el-button type="info" icon="el-icon-document" @click="downloadBlackBox('json')"
+            :loading="downloadingBlackBox">
             JSON
           </el-button>
-          <el-button type="success" icon="el-icon-document" @click="downloadBlackBox('csv')" :loading="downloadingBlackBox">
+          <el-button type="success" icon="el-icon-document" @click="downloadBlackBox('csv')"
+            :loading="downloadingBlackBox">
             CSV
           </el-button>
         </el-button-group>
@@ -601,6 +615,22 @@ export default {
           this.loadSubmissions()
         }).catch(() => {
           this.$message.error('Failed to remove user')
+        })
+      })
+    },
+    reallowUser(userId) {
+      this.$confirm('Unflag and re-open this user\'s contest attempt?', 'Confirm', {
+        type: 'info'
+      }).then(() => {
+        api.reallowContestUser({
+          contest_id: this.contestId,
+          user_id: userId
+        }).then(() => {
+          this.$message.success('User attempt re-opened')
+          this.loadLeaderboard()
+          this.loadSubmissions()
+        }).catch(() => {
+          this.$message.error('Failed to re-allow user')
         })
       })
     },

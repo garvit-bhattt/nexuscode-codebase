@@ -311,17 +311,18 @@ export default {
     if (this.contestStatus === CONTEST_STATUS.UNDERWAY && !this.isFinished && !internalRoutes.includes(to.name)) {
       this.$Modal.confirm({
         title: 'Exit Contest?',
-        content: '<p>The contest is still active. If you leave now, you might be restricted from re-entering. Are you sure you want to continue?</p>',
-        okText: 'Leave',
-        cancelText: 'Stay',
+        content: '<p><strong>Warning:</strong> The contest is still active. If you leave now, your attempt will be <strong>automatically submitted and flagged</strong> for admin review. You will not be able to re-enter.</p>',
+        okText: 'Stay',
+        cancelText: 'Leave Anyway',
         onOk: () => {
-          // Auto-submit contest and show alert as requested
-          this.submitContest(true);
-          this.$success('Quiz submitted');
-          next();
+          // User clicked Stay - cancel navigation
+          next(false);
         },
         onCancel: () => {
-          next(false);
+          // User clicked Leave Anyway - auto-submit with flag
+          this.submitContest(true, true, 'User chose to leave contest lobby');
+          this.$warning('Contest submitted and flagged for review.');
+          next();
         }
       });
     } else {
@@ -439,19 +440,20 @@ export default {
       }
     },
 
-    submitContest(isAuto = false) {
+    submitContest(isAuto = false, flagged = false, flaggedReason = null) {
       if (!this.userOverview || !this.userOverview.id) {
         this.$error('Active contest session not found');
         return;
       }
 
       this.isSubmitting = true;
-      api.contestStop(this.userOverview.id).then(res => {
+      const payload = flagged ? { flagged: true, flagged_reason: flaggedReason } : {};
+      api.contestStop(this.userOverview.id, payload).then(res => {
         this.isSubmitting = false;
         this.userOverview.finished_at = res.data.data.finished_at;
         if (!isAuto) {
           this.$success('Contest submitted successfully');
-        } else {
+        } else if (!flagged) {
           this.$Notice.warning({
             title: 'Contest Ended',
             desc: 'Your contest has been automatically submitted as the time has run out.'

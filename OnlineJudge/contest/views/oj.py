@@ -206,26 +206,43 @@ class ContestStartAPI(APIView):
             contest = Contest.objects.get(id=contest_id, visible=True)
         except Contest.DoesNotExist:
             return self.error('Contest not found')
-        attempt_no = 1
         existing = ContestAttempt.objects.filter(user=request.user, contest=contest).order_by('-attempt_no').first()
+        
         if existing:
-            attempt_no = existing.attempt_no + 1 if existing.started and existing.finished_at and contest.status != ContestStatus.CONTEST_UNDERWAY else existing.attempt_no
+            # Block re-entry if user left without finishing (suspicious behavior)
+            if existing.started and not existing.finished_at:
+                # They left without submitting - flag and block
+                existing.flagged = True
+                existing.flagged_reason = 'Attempted re-entry after leaving without submission'
+                existing.finished_at = now()  # Auto-close their attempt
+                violations = existing.violations if existing.violations else []
+                violations.append({
+                    'type': 'suspicious_reentry',
+                    'timestamp': datetime2str(now()),
+                    'details': 'User tried to re-enter contest after leaving without proper submission.'
+                })
+                existing.violations = violations
+                existing.save(update_fields=['flagged', 'flagged_reason', 'finished_at', 'violations'])
+                return self.error('Your previous attempt was not properly submitted. It has been flagged for review.')
+            
+            # Block if already finished (no re-entry allowed during active contest)
+            if existing.finished_at and contest.status == ContestStatus.CONTEST_UNDERWAY:
+                return self.error('You have already submitted this contest. Re-entry is not allowed.')
+        
+        attempt_no = 1
+        if existing:
+            # Only allow new attempt if contest ended (practice mode)
+            if existing.finished_at and contest.status == ContestStatus.CONTEST_ENDED:
+                attempt_no = existing.attempt_no + 1
+            else:
+                attempt_no = existing.attempt_no
+        
         attempt, created = ContestAttempt.objects.get_or_create(user=request.user, contest=contest, attempt_no=attempt_no)
         if not attempt.started:
             attempt.started = True
             attempt.started_at = now()
             attempt.save(update_fields=['started', 'started_at'])
-        else:
-            # Re-entry case
-            if not attempt.finished_at:
-                violations = attempt.violations if attempt.violations else []
-                violations.append({
-                    'type': 're_entry',
-                    'timestamp': datetime2str(now()),
-                    'details': 'User re-entered the contest lobby.'
-                })
-                attempt.violations = violations
-                attempt.save(update_fields=['violations'])
+        
         # preload problem stats rows
         problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
         for p in problems:
@@ -243,9 +260,33 @@ class ContestStopAPI(APIView):
             attempt = ContestAttempt.objects.select_related('contest').get(id=attempt_id, user=request.user)
         except ContestAttempt.DoesNotExist:
             return self.error('Attempt not found')
+        
+        # Handle flagging
+        flagged = request.data.get('flagged', False)
+        flagged_reason = request.data.get('flagged_reason', None)
+        
+        update_fields = []
         if not attempt.finished_at:
             attempt.finished_at = now()
-            attempt.save(update_fields=['finished_at'])
+            update_fields.append('finished_at')
+        
+        if flagged:
+            attempt.flagged = True
+            attempt.flagged_reason = flagged_reason
+            update_fields.extend(['flagged', 'flagged_reason'])
+            # Also add to violations log
+            violations = attempt.violations if attempt.violations else []
+            violations.append({
+                'type': 'navigation_exit_flag',
+                'timestamp': datetime2str(now()),
+                'reason': flagged_reason
+            })
+            attempt.violations = violations
+            update_fields.append('violations')
+        
+        if update_fields:
+            attempt.save(update_fields=update_fields)
+        
         return self.success(ContestAttemptSerializer(attempt).data)
 
 
@@ -445,6 +486,8 @@ class ContestProctoringMonitorAPI(APIView):
                 'real_name': attempt.user.real_name if hasattr(attempt.user, 'real_name') else '',
                 'contest_id': attempt.contest.id,
                 'contest_title': attempt.contest.title,
+                'flagged': attempt.flagged,
+                'flagged_reason': attempt.flagged_reason,
                 'started_at': attempt.started_at,
                 'finished_at': attempt.finished_at,
                 'is_active': attempt.started and not attempt.finished_at,

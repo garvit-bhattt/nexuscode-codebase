@@ -336,6 +336,11 @@ export default {
       data,
     });
   },
+  reallowContestUser(data) {
+    return ajax("admin/contest/reallow_user", "post", {
+      data,
+    });
+  },
   getIntegrityAnomalies(params) {
     return ajax("admin/analytics/integrity_anomalies", "get", {
       params,

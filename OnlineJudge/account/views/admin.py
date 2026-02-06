@@ -535,29 +535,41 @@ class ContestDetailAPI(APIView):
         # Get all submissions for this contest
         all_submissions = Submission.objects.filter(contest_id=contest_id)
         
+        # Get all users who started the contest
+        from contest.models import ContestAttempt
+        attempts_all = ContestAttempt.objects.filter(contest_id=contest_id).select_related('user')
+        user_data = {}
+        for attempt in attempts_all:
+            user_data[attempt.user_id] = {
+                'user_id': attempt.user_id,
+                'username': attempt.user.username,
+                'total_score': 0,
+                'attempt_count': 0,
+                'solved_count': 0
+            }
+
         # 1. SUMMARY STATISTICS
-        participants = all_submissions.values('user_id').distinct().count()
+        participants = attempts_all.count()
         total_submissions = all_submissions.count()
         
-        # Get user statistics manually (can't use Sum on JSONB field)
-        user_data = {}
+        # Overlay submission data
         for sub in all_submissions:
-            user_id = sub.user_id
-            if user_id not in user_data:
-                user_data[user_id] = {
-                    'user_id': user_id,
+            # sub.user_id should be in user_data if attempts_all covers everyone, 
+            # but keep the safety check just in case.
+            if sub.user_id not in user_data:
+                user_data[sub.user_id] = {
+                    'user_id': sub.user_id,
                     'username': sub.username,
                     'total_score': 0,
                     'attempt_count': 0,
                     'solved_count': 0
                 }
-            user_data[user_id]['attempt_count'] += 1
+            user_data[sub.user_id]['attempt_count'] += 1
             if sub.result == JudgeStatus.ACCEPTED:
-                user_data[user_id]['solved_count'] += 1
-                # Get score from statistic_info if available
+                user_data[sub.user_id]['solved_count'] += 1
                 if hasattr(sub, 'statistic_info') and sub.statistic_info:
                     if isinstance(sub.statistic_info, dict) and 'score' in sub.statistic_info:
-                        user_data[user_id]['total_score'] += sub.statistic_info.get('score', 0)
+                        user_data[sub.user_id]['total_score'] += sub.statistic_info.get('score', 0)
         
         user_stats = sorted(user_data.values(), key=lambda x: x['total_score'], reverse=True)
         
@@ -636,8 +648,16 @@ class ContestDetailAPI(APIView):
             })
         
         # 3. PARTICIPANT LEADERBOARD
+        # Get flagging data for all participants in this contest
+        from contest.models import ContestAttempt
+        attempts = ContestAttempt.objects.filter(contest_id=contest_id).values('user_id', 'flagged', 'flagged_reason')
+        flagged_map = {a['user_id']: {'flagged': a['flagged'], 'reason': a['flagged_reason']} for a in attempts}
+
         leaderboard = []
         for idx, user in enumerate(user_stats, 1):
+            user_id = user['user_id']
+            flag_info = flagged_map.get(user_id, {'flagged': False, 'reason': None})
+            
             user_problems = []
             
             for problem in problems:
@@ -684,6 +704,8 @@ class ContestDetailAPI(APIView):
                 "user_id": user['user_id'],
                 "score": user['total_score'] or 0,
                 "solved": user['solved_count'],
+                "flagged": flag_info['flagged'],
+                "flagged_reason": flag_info['reason'],
                 "problems": user_problems
             })
         

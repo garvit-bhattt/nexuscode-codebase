@@ -1068,6 +1068,7 @@ export default {
 }
 
 .split-description-card {
+  width: 100%;
   background: var(--nexus-card-bg);
   border-radius: 20px;
   padding: 40px;
