@@ -553,9 +553,11 @@ class ContestDetailAPI(APIView):
         total_submissions = all_submissions.count()
         
         # Overlay submission data
+        # Track best score and solve status per user/problem to avoid double counting
+        # user_problem_data[user_id][problem_id] = {'score': max_score, 'solved': boolean}
+        user_problem_data = {}
+        
         for sub in all_submissions:
-            # sub.user_id should be in user_data if attempts_all covers everyone, 
-            # but keep the safety check just in case.
             if sub.user_id not in user_data:
                 user_data[sub.user_id] = {
                     'user_id': sub.user_id,
@@ -565,12 +567,36 @@ class ContestDetailAPI(APIView):
                     'solved_count': 0
                 }
             user_data[sub.user_id]['attempt_count'] += 1
+            
+            uid = sub.user_id
+            pid = sub.problem_id
+            
+            if uid not in user_problem_data:
+                user_problem_data[uid] = {}
+            if pid not in user_problem_data[uid]:
+                user_problem_data[uid][pid] = {'score': 0, 'solved': False}
+                
+            # Update solve status
             if sub.result == JudgeStatus.ACCEPTED:
-                user_data[sub.user_id]['solved_count'] += 1
-                if hasattr(sub, 'statistic_info') and sub.statistic_info:
-                    if isinstance(sub.statistic_info, dict) and 'score' in sub.statistic_info:
-                        user_data[sub.user_id]['total_score'] += sub.statistic_info.get('score', 0)
-        
+                user_problem_data[uid][pid]['solved'] = True
+                
+            # Update best score for this problem
+            score = 0
+            if hasattr(sub, 'statistic_info') and sub.statistic_info:
+                if isinstance(sub.statistic_info, dict) and 'score' in sub.statistic_info:
+                    score = sub.statistic_info.get('score', 0)
+            
+            if score > user_problem_data[uid][pid]['score']:
+                user_problem_data[uid][pid]['score'] = score
+
+        # Aggregate unique problem data into user_data
+        for uid, problems_data in user_problem_data.items():
+            if uid in user_data:
+                for pid, pdata in problems_data.items():
+                    if pdata['solved']:
+                        user_data[uid]['solved_count'] += 1
+                    user_data[uid]['total_score'] += pdata['score']
+
         user_stats = sorted(user_data.values(), key=lambda x: x['total_score'], reverse=True)
         
         top_scorer = user_stats[0] if user_stats else None
