@@ -16,15 +16,17 @@ services:
       - ./OnlineJudge/data:/data
     networks:
       - oj-network
-    ports:
-      - "5435:5432"
+  # Removed public port
+  # ports:
+  #   - "5435:5432"
 
   redis:
     image: redis:6-alpine
     container_name: oj-redis
     restart: unless-stopped
-    ports:
-      - "6380:6379"
+    # Removed public port
+    # ports:
+    #   - "6380:6379"
     networks:
       - oj-network
 
@@ -50,8 +52,9 @@ services:
       - redis
     networks:
       - oj-network
-    ports:
-      - "8000:8000"
+  # Removed public port
+  # ports:
+  #   - "8000:8000"
 
   frontend:
     image: oj-fe-dev:latest
