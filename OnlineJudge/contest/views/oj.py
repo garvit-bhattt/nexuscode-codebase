@@ -135,7 +135,7 @@ class ContestRankAPI(APIView):
             cache_key = f"{CacheKey.contest_rank_cache}:{self.contest.id}"
             qs = cache.get(cache_key)
             if not qs:
-                qs = self.get_rank()
+                qs = list(self.get_rank())
                 cache.set(cache_key, qs)
 
         if download_csv:
@@ -243,10 +243,15 @@ class ContestStartAPI(APIView):
             attempt.started_at = now()
             attempt.save(update_fields=['started', 'started_at'])
         
-        # preload problem stats rows
+        # preload problem stats rows - optimized with bulk_create (Fix N+1)
         problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
-        for p in problems:
-            ContestAttemptProblemStat.objects.get_or_create(attempt=attempt, problem=p)
+        existing_stats = ContestAttemptProblemStat.objects.filter(attempt=attempt).values_list('problem_id', flat=True)
+        new_stats = [
+            ContestAttemptProblemStat(attempt=attempt, problem=p)
+            for p in problems if p.id not in existing_stats
+        ]
+        if new_stats:
+            ContestAttemptProblemStat.objects.bulk_create(new_stats)
         return self.success(ContestAttemptSerializer(attempt).data)
 
 

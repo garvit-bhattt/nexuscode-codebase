@@ -371,48 +371,35 @@ class SubmissionAnalysisAPI(APIView):
             c_t = get_metric(stats, "time_cost")
             c_m = get_metric(stats, "memory_cost")
             if c_t is not None or c_m is not None:
-                # 1. Fetch all AC submissions for this problem
-                all_ac = list(Submission.objects.filter(
-                    problem=problem, 
-                    result=0
-                ).values_list('user_id', 'statistic_info'))
-                # 2. Group by user to find best performance
-                user_best_metrics = {}
-                import json
-                for uid, s_info in all_ac:
-                    try:
-                        if isinstance(s_info, str):
-                            s_info = json.loads(s_info)
-                        t = get_metric(s_info, "time_cost")
-                        m = get_metric(s_info, "memory_cost")
-                        if t is None and m is None: continue
-                        if uid not in user_best_metrics:
-                            user_best_metrics[uid] = {'time': t, 'memory': m}
-                        else:
-                            if t is not None:
-                                if user_best_metrics[uid]['time'] is None or t < user_best_metrics[uid]['time']:
-                                    user_best_metrics[uid]['time'] = t
-                            if m is not None:
-                                if user_best_metrics[uid]['memory'] is None or m < user_best_metrics[uid]['memory']:
-                                    user_best_metrics[uid]['memory'] = m
-                    except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
-                        continue
-                total_ac_users = len(user_best_metrics)
+                from django.db.models import Min, Q
+                
+                # Use database aggregation to find best metrics per user
+                # We need to find how many users have a personal best that is worse than or equal to current cost
+                # Lower is better.
+                
+                # Fetch only necessary data points for better performance
+                # Total unique users with AC
+                total_ac_users = Submission.objects.filter(problem=problem, result=0).values('user_id').distinct().count()
+                
                 if total_ac_users > 0:
+                    # Best time for each user
+                    user_bests = Submission.objects.filter(problem=problem, result=0).values('user_id').annotate(
+                        min_time=Min('statistic_info__time_cost'),
+                        min_mem=Min('statistic_info__memory_cost')
+                    )
+                    
                     beats_time_count = 0
-                    beats_memory_count = 0
-                    for metrics in user_best_metrics.values():
-                        # Percentile: count users WHO HAVE A BEST RESULT THAT IS WORSE THAN OR EQUAL to current
-                        # (Lower cost is better)
-                        if c_t is not None and metrics['time'] is not None:
-                            if metrics['time'] >= c_t:
-                                beats_time_count += 1
-                        if c_m is not None and metrics['memory'] is not None:
-                            if metrics['memory'] >= c_m:
-                                beats_memory_count += 1
-                    # Fallback to at least 1 (self) if something went wrong but we're here
-                    beats_time_count = max(1, beats_time_count)
-                    beats_memory_count = max(1, beats_memory_count)
-                    analysis["runtime_beats"] = round((beats_time_count / total_ac_users) * 100, 1)
-                    analysis["memory_beats"] = round((beats_memory_count / total_ac_users) * 100, 1)
+                    beats_mem_count = 0
+                    
+                    if c_t is not None:
+                        # Count users whose best time is >= current time (worse than or equal)
+                        beats_time_count = user_bests.filter(min_time__gte=c_t).count()
+                    
+                    if c_m is not None:
+                        # Count users whose best memory is >= current memory (worse than or equal)
+                        beats_mem_count = user_bests.filter(min_mem__gte=c_m).count()
+
+                    # Percentile calculation
+                    analysis["runtime_beats"] = round((max(1, beats_time_count) / total_ac_users) * 100, 1)
+                    analysis["memory_beats"] = round((max(1, beats_mem_count) / total_ac_users) * 100, 1)
         return self.success(analysis)

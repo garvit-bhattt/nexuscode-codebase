@@ -506,20 +506,15 @@ class UserSubmissionHeatmapAPI(APIView):
         # or check if it's already imported. It is not imported in the file snippet I saw.
         from submission.models import Submission
         
-        submissions = Submission.objects.filter(
+        from django.db.models.functions import TruncDate
+        from django.db.models import Count
+        
+        # Aggregate by date directly in the database (Fix scalability issue)
+        heatmap_data = Submission.objects.filter(
             user_id=user.id, 
             create_time__gte=start_date
-        ).values('create_time')
+        ).annotate(date=TruncDate('create_time')).values('date').annotate(count=Count('id')).order_by('date')
         
-        # Aggregate by date
-        date_counts = {}
-        for sub in submissions:
-            # Convert to local date string (YYYY-MM-DD)
-            # Note: create_time is UTC. For simple heatmap, UTC date is usually fine, 
-            # or we can convert to server local time.
-            date_str = sub['create_time'].strftime('%Y-%m-%d')
-            date_counts[date_str] = date_counts.get(date_str, 0) + 1
-            
         # Format for ECharts: [[date, count], ...]
-        data = [[date, count] for date, count in date_counts.items()]
+        data = [[item['date'].strftime('%Y-%m-%d'), item['count']] for item in heatmap_data]
         return self.success(data)
