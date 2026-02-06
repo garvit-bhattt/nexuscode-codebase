@@ -55,7 +55,7 @@ class Problem(models.Model):
     editorial = RichTextField(null=True, blank=True)
     languages = JSONField()
     template = JSONField()
-    create_time = models.DateTimeField(auto_now_add=True)
+    create_time = models.DateTimeField(auto_now_add=True, db_index=True)
     # we can not use auto_now here
     last_update_time = models.DateTimeField(null=True)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)

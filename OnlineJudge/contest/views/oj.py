@@ -11,6 +11,8 @@ from utils.shortcuts import datetime2str, check_is_id
 from account.models import AdminType
 from account.decorators import login_required, check_contest_permission, check_contest_password
 from utils.constants import ContestRuleType, ContestStatus
+from django.db.models import Window, F
+from django.db.models.functions import Rank
 from ..models import ContestAnnouncement, Contest, OIContestRank, ACMContestRank, ContestAttempt, ContestAttemptProblemStat
 from ..serializers import ContestAttemptSerializer
 from ..serializers import ContestAnnouncementSerializer
@@ -105,12 +107,17 @@ class ContestRankAPI(APIView):
             return ACMContestRank.objects.filter(contest=self.contest,
                                                  user__admin_type=AdminType.REGULAR_USER,
                                                  user__is_disabled=False).\
-                select_related("user").order_by("-accepted_number", "total_time")
+                select_related("user").annotate(
+                    rank=Window(expression=Rank(), 
+                               order_by=[F("accepted_number").desc(), F("total_time").asc()])
+                ).order_by("-accepted_number", "total_time")
         else:
             return OIContestRank.objects.filter(contest=self.contest,
                                                 user__admin_type=AdminType.REGULAR_USER,
                                                 user__is_disabled=False). \
-                select_related("user").order_by("-total_score")
+                select_related("user").annotate(
+                    rank=Window(expression=Rank(), order_by=F("total_score").desc())
+                ).order_by("-total_score")
 
     def column_string(self, n):
         string = ""

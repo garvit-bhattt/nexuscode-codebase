@@ -90,22 +90,8 @@ class ACMContestRankSerializer(serializers.ModelSerializer):
         return UsernameSerializer(obj.user, need_real_name=self.is_contest_admin).data
     
     def get_rank(self, obj):
-        """Calculate rank based on contest rules (Standard Competition Ranking)"""
-        # Exclude admins/non-regular users from ranking pool
-        if obj.user.admin_type != AdminType.REGULAR_USER:
-            return None
-
-        # Count users who have more accepted problems, OR same accepted problems but less time
-        better_users_count = ACMContestRank.objects.filter(
-            contest=obj.contest,
-            user__admin_type=AdminType.REGULAR_USER,
-            user__is_disabled=False
-        ).filter(
-            Q(accepted_number__gt=obj.accepted_number) |
-            Q(accepted_number=obj.accepted_number, total_time__lt=obj.total_time)
-        ).count()
-        
-        return better_users_count + 1
+        """Return the pre-calculated rank from the annotated 'rank' field."""
+        return getattr(obj, "rank", None)
 
 
 class OIContestRankSerializer(serializers.ModelSerializer):
@@ -124,20 +110,8 @@ class OIContestRankSerializer(serializers.ModelSerializer):
         return UsernameSerializer(obj.user, need_real_name=self.is_contest_admin).data
     
     def get_rank(self, obj):
-        """Calculate rank based on score (Standard Competition Ranking)"""
-        # Exclude admins/non-regular users from ranking pool
-        if obj.user.admin_type != AdminType.REGULAR_USER:
-            return None
-
-        # Count users who have a strictly higher score
-        better_users_count = OIContestRank.objects.filter(
-            contest=obj.contest,
-            user__admin_type=AdminType.REGULAR_USER,
-            user__is_disabled=False,
-            total_score__gt=obj.total_score
-        ).count()
-        
-        return better_users_count + 1
+        """Return the pre-calculated rank from the annotated 'rank' field."""
+        return getattr(obj, "rank", None)
 
 
 class ACMContesHelperSerializer(serializers.Serializer):

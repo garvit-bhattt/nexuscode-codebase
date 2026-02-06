@@ -14,7 +14,7 @@ class ContestAttempt(models.Model):
     contest = models.ForeignKey('contest.Contest', on_delete=models.CASCADE)
     attempt_no = models.IntegerField(default=1)
     started = models.BooleanField(default=False)
-    started_at = models.DateTimeField(null=True)
+    started_at = models.DateTimeField(null=True, db_index=True)
     finished_at = models.DateTimeField(null=True)
     fullscreen_exit_count = models.IntegerField(default=0)
     violations = JSONField(default=list)
@@ -50,7 +50,7 @@ class Contest(models.Model):
     password = models.TextField(null=True)
     # enum of ContestRuleType
     rule_type = models.TextField()
-    start_time = models.DateTimeField()
+    start_time = models.DateTimeField(db_index=True)
     end_time = models.DateTimeField()
     # freeze scoreboard at this time (ICPC-style), null means no freeze
     freeze_time = models.DateTimeField(null=True, blank=True)

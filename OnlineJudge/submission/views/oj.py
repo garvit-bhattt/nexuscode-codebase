@@ -9,6 +9,10 @@ from utils.api import APIView, validate_serializer, CSRFExemptAPIView
 from utils.cache import cache
 from utils.captcha import Captcha
 from utils.throttling import TokenBucket, throttle
+from ..models import Submission
+from ..serializers import (CreateSubmissionSerializer, ShareSubmissionSerializer,
+                           SubmissionModelSerializer, SubmissionSafeModelSerializer,
+                           SubmissionListSerializer)
 class SubmissionAPI(APIView):
     @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
     @check_contest_permission(check_type="problems")
