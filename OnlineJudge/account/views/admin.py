@@ -273,13 +273,16 @@ class UserMasteryStatsAPI(APIView):
         stats_count = {cat: 0 for cat in categories}
 
         submissions = Submission.objects.filter(user_id=user.id, result=JudgeStatus.ACCEPTED).select_related("problem")
-
+        # Track unique solved problems to avoid multiple counts for same problem
+        solved_problems = set()
         for sub in submissions:
-            tags = sub.problem.tags.all()
-            for tag in tags:
-                skill = SKILL_MAP.get(tag.name.lower())
-                if skill in stats_count:
-                    stats_count[skill] += 1
+            if sub.problem_id not in solved_problems:
+                solved_problems.add(sub.problem_id)
+                tags = sub.problem.tags.all()
+                for tag in tags:
+                    skill = SKILL_MAP.get(tag.name.lower())
+                    if skill in stats_count:
+                        stats_count[skill] += 1
 
         # Scale to 0-100. 10 ACs = 100% mastery for now.
         scaled_data = [min(100, stats_count[cat] * 10) for cat in categories]
@@ -480,22 +483,30 @@ class ContestStatsAPI(APIView):
         except Contest.DoesNotExist:
             return self.error("Contest not found")
             
+        # Use first AC for each user-problem pair
         ac_subs = Submission.objects.filter(
             contest_id=contest_id, 
             result=JudgeStatus.ACCEPTED
-        ).values("problem__title", "create_time")
+        ).order_by("create_time").values("user_id", "problem__id", "problem__title", "create_time")
         
         problem_times = {} # {Title: [minutes, minutes]}
+        user_problem_solved = set() # {(user_id, problem_id)}
         
         for sub in ac_subs:
+            uid = sub["user_id"]
+            pid = sub["problem__id"]
             title = sub["problem__title"]
-            # sub.create_time is timezone aware, contest.start_time is timezone aware
-            delta = sub["create_time"] - contest.start_time
-            minutes = max(0, delta.total_seconds() / 60)
             
-            if title not in problem_times:
-                problem_times[title] = []
-            problem_times[title].append(minutes)
+            # Only record the first AC for each user per problem
+            if (uid, pid) not in user_problem_solved:
+                user_problem_solved.add((uid, pid))
+                
+                delta = sub["create_time"] - contest.start_time
+                minutes = max(0, delta.total_seconds() / 60)
+                
+                if title not in problem_times:
+                    problem_times[title] = []
+                problem_times[title].append(minutes)
             
         time_analysis = []
         for title, times in problem_times.items():
@@ -787,20 +798,35 @@ class ContestStatsBatchAPI(APIView):
             
             # Get user stats to find top score and completion rate
             if participants > 0:
-                user_data = {}
+                user_problem_data = {} # user_id -> problem_id -> {'score': max_score, 'solved': boolean}
                 for sub in contest_subs:
-                    user_id = sub.user_id
-                    if user_id not in user_data:
-                        user_data[user_id] = {
-                            'total_score': 0,
-                            'solved_count': 0
-                        }
+                    uid = sub.user_id
+                    pid = sub.problem_id
+                    
+                    if uid not in user_problem_data:
+                        user_problem_data[uid] = {}
+                    if pid not in user_problem_data[uid]:
+                        user_problem_data[uid][pid] = {'score': 0, 'solved': False}
+                    
                     if sub.result == JudgeStatus.ACCEPTED:
-                        user_data[user_id]['solved_count'] += 1
-                        # Get score from statistic_info if available
-                        if hasattr(sub, 'statistic_info') and sub.statistic_info:
-                            if isinstance(sub.statistic_info, dict) and 'score' in sub.statistic_info:
-                                user_data[user_id]['total_score'] += sub.statistic_info.get('score', 0)
+                        user_problem_data[uid][pid]['solved'] = True
+                    
+                    score = 0
+                    if hasattr(sub, 'statistic_info') and sub.statistic_info:
+                        if isinstance(sub.statistic_info, dict) and 'score' in sub.statistic_info:
+                            score = sub.statistic_info.get('score', 0)
+                    
+                    if score > user_problem_data[uid][pid]['score']:
+                        user_problem_data[uid][pid]['score'] = score
+                
+                # Aggregate user data from unique problem results
+                user_data = {}
+                for uid, problems_data in user_problem_data.items():
+                    user_data[uid] = {'total_score': 0, 'solved_count': 0}
+                    for p_id, pdata in problems_data.items():
+                        if pdata['solved']:
+                            user_data[uid]['solved_count'] += 1
+                        user_data[uid]['total_score'] += pdata['score']
                 
                 # Top score
                 top_score = max(u['total_score'] for u in user_data.values()) if user_data else 0
