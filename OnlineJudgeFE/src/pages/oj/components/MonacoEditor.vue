@@ -163,6 +163,14 @@ export default {
         fixedOverflowWidgets: true,
         // Sticky Scroll (Context Headers)
         'stickyScroll.enabled': true,
+        // Smart Indentation & Formatting Features
+        autoIndent: 'full',
+        formatOnPaste: true,
+        formatOnType: true,
+        tabSize: 4,
+        insertSpaces: true,
+        detectIndentation: true,
+        trimAutoWhitespace: true,
         ...this.options
       })
 
