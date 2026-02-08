@@ -250,7 +250,8 @@ class Judge0Dispatcher(DispatcherBase):
 class Judge0IdeDispatcher(Judge0Dispatcher):
     def __init__(self, code, language, input_data, time_limit, memory_limit):
         # We don't need submission or problem objects for IDE run
-        super(DispatcherBase, self).__init__()
+        # Use DispatcherBase.__init__(self) to correctly skip Judge0Dispatcher.__init__
+        DispatcherBase.__init__(self)
         self.code = code
         self.language = language
         self.input_data = input_data

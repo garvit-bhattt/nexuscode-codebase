@@ -44,8 +44,9 @@ class SubmissionAPI(APIView):
             if contest.allowed_ip_ranges:
                 if not any(user_ip in ipaddress.ip_network(cidr, strict=False) for cidr in contest.allowed_ip_ranges):
                     return self.error("Your IP is not allowed in this contest")
-    @validate_serializer(CreateSubmissionSerializer)
     @login_required
+    @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
+    @validate_serializer(CreateSubmissionSerializer)
     def post(self, request):
         data = request.data
         hide_id = False
@@ -183,13 +184,13 @@ class SubmissionExistsAPI(APIView):
         return self.success(request.user.is_authenticated and
                             Submission.objects.filter(problem_id=request.GET["problem_id"],
                                                       user_id=request.user.id).exists())
-class CodeRunAPI(APIView):
+class CodeRunAPI(CSRFExemptAPIView):
     """
     Run code with custom input without creating a submission.
     Uses JudgeServer's inline test_case support or Judge0.
     """
-    @throttle(capacity=5, fill_rate=0.1)
     @login_required
+    @throttle(capacity=5, fill_rate=0.1)
     def post(self, request):
         import logging
         logger = logging.getLogger("oj.code_run")
@@ -254,7 +255,11 @@ class CodeRunAPI(APIView):
             else:
                 # INTERNAL ENGINE
                 logger.info(f"IDE RUN (INTERNAL) | Problem: {problem.id} | User: {request.user.id}")
-                server = JudgeServer.objects.filter(is_disabled=False, status="normal").order_by("task_number").first()
+                from django.utils import timezone
+                from datetime import timedelta
+                # Use heartbeat check instead of the property for database filtering
+                heartbeat_threshold = timezone.now() - timedelta(seconds=10)
+                server = JudgeServer.objects.filter(is_disabled=False, last_heartbeat__gte=heartbeat_threshold).order_by("task_number").first()
                 if not server:
                     return self.error("No available judge server")
                 

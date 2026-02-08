@@ -105,12 +105,13 @@ def throttle(capacity, fill_rate):
             request = args[1]
             
             # Use user_id if authenticated, otherwise fallback to IP
+            func_name = getattr(func, "__name__", str(func))
             if request.user.is_authenticated:
-                key = f"throttle:user:{request.user.id}:{func.__name__}"
+                key = f"throttle:user:{request.user.id}:{func_name}"
             else:
                 from utils.shortcuts import get_env
                 ip = request.META.get(get_env("IP_HEADER", "HTTP_X_REAL_IP"), request.META.get("REMOTE_ADDR"))
-                key = f"throttle:ip:{ip}:{func.__name__}"
+                key = f"throttle:ip:{ip}:{func_name}"
             
             from django.core.cache import cache
             # Get raw redis connection from django cache

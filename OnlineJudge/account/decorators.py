@@ -92,6 +92,7 @@ def check_contest_permission(check_type="details"):
     """
 
     def decorator(func):
+        @functools.wraps(func)
         def _check_permission(*args, **kwargs):
             self = args[0]
             request = args[1]

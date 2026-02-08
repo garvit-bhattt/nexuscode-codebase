@@ -222,7 +222,7 @@
                       <div class="row-details">
                         <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
                         <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
-                          }}</span>
+                        }}</span>
                         <span class="row-language">{{ submission.language }}</span>
                       </div>
                     </div>
@@ -1297,13 +1297,33 @@ export default {
       this.terminalTab = 'testcase' // Switch to testcase tab on run
       this.scrollToBottom()
 
-      // v2.9.2 Logic: Correctly resolve input from override (string only) or fallback to customInput
-      let sanitizedInput = (typeof inputOverride === 'string') ? inputOverride : (this.customInput || '')
+      // v2.9.2 Logic: Correctly resolve input from multiple sources
+      // Priority: 1. inputOverride (for manual calls), 2. customInput (textarea), 3. terminalInputBuffer (unsent typing)
+      let inputSource = 'manual'
+      let sanitizedInput = ''
 
-      // AUTO-FILL: If input is empty, try to use the first sample input
-      if (!sanitizedInput.trim() && this.problem.samples && this.problem.samples.length > 0) {
-        sanitizedInput = this.problem.samples[0].input
-        this.writeToTerminal('Input was empty. Using first example case as default.', 'info')
+      if (typeof inputOverride === 'string') {
+        sanitizedInput = inputOverride
+        inputSource = 'override'
+      } else if (this.terminalInputBuffer.trim()) {
+        sanitizedInput = this.terminalInputBuffer
+        inputSource = 'terminal'
+        // Cleanup terminal UI since we are "sending" this buffer via the button
+        this.term.write('\r\n')
+        this.terminalInputBuffer = ''
+      } else if (this.customInput.trim()) {
+        sanitizedInput = this.customInput
+        inputSource = 'custom'
+      }
+
+      // AUTO-FILL: If still empty, try to use the first sample input
+      if (!sanitizedInput.trim()) {
+        if (this.problem.samples && this.problem.samples.length > 0) {
+          sanitizedInput = this.problem.samples[0].input
+          this.writeToTerminal('No input detected. Defaulting to first example case.', 'info')
+        } else {
+          this.writeToTerminal('No input detected. Problem has no example cases.', 'warning')
+        }
       }
 
       if (sanitizedInput && !sanitizedInput.endsWith('\n')) {
