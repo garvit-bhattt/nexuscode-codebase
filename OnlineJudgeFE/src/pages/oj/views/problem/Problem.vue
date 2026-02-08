@@ -222,7 +222,7 @@
                       <div class="row-details">
                         <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
                         <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
-                        }}</span>
+                          }}</span>
                         <span class="row-language">{{ submission.language }}</span>
                       </div>
                     </div>
@@ -378,11 +378,7 @@
                 <div class="terminal-history-list">
                   <transition-group name="terminal-slide" tag="div">
                     <div v-for="item in terminalHistory" :key="item.id" class="history-item-pair">
-                      <div class="history-line status">
-                        <span class="prompt">$</span>
-                        <span class="content">Executing code...</span>
-                      </div>
-                      <div class="history-line input">
+                      <div v-if="item.input && item.input !== 'None'" class="history-line input">
                         <span class="prompt">$</span>
                         <span class="content">{{ item.input }}</span>
                       </div>
@@ -1352,9 +1348,6 @@ export default {
       if (!sanitizedInput.trim()) {
         if (this.problem.samples && this.problem.samples.length > 0) {
           sanitizedInput = this.problem.samples[0].input
-          this.writeToTerminal('No input detected. Defaulting to first example case.', 'info')
-        } else {
-          this.writeToTerminal('No input detected. Problem has no example cases.', 'warning')
         }
       }
 
@@ -1514,7 +1507,7 @@ export default {
       this.terminalInputBuffer = ''
       this.term.write('\x1b[1;34m$ \x1b[0m')
     },
-    writeToTerminal(text, type = 'output', input = '$ (Manual Run)') {
+    writeToTerminal(text, type = 'output', input = '') {
       // Hybrid Model v3.0: Push to history instead of just writing to Xterm
       const id = Date.now() + Math.random().toString(36).substr(2, 9)
 
