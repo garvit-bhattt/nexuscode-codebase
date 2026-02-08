@@ -222,7 +222,7 @@
                       <div class="row-details">
                         <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
                         <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
-                          }}</span>
+                        }}</span>
                         <span class="row-language">{{ submission.language }}</span>
                       </div>
                     </div>
@@ -3046,6 +3046,13 @@ export default {
     font-weight: 800;
     flex-shrink: 0;
     margin-top: 2px;
+  }
+
+  &.input,
+  &.status,
+  &.output {
+    white-space: pre-wrap;
+    word-break: break-all;
   }
 
   &.input,
