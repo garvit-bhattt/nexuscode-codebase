@@ -1325,7 +1325,6 @@ export default {
       this.terminalHistory = []
       if (this.term) {
         this.term.reset()
-        this.term.writeln('\x1b[1;34m$ \x1b[0mExecuting code...')
         this.term.write('\x1b[1;34m$ \x1b[0m')
       }
       this.scrollToBottomTestcase()
@@ -1538,9 +1537,10 @@ export default {
         this.terminalHistory.shift()
       }
 
-      // Xterm Logic: Clear input buffer and show fresh prompt
+      // Xterm Logic: Clean slate for next input cycle
       if (this.term) {
-        this.term.write('\r\n\x1b[1;34m$ \x1b[0m')
+        this.term.reset()
+        this.term.write('\x1b[1;34m$ \x1b[0m')
         this.term.scrollToBottom()
       }
 
