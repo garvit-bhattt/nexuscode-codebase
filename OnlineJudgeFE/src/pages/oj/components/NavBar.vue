@@ -179,7 +179,9 @@ export default {
         this.goToLanding()
         return
       }
-      if (this.$store.state.contest && this.$store.state.contest.started) {
+      const contest = this.$store.state.contest && this.$store.state.contest.contest
+      const officialStatus = contest && contest.status !== undefined ? (contest.status + '') : null
+      if (this.$store.state.contest && this.$store.state.contest.started && this.contestStatus === '0' && officialStatus !== '-1') {
         if (route && route.indexOf('/status') === 0) {
           this.$Message.warning('During the contest, open Submissions from the problem page only.')
           return
@@ -203,12 +205,12 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'profile']),
+    ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'profile', 'contestStatus']),
     activeMenu() {
       return '/' + this.$route.path.split('/')[1]
     },
     contestLocked() {
-      return this.$store.state.contest && this.$store.state.contest.started
+      return this.$store.state.contest && this.$store.state.contest.started && this.contestStatus === '0'
     },
     modalVisible: {
       get() {

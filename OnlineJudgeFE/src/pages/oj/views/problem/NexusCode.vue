@@ -275,33 +275,51 @@ export default {
 
             for (let i = 0; i < samples.length; i++) {
                 this.addLog('system', `Running Test Case ${i + 1}...`)
+                let input = samples[i].input
+                if (input && !input.endsWith('\n')) {
+                    input += '\n'
+                }
                 const data = {
                     problem_id: this.problem.id,
                     language: this.language,
                     code: this.code,
-                    input: samples[i].input
+                    input: input
                 }
 
                 try {
                     const res = await api.runCode(data)
                     const result = res.data.data
-                    if (res.data.error || result.error !== '0') {
-                        const errorMsg = result.data || res.data.data || 'Unknown error'
-                        this.addLog('error', `Test Case ${i + 1} Failed: ${errorMsg}`)
-                    } else {
-                        this.addLog('output', `Input: ${samples[i].input}`)
-                        this.addLog('output', `Output: ${result.data}`)
-                        this.addLog('system', `Expected: ${samples[i].output}`)
 
-                        // Simple check
-                        if (result.data && result.data.trim() === samples[i].output.trim()) {
-                            this.addLog('system', `Result: PASSED ✅`)
+                    if (res.data.error || result.status === 'error' || result.result === 5) {
+                        const errorMsg = result.error || res.data.data || (result.result === 5 ? 'System Error' : 'Nexus Engine Error')
+                        this.addLog('error', `Test Case ${i + 1} Error: ${errorMsg}`)
+                    } else if (result.result !== 0 && result.result !== -1) {
+                        const resultMap = {
+                            '-2': 'Compile Error',
+                            '1': 'Time Limit Exceeded',
+                            '2': 'Time Limit Exceeded',
+                            '3': 'Memory Limit Exceeded',
+                            '4': 'Runtime Error'
+                        }
+                        const errorMsg = resultMap[result.result] || 'Execution Error'
+                        const detail = result.error ? `\n${result.error}` : ''
+                        this.addLog('error', `Test Case ${i + 1} ${errorMsg}:${detail}`)
+                    } else {
+                        // Success (0) or Wrong Answer (-1) -> code ran and produced output
+                        const memoryMB = (result.memory / 1024 / 1024).toFixed(2)
+                        this.addLog('info', `Test Case ${i + 1} | Time: ${result.cpu_time}ms | Memory: ${memoryMB}MB`)
+                        this.addLog('output', `Output:\n${result.output}`)
+
+                        // Simple comparison
+                        if (result.output && result.output.trim() === samples[i].output.trim()) {
+                            this.addLog('success', `Result: PASSED ✅`)
                         } else {
-                            this.addLog('error', `Result: WRONG ANSWER ❌`)
+                            this.addLog('error', `Result: WRONG ANSWER ❌ (Expected: ${samples[i].output.trim()})`)
                         }
                     }
                 } catch (err) {
-                    this.addLog('error', 'Execution Error occurred.')
+                    const errMsg = (err.data && err.data.data) ? err.data.data : 'Network or Server Error'
+                    this.addLog('error', `Test Case ${i + 1} Failed: ${errMsg}`)
                 }
                 this.addLog('system', '-------------------')
             }

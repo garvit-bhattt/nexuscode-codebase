@@ -73,6 +73,13 @@ for _ip in get_local_ips():
 # Remove duplicates while preserving order
 CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(_trusted))
 
+# Emergency for Pilot 3: Allow all origins and hosts
+CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
+ALLOWED_HOSTS = ['*']
+# Trust the specific network IP explicitly just in case
+CSRF_TRUSTED_ORIGINS += ['http://10.110.156.47', 'http://10.110.156.47:8080']
+
 # SESSION_COOKIE_DOMAIN = "app.nexuscode.codes"
 # CSRF_COOKIE_DOMAIN = "app.nexuscode.codes"
 

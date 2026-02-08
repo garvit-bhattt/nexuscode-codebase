@@ -23,13 +23,25 @@ const router = new VueRouter({
 // 全局身份确认
 router.beforeEach((to, from, next) => {
   Vue.prototype.$Loading.start();
-  // Contest lock: restrict navigation while a contest is started
+  // Contest lock: restrict navigation while a contest is started AND underway
+  const contestStatus = store.getters.contestStatus;
+  const contest = store.state.contest && store.state.contest.contest;
+  const officialStatus =
+    contest && contest.status !== undefined ? contest.status + "" : null;
   const locked =
-    store.state && store.state.contest && store.state.contest.started;
+    store.state &&
+    store.state.contest &&
+    store.state.contest.started &&
+    contestStatus === "0" &&
+    officialStatus !== "-1";
   if (locked) {
     const toPath = to.path || "";
-    // Allow navigating to contest-details to view overview
-    if (to.name === "contest-details") {
+    // Allow navigating to contest-details, contest-list, or home to exit/reset
+    if (
+      to.name === "contest-details" ||
+      to.name === "contest-list" ||
+      to.name === "home"
+    ) {
       return next();
     }
     // Block navigating to global submission pages

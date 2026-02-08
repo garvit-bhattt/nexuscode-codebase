@@ -217,7 +217,8 @@ class ContestStartAPI(APIView):
         
         if existing:
             # Block re-entry if user left without finishing (suspicious behavior)
-            if existing.started and not existing.finished_at:
+            # ONLY apply this lock if the contest is still active
+            if existing.started and not existing.finished_at and contest.status == ContestStatus.CONTEST_UNDERWAY:
                 # They left without submitting - flag and block
                 existing.flagged = True
                 existing.flagged_reason = 'Attempted re-entry after leaving without submission'
@@ -231,6 +232,11 @@ class ContestStartAPI(APIView):
                 existing.violations = violations
                 existing.save(update_fields=['flagged', 'flagged_reason', 'finished_at', 'violations'])
                 return self.error('Your previous attempt was not properly submitted. It has been flagged for review.')
+            
+            # If contest ended, silently close the previous open attempt to allow a new one
+            if existing.started and not existing.finished_at and contest.status == ContestStatus.CONTEST_ENDED:
+                existing.finished_at = now()
+                existing.save(update_fields=['finished_at'])
             
             # Block if already finished (no re-entry allowed during active contest)
             if existing.finished_at and contest.status == ContestStatus.CONTEST_UNDERWAY:

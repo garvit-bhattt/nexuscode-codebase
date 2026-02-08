@@ -46,6 +46,7 @@ services:
       - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN:-token123}
       - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
       - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
+      - TRUSTED_ORIGINS=${TRUSTED_ORIGINS}
     ports:
       - "8000:8000"
     volumes:

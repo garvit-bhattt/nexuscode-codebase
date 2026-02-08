@@ -131,10 +131,10 @@ class APIView(View):
             offset = 0
         results = query_set[offset:offset + limit]
         if object_serializer:
-            count = query_set.count()
+            count = len(query_set) if isinstance(query_set, list) else query_set.count()
             results = object_serializer(results, many=True).data
         else:
-            count = query_set.count()
+            count = len(query_set) if isinstance(query_set, list) else query_set.count()
         data = {"results": results,
                 "total": count}
         return data

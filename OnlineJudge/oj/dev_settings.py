@@ -33,7 +33,8 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
-CSRF_TRUSTED_ORIGINS = ["http://localhost:8080"]
+CSRF_TRUSTED_ORIGINS = ["http://localhost:8080", "http://10.110.156.47:8080", "http://10.110.156.47"]
 CORS_ALLOW_ALL_ORIGINS = True  # Simplified for dev mode
+CORS_ALLOW_CREDENTIALS = True
 
 DATA_DIR = f"{BASE_DIR}/data"
