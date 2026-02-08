@@ -370,10 +370,33 @@
               </div>
             </transition>
 
-            <!-- Testcase Tab Content (v2.9.0 Xterm.js Terminal) -->
+            <!-- Testcase Tab Content (Hybrid Terminal v3.0) -->
             <transition name="fade-fast">
-              <div v-show="terminalTab === 'testcase'" class="terminal-body nexus-terminal-view">
+              <div v-show="terminalTab === 'testcase'" class="terminal-body nexus-terminal-view" ref="terminalView">
+
+                <!-- Animated History Section -->
+                <div class="terminal-history-list">
+                  <transition-group name="terminal-slide" tag="div">
+                    <div v-for="item in terminalHistory" :key="item.id" class="history-item-pair">
+                      <div class="history-line status">
+                        <span class="prompt">$</span>
+                        <span class="content">Executing code...</span>
+                      </div>
+                      <div class="history-line input">
+                        <span class="prompt">$</span>
+                        <span class="content">{{ item.input }}</span>
+                      </div>
+                      <div class="history-line output" :class="item.type">
+                        <span class="prompt">>></span>
+                        <div class="content" v-html="item.output"></div>
+                      </div>
+                    </div>
+                  </transition-group>
+                </div>
+
+                <!-- Active Xterm Prompt (Persistent at bottom) -->
                 <div id="xterm-container" ref="xtermContainer" @click="focusTerminalInput"></div>
+
                 <!-- v2.9.1 Restored Custom Input for Multi-line Support -->
                 <div class="custom-input-section">
                   <label>Custom Input</label>
@@ -618,6 +641,7 @@ export default {
       term: null,
       fitAddon: null,
       terminalInputBuffer: '',
+      terminalHistory: [], // Hybrid History (v3.0)
       isTermInitialized: false,
       userOverview: null
     }
@@ -1297,6 +1321,15 @@ export default {
       this.terminalTab = 'testcase' // Switch to testcase tab on run
       this.scrollToBottom()
 
+      // Single-Cycle Focus Mode v3.1: Clear history and terminal on every run
+      this.terminalHistory = []
+      if (this.term) {
+        this.term.reset()
+        this.term.writeln('\x1b[1;34m$ \x1b[0mExecuting code...')
+        this.term.write('\x1b[1;34m$ \x1b[0m')
+      }
+      this.scrollToBottomTestcase()
+
       // v2.9.2 Logic: Correctly resolve input from multiple sources
       // Priority: 1. inputOverride (for manual calls), 2. customInput (textarea), 3. terminalInputBuffer (unsent typing)
       let inputSource = 'manual'
@@ -1391,32 +1424,39 @@ export default {
               this.runOutput = result.output
 
               // Redirect output to terminal-style interactive box
-              this.writeToTerminal(result.output, 'output')
+              this.writeToTerminal(result.output, 'output', sanitizedInput)
             } else {
               this.logs.push({ type: 'info', message: 'Output: (None)' })
               this.runOutput = ''
-              this.writeToTerminal('(No output)', 'output')
+              this.writeToTerminal('(No output)', 'output', sanitizedInput)
             }
           }
         }
         // Timestamp
         this.logs.push({ type: 'timestamp', message: new Date().toLocaleString() })
         this.scrollToBottom()
+        this.$nextTick(() => {
+          this.scrollToBottomTestcase()
+        })
       }, err => {
         this.runningCode = false
-        this.logs.push({ type: 'error', message: 'Failed to run code (Network/Server Error)' })
-        this.logs.push({ type: 'error', message: (err.data && err.data.error) || err.message })
         this.runError = true
-        this.logs.push({ type: 'timestamp', message: new Date().toLocaleString() })
+        const errMsg = (err.data && err.data.error) || err.message
+        this.logs.push({ type: 'error', message: `Network/Server Error: ${errMsg}` })
 
         // Redirect network error to terminal-style interactive box
-        this.writeToTerminal(`[Network Error] Failed to reach judge server.`, 'error')
+        this.writeToTerminal(`[Network Error] Failed to reach judge server: ${errMsg}`, 'error', sanitizedInput)
 
         this.scrollToBottom()
+        this.scrollToBottomTestcase()
       })
     },
     scrollToBottomTestcase() {
-      // Handled by xterm automatically or fitAddon
+      this.$nextTick(() => {
+        if (this.$refs.terminalView) {
+          this.$refs.terminalView.scrollTop = this.$refs.terminalView.scrollHeight
+        }
+      })
     },
     focusTerminalInput() {
       if (this.term) {
@@ -1475,24 +1515,47 @@ export default {
       this.terminalInputBuffer = ''
       this.term.write('\x1b[1;34m$ \x1b[0m')
     },
-    writeToTerminal(text, type = 'output') {
-      if (!this.term) return
-      if (type === 'output') {
-        this.term.writeln(`\x1b[1;32m>> ${text}\x1b[0m`)
-      } else if (type === 'error') {
-        this.term.writeln(`\x1b[1;31m>> ${text}\x1b[0m`)
-      } else {
-        this.term.writeln(text)
+    writeToTerminal(text, type = 'output', input = '$ (Manual Run)') {
+      // Hybrid Model v3.0: Push to history instead of just writing to Xterm
+      const id = Date.now() + Math.random().toString(36).substr(2, 9)
+
+      // Sanitize output for HTML (preserve newlines but fix entities)
+      const sanitizedOutput = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>')
+
+      this.terminalHistory.push({
+        id,
+        input: input.trim() || '(No input)',
+        output: sanitizedOutput,
+        type
+      })
+
+      // Sliding Window: Keep last 5 entries
+      if (this.terminalHistory.length > 5) {
+        this.terminalHistory.shift()
       }
-      this.term.write('\x1b[1;34m$ \x1b[0m')
-      this.term.scrollToBottom()
+
+      // Xterm Logic: Clear input buffer and show fresh prompt
+      if (this.term) {
+        this.term.write('\r\n\x1b[1;34m$ \x1b[0m')
+        this.term.scrollToBottom()
+      }
+
+      this.scrollToBottomTestcase()
     },
     resetTerminal() {
-      if (!this.term) return
-      this.term.reset()
+      // Clear Xterm
+      if (this.term) {
+        this.term.reset()
+        this.term.writeln('\x1b[1;34m$ \x1b[0mNexus Terminal ready (reset)...')
+        this.term.write('\x1b[1;34m$ \x1b[0m')
+      }
+      // Clear Hybrid History (v3.0)
+      this.terminalHistory = []
       this.terminalInputBuffer = ''
-      this.term.writeln('\x1b[1;34m$ \x1b[0mNexus Terminal ready (reset)...')
-      this.term.write('\x1b[1;34m$ \x1b[0m')
     },
     clearConsole() {
       this.logs = []
@@ -2923,7 +2986,23 @@ export default {
   position: relative;
   height: 100%;
   background: #080D17;
-  padding-bottom: 8px;
+  padding-bottom: 12px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+
+  /* Custom scrollbar for terminal view */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+  }
 }
 
 .clear-terminal-icon-btn {
@@ -2948,30 +3027,121 @@ export default {
   }
 }
 
-#xterm-container {
-  flex: 1;
+/* Hybrid Terminal v3.0 Styles */
+.terminal-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 12px;
+}
+
+.history-item-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: slideInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.history-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  display: flex;
+  gap: 12px;
+  line-height: 1.6;
+
+  .prompt {
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  &.input,
+  &.status {
+    color: #3b82f6;
+    opacity: 0.9;
+    padding-left: 4px;
+  }
+
+  &.status {
+    color: #64748b;
+    font-style: italic;
+  }
+
+  &.output {
+    background: rgba(13, 17, 23, 0.6);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-left: 3px solid #10b981;
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: #4ade80;
+    white-space: pre-wrap;
+    word-break: break-all;
+
+    &.error {
+      border-left-color: #ef4444;
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .content {
+      width: 100%;
+    }
+  }
+}
+
+/* Animations */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.terminal-slide-enter-active,
+.terminal-slide-leave-active {
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.terminal-slide-enter {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+.terminal-slide-leave-to {
+  opacity: 0;
+  transform: translateX(-20px);
+  position: absolute;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+}
+
+.terminal-slide-move {
+  transition: transform 0.5s;
+}
+
+#xterm-container {
+  flex-shrink: 0;
+  min-height: 48px; // Minimal height for the single prompt line
+  width: 100%;
   position: relative;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  background: #080D17;
+  padding: 4px 12px;
+  background: transparent;
+  margin-bottom: 8px;
+}
 
-  /* Xterm scrollbar styling */
-  .xterm-viewport::-webkit-scrollbar {
-    width: 6px;
-  }
+/* Xterm scrollbar styling */
+.xterm-viewport::-webkit-scrollbar {
+  width: 6px;
+}
 
-  .xterm-viewport::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.2);
-  }
-
-  .xterm-viewport::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-  }
+.xterm-viewport::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
 }
 
 /* Strict Mode Lockout */
