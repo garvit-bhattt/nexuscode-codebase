@@ -161,6 +161,13 @@
           <Icon v-else type="md-send" size="18" />
           {{ isSubmitting ? 'SUBMITTING...' : 'SUBMIT CONTEST' }}
         </button>
+
+        <!-- Exit Practice Mode Button -->
+        <button v-if="contestStatus === CONTEST_STATUS.ENDED" class="submit-contest-btn exit-practice-btn"
+          @click="exitPracticeMode">
+          <Icon type="md-exit" size="18" />
+          EXIT PRACTICE MODE
+        </button>
       </div>
     </div>
 
@@ -190,6 +197,11 @@
           </div>
         </div>
         <p class="practice-hint">Practice mode will be available after the contest window closes.</p>
+        <button v-if="contestStatus === CONTEST_STATUS.ENDED" class="submit-contest-btn exit-practice-btn"
+          style="margin-top: 20px; max-width: 250px;" @click="exitPracticeMode">
+          <Icon type="md-exit" size="18" />
+          EXIT PRACTICE MODE
+        </button>
       </div>
     </div>
   </div>
@@ -206,9 +218,8 @@ export default {
   name: "ContestLobby",
   data() {
     return {
-      contestID: "",
+      contestID: '',
       problems: [],
-      userOverview: {},
       userRank: {},
       rankTimer: null,
       isSubmitting: false,
@@ -222,8 +233,9 @@ export default {
     ...mapState({
       contest: (state) => state.contest.contest,
       now: (state) => state.contest.now,
+      userOverview: (state) => state.contest.userOverview,
     }),
-    ...mapGetters(["isAuthenticated", "contestStatus"]),
+    ...mapGetters(['isAuthenticated', 'contestStatus']),
     isACM() {
       return this.contest && this.contest.rule_type === "ACM";
     },
@@ -275,6 +287,9 @@ export default {
 
       const duration = moment.duration(targetTime.diff(this.now));
       if (duration.asSeconds() <= 0) {
+        // This block is for when the countdown reaches zero or less.
+        // The original instruction snippet seems to be a misplaced part of a contestStatus getter.
+        // We will keep the existing logic for auto-submission and returning 'Ended'.
         if (this.contestStatus === CONTEST_STATUS.UNDERWAY) {
           this.autoSubmitContest();
         }
@@ -356,8 +371,7 @@ export default {
     },
     getOverview() {
       this.loadingOverview = true;
-      api.getContestUserOverview(this.contestID).then((res) => {
-        this.userOverview = res.data.data;
+      this.$store.dispatch('getContestUserOverview', this.contestID).then(() => {
         this.loadingOverview = false;
       }).catch(() => {
         this.loadingOverview = false;
@@ -484,6 +498,11 @@ export default {
         clearInterval(this.rankTimer);
         this.rankTimer = null;
       }
+    },
+    exitPracticeMode() {
+      this.$store.commit(types.CONTEST_RESET_LOCK, { contestID: this.contestID });
+      this.$Message.success("Exiting practice mode...");
+      this.$router.push({ name: "contest-list" });
     },
     goProblem(problemID) {
       if (this.contestStatus === CONTEST_STATUS.ENDED) {

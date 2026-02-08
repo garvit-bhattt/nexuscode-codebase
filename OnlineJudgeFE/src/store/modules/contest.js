@@ -72,6 +72,7 @@ const state = {
     chart: true,
     realName: false,
   },
+  userOverview: {},
 };
 
 const getters = {
@@ -81,13 +82,25 @@ const getters = {
   },
   contestStatus: (state, getters) => {
     if (!getters.contestLoaded) return null;
+
+    // Favor official status if it's clearly ended or not started (use loose equality for string/number flexibility)
+    if (
+      state.contest.status == CONTEST_STATUS.ENDED ||
+      state.contest.status == CONTEST_STATUS.NOT_START
+    ) {
+      return state.contest.status + ""; // Ensure string return
+    }
+
+    if (!state.contest.start_time || !state.contest.end_time) {
+      return null;
+    }
+
     let startTime = moment(state.contest.start_time);
     let endTime = moment(state.contest.end_time);
-    let now = state.now;
-
-    if (startTime > now) {
+    let now = state.now; // Restore reactivity to state.now
+    if (startTime.isAfter(now)) {
       return CONTEST_STATUS.NOT_START;
-    } else if (endTime < now) {
+    } else if (endTime.isBefore(now)) {
       return CONTEST_STATUS.ENDED;
     } else {
       return CONTEST_STATUS.UNDERWAY;
@@ -230,12 +243,16 @@ const mutations = {
     state.contest = { created_by: {} };
     state.contestProblems = [];
     state.access = false;
+    state.started = false;
+    state.fullscreenExitCount = 0;
+    state.attempt = null;
     state.itemVisible = {
       menu: true,
       chart: true,
       realName: false,
     };
     state.forceUpdate = false;
+    state.userOverview = {};
   },
   [types.NOW](state, payload) {
     state.now = payload.now;
@@ -296,6 +313,9 @@ const mutations = {
       state.fullscreenExitCount = payload.contestState.fullscreenExitCount || 0;
       state.attempt = payload.contestState.attempt || null;
     }
+  },
+  SET_CONTEST_USER_OVERVIEW(state, overview) {
+    state.userOverview = overview;
   },
 };
 
@@ -448,6 +468,15 @@ const actions = {
     } catch (error) {
       console.error("Failed to submit contest data:", error);
       throw error;
+    }
+  },
+  async getContestUserOverview({ commit, state }, contestID) {
+    try {
+      const res = await api.getContestUserOverview(contestID);
+      commit("SET_CONTEST_USER_OVERVIEW", res.data.data);
+      return res.data.data;
+    } catch (error) {
+      console.error("Failed to get contest user overview:", error);
     }
   },
 };

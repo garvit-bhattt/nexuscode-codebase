@@ -340,7 +340,8 @@ export default {
     ...mapState({
       contest: (state) => state.contest.contest,
       contestProblems: (state) => state.contest.contestProblems,
-      now: (state) => state.contest.now
+      now: (state) => state.contest.now,
+      userOverview: (state) => state.contest.userOverview
     }),
     ...mapGetters([
       'contestStatus',
@@ -404,6 +405,21 @@ export default {
       this.contestID = newVal.params.contestID
       this.changeDomTitle({ title: this.contest.title })
     }
+  },
+  beforeRouteLeave(to, from, next) {
+    // Determine if we are leaving the contest area entirely
+    // Parent prefix 'contest-' covers most internal routes, but check specifically for hierarchy
+    const internalRoutes = ['contest-details', 'contest-lobby', 'contest-rank', 'contest-problem-details'];
+    const isLeavingContestArea = !to.name || !internalRoutes.includes(to.name);
+
+    // Automation logic: Mirror "EXIT PRACTICE MODE" if the session is logically over
+    const isPracticeMode = this.isContestEnded;
+    const isSubmitted = this.userOverview && this.userOverview.finished_at;
+
+    if (isLeavingContestArea && (isPracticeMode || isSubmitted)) {
+      this.$store.commit(types.CONTEST_RESET_LOCK, { contestID: this.contestID });
+    }
+    next();
   }
 }
 </script>
