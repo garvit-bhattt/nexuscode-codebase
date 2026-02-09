@@ -6,14 +6,13 @@ on:
   pull_request:
     branches: [ "main" ]
 
+
+
 env:
   AWS_REGION: ap-south-2                  # Hyderabad Region
   ECR_REPOSITORY_BACKEND: oj-backend      # set this to your Amazon ECR repository name
   ECR_REPOSITORY_FRONTEND: oj-frontend
   ECR_REPOSITORY_JUDGE: oj-judge-server
-
-permissions:
-  contents: read
 
 jobs:
   deploy:
@@ -23,7 +22,7 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Configure AWS credentials
       uses: aws-actions/configure-aws-credentials@v1
@@ -44,7 +43,7 @@ jobs:
         # Build Backend
         docker build -t $ECR_REGISTRY/$ECR_REPOSITORY_BACKEND:$IMAGE_TAG -f OnlineJudge/Dockerfile OnlineJudge
         docker push $ECR_REGISTRY/$ECR_REPOSITORY_BACKEND:$IMAGE_TAG
-        echo "::set-output name=backend_image::$ECR_REGISTRY/$ECR_REPOSITORY_BACKEND:$IMAGE_TAG"
+        echo "backend_image=$ECR_REGISTRY/$ECR_REPOSITORY_BACKEND:$IMAGE_TAG" >> $GITHUB_OUTPUT
 
     - name: Build, tag, and push Frontend image to Amazon ECR
       env:
@@ -54,7 +53,7 @@ jobs:
         # Build Frontend (using the new prod Dockerfile)
         docker build -t $ECR_REGISTRY/$ECR_REPOSITORY_FRONTEND:$IMAGE_TAG -f OnlineJudgeFE/Dockerfile.prod OnlineJudgeFE
         docker push $ECR_REGISTRY/$ECR_REPOSITORY_FRONTEND:$IMAGE_TAG
-        echo "::set-output name=frontend_image::$ECR_REGISTRY/$ECR_REPOSITORY_FRONTEND:$IMAGE_TAG"
+        echo "frontend_image=$ECR_REGISTRY/$ECR_REPOSITORY_FRONTEND:$IMAGE_TAG" >> $GITHUB_OUTPUT
 
     - name: Build, tag, and push JudgeServer image to Amazon ECR
       env:
@@ -64,4 +63,4 @@ jobs:
         # Build JudgeServer
         docker build -t $ECR_REGISTRY/$ECR_REPOSITORY_JUDGE:$IMAGE_TAG -f JudgeServer/Dockerfile .
         docker push $ECR_REGISTRY/$ECR_REPOSITORY_JUDGE:$IMAGE_TAG
-        echo "::set-output name=judge_image::$ECR_REGISTRY/$ECR_REPOSITORY_JUDGE:$IMAGE_TAG"
+        echo "judge_image=$ECR_REGISTRY/$ECR_REPOSITORY_JUDGE:$IMAGE_TAG" >> $GITHUB_OUTPUT
