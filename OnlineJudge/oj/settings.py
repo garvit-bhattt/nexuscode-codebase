@@ -309,19 +309,16 @@ if SENTRY_DSN:
         environment=get_env("OJ_ENV", "dev"),
     )
 
-# --- EMERGENCY PILOT 3 SETTINGS ---
-# Force trust for network IP and allow all cross-origin requests
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:8080", 
-    "http://127.0.0.1:8080", 
-    "http://10.110.156.47:8080", 
-    "http://10.110.156.47:8000",
-    "http://10.110.156.47"
-]
+# --- Network Configuration ---
+# Dynamic configuration from environment variables
+CSRF_TRUSTED_ORIGINS = get_env("CSRF_TRUSTED_ORIGINS", "http://localhost:8080").split(",")
+ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "*").split(",")
+
+# Legacy Pilot Settings (Preserved for compatibility)
+# In production, set CORS_ALLOW_ALL_ORIGINS=False and configure CORS_ALLOWED_ORIGINS in .env
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
-ALLOWED_HOSTS = ["*"]
-# Disable CSRF cookie secure since we are on HTTP
+# Disable secure cookies for HTTP-only deployments (Enable in Prod with HTTPS)
 CSRF_COOKIE_SECURE = False
 SESSION_COOKIE_SECURE = False
 # ----------------------------------
