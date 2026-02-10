@@ -1,4 +1,4 @@
-from django.contrib.auth.models import AbstractBaseUser
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 from django.conf import settings
 from django.db import models
 from utils.models import JSONField
@@ -18,11 +18,23 @@ class ProblemPermission(object):
     ALL = "All"
 
 
-class UserManager(models.Manager):
+class UserManager(BaseUserManager):
     use_in_migrations = True
 
     def get_by_natural_key(self, username):
         return self.get(**{f"{self.model.USERNAME_FIELD}__iexact": username})
+
+    def create_user(self, username, password=None, **extra_fields):
+        if not username:
+            raise ValueError("The Username field must be set")
+        user = self.model(username=username, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, username, password=None, **extra_fields):
+        extra_fields.setdefault("admin_type", AdminType.SUPER_ADMIN)
+        return self.create_user(username, password, **extra_fields)
 
 
 class User(AbstractBaseUser):
@@ -61,6 +73,14 @@ class User(AbstractBaseUser):
 
     def is_admin_role(self):
         return self.admin_type in [AdminType.ADMIN, AdminType.SUPER_ADMIN]
+
+    @property
+    def is_staff(self):
+        return self.is_admin_role()
+
+    @property
+    def is_superuser(self):
+        return self.is_super_admin()
 
     def can_mgmt_all_problem(self):
         return self.problem_permission == ProblemPermission.ALL
