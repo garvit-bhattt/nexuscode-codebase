@@ -120,7 +120,18 @@ services:
       - oj-backend
     volumes:
       - ./OnlineJudge/data:/data
+      - ./OnlineJudge/data/certbot/conf:/etc/letsencrypt
+      - ./OnlineJudge/data/certbot/www:/var/www/certbot
+    networks:
+      - oj-network
 
+  certbot:
+    image: certbot/certbot
+    container_name: oj-certbot
+    volumes:
+      - ./OnlineJudge/data/certbot/conf:/etc/letsencrypt
+      - ./OnlineJudge/data/certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
     networks:
       - oj-network
 
