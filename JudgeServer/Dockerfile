@@ -20,6 +20,7 @@ EOS
 COPY Judger/ /app/
 RUN <<EOS
 set -ex
+rm -rf /app/build
 mkdir -p /app/build
 cmake -S . -B build
 cmake --build build --parallel $(nproc)
