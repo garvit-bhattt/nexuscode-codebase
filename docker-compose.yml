@@ -217,7 +217,7 @@ services:
     container_name: oj-dozzle
     restart: unless-stopped
     ports:
-      - "127.0.0.1:9999:8080"
+      - "0.0.0.0:8888:8080"
     environment:
       # Filter to only show OJ containers
       DOZZLE_FILTER: "name=oj-*"
