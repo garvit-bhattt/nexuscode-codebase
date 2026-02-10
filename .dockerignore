@@ -1,5 +1,7 @@
 # Docker ignore file
-**/build
+Judger/build
+JudgeServer/build
+OnlineJudge/data/postgres
 **/dist
 **/__pycache__
 **/.venv
