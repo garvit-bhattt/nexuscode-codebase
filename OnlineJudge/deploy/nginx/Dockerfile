@@ -12,7 +12,6 @@ WORKDIR /app
 
 # Install dependencies first (better caching)
 COPY OnlineJudgeFE/package.json OnlineJudgeFE/package-lock.json* ./
-COPY OnlineJudgeFE/scripts ./scripts
 RUN apk add --no-cache python3
 RUN npm install
 
