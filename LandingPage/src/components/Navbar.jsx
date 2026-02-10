@@ -50,14 +50,14 @@ export default function Navbar() {
             FAQ
           </Link>
           <a
-            href="https://app.nexuscode.codes/login"
+            href="http://app.nexuscode.codes/login"
             className="text-sm text-zinc-300 hover:text-white transition-colors font-medium"
           >
             Login
           </a>
 
           <a
-            href="https://app.nexuscode.codes/"
+            href="http://app.nexuscode.codes/"
             className="flex items-center gap-2 px-6 py-2.5 text-sm font-bold rounded-full
           bg-nexus-orange text-black
           shadow-[0_0_20px_rgba(255,107,53,0.3)]
@@ -95,14 +95,14 @@ export default function Navbar() {
               FAQ
             </Link>
             <a
-              href="https://app.nexuscode.codes/login"
+              href="http://app.nexuscode.codes/login"
               onClick={() => setIsOpen(false)}
               className="text-2xl text-white font-medium hover:text-nexus-orange transition-colors"
             >
               Login
             </a>
             <a
-              href="https://app.nexuscode.codes/"
+              href="http://app.nexuscode.codes/"
               onClick={() => setIsOpen(false)}
               className="flex items-center gap-3 px-10 py-4 text-lg font-bold rounded-2xl
               bg-nexus-orange text-black

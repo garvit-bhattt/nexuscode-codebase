@@ -63,7 +63,7 @@ const Footer = () => {
               <ul className="space-y-4 text-zinc-500 text-sm">
                 <li>
                   <a
-                    href="https://app.nexuscode.codes/problem"
+                    href="http://app.nexuscode.codes/problem"
                     className="hover:text-nexus-orange transition-colors"
                   >
                     Problems
@@ -71,7 +71,7 @@ const Footer = () => {
                 </li>
                 <li>
                   <a
-                    href="https://app.nexuscode.codes/contest"
+                    href="http://app.nexuscode.codes/contest"
                     className="hover:text-nexus-orange transition-colors"
                   >
                     Contests

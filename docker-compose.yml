@@ -120,8 +120,6 @@ services:
       - oj-backend
     volumes:
       - ./OnlineJudge/data:/data
-      - ./OnlineJudgeFE/dist:/app/fe
-      - ./LandingPage/dist:/app/landing
 
     networks:
       - oj-network
