@@ -109,6 +109,11 @@ class ContestDetailAPI(APIView):
             })
         
         # 3. PARTICIPANT LEADERBOARD
+        # Prefetch contest attempts to get flagging info
+        from contest.models import ContestAttempt
+        attempts = ContestAttempt.objects.filter(contest_id=contest_id)
+        attempt_map = {a.user_id: a for a in attempts}
+
         leaderboard = []
         for idx, user in enumerate(user_stats, 1):
             user_problems = []
@@ -148,13 +153,21 @@ class ContestDetailAPI(APIView):
                     "time_spent": time_spent
                 })
             
+            # Get attempt info
+            attempt = attempt_map.get(user['user_id'])
+            
             leaderboard.append({
                 "rank": idx,
                 "username": user['username'],
                 "user_id": user['user_id'],
                 "score": user['total_score'] or 0,
                 "solved": user['solved_count'],
-                "problems": user_problems
+                "problems": user_problems,
+                # New fields for Admin Monitor
+                "flagged": attempt.flagged if attempt else False,
+                "flagged_reason": attempt.flagged_reason if attempt else None,
+                "fullscreen_exit_count": attempt.fullscreen_exit_count if attempt else 0,
+                "reallow_count": attempt.reallow_count if attempt else 0
             })
         
         return self.success({

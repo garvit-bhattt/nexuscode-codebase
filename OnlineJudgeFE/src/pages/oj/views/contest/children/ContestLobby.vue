@@ -197,11 +197,12 @@
           </div>
         </div>
         <p class="practice-hint">Practice mode will be available after the contest window closes.</p>
-        <button v-if="contestStatus === CONTEST_STATUS.ENDED" class="submit-contest-btn exit-practice-btn"
-          style="margin-top: 20px; max-width: 250px;" @click="exitPracticeMode">
-          <Icon type="md-exit" size="18" />
-          EXIT PRACTICE MODE
-        </button>
+        <div class="exit-actions" style="margin-top: 20px; display: flex; justify-content: center;">
+          <button class="submit-contest-btn" style="background: #f5a623; max-width: 250px;" @click="goContestList">
+            <Icon type="ios-list-box" size="18" />
+            RETURN TO CONTESTS
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -502,6 +503,10 @@ export default {
     exitPracticeMode() {
       this.$store.commit(types.CONTEST_RESET_LOCK, { contestID: this.contestID });
       this.$Message.success("Exiting practice mode...");
+      this.$router.push({ name: "contest-list" });
+    },
+    goContestList() {
+      this.$store.commit(types.CONTEST_RESET_LOCK, { contestID: this.contestID });
       this.$router.push({ name: "contest-list" });
     },
     goProblem(problemID) {

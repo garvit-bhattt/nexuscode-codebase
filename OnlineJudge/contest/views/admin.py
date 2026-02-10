@@ -378,13 +378,17 @@ class ReallowContestUserAPI(APIView):
             if not attempt:
                 return self.error("No attempt found for this user")
 
-            # Unflag and re-open if it was auto-closed
-            # We also reset 'started' to False so ContestStartAPI doesn't see it as 
-            # an unauthorized re-entry when the user clicks 'Enter Contest' again.
+            # Unflag and re-open
+            # CRITICAL: We do NOT reset fullscreen_exit_count as per new requirements
+            # We track re-allows instead
             attempt.flagged = False
             attempt.flagged_reason = None
             attempt.finished_at = None
             attempt.started = False
+            
+            # Increment re-allow count
+            attempt.reallow_count = attempt.reallow_count + 1
+            
             attempt.save()
 
             # Log the action
@@ -394,7 +398,11 @@ class ReallowContestUserAPI(APIView):
                 resource_type='ContestAttempt',
                 resource_id=attempt.id,
                 resource_name=f"{attempt.user.username} - Contest {self.contest.id}",
-                details={'action': 'reallow_user', 'reason': 'Admin unflagged and re-opened attempt'}
+                details={
+                    'action': 'reallow_user', 
+                    'reallow_count': attempt.reallow_count,
+                    'violations_maintained': attempt.fullscreen_exit_count
+                }
             )
 
             return self.success()

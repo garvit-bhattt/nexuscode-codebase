@@ -327,30 +327,39 @@ class ContestProctorAPI(APIView):
             # Increment count
             attempt.fullscreen_exit_count += 1
             
-            # Record detailed violation with timestamp for admin monitoring
+            # Strict Mode: Flag immediately on first violation
+            if attempt.fullscreen_exit_count >= 1:
+                attempt.flagged = True
+                attempt.flagged_reason = 'Proctoring violation detected (Strict Mode)'
+                attempt.finished_at = now()  # Immediate Ban/End
+                
+                # Record detailed violation
+                violations = attempt.violations if attempt.violations else []
+                violations.append({
+                    'type': 'fullscreen_exit',
+                    'timestamp': timestamp,
+                    'violation_number': attempt.fullscreen_exit_count,
+                    'action': 'auto_flagged'
+                })
+                attempt.violations = violations
+                attempt.save(update_fields=['fullscreen_exit_count', 'violations', 'flagged', 'flagged_reason', 'finished_at'])
+                
+                return self.success({
+                    'fullscreen_exit_count': attempt.fullscreen_exit_count,
+                    'violations': attempt.violations,
+                    'status': 'flagged',
+                    'message': 'You have been flagged for a proctoring violation. Contest ended.'
+                })
+            
+            # (Fallback if we allowed warnings, but user requested strict)
             violations = attempt.violations if attempt.violations else []
             violations.append({
                 'type': 'fullscreen_exit',
                 'timestamp': timestamp,
                 'violation_number': attempt.fullscreen_exit_count,
-                'total_violations': violation_count,
-                'user_id': request.user.id,
-                'username': request.user.username,
-                'contest_id': attempt.contest_id,
-                'severity': 'high' if attempt.fullscreen_exit_count >= 3 else 'medium'
             })
             attempt.violations = violations
             attempt.save(update_fields=['fullscreen_exit_count', 'violations'])
-            
-            # Log for admin real-time monitoring
-            import logging
-            logger = logging.getLogger('contest_proctoring')
-            logger.warning(
-                f'PROCTORING VIOLATION - User: {request.user.username} (ID: {request.user.id}) | '
-                f'Contest: {attempt.contest_id} | Action: fullscreen_exit | '
-                f'Count: {attempt.fullscreen_exit_count}/{violation_count} | '
-                f'Timestamp: {timestamp}'
-            )
         
         # Handle other violation types
         violation = request.data.get('violation')

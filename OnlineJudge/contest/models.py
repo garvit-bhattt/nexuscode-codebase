@@ -21,6 +21,8 @@ class ContestAttempt(models.Model):
     # Anti-cheat flagging
     flagged = models.BooleanField(default=False)
     flagged_reason = models.TextField(null=True, blank=True)
+    # Track how many times user was re-allowed
+    reallow_count = models.IntegerField(default=0)
 
     class Meta:
         db_table = 'contest_attempt'

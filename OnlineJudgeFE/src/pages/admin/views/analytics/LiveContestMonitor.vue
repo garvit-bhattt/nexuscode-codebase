@@ -106,6 +106,20 @@
               <el-table-column prop="username" label="User" width="150"></el-table-column>
               <el-table-column prop="score" label="Score" width="100"></el-table-column>
               <el-table-column prop="solved" label="Solved" width="100"></el-table-column>
+              <el-table-column prop="fullscreen_exit_count" label="Violations" width="100">
+                <template slot-scope="scope">
+                  <el-tag :type="scope.row.fullscreen_exit_count > 0 ? 'danger' : 'info'" size="mini">
+                    {{ scope.row.fullscreen_exit_count || 0 }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="reallow_count" label="Re-allows" width="100">
+                <template slot-scope="scope">
+                  <el-tag :type="scope.row.reallow_count > 0 ? 'warning' : 'info'" size="mini">
+                    {{ scope.row.reallow_count || 0 }}
+                  </el-tag>
+                </template>
+              </el-table-column>
               <el-table-column label="Security Status" width="200">
                 <template slot-scope="scope">
                   <el-tooltip v-if="scope.row.flagged" :content="scope.row.flagged_reason" placement="top">
