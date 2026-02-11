@@ -224,7 +224,7 @@ log.info("Login response code: " + prev.getResponseCode() + " body: " + prev.get
 
         <!-- Think time -->
         <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time (1s)" enabled="true">
-          <stringProp name="ConstantTimer.delay">1000</stringProp>
+          <stringProp name="ConstantTimer.delay">200</stringProp>
         </ConstantTimer>
         <hashTree/>
 
@@ -263,7 +263,7 @@ log.info("Login response code: " + prev.getResponseCode() + " body: " + prev.get
 
         <!-- Think time -->
         <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time (1s)" enabled="true">
-          <stringProp name="ConstantTimer.delay">1000</stringProp>
+          <stringProp name="ConstantTimer.delay">200</stringProp>
         </ConstantTimer>
         <hashTree/>
 
@@ -302,7 +302,7 @@ log.info("Login response code: " + prev.getResponseCode() + " body: " + prev.get
 
         <!-- Think time -->
         <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time (500ms)" enabled="true">
-          <stringProp name="ConstantTimer.delay">500</stringProp>
+          <stringProp name="ConstantTimer.delay">100</stringProp>
         </ConstantTimer>
         <hashTree/>
 

@@ -17,7 +17,11 @@ DATABASES = {
         'PORT': get_env("POSTGRES_PORT", "5432"),
         'NAME': get_env("POSTGRES_DB"),
         'USER': get_env("POSTGRES_USER"),
-        'PASSWORD': get_env("POSTGRES_PASSWORD", "onlinejudge")
+        'PASSWORD': get_env("POSTGRES_PASSWORD", "onlinejudge"),
+        'CONN_MAX_AGE': 0,  # PgBouncer handles connection pooling
+        'OPTIONS': {
+            'connect_timeout': 5,  # Fail fast instead of hanging under load
+        },
     }
 }
 

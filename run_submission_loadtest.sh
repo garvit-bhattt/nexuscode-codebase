@@ -85,7 +85,10 @@ run_tier() {
 #  2   |   20    |   5   |   10    | Normal classroom
 #  3   |   50    |  10   |   15    | Contest scenario
 #  4   |  100    |  20   |   20    | Breakpoint finder
-#  5   |  200    |  50   |   30    | Extreme (expect crash)
+#  5   |  200    |  30   |   30    | Heavy load
+#  6   |  300    |  30   |   40    | CPU saturation (max stress)
+#  7   |  500    |  20   |   50    | Breaking point hunt
+#  8   |  750    |  15   |   60    | Absolute ceiling
 # ============================================
 
 case "$TIER" in
@@ -93,7 +96,10 @@ case "$TIER" in
     2) run_tier 2 20 5 10 "Normal classroom load" ;;
     3) run_tier 3 50 10 15 "Contest scenario" ;;
     4) run_tier 4 100 20 20 "Breakpoint finder" ;;
-    5) run_tier 5 200 50 30 "Extreme (expect crash)" ;;
+    5) run_tier 5 200 30 30 "Heavy load - 6-replica stress" ;;
+    6) run_tier 6 300 30 40 "CPU saturation - max stress" ;;
+    7) run_tier 7 500 20 50 "Breaking point hunt - 500 users" ;;
+    8) run_tier 8 750 15 60 "Absolute ceiling - 750 users" ;;
     all)
         echo "🚀 Running ALL tiers sequentially..."
         echo ""
@@ -103,15 +109,22 @@ case "$TIER" in
         run_tier 4 100 20 20 "Breakpoint finder"
 
         echo ""
-        echo "⚠️  TIER 5 WARNING: This WILL likely crash the server."
+        echo "⚠️  TIER 5 WARNING: This WILL push the server hard."
         echo "    Press ENTER to continue, or Ctrl+C to stop here."
         read -r
 
-        run_tier 5 200 50 30 "Extreme (expect crash)"
+        run_tier 5 200 30 30 "Heavy load - 6-replica stress"
+
+        echo ""
+        echo "⚠️  TIER 6 WARNING: Max CPU saturation test."
+        echo "    Press ENTER to continue, or Ctrl+C to stop here."
+        read -r
+
+        run_tier 6 300 30 40 "CPU saturation - max stress"
         ;;
     *)
         echo "Usage: $0 [username] [password] [tier|all]"
-        echo "  Tiers: 1 (baseline), 2 (normal), 3 (stress), 4 (breakpoint), 5 (extreme)"
+        echo "  Tiers: 1-baseline, 2-normal, 3-contest, 4-breakpoint, 5-heavy, 6-max stress"
         exit 1
         ;;
 esac
