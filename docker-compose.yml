@@ -53,6 +53,7 @@ services:
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
+      JUDGE_ENGINE: INTERNAL
     volumes:
       - ./OnlineJudge:/app
       - ./OnlineJudge/data:/data
@@ -89,6 +90,7 @@ services:
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
+      JUDGE_ENGINE: INTERNAL
     volumes:
       - ./OnlineJudge:/app
       - ./OnlineJudge/data:/data
