@@ -6,24 +6,7 @@ from utils.shortcuts import get_env
 def get_local_ips():
     """Get all local IP addresses for LAN access"""
     ips = ['127.0.0.1', 'localhost']
-    try:
-        # Get hostname-based IP
-        hostname = socket.gethostname()
-        host_ip = socket.gethostbyname(hostname)
-        if host_ip and host_ip not in ips:
-            ips.append(host_ip)
-    except Exception:
-        pass
-    
-    try:
-        # Get all network interfaces
-        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            ip = info[4][0]
-            if ip not in ips and not ip.startswith('127.'):
-                ips.append(ip)
-    except Exception:
-        pass
-    
+    # Skip complex DNS lookups on Mac to avoid hangs
     return ips
 
 
@@ -83,5 +66,5 @@ CSRF_TRUSTED_ORIGINS += ['http://10.110.156.47', 'http://10.110.156.47:8080']
 # SESSION_COOKIE_DOMAIN = "app.nexuscode.codes"
 # CSRF_COOKIE_DOMAIN = "app.nexuscode.codes"
 
-DATA_DIR = "/data"
+DATA_DIR = get_env("DATA_DIR", "/data")
 

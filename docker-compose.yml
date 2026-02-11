@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: oj-postgres
+    container_name: oj-postgres-v2
     restart: unless-stopped
     env_file: .env
     environment:
@@ -10,9 +10,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeThisToSearch@SecureP@ssw0rd!}
     volumes:
       - ./OnlineJudge/data/postgres:/var/lib/postgresql/data
-    # Removed public port mapping for postgres (internal network only)
-    # ports:
-    #   - "${POSTGRES_HOST_PORT:-5435}:5432"
+    ports:
+      - "5433:5432"
     networks:
       - oj-network
     healthcheck:
@@ -26,12 +25,11 @@ services:
       retries: 5
 
   redis:
-    image: redis:6-alpine
-    container_name: oj-redis
+    image: redis:7-alpine
+    container_name: oj-redis-v7
     restart: unless-stopped
-    # Removed public port mapping for redis (internal network only)
-    # ports:
-    #   - "${REDIS_HOST_PORT:-6380}:6379"
+    ports:
+      - "6381:6379"
     command: redis-server --requirepass ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
     networks:
       - oj-network
