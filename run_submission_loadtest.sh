@@ -56,6 +56,7 @@ run_tier() {
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
     jmeter -n -t "$JMX_FILE" \
+        -JCookieManager.save.cookies=true \
         -Jthreads=$threads \
         -Jloops=$loops \
         -Jrampup=$rampup \
