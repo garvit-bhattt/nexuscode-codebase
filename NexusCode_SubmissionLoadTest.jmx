@@ -99,9 +99,9 @@
         <OnceOnlyController guiclass="OnceOnlyControllerGui" testclass="OnceOnlyController" testname="Login (Once Only)" enabled="true"/>
         <hashTree>
 
-          <!-- Step 0: Hit /api/website to get csrftoken cookie set by Django -->
+          <!-- Step 0: Hit /api/profile to get csrftoken cookie (has @ensure_csrf_cookie) -->
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="0. Get CSRF Token" enabled="true">
-            <stringProp name="HTTPSampler.path">/api/website</stringProp>
+            <stringProp name="HTTPSampler.path">/api/profile</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">GET</stringProp>
             <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
