@@ -100,7 +100,11 @@ services:
     networks:
       - oj-network
     healthcheck:
-      test: ["CMD-SHELL", "ps aux | grep rundramatiq | grep -v grep || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "ps aux | grep -E 'dramatiq|rundramatiq' | grep -v grep || exit 1",
+        ]
       interval: 20s
       timeout: 5s
       retries: 3
