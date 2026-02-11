@@ -44,12 +44,12 @@ services:
     env_file: .env
     environment:
       OJ_ENV: production
-      POSTGRES_HOST: oj-postgres
+      POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeThisToSearch@SecureP@ssw0rd!}
-      REDIS_HOST: oj-redis
+      REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
@@ -80,12 +80,12 @@ services:
     env_file: .env
     environment:
       OJ_ENV: production
-      POSTGRES_HOST: oj-postgres
+      POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeThisToSearch@SecureP@ssw0rd!}
-      REDIS_HOST: oj-redis
+      REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
