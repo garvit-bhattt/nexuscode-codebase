@@ -38,9 +38,11 @@ services:
     build:
       context: ./OnlineJudge
     image: oj-backend:latest
-    container_name: oj-backend
+    # container_name removed to allow deploy.replicas scaling
     restart: unless-stopped
     command: daphne -b 0.0.0.0 -p 8000 oj.asgi:application
+    deploy:
+      replicas: 6 # 6 Daphne workers across 8 vCPUs (2 reserved for DB/Judge)
     env_file: .env
     environment:
       OJ_ENV: production
@@ -66,10 +68,12 @@ services:
     networks:
       - oj-network
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/website || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
+      test:
+        ["CMD-SHELL", "curl -sf http://localhost:8000/api/website || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
   oj-worker:
     build:
@@ -77,7 +81,7 @@ services:
     image: oj-backend:latest
     container_name: oj-worker
     restart: unless-stopped
-    command: python3 manage.py rundramatiq
+    command: python3 manage.py rundramatiq --processes 4 --threads 4
     env_file: .env
     environment:
       OJ_ENV: production
