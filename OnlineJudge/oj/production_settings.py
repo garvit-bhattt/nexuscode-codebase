@@ -13,18 +13,18 @@ def get_local_ips():
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'HOST': get_env("POSTGRES_HOST", "oj-postgres"),
+        'HOST': get_env("POSTGRES_HOST", "postgres"),
         'PORT': get_env("POSTGRES_PORT", "5432"),
         'NAME': get_env("POSTGRES_DB"),
         'USER': get_env("POSTGRES_USER"),
-        'PASSWORD': get_env("POSTGRES_PASSWORD")
+        'PASSWORD': get_env("POSTGRES_PASSWORD", "ChangeThisToSearch@SecureP@ssw0rd!")
     }
 }
 
 REDIS_CONF = {
-    "host": get_env("REDIS_HOST", "oj-redis"),
+    "host": get_env("REDIS_HOST", "redis"),
     "port": get_env("REDIS_PORT", "6379"),
-    "password": get_env("REDIS_PASSWORD", "")
+    "password": get_env("REDIS_PASSWORD", "ChangeThisToSecureRedisP@ss2024!")
 }
 
 # REDIS_URL for channels-redis (CHANNEL_LAYERS)
