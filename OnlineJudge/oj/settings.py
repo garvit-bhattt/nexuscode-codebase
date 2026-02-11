@@ -290,7 +290,7 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # --- Judge Configuration (Phase 6) ---
 # Options: "INTERNAL" (Old Judger), "JUDGE0" (Self-hosted Judge0)
-JUDGE_ENGINE = get_env("JUDGE_ENGINE", "JUDGE0")
+JUDGE_ENGINE = get_env("JUDGE_ENGINE", "INTERNAL")
 JUDGE0_URL = get_env("JUDGE0_URL", "http://judge0:2358")
 # ------------------------------------
 
