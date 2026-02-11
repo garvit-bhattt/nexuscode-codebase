@@ -187,6 +187,10 @@ services:
     image: oj-nginx:latest
     container_name: oj-nginx
     restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
     ports:
       - "80:80"
       - "8080:8080"
