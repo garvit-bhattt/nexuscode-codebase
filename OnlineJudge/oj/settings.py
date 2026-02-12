@@ -295,8 +295,7 @@ JUDGE0_URL = get_env("JUDGE0_URL", "http://judge0:2358")
 # ------------------------------------
 
 
-# Initialize Sentry SDK for error tracking (if DSN is provided)
-# This must be at the end of settings after all other settings are loaded
+# SENTRY_DSN
 SENTRY_DSN = get_env("SENTRY_DSN", "")
 if SENTRY_DSN:
     import sentry_sdk
@@ -309,16 +308,16 @@ if SENTRY_DSN:
         environment=get_env("OJ_ENV", "dev"),
     )
 
-# --- Network Configuration ---
-# Dynamic configuration from environment variables
-CSRF_TRUSTED_ORIGINS = get_env("CSRF_TRUSTED_ORIGINS", "http://localhost:8080").split(",")
-ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "*").split(",")
+# --- Network Configuration (Phase 2 Stability) ---
+# Default to production domains if env is missing
+_defaults = "https://app.nexuscode.codes,https://nexuscode.codes"
+CSRF_TRUSTED_ORIGINS = get_env("CSRF_TRUSTED_ORIGINS", _defaults).split(",")
+ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "nexuscode.codes,app.nexuscode.codes,*").split(",")
 
-# Legacy Pilot Settings (Preserved for compatibility)
-# In production, set CORS_ALLOW_ALL_ORIGINS=False and configure CORS_ALLOWED_ORIGINS in .env
-CORS_ALLOW_ALL_ORIGINS = True
+# These are now managed primarily via production_settings.py
+CORS_ALLOW_ALL_ORIGINS = True 
 CORS_ALLOW_CREDENTIALS = True
-# Disable secure cookies for HTTP-only deployments (Enable in Prod with HTTPS)
-CSRF_COOKIE_SECURE = False
-SESSION_COOKIE_SECURE = False
+# Fallback for non-prod or mismatched headers
+CSRF_COOKIE_SECURE = production_env
+SESSION_COOKIE_SECURE = production_env
 # ----------------------------------
