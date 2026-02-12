@@ -289,7 +289,7 @@ services:
     privileged: true # Required for Judge0 sandboxing
     # Resource limits to prevent CPU runaway (adjust for your server)
     deploy:
-      replicas: 6 # Zero-queue judging for 12-core hardware
+      replicas: 2 # Reduced for stable boot (scale back to 6 once verified)
       resources:
         limits:
           cpus: "2.0" # Max 2 CPU cores for Judge0 worker
