@@ -61,14 +61,16 @@ for _ip in get_local_ips():
 CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(_trusted))
 
 # Production Security Settings
-CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 # ALLOWED_HOSTS is defined above from env
 
 # Enforce secure cookies for HTTPS deployment
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
-SECURE_SSL_REDIRECT = True
+# Django SSL redirect is DISABLED because Nginx handles it.
+# This prevents internal container-to-container heartbeats from failing with 301.
+SECURE_SSL_REDIRECT = False
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_HSTS_SECONDS = 31536000 # 1 year
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
