@@ -97,7 +97,7 @@ services:
     restart: unless-stopped
     command: daphne -b 0.0.0.0 -p 8000 oj.asgi:application
     deploy:
-      replicas: 7 # 7 Daphne workers across 8 vCPUs (1 reserved for DB/PgBouncer)
+      replicas: 1 # Temporarily set to 1 for initial migration consistency
       resources:
         limits:
           memory: 512M
