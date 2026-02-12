@@ -69,6 +69,18 @@ class ProblemAPI(APIView):
         if not limit:
             return self.error("Limit is needed")
 
+        # Basic Cache Logic for Problem List
+        # Cache results for anonymous users or general list fetch to reduce DB load
+        import hashlib
+        from django.core.cache import cache
+        cache_key = f"problem_list_{hashlib.md5(request.get_full_path().encode('utf-8')).hexdigest()}"
+        
+        # Only cache for anonymous users or based on broad filters to keep it simple
+        if not request.user.is_authenticated:
+            data = cache.get(cache_key)
+            if data:
+                return self.success(data)
+
         problems = Problem.objects.select_related("created_by").filter(contest_id__isnull=True, visible=True)
         # 按照标签筛选
         tag_text = request.GET.get("tag")
@@ -84,8 +96,14 @@ class ProblemAPI(APIView):
         difficulty = request.GET.get("difficulty")
         if difficulty:
             problems = problems.filter(difficulty=difficulty)
+        
         # 根据profile 为做过的题目添加标记
         data = self.paginate_data(request, problems, ProblemSerializer)
+        
+        # Cache result if it's a standard page
+        if not request.user.is_authenticated:
+            cache.set(cache_key, data, 60) # Cache for 60 seconds
+            
         self._add_problem_status(request, data)
         return self.success(data)
 

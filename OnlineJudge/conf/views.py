@@ -105,6 +105,14 @@ class WebsiteConfigAPI(APIView):
         return self.success()
 
 
+class HealthCheckAPI(CSRFExemptAPIView):
+    """
+    DB-free health check for load balancers
+    """
+    def get(self, request):
+        return self.success("pong")
+
+
 class JudgeServerAPI(APIView):
     @super_admin_required
     def get(self, request):

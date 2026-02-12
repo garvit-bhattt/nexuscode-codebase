@@ -89,6 +89,8 @@ run_tier() {
 #  6   |  300    |  30   |   40    | CPU saturation (max stress)
 #  7   |  500    |  20   |   50    | Breaking point hunt
 #  8   |  750    |  15   |   60    | Absolute ceiling
+#  9   |  1000   |  10   |   70    | The Boss Level
+#  10  |  1250   |   8   |   80    | Absolute Max
 # ============================================
 
 case "$TIER" in
@@ -100,6 +102,8 @@ case "$TIER" in
     6) run_tier 6 300 30 40 "CPU saturation - max stress" ;;
     7) run_tier 7 500 20 50 "Breaking point hunt - 500 users" ;;
     8) run_tier 8 750 15 60 "Absolute ceiling - 750 users" ;;
+    9) run_tier 9 1000 10 70 "The Boss Level - 1,000 users" ;;
+    10) run_tier 10 1250 8 80 "Pushing the Envelope - 1,250 users" ;;
     all)
         echo "🚀 Running ALL tiers sequentially..."
         echo ""
@@ -121,10 +125,14 @@ case "$TIER" in
         read -r
 
         run_tier 6 300 30 40 "CPU saturation - max stress"
+        run_tier 7 500 20 50 "Breaking point hunt - 500 users"
+        run_tier 8 750 15 60 "Absolute ceiling - 750 users"
+        run_tier 9 1000 10 70 "The Boss Level - 1,000 users"
+        run_tier 10 1250 8 80 "Pushing the Envelope - 1,250 users"
         ;;
     *)
         echo "Usage: $0 [username] [password] [tier|all]"
-        echo "  Tiers: 1-baseline, 2-normal, 3-contest, 4-breakpoint, 5-heavy, 6-max stress"
+        echo "  Tiers: 1-10 (1=Small, 10=Extreme)"
         exit 1
         ;;
 esac
