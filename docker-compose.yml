@@ -106,8 +106,8 @@ services:
     env_file: .env
     environment:
       OJ_ENV: production
-      POSTGRES_HOST: pgbouncer # Route through PgBouncer
-      POSTGRES_PORT: "6432" # PgBouncer port
+      POSTGRES_HOST: postgres # Direct connection (Bypass PgBouncer)
+      POSTGRES_PORT: "5432" # Postgres port
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeThisToSearch@SecureP@ssw0rd!}
@@ -148,8 +148,8 @@ services:
     env_file: .env
     environment:
       OJ_ENV: production
-      POSTGRES_HOST: pgbouncer # Route through PgBouncer
-      POSTGRES_PORT: "6432" # PgBouncer port
+      POSTGRES_HOST: postgres # Direct connection (Bypass PgBouncer)
+      POSTGRES_PORT: "5432" # Postgres port
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeThisToSearch@SecureP@ssw0rd!}
