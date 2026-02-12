@@ -239,7 +239,6 @@ services:
   # --- Judge0 Services (Phase 6) ---
   judge0-db:
     image: postgres:16-alpine
-    container_name: judge0-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: judge0
@@ -252,14 +251,12 @@ services:
 
   judge0-redis:
     image: redis:7-alpine
-    container_name: judge0-redis
     restart: unless-stopped
     networks:
       - oj-network
 
   judge0:
     image: judge0/judge0:latest
-    container_name: judge0-server
     restart: unless-stopped
     environment:
       JUDGE0_REDIS_URL: redis://judge0-redis:6379/0
