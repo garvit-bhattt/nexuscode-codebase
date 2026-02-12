@@ -13,11 +13,11 @@ services:
       - -c
       - max_connections=300
       - -c
-      - shared_buffers=512MB
+      - shared_buffers=6GB
       - -c
-      - work_mem=8MB
+      - work_mem=64MB
       - -c
-      - effective_cache_size=6GB
+      - effective_cache_size=12GB
       - -c
       - wal_buffers=16MB
       - -c
@@ -108,8 +108,8 @@ services:
     env_file: .env
     environment:
       OJ_ENV: production
-      POSTGRES_HOST: postgres # Direct connection (Bypass PgBouncer)
-      POSTGRES_PORT: "5432" # Postgres port
+      POSTGRES_HOST: pgbouncer # Optimized pooled connection
+      POSTGRES_PORT: "6432" # PgBouncer port
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeThisToSearch@SecureP@ssw0rd!}
@@ -150,8 +150,8 @@ services:
     env_file: .env
     environment:
       OJ_ENV: production
-      POSTGRES_HOST: postgres # Direct connection (Bypass PgBouncer)
-      POSTGRES_PORT: "5432" # Postgres port
+      POSTGRES_HOST: pgbouncer # Optimized pooled connection
+      POSTGRES_PORT: "6432" # PgBouncer port
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeThisToSearch@SecureP@ssw0rd!}
@@ -290,6 +290,7 @@ services:
     privileged: true # Required for Judge0 sandboxing
     # Resource limits to prevent CPU runaway (adjust for your server)
     deploy:
+      replicas: 6 # Zero-queue judging for 12-core hardware
       resources:
         limits:
           cpus: "2.0" # Max 2 CPU cores for Judge0 worker
