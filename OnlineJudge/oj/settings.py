@@ -41,7 +41,6 @@ VENDOR_APPS = [
 
 if production_env:
     # VENDOR_APPS.append('raven.contrib.django.raven_compat')  # Disabled: Python 3.12 incompatibility
-    # VENDOR_APPS.append('raven.contrib.django.raven_compat')  # Disabled: Python 3.12 incompatibility
     pass
 
 VENDOR_APPS.append('channels')
@@ -77,7 +76,6 @@ MIDDLEWARE = (
     'account.middleware.AdminRoleRequiredMiddleware',
     'account.middleware.SessionRecordMiddleware',
     'auditlog.middleware.AuditlogMiddleware',
-    # 'account.middleware.LogSqlMiddleware',
 )
 ROOT_URLCONF = 'oj.urls'
 
@@ -108,9 +106,6 @@ CHANNEL_LAYERS = {
     },
 }
 
-# Password validation
-# https://docs.djangoproject.com/en/1.9/ref/settings/#auth-password-validators
-
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -126,17 +121,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Internationalization
-# https://docs.djangoproject.com/en/1.8/topics/i18n/
-
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_L10N = True
-
 USE_TZ = True
 
 STATIC_URL = '/public/'
@@ -156,7 +144,7 @@ UPLOAD_DIR = f"{DATA_DIR}{UPLOAD_PREFIX}"
 STATICFILES_DIRS = [os.path.join(DATA_DIR, "public")]
 
 
-LOGGING_HANDLERS = ['console']  # Sentry disabled due to Python 3.12 incompatibility
+LOGGING_HANDLERS = ['console']
 LOGGING = {
    'version': 1,
    'disable_existing_loggers': False,
@@ -250,12 +238,10 @@ DRAMATIQ_BROKER = {
         "url": f"{REDIS_URL}/4",
     },
     "MIDDLEWARE": [
-        # "dramatiq.middleware.Prometheus",
         "dramatiq.middleware.AgeLimit",
         "dramatiq.middleware.TimeLimit",
         "dramatiq.middleware.Callbacks",
         "dramatiq.middleware.Retries",
-        # "django_dramatiq.middleware.AdminMiddleware",
         "django_dramatiq.middleware.DbConnectionsMiddleware"
     ]
 }
@@ -270,30 +256,22 @@ DRAMATIQ_RESULT_BACKEND = {
     }
 }
 
-# RAVEN_CONFIG = {
-#     'dsn': 'https://b200023b8aed4d708fb593c5e0a6ad3d:1fddaba168f84fcf97e0d549faaeaff0@sentry.io/263057'
-# }
-
 IP_HEADER = "HTTP_X_REAL_IP"
 
 DEFAULT_AUTO_FIELD='django.db.models.AutoField'
 
-# GEMINI_API_KEY = get_env("GEMINI_API_KEY", "...")
-
 # CORS Configuration
-CORS_ALLOWED_ORIGINS = get_env("CORS_ALLOWED_ORIGINS", "http://localhost:8080").split(",")
+CORS_ALLOW_ALL_ORIGINS = True
+CORS_ORIGIN_ALLOW_ALL = True
 CORS_ALLOW_CREDENTIALS = True
 
 # Security Headers
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
-# --- Judge Configuration (Phase 6) ---
-# Options: "INTERNAL" (Old Judger), "JUDGE0" (Self-hosted Judge0)
+# Judge Configuration
 JUDGE_ENGINE = get_env("JUDGE_ENGINE", "INTERNAL")
 JUDGE0_URL = get_env("JUDGE0_URL", "http://judge0:2358")
-# ------------------------------------
-
 
 # SENTRY_DSN
 SENTRY_DSN = get_env("SENTRY_DSN", "")
@@ -309,15 +287,11 @@ if SENTRY_DSN:
     )
 
 # --- Network Configuration (Phase 2 Stability) ---
-# Default to production domains if env is missing
-_defaults = "https://app.nexuscode.codes,https://nexuscode.codes"
-CSRF_TRUSTED_ORIGINS = get_env("CSRF_TRUSTED_ORIGINS", _defaults).split(",")
-ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "nexuscode.codes,app.nexuscode.codes,*").split(",")
+# Hardcoded to production domains for safety
+CSRF_TRUSTED_ORIGINS = ["https://app.nexuscode.codes", "https://nexuscode.codes", "http://localhost:8080"]
+ALLOWED_HOSTS = ["nexuscode.codes", "app.nexuscode.codes", "*"]
 
-# These are now managed primarily via production_settings.py
-CORS_ALLOW_ALL_ORIGINS = True 
-CORS_ALLOW_CREDENTIALS = True
-# Fallback for non-prod or mismatched headers
 CSRF_COOKIE_SECURE = production_env
 SESSION_COOKIE_SECURE = production_env
+CSRF_COOKIE_HTTPONLY = False
 # ----------------------------------
