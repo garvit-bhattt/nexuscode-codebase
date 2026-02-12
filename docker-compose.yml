@@ -241,6 +241,11 @@ services:
       - oj-network
     volumes:
       - judge0_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U judge0 -d judge0"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   judge0-redis:
     image: redis:7-alpine
@@ -261,8 +266,10 @@ services:
         reservations:
           memory: 128M
     depends_on:
-      - judge0-db
-      - judge0-redis
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_started
     networks:
       - oj-network
     # Keep it internal-only. oj-backend will call http://judge0:2358
@@ -275,8 +282,10 @@ services:
       JUDGE0_REDIS_URL: redis://judge0-redis:6379/0
       JUDGE0_DB_URL: postgres://judge0:judge0-password-change-me@judge0-db:5432/judge0
     depends_on:
-      - judge0-db
-      - judge0-redis
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_started
     privileged: true # Required for Judge0 sandboxing
     # Resource limits to prevent CPU runaway (adjust for your server)
     deploy:
