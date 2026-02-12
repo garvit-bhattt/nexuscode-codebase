@@ -99,7 +99,7 @@ services:
     restart: unless-stopped
     command: daphne -b 0.0.0.0 -p 8000 oj.asgi:application
     deploy:
-      replicas: 10 # Temporarily set to 1 for initial migration consistency
+      replicas: 10 # Production scaling for 12-core hardware
       resources:
         limits:
           memory: 512M
@@ -264,6 +264,12 @@ services:
     environment:
       JUDGE0_REDIS_URL: redis://judge0-redis:6379/0
       JUDGE0_DB_URL: postgres://judge0:judge0-password-change-me@judge0-db:5432/judge0
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
     depends_on:
       - judge0-db
       - judge0-redis
@@ -273,9 +279,9 @@ services:
 
   judge0-worker:
     image: judge0/judge0:latest
-    # container_name removed to allow scaling with: docker-compose up --scale judge0-worker=3
+    # container_name removed to allow scaling
     restart: unless-stopped
-    command: ["./scripts/worker"]
+    command: ["./worker"]
     environment:
       JUDGE0_REDIS_URL: redis://judge0-redis:6379/0
       JUDGE0_DB_URL: postgres://judge0:judge0-password-change-me@judge0-db:5432/judge0
