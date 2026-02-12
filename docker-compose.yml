@@ -215,6 +215,9 @@ services:
       - oj-network
 
   judge-server:
+    build:
+      context: .
+      dockerfile: JudgeServer/Dockerfile
     image: oj-judge-server:local
     container_name: oj-judge-server
     restart: unless-stopped
