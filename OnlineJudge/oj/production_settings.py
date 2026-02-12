@@ -40,7 +40,7 @@ DEBUG = False
 ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "nexuscode.codes,app.nexuscode.codes").split(",")
 
 # Build CSRF trusted origins from environment + auto-detected local IPs
-_env_origins = get_env("TRUSTED_ORIGINS", "")
+_env_origins = get_env("CSRF_TRUSTED_ORIGINS", "")
 _trusted = [o.strip() for o in _env_origins.split(",") if o.strip()] if _env_origins else []
 
 # Add common localhost origins
@@ -51,6 +51,8 @@ _trusted.extend([
     "http://127.0.0.1",
     "http://127.0.0.1:8080",
     "http://127.0.0.1:8000",
+    "https://app.nexuscode.codes",
+    "https://nexuscode.codes",
 ])
 
 # Add all detected local IPs for LAN access
