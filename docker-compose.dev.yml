@@ -190,7 +190,7 @@ services:
   # Dozzle - Real-time log viewer
   dozzle:
     image: amir20/dozzle:latest
-    container_name: oj-dev-dozzle
+    # container_name: oj-dev-dozzle
     restart: unless-stopped
     ports:
       - "127.0.0.1:9999:8080"

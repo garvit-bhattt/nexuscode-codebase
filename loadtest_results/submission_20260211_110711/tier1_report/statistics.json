@@ -1,0 +1,34 @@
+{
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 1,
+    "errorCount" : 1,
+    "errorPct" : 100.0,
+    "meanResTime" : 1185.0,
+    "medianResTime" : 1185.0,
+    "minResTime" : 1185.0,
+    "maxResTime" : 1185.0,
+    "pct1ResTime" : 1185.0,
+    "pct2ResTime" : 1185.0,
+    "pct3ResTime" : 1185.0,
+    "throughput" : 0.8438818565400844,
+    "receivedKBytesPerSec" : 0.24723101265822783,
+    "sentKBytesPerSec" : 0.1574037447257384
+  },
+  "0. Get CSRF Token" : {
+    "transaction" : "0. Get CSRF Token",
+    "sampleCount" : 1,
+    "errorCount" : 1,
+    "errorPct" : 100.0,
+    "meanResTime" : 1185.0,
+    "medianResTime" : 1185.0,
+    "minResTime" : 1185.0,
+    "maxResTime" : 1185.0,
+    "pct1ResTime" : 1185.0,
+    "pct2ResTime" : 1185.0,
+    "pct3ResTime" : 1185.0,
+    "throughput" : 0.8438818565400844,
+    "receivedKBytesPerSec" : 0.24723101265822783,
+    "sentKBytesPerSec" : 0.1574037447257384
+  }
+}

@@ -99,7 +99,7 @@ services:
     restart: unless-stopped
     command: daphne -b 0.0.0.0 -p 8000 oj.asgi:application
     deploy:
-      replicas: 1 # Temporarily set to 1 for initial migration consistency
+      replicas: 10 # Temporarily set to 1 for initial migration consistency
       resources:
         limits:
           memory: 512M
