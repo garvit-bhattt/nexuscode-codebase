@@ -101,11 +101,6 @@ def throttle(capacity, fill_rate):
     def decorator(func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
-            # Allow bypassing throttle for load testing via env var
-            from utils.shortcuts import get_env
-            if get_env("DISABLE_THROTTLE", "false").lower() == "true":
-                return func(*args, **kwargs)
-
             self = args[0]
             request = args[1]
             

@@ -37,7 +37,7 @@ REDIS_URL = f"redis://{auth}{REDIS_CONF['host']}:{REDIS_CONF['port']}"
 
 DEBUG = False
 
-ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "*").split(",")
+ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "nexuscode.codes,app.nexuscode.codes").split(",")
 
 # Build CSRF trusted origins from environment + auto-detected local IPs
 _env_origins = get_env("TRUSTED_ORIGINS", "")
@@ -60,12 +60,20 @@ for _ip in get_local_ips():
 # Remove duplicates while preserving order
 CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(_trusted))
 
-# Emergency for Pilot 3: Allow all origins and hosts
-CORS_ALLOW_ALL_ORIGINS = True
+# Production Security Settings
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
-ALLOWED_HOSTS = ['*']
-# Trust the specific network IP explicitly just in case
-CSRF_TRUSTED_ORIGINS += ['http://10.110.156.47', 'http://10.110.156.47:8080']
+# ALLOWED_HOSTS is defined above from env
+
+# Enforce secure cookies for HTTPS deployment
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+SECURE_SSL_REDIRECT = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_HSTS_SECONDS = 31536000 # 1 year
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+
 
 # SESSION_COOKIE_DOMAIN = "app.nexuscode.codes"
 # CSRF_COOKIE_DOMAIN = "app.nexuscode.codes"
