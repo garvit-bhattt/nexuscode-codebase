@@ -281,7 +281,7 @@ services:
     image: judge0/judge0:latest
     # container_name removed to allow scaling
     restart: unless-stopped
-    command: ["./worker"]
+    command: ["./scripts/worker"]
     environment:
       JUDGE0_REDIS_URL: redis://judge0-redis:6379/0
       JUDGE0_DB_URL: postgres://judge0:judge0-password-change-me@judge0-db:5432/judge0
