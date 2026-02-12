@@ -1,7 +1,6 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: oj-postgres-v2
     restart: unless-stopped
     env_file: .env
     environment:
@@ -48,7 +47,6 @@ services:
 
   pgbouncer:
     image: edoburu/pgbouncer:latest
-    container_name: oj-pgbouncer
     restart: unless-stopped
     environment:
       # These are used as fallback; pgbouncer.ini takes priority
@@ -75,7 +73,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: oj-redis-v7
     restart: unless-stopped
     ports:
       - "6381:6379"
@@ -138,7 +135,6 @@ services:
 
   oj-worker:
     image: oj-backend:latest
-    container_name: oj-worker
     restart: unless-stopped
     command: python3 manage.py rundramatiq --processes 4 --threads 4
     deploy:
@@ -185,7 +181,6 @@ services:
       context: .
       dockerfile: OnlineJudge/deploy/nginx/Dockerfile
     image: oj-nginx:latest
-    container_name: oj-nginx
     restart: unless-stopped
     ulimits:
       nofile:
@@ -206,7 +201,6 @@ services:
 
   certbot:
     image: certbot/certbot
-    container_name: oj-certbot
     volumes:
       - ./OnlineJudge/data/certbot/conf:/etc/letsencrypt
       - ./OnlineJudge/data/certbot/www:/var/www/certbot
@@ -219,7 +213,6 @@ services:
       context: .
       dockerfile: JudgeServer/Dockerfile
     image: oj-judge-server:local
-    container_name: oj-judge-server
     restart: unless-stopped
     env_file: .env
     environment:
@@ -301,7 +294,6 @@ services:
   # --- Dozzle Log Viewer (Monitoring) ---
   dozzle:
     image: amir20/dozzle:latest
-    container_name: oj-dozzle
     restart: unless-stopped
     ports:
       - "0.0.0.0:8888:8080"
