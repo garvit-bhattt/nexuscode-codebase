@@ -231,7 +231,7 @@ services:
 
   # --- Judge0 Services (Phase 6) ---
   judge0-db:
-    image: postgres:16-alpine
+    image: postgres:13-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: judge0
@@ -258,6 +258,7 @@ services:
     restart: unless-stopped
     environment:
       JUDGE0_REDIS_URL: redis://judge0-redis:6379/0
+      # Use legacy SSL mode if needed, but standard should work on PG 13
       JUDGE0_DB_URL: postgres://judge0:judge0-password-change-me@judge0-db:5432/judge0
     deploy:
       resources:
