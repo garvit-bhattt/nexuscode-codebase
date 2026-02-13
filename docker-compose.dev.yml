@@ -44,7 +44,7 @@ services:
       - REDIS_PORT=6379
       - PYTHONUNBUFFERED=1
       - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN:-token123}
-      - JUDGE_ENGINE=${JUDGE_ENGINE:-JUDGE0}
+      - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
       - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
       - TRUSTED_ORIGINS=${TRUSTED_ORIGINS}
     ports:
@@ -91,7 +91,7 @@ services:
       - BACKEND_URL=http://backend:8000/api/judge_server_heartbeat/
       - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN:-token123}
       - SERVICE_URL=http://judge-server:8080
-      - JUDGE_ENGINE=${JUDGE_ENGINE:-JUDGE0}
+      - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
       - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
     ports:
       - "5050:8080"
@@ -119,8 +119,8 @@ services:
       - REDIS_PORT=6379
       - PYTHONUNBUFFERED=1
       - JUDGE_SERVER_TOKEN=my_token
-      - JUDGE_ENGINE=JUDGE0
-      - JUDGE0_URL=http://judge0:2358
+      - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
+      - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
     volumes:
       - ./OnlineJudge:/app
     depends_on:
