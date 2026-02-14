@@ -356,35 +356,43 @@ class SubmissionAnalysisAPI(APIView):
             c_t = get_metric(stats, "time_cost")
             c_m = get_metric(stats, "memory_cost")
             if c_t is not None or c_m is not None:
-                from django.db.models import Min, Q
+                # Cache key based on problem and metrics to avoid repeated heavy aggregations
+                cache_key = f"percentile_cache:{problem.id}:{c_t}:{c_m}"
+                cached_percentiles = cache.get(cache_key)
                 
-                # Use database aggregation to find best metrics per user
-                # We need to find how many users have a personal best that is worse than or equal to current cost
-                # Lower is better.
-                
-                # Fetch only necessary data points for better performance
-                # Total unique users with AC
-                total_ac_users = Submission.objects.filter(problem=problem, result=0).values('user_id').distinct().count()
-                
-                if total_ac_users > 0:
-                    # Best time for each user
-                    user_bests = Submission.objects.filter(problem=problem, result=0).values('user_id').annotate(
-                        min_time=Min('statistic_info__time_cost'),
-                        min_mem=Min('statistic_info__memory_cost')
-                    )
+                if cached_percentiles:
+                    analysis.update(cached_percentiles)
+                else:
+                    from django.db.models import Min, Q
                     
-                    beats_time_count = 0
-                    beats_mem_count = 0
+                    # Total unique users with AC (This is the heavy query)
+                    total_ac_users = Submission.objects.filter(problem=problem, result=0).values('user_id').distinct().count()
                     
-                    if c_t is not None:
-                        # Count users whose best time is >= current time (worse than or equal)
-                        beats_time_count = user_bests.filter(min_time__gte=c_t).count()
-                    
-                    if c_m is not None:
-                        # Count users whose best memory is >= current memory (worse than or equal)
-                        beats_mem_count = user_bests.filter(min_mem__gte=c_m).count()
+                    if total_ac_users > 0:
+                        # Best metrics for each user
+                        user_bests = Submission.objects.filter(problem=problem, result=0).values('user_id').annotate(
+                            min_time=Min('statistic_info__time_cost'),
+                            min_mem=Min('statistic_info__memory_cost')
+                        )
+                        
+                        beats_time_count = 0
+                        beats_mem_count = 0
+                        
+                        if c_t is not None:
+                            # Count users whose best time is >= current time (worse than or equal)
+                            beats_time_count = user_bests.filter(min_time__gte=c_t).count()
+                        
+                        if c_m is not None:
+                            # Count users whose best memory is >= current memory (worse than or equal)
+                            beats_mem_count = user_bests.filter(min_mem__gte=c_m).count()
 
-                    # Percentile calculation
-                    analysis["runtime_beats"] = round((max(1, beats_time_count) / total_ac_users) * 100, 1)
-                    analysis["memory_beats"] = round((max(1, beats_mem_count) / total_ac_users) * 100, 1)
+                        # Percentile calculation
+                        analysis["runtime_beats"] = round((max(1, beats_time_count) / total_ac_users) * 100, 1)
+                        analysis["memory_beats"] = round((max(1, beats_mem_count) / total_ac_users) * 100, 1)
+                        
+                        # Cache the result for 15 minutes (percentiles don't shift instantly)
+                        cache.set(cache_key, {
+                            "runtime_beats": analysis["runtime_beats"],
+                            "memory_beats": analysis["memory_beats"]
+                        }, 900)
         return self.success(analysis)

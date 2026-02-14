@@ -64,13 +64,26 @@ class DispatcherBase(object):
         self.token = hashlib.sha256(SysOptions.judge_server_token.encode("utf-8")).hexdigest()
 
     def _request(self, url, data=None):
+        from utils.resilience import CircuitBreaker
+        breaker = CircuitBreaker("internal_judge")
+        
+        if breaker.is_open():
+            logger.error("🚨 CIRCUIT BREAKER OPEN | Internal judge server is unreachable or slow. Skipping request.")
+            return {"err": "System Error", "data": "Internal judge server is currently overloaded. Please try again soon."}
+
         kwargs = {"headers": {"X-Judge-Server-Token": self.token}}
         if data:
             kwargs["json"] = data
         try:
-            return requests.post(url, **kwargs).json()
+            response = requests.post(url, timeout=15, **kwargs) # Reasonable timeout for internal judge
+            response.raise_for_status()
+            res = response.json()
+            breaker.report_success()
+            return res
         except Exception as e:
-            logger.exception(e)
+            breaker.report_failure()
+            logger.exception(f"Internal Judge Request Failed: {e}")
+            return None
 
 
 class SPJCompiler(DispatcherBase):
@@ -170,52 +183,35 @@ class Judge0Dispatcher(DispatcherBase):
             tc_indices.append(index)
 
         # Batch Submit to Judge0
+        from utils.resilience import CircuitBreaker
+        breaker = CircuitBreaker("judge0")
+        
+        if breaker.is_open():
+            logger.error("🚨 CIRCUIT BREAKER OPEN | Skipping Judge0 submission to prevent cascading failure.")
+            return {"err": "System Error", "data": "Judging system is currently under high load or unavailable. Please try again in 60 seconds."}
+
         logger.info(f"🚀 SENDING TO JUDGE | {len(submissions)} test cases → Judge0")
         try:
             response = requests.post(
                 urljoin(settings.JUDGE0_URL, "submissions/batch?base64_encoded=true&wait=true"),
                 json={"submissions": submissions},
-                timeout=60
+                timeout=15 # Tightened timeout for better fail-fast
             )
+            response.raise_for_status()
             response_data = response.json()
+            breaker.report_success()
             logger.info(f"📨 JUDGE0 RESPONSE | Received batch response")
         except Exception as e:
-            logger.error(f"❌ CONNECTION ERROR | Judge0 unreachable: {e}")
+            breaker.report_failure()
+            logger.error(f"❌ CONNECTION ERROR | Judge0 unreachable or slow: {e}")
             return {"err": "System Error", "data": f"Judge0 connection failed: {str(e)}"}
 
-        # Handle Async Response (Tokens)
+        # Return tokens and metadata for async polling
         if isinstance(response_data, list) and len(response_data) > 0 and "token" in response_data[0] and "status" not in response_data[0]:
-            logger.info("⏳ WAITING | Polling Judge0 for results...")
             tokens = [x["token"] for x in response_data]
-            queries = "&".join([f"tokens={t}" for t in tokens])
-            poll_url = urljoin(settings.JUDGE0_URL, f"submissions/batch?{queries}&base64_encoded=true&fields=token,stdout,stderr,status,memory,time,compile_output")
-            
-            for _ in range(300): # Poll for up to 30 seconds (0.1s * 300)
-                time.sleep(0.1)
-                try:
-                    poll_resp = requests.get(poll_url, timeout=30).json()
-                    # Judge0 batch GET returns {"submissions": [...]}
-                    poll_data = poll_resp.get("submissions", [])
-                    
-                    if not poll_data:
-                        continue
+            return {"err": None, "data": tokens, "tc_indices": tc_indices, "language_id": language_id, "is_async": True}
 
-                    # Check if all finished (status_id > 2 means processed)
-                    all_finished = True
-                    for item in poll_data:
-                        # Safety check: if status is None/missing, assume finished or processed
-                        status_id = item.get("status", {}).get("id", 1) if item.get("status") else 1
-                        if status_id <= 2:
-                            all_finished = False
-                            break
-                    
-                    if all_finished:
-                        logger.info(f"✅ EXECUTION DONE | All test cases completed in {(_+1)*0.1:.1f}s")
-                        response_data = poll_data
-                        break
-                except Exception as e:
-                    logger.error(f"⚠️  POLLING ERROR | {e}")
-                    pass
+        # Handle Immediate Response (if any)
 
         results = []
         for i, resp in enumerate(response_data):
@@ -276,13 +272,23 @@ class Judge0IdeDispatcher(Judge0Dispatcher):
             "memory_limit": self.memory_limit * 1024,
         }
 
+        from utils.resilience import CircuitBreaker
+        breaker = CircuitBreaker("judge0_ide")
+        
+        if breaker.is_open():
+            return {"err": "System Error", "data": "IDE runner is temporarily unavailable due to high load. Try again in 60s."}
+
         try:
-            resp = requests.post(
+            response = requests.post(
                 urljoin(settings.JUDGE0_URL, "submissions/?base64_encoded=true&wait=true"),
                 json=payload,
-                timeout=30
-            ).json()
+                timeout=10 # Very tight timeout for IDE runs
+            )
+            response.raise_for_status()
+            resp = response.json()
+            breaker.report_success()
         except Exception as e:
+            breaker.report_failure()
             logger.error(f"Judge0 IDE Error: {e}")
             return {"err": "System Error", "data": f"Judge0 connection failed: {str(e)}"}
 
@@ -421,6 +427,22 @@ class JudgeDispatcher(DispatcherBase):
             Submission.objects.filter(id=self.submission.id).update(result=JudgeStatus.SYSTEM_ERROR)
             return
 
+        if resp.get("is_async"):
+            # Enqueue the background polling task and finish the main judge worker
+            from judge.tasks import poll_judge0_results_task
+            poll_judge0_results_task.send(
+                submission_id=self.submission.id,
+                problem_id=self.problem.id,
+                tokens=resp["data"],
+                tc_indices=resp["tc_indices"],
+                language_id=resp["language_id"]
+            )
+            logger.info(f"📡 ASYNC HANDOFF | Submission {self.submission.id} handed to poll_judge0_results_task")
+            return
+
+        self.update_submission_result(resp)
+
+    def update_submission_result(self, resp):
         if resp["err"]:
             if resp["err"] == "Compile Error":
                 self.submission.result = JudgeStatus.COMPILE_ERROR

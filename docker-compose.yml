@@ -235,6 +235,14 @@ services:
       - ./OnlineJudge/data/log/judge-server:/log
       - ./OnlineJudge/data/judger-run:/judger
       - ./OnlineJudge/data/test_case:/test_case:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+        reservations:
+          cpus: "0.5"
+          memory: 256M
 
   # --- Judge0 Services (Phase 6) ---
   judge0-db:
@@ -267,15 +275,16 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "1.0"
           memory: 512M
         reservations:
+          cpus: "0.2"
           memory: 128M
     depends_on:
       - judge0-db
       - judge0-redis
     networks:
       - oj-network
-    # Keep it internal-only. oj-backend will call http://judge0:2358
 
   judge0-worker:
     image: judge0/judge0:latest
@@ -289,17 +298,17 @@ services:
       - judge0-redis
     privileged: true # Required for Judge0 sandboxing
     # Resource limits to prevent CPU runaway (adjust for your server)
+    networks:
+      - oj-network
     deploy:
       replicas: 6 # Zero-queue judging for 12-core hardware
       resources:
         limits:
-          cpus: "2.0" # Max 2 CPU cores for Judge0 worker
-          memory: 2G # Max 2GB RAM
+          cpus: "1.5" # Slightly tighter limit per worker to prevent aggregate saturation
+          memory: 1.5G # Max 1.5GB RAM per worker
         reservations:
-          cpus: "0.5" # Reserve 0.5 CPU cores
-          memory: 512M # Reserve 512MB RAM
-    networks:
-      - oj-network
+          cpus: "0.2"
+          memory: 256M
 
   # --- Dozzle Log Viewer (Monitoring) ---
   dozzle:

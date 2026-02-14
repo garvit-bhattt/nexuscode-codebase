@@ -104,6 +104,11 @@ services:
       - redis
     networks:
       - oj-network
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
 
   # Dramatiq Worker for async tasks
   worker:
@@ -165,6 +170,11 @@ services:
     privileged: true
     networks:
       - oj-network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
 
   judge0-worker:
     image: judge0/judge0:latest
@@ -186,6 +196,11 @@ services:
     privileged: true
     networks:
       - oj-network
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
 
   # Dozzle - Real-time log viewer
   dozzle:
