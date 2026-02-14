@@ -50,7 +50,7 @@ LOCAL_APPS = [
     'account.apps.AccountConfig',  # Enable AppConfig to register signals
     'announcement',
     'conf',
-    'problem',
+    'problem.apps.ProblemConfig',
     'contest',
     'utils',
     'submission',
@@ -203,7 +203,15 @@ REST_FRAMEWORK = {
     'TEST_REQUEST_DEFAULT_FORMAT': 'json',
     'DEFAULT_RENDERER_CLASSES': (
         'rest_framework.renderers.JSONRenderer',
-    )
+    ),
+    'DEFAULT_THROTTLE_CLASSES': (
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle'
+    ),
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '30/minute',
+        'user': '120/minute'
+    }
 }
 
 if REDIS_CONF.get("password"):
@@ -295,3 +303,5 @@ CSRF_COOKIE_SECURE = production_env
 SESSION_COOKIE_SECURE = production_env
 CSRF_COOKIE_HTTPONLY = False
 # ----------------------------------
+
+

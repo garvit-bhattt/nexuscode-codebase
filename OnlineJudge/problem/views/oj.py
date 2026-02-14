@@ -49,6 +49,15 @@ class ProblemAPI(APIView):
         # 问题详情页
         problem_id = request.GET.get("problem_id")
         if problem_id:
+            from django.core.cache import cache
+            cache_key = f"problem_detail_{problem_id}"
+            
+            # Anonymous users get the high-speed cache
+            if not request.user.is_authenticated:
+                problem_data = cache.get(cache_key)
+                if problem_data:
+                    return self.success(problem_data)
+
             try:
                 problem = Problem.objects.select_related("created_by") \
                     .get(_id=problem_id, contest_id__isnull=True, visible=True)
@@ -61,6 +70,10 @@ class ProblemAPI(APIView):
                 problem_data["prev_id"] = prev_problem._id if prev_problem else None
                 problem_data["next_id"] = next_problem._id if next_problem else None
                 
+                # Save to cache for next seeker (only if public/anonymous context)
+                if not request.user.is_authenticated:
+                    cache.set(cache_key, problem_data, 3600) # 1 hour, signal handles invalidation
+
                 return self.success(problem_data)
             except Problem.DoesNotExist:
                 return self.error("Problem does not exist")
