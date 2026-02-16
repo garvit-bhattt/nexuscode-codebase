@@ -46,11 +46,15 @@ class UserProfileAPI(APIView):
                 user = User.objects.get(username=username, is_disabled=False)
             else:
                 user = request.user
-                # api返回的是自己的信息，可以返real_name
                 show_real_name = True
         except User.DoesNotExist:
             return self.error("User does not exist")
-        return self.success(UserProfileSerializer(user.userprofile, show_real_name=show_real_name).data)
+
+        try:
+            profile = user.userprofile
+        except UserProfile.DoesNotExist:
+            return self.success()
+        return self.success(UserProfileSerializer(profile, show_real_name=show_real_name).data)
 
     @validate_serializer(EditUserProfileSerializer)
     @login_required

@@ -30,7 +30,10 @@ class ProblemAPI(APIView):
     @staticmethod
     def _add_problem_status(request, queryset_values):
         if request.user.is_authenticated:
-            profile = request.user.userprofile
+            try:
+                profile = request.user.userprofile
+            except Exception:
+                return
             acm_problems_status = profile.acm_problems_status.get("problems", {})
             oi_problems_status = profile.oi_problems_status.get("problems", {})
             # paginate data
