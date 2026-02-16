@@ -93,6 +93,10 @@
                 </div>
                 <div class="thread-actions">
                   <!-- Vote display removed -->
+                  <span v-if="isSuperAdmin" class="delete-icon-btn"
+                    @click.stop="handleDeleteThread(thread.id)" title="Delete Discussion">
+                    🗑️
+                  </span>
                 </div>
               </div>
             </div>
@@ -259,7 +263,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['user', 'isAuthenticated'])
+    ...mapGetters(['user', 'isAuthenticated', 'isSuperAdmin'])
   },
   mounted() {
     this.fetchThreads()
@@ -415,6 +419,24 @@ export default {
         announcement: 'orange'
       }
       return colors[type] || 'default'
+    },
+    handleDeleteThread(id) {
+      this.$Modal.confirm({
+        title: 'Delete Discussion',
+        content: '<p>Are you sure you want to delete this discussion completely?</p><p>This action <strong>cannot be undone</strong>.</p>',
+        loading: true,
+        onOk: async () => {
+          try {
+            await api.deleteDiscussionThread(id)
+            this.$Modal.remove()
+            this.$Message.success('Discussion deleted')
+            this.fetchThreads()
+          } catch (err) {
+            this.$Modal.remove()
+            this.$Message.error('Failed to delete discussion')
+          }
+        }
+      })
     }
   }
 }
@@ -668,6 +690,7 @@ export default {
   display: flex;
   gap: 12px;
   align-items: flex-start;
+  width: 100%;
 }
 
 .thread-status {
@@ -827,7 +850,26 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   min-width: 60px;
+}
+
+.delete-icon-btn {
+  cursor: pointer;
+  font-size: 24px !important;
+  opacity: 0.6;
+  transition: all 0.2s !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 50%;
+
+  &:hover {
+    opacity: 1;
+    background: rgba(255, 107, 129, 0.15) !important;
+    transform: scale(1.2);
+  }
 }
 
 .vote-display {

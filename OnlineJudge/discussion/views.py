@@ -271,7 +271,7 @@ class DiscussionThreadDetailAPI(CSRFExemptAPIView):
         
         thread = get_object_or_404(DiscussionThread, id=thread_id)
         
-        if thread.author != request.user and not getattr(request.user, 'is_staff', False):
+        if thread.author != request.user and not getattr(request.user, 'is_super_admin', False):
             return self.error('Permission denied')
         
         thread.delete()
