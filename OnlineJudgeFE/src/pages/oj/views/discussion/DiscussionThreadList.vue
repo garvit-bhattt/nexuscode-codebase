@@ -867,7 +867,6 @@ export default {
 
   &:hover {
     opacity: 1;
-    background: rgba(255, 107, 129, 0.15) !important;
     transform: scale(1.2);
   }
 }
