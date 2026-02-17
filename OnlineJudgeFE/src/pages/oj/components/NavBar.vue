@@ -12,13 +12,16 @@
             <Menu-item name="/contest">
               <TrophyIcon :size="22" style="vertical-align: middle; margin-right: 4px;" /> {{ $t('m.Contests') }}
             </Menu-item>
-            <Menu-item v-if="isAdminRole" name="/status" :disabled="contestLocked">
+            <Menu-item v-if="isSuperAdmin" name="/status" :disabled="contestLocked">
               <Icon type="ios-pulse-strong"></Icon> {{ $t('m.NavStatus') }}
             </Menu-item>
             <Menu-item name="/discussions" :disabled="contestLocked">
               <DiscussionIcon :size="20" style="vertical-align: middle; margin-right: 4px;" /> Discussions
             </Menu-item>
-            <template v-if="isAdminRole">
+            <Menu-item v-if="isAdminRole" name="admin">
+              <Icon type="ios-gear"></Icon> Admin Panel
+            </Menu-item>
+            <template v-if="isSuperAdmin">
               <Submenu name="rank">
                 <template slot="title">
                   <Icon type="podium"></Icon> {{ $t('m.Rank') }}
@@ -205,7 +208,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'profile', 'contestStatus']),
+    ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'isSuperAdmin', 'profile', 'contestStatus']),
     activeMenu() {
       return '/' + this.$route.path.split('/')[1]
     },
