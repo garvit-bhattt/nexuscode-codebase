@@ -4,10 +4,11 @@
 <script>
 import * as monaco from 'monaco-editor'
 import formattingMixin from './mixins/formatting'
+import suggestionsMixin from './mixins/suggestions'
 
 export default {
   name: 'MonacoEditor',
-  mixins: [formattingMixin],
+  mixins: [formattingMixin, suggestionsMixin],
   props: {
     value: {
       type: String,
@@ -89,6 +90,8 @@ export default {
 
       // Register Custom Formatters (from mixin)
       this.registerFormatters(monaco)
+      // Register Custom Suggestions
+      this.registerSuggestions(monaco)
 
       // Define Nexus Dark Theme
       monaco.editor.defineTheme('nexus-dark', {
@@ -160,17 +163,28 @@ export default {
         cursorBlinking: 'expand',
         cursorSmoothCaretAnimation: 'on',
         padding: { top: 16, bottom: 16 },
-        fixedOverflowWidgets: true,
+        fixedOverflowWidgets: false,
         // Sticky Scroll (Context Headers)
         'stickyScroll.enabled': true,
         // Smart Indentation & Formatting Features
-        autoIndent: 'full',
-        formatOnPaste: true,
-        formatOnType: true,
-        tabSize: 4,
-        insertSpaces: true,
-        detectIndentation: true,
         trimAutoWhitespace: true,
+        // Advanced IntelliSense
+        suggestOnTriggerCharacters: true,
+        acceptSuggestionOnEnter: 'on',
+        quickSuggestions: {
+          other: true,
+          comments: true,
+          strings: true
+        },
+        suggest: {
+          snippetsPreventQuickSuggestions: false,
+          showIcons: true
+        },
+        snippetSuggestions: 'top',
+        wordBasedSuggestions: true,
+        parameterHints: {
+          enabled: true
+        },
         ...this.options
       })
 

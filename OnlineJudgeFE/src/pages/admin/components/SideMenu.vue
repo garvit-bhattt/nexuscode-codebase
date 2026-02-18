@@ -14,7 +14,7 @@
       </router-link>
 
       <!-- Users & Access (SuperAdmin) -->
-      <div v-if="isSuperAdmin" class="rail-group">
+      <div v-if="isAdminRole" class="rail-group">
         <div class="rail-item rail-header">
           <i class="el-icon-fa-users"></i>
           <span class="rail-label">Users</span>
@@ -37,16 +37,13 @@
         </div>
         <div class="rail-subitems">
           <div class="rail-subgroup-title">Problems</div>
-          <router-link v-if="hasProblemPermission" to="/problems" class="rail-subitem"
-            :class="{ active: isActive('/problems') }">
+          <router-link to="/problems" class="rail-subitem" :class="{ active: isActive('/problems') }">
             Problem List
           </router-link>
-          <router-link v-if="hasProblemPermission" to="/problem/create" class="rail-subitem"
-            :class="{ active: isActive('/problem/create') }">
+          <router-link to="/problem/create" class="rail-subitem" :class="{ active: isActive('/problem/create') }">
             Create Problem
           </router-link>
-          <router-link v-if="hasProblemPermission" to="/problem/batch_ops" class="rail-subitem"
-            :class="{ active: isActive('/problem/batch_ops') }">
+          <router-link to="/problem/batch_ops" class="rail-subitem" :class="{ active: isActive('/problem/batch_ops') }">
             Import / Export
           </router-link>
           <div class="rail-subgroup-title">Contests</div>
@@ -60,7 +57,7 @@
       </div>
 
       <!-- Insights (SuperAdmin) -->
-      <div v-if="isSuperAdmin" class="rail-group">
+      <div v-if="isAdminRole" class="rail-group">
         <div class="rail-item rail-header">
           <i class="el-icon-fa-line-chart"></i>
           <span class="rail-label">Insights</span>
@@ -131,7 +128,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['user', 'isSuperAdmin', 'hasProblemPermission'])
+    ...mapGetters(['user', 'isSuperAdmin', 'isAdminRole', 'hasProblemPermission'])
   },
   methods: {
     isActive(path) {

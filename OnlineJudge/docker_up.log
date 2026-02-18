@@ -1,0 +1,7 @@
+ Network nexuscode_oz_oj-network  Creating
+ Network nexuscode_oz_oj-network  Created
+time="2026-02-11T01:05:19+05:30" level=warning msg="Found orphan containers ([c96d4ddc6f3e 5d098d0d69ad 3435a5d68fc6 8081917c4837]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container 0537b80ea6b6  Recreate
+ Container 7c819ce57ccc  Recreate
+ Container 0537b80ea6b6  Error response from daemon: No such container: 0537b80ea6b69dc863e49369f6af2b6a018158257629225b7cf44efa1d46e5c9
+Error response from daemon: No such container: 0537b80ea6b69dc863e49369f6af2b6a018158257629225b7cf44efa1d46e5c9

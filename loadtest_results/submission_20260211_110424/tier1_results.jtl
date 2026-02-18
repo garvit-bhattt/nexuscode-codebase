@@ -1,2 +1,0 @@
-timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
-1770788065897,1676,0. Get CSRF Token,502,Bad Gateway,Setup - Login 1-1,text,false,,300,191,1,1,https://app.nexuscode.codes/api/profile,1673,0,1298
