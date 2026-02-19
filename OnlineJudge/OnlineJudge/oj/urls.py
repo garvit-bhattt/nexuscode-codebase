@@ -1,7 +1,9 @@
+from django.contrib import admin
 from django.urls import include, re_path
 import utils.audit_registry
 
 urlpatterns = [
+    re_path(r"^admin/", admin.site.urls),
     re_path(r"^api/", include("account.urls.oj")),
     re_path(r"^api/admin/", include("account.urls.admin")),
     re_path(r"^api/", include("announcement.urls.oj")),

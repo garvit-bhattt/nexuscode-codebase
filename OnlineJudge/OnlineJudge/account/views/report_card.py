@@ -15,7 +15,7 @@ from django.conf import settings
 
 from utils.api import APIView, validate_serializer
 from utils.shortcuts import rand_str
-from account.decorators import super_admin_required, ensure_created_by
+from account.decorators import super_admin_required, admin_role_required, ensure_created_by
 from account.models import AdminType, User, UserProfile
 from account.models_report import StudentActivity, HealthAlert
 from problem.models import Problem, ProblemTag

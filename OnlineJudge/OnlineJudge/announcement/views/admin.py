@@ -1,4 +1,4 @@
-from account.decorators import super_admin_required
+from account.decorators import admin_role_required
 from account.models_activity import AdminActivityLog
 from utils.api import APIView, validate_serializer
 

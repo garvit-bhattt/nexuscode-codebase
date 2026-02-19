@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('account', '0018_report_card_models'),
+        ('oj_account', '0018_report_card_models'),
     ]
 
     operations = [

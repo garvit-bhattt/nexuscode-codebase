@@ -9,7 +9,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('account', '0006_user_session_keys'),
+        ('oj_account', '0006_user_session_keys'),
     ]
 
     operations = [

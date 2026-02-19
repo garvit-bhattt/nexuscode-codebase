@@ -12,7 +12,7 @@ from problem.models import ProblemTag, ProblemDifficulty
 from utils.api import APIView, validate_serializer
 from utils.shortcuts import rand_str
 
-from ..decorators import super_admin_required
+from ..decorators import admin_role_required
 from ..models import AdminType, ProblemPermission, User, UserProfile
 from ..models_activity import AdminActivityLog
 from ..serializers import EditUserSerializer, UserAdminSerializer, GenerateUserSerializer

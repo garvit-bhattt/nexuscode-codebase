@@ -9,7 +9,7 @@ import jsonfield.fields
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('account', '0003_userprofile_total_score'),
+        ('oj_account', '0003_userprofile_total_score'),
     ]
 
     operations = [

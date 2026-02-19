@@ -27,6 +27,8 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Applications
 VENDOR_APPS = [
     'daphne',
+    'django.contrib.admin',
+    'django.contrib.sites',
     'django.contrib.auth',
     'django.contrib.sessions',
     'django.contrib.contenttypes',
@@ -90,6 +92,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'django.template.context_processors.request',
             ],
         },
     },
@@ -130,7 +133,7 @@ USE_TZ = True
 STATIC_URL = '/public/'
 STATIC_ROOT = os.path.join(DATA_DIR, "static")
 
-AUTH_USER_MODEL = 'account.User'
+AUTH_USER_MODEL = 'oj_account.User'
 
 TEST_CASE_DIR = os.path.join(DATA_DIR, "test_case")
 LOG_PATH = os.path.join(DATA_DIR, "log")
@@ -304,4 +307,6 @@ SESSION_COOKIE_SECURE = production_env
 CSRF_COOKIE_HTTPONLY = False
 # ----------------------------------
 
-
+AUTHENTICATION_BACKENDS = (
+    'django.contrib.auth.backends.ModelBackend',
+)

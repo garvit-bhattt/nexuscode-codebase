@@ -6,7 +6,7 @@ from django.db import migrations
 
 def fix_rejudge_bugs(apps, schema_editor):
     Submission = apps.get_model("submission", "Submission")
-    User = apps.get_model("account", "User")
+    User = apps.get_model("oj_account", "User")
 
     for user in User.objects.all():
         submissions = Submission.objects.filter(user_id=user.id, contest__isnull=True)

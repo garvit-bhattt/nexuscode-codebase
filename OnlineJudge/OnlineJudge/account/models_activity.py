@@ -36,6 +36,7 @@ class AdminActivityLog(models.Model):
         ordering = ['-timestamp']
         verbose_name = 'Admin Activity Log'
         verbose_name_plural = 'Admin Activity Logs'
+        db_table = 'account_adminactivitylog'
         indexes = [
             models.Index(fields=['user', 'timestamp']),
             models.Index(fields=['action', 'timestamp']),
@@ -49,7 +50,7 @@ class AdminActivityLog(models.Model):
         """
         Convenience method to log an admin activity.
         """
-        user = request.user if request.user.is_authenticated else None
+        user = request.user if getattr(request, 'user', None) and request.user.is_authenticated else None
         username = user.username if user else 'Anonymous'
         
         # Get IP address

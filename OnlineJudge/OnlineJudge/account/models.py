@@ -38,7 +38,7 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractBaseUser):
-    username = models.TextField(unique=True)
+    username = models.CharField(max_length=150, unique=True)
     email = models.TextField(null=True)
     create_time = models.DateTimeField(auto_now_add=True, null=True)
     # One of UserType
@@ -87,6 +87,12 @@ class User(AbstractBaseUser):
 
     def is_contest_admin(self, contest):
         return self.is_authenticated and (contest.created_by == self or self.is_admin_role())
+
+    def has_perm(self, perm, obj=None):
+        return self.is_super_admin()
+
+    def has_module_perms(self, app_label):
+        return self.is_super_admin()
 
     class Meta:
         db_table = "user"

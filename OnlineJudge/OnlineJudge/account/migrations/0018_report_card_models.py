@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('account', '0017_admin_activity_log'),
+        ('oj_account', '0017_admin_activity_log'),
     ]
 
     operations = [

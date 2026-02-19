@@ -1,5 +1,5 @@
 from utils.api import APIView
-from account.decorators import super_admin_required
+from account.decorators import admin_role_required
 from auditlog.models import LogEntry
 from account.models_activity import AdminActivityLog
 

@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('account', '0016_remove_userbadge_badge_remove_userbadge_user_and_more'),
+        ('oj_account', '0016_remove_userbadge_badge_remove_userbadge_user_and_more'),
     ]
 
     operations = [

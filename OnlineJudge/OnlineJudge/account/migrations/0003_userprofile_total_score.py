@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('account', '0002_auto_20170209_1028'),
+        ('oj_account', '0002_auto_20170209_1028'),
     ]
 
     operations = [

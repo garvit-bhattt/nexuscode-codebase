@@ -6,7 +6,7 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('account', '0015_badge_userbadge'),
+        ('oj_account', '0015_badge_userbadge'),
     ]
 
     operations = [

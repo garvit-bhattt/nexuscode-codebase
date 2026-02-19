@@ -56,6 +56,27 @@
         Register
       </Button>
 
+      <!-- <div class="auth-divider">
+        <div class="line"></div>
+        <span>OR</span>
+        <div class="line"></div>
+      </div>
+
+      <div class="social-login-container">
+        <button type="button" class="social-btn github" @click="socialLogin('github')" title="Continue with GitHub">
+          <svg viewBox="0 0 24 24" class="social-icon">
+            <path fill="currentColor"
+              d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.43.372.823 1.102.823 2.222 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+          </svg>
+        </button>
+        <button type="button" class="social-btn google" @click="socialLogin('google')" title="Continue with Google">
+          <svg viewBox="0 0 24 24" class="social-icon">
+            <path fill="currentColor"
+              d="M12.48 10.92v3.28h7.84c-.24 1.84-.908 3.152-1.928 4.172-1.224 1.224-3.12 2.556-6.648 2.556-5.388 0-9.708-4.368-9.708-9.756s4.32-9.756 9.708-9.756c2.892 0 5.124 1.14 6.9 2.82l2.316-2.316C18.66 1.74 15.84 0 12.24 0 5.508 0 0 5.508 0 12.24s5.508 12.24 12.24 12.24c3.636 0 6.384-1.2 8.52-3.432 2.196-2.196 2.892-5.292 2.892-7.788 0-.756-.06-1.464-.18-2.124H12.48z" />
+          </svg>
+        </button>
+      </div> -->
+
       <div class="auth-term-text">
         By registering, you agree to our <a href="#">Terms</a> & <a href="#">Privacy Policy</a>.
       </div>
@@ -166,6 +187,9 @@ export default {
           this.btnRegisterLoading = false
         })
       })
+    },
+    socialLogin(provider) {
+      window.location.href = `http://localhost:8000/accounts/${provider}/login/?process=login`
     }
   },
   computed: {
@@ -345,6 +369,73 @@ export default {
 
       &:active {
         transform: translateY(0);
+      }
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      margin: 24px 0;
+      gap: 12px;
+
+      .line {
+        flex: 1;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      span {
+        color: rgba(255, 255, 255, 0.2);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+    }
+
+    .social-login-container {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 24px;
+      animation: fadeInUp 0.5s ease-out 1s both;
+
+      .social-btn {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.03);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+        .social-icon {
+          width: 24px;
+          height: 24px;
+        }
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.08);
+          border-color: rgba(255, 255, 255, 0.2);
+          transform: translateY(-3px);
+        }
+
+        &.github:hover {
+          color: white;
+          border-color: rgba(255, 255, 255, 0.4);
+          box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+
+        &.google:hover {
+          color: #4285f4;
+          border-color: #4285f4;
+          box-shadow: 0 5px 15px rgba(66, 133, 244, 0.2);
+        }
       }
     }
 
