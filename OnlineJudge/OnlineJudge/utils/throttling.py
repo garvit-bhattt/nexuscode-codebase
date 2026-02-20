@@ -106,8 +106,9 @@ def throttle(capacity, fill_rate):
             
             # Use user_id if authenticated, otherwise fallback to IP
             func_name = getattr(func, "__name__", str(func))
-            if request.user.is_authenticated:
-                key = f"throttle:user:{request.user.id}:{func_name}"
+            user = getattr(request, 'user', None)
+            if user and user.is_authenticated:
+                key = f"throttle:user:{user.id}:{func_name}"
             else:
                 from utils.shortcuts import get_env
                 ip = request.META.get(get_env("IP_HEADER", "HTTP_X_REAL_IP"), request.META.get("REMOTE_ADDR"))
