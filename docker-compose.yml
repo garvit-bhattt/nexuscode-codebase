@@ -198,6 +198,8 @@ services:
     depends_on:
       - oj-backend
     volumes:
+      - ./OnlineJudgeFE/dist:/app/dist
+      - ./OnlineJudge/deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./OnlineJudge/data:/data
       - ./OnlineJudge/data/certbot/conf:/etc/letsencrypt
       - ./OnlineJudge/data/certbot/www:/var/www/certbot
