@@ -43,8 +43,9 @@ class Problem(models.Model):
     title = models.TextField()
     # HTML
     description = RichTextField()
-    input_description = RichTextField()
-    output_description = RichTextField()
+    input_description = RichTextField(null=True, blank=True)
+    output_description = RichTextField(null=True, blank=True)
+    constraints = RichTextField(null=True, blank=True)
     # [{input: "test", output: "123"}, {input: "test123", output: "456"}]
     samples = JSONField()
     test_case_id = models.TextField()

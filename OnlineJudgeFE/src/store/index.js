@@ -3,6 +3,7 @@ import Vuex from "vuex";
 import user from "./modules/user";
 import contest from "./modules/contest";
 import nexus from "./modules/nexus";
+import problem from "./modules/problem";
 import api from "@oj/api";
 import types from "./types";
 import createPersistedState from "vuex-persistedstate";
@@ -73,6 +74,7 @@ export default new Vuex.Store({
     user,
     contest,
     nexus,
+    problem,
   },
   state: rootState,
   getters: rootGetters,

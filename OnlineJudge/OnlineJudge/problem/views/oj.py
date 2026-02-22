@@ -67,9 +67,18 @@ class ProblemAPI(APIView):
                 problem_data = ProblemSerializer(problem).data
                 self._add_problem_status(request, problem_data)
                 
-                # Navigation logic
-                prev_problem = Problem.objects.filter(contest_id__isnull=True, visible=True, _id__lt=problem._id).order_by('-_id').first()
-                next_problem = Problem.objects.filter(contest_id__isnull=True, visible=True, _id__gt=problem._id).order_by('_id').first()
+                # Navigation logic (Natural sorting heuristic: length then string)
+                from django.db.models.functions import Length
+                base_qs = Problem.objects.filter(contest_id__isnull=True, visible=True)
+                
+                prev_problem = base_qs.annotate(len_id=Length('_id')) \
+                    .filter(Q(len_id__lt=len(problem._id)) | Q(len_id=len(problem._id), _id__lt=problem._id)) \
+                    .order_by('-len_id', '-_id').first()
+                
+                next_problem = base_qs.annotate(len_id=Length('_id')) \
+                    .filter(Q(len_id__gt=len(problem._id)) | Q(len_id=len(problem._id), _id__gt=problem._id)) \
+                    .order_by('len_id', '_id').first()
+                
                 problem_data["prev_id"] = prev_problem._id if prev_problem else None
                 problem_data["next_id"] = next_problem._id if next_problem else None
                 

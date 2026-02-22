@@ -77,6 +77,13 @@
                   </div>
                   <div class="markdown-body" v-html="problem.output_description"></div>
                 </section>
+                <section class="content-section" v-if="problem.constraints">
+                  <div class="section-heading">
+                    <FlameIcon :size="18" color="#10b981" style="margin-right: 8px;"></FlameIcon>
+                    Constraints
+                  </div>
+                  <div class="markdown-body" v-html="problem.constraints"></div>
+                </section>
                 <section v-if="problem.samples && problem.samples.length" class="content-section">
                   <div class="section-heading">
                     <FlameIcon :size="18" color="#f472b6" style="margin-right: 8px;"></FlameIcon>
@@ -877,6 +884,11 @@ export default {
         problem.languages = problem.languages.sort()
         console.log('[Problem] Problem data loaded:', problem)
         this.problem = problem
+        // Update global navigation IDs for the NavBar
+        this.$store.dispatch('setProblemNavigation', {
+          prev_id: problem.prev_id,
+          next_id: problem.next_id
+        })
         if (problem.statistic_info) {
           this.changePie(problem)
         }

@@ -25,13 +25,18 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="24">
-            <el-form-item prop="input_description" :label="$t('m.Input_Description')" required>
+            <el-form-item prop="input_description" :label="$t('m.Input_Description')">
               <TiptapEditor v-model="problem.input_description"></TiptapEditor>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item prop="output_description" :label="$t('m.Output_Description')" required>
+            <el-form-item prop="output_description" :label="$t('m.Output_Description')">
               <TiptapEditor v-model="problem.output_description"></TiptapEditor>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item prop="constraints" :label="$t('m.Constraints')">
+              <TiptapEditor v-model="problem.constraints" placeholder="Enter constraints here..."></TiptapEditor>
             </el-form-item>
           </el-col>
         </el-row>
@@ -299,9 +304,7 @@ export default {
     return {
       rules: {
         _id: { required: true, message: 'Display ID is required', trigger: 'blur' },
-        title: { required: true, message: 'Title is required', trigger: 'blur' },
-        input_description: { required: true, message: 'Input Description is required', trigger: 'blur' },
-        output_description: { required: true, message: 'Output Description is required', trigger: 'blur' }
+        title: { required: true, message: 'Title is required', trigger: 'blur' }
       },
       loadingCompile: false,
       mode: '',
@@ -357,6 +360,7 @@ export default {
         languages: [],
         template: {},
         samples: [{ input: '', output: '' }],
+        constraints: '',
         spj: false,
         spj_language: '',
         spj_code: '',
