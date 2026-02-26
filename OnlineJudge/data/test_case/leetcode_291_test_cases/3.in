@@ -1,1 +1,1 @@
-pattern = &quot;aabb&quot;, s = &quot;xyzabcxzyabc&quot;
+pattern = "aabb", s = "xyzabcxzyabc"

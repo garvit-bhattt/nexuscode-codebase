@@ -1,85 +1,306 @@
-# OnlineJudge 2.0
+# Nexus Code by avpthegreat
 
-[![Python](https://img.shields.io/badge/python-3.8.0-blue.svg?style=flat-square)](https://www.python.org/downloads/release/python-362/)
-[![Django](https://img.shields.io/badge/django-3.2.9-blue.svg?style=flat-square)](https://www.djangoproject.com/)
-[![Django Rest Framework](https://img.shields.io/badge/django_rest_framework-3.12.0-blue.svg?style=flat-square)](http://www.django-rest-framework.org/)
-[![Build Status](https://travis-ci.org/QingdaoU/OnlineJudge.svg?branch=master)](https://travis-ci.org/QingdaoU/OnlineJudge)
+Welcome to **Nexus Code**, a startup idea by avpthegreat. Nexus Code is a next-generation online judge platform designed to gamify the coding experience and offer SaaS solutions to colleges and universities. Our mission is to help institutions transition from pen-and-paper CS exams to a modern, engaging, and fair digital environment for students.
 
-> #### An onlinejudge system based on Python and Vue. [Demo](https://qduoj.com)
+---
 
-[中文文档](README-CN.md)
+## Branding & Startup Vision
 
-## Overview
+**Nexus Code** is powered by avpthegreat. Our vision is to:
 
-+ Based on Docker; One-click deployment
-+ Separated backend and frontend; Modular programming; Micro service
-+ ACM/OI rule support; realtime/non-realtime rank support
-+ Amazing charting and visualization
-+ Template-problem support
-+ More reasonable permission control
-+ Multi-language support: `C`, `C++`, `Java`, `Python2`, `Python3`
-+ Markdown & MathJax support
-+ Contest participants IP limit(CIDR)
+- Gamify the coding experience for students and professionals
+- Offer SaaS to colleges for digital CS exams, replacing pen-and-paper with a better, fairer, and more engaging platform
+- Provide real-time proctoring, contest management, and automated feedback
 
-Main modules are available below:
+---
 
-+ Backend(Django): [https://github.com/QingdaoU/OnlineJudge](https://github.com/QingdaoU/OnlineJudge)
-+ Frontend(Vue): [https://github.com/QingdaoU/OnlineJudgeFE](https://github.com/QingdaoU/OnlineJudgeFE)
-+ Judger Sandbox(Seccomp): [https://github.com/QingdaoU/Judger](https://github.com/QingdaoU/Judger)
-+ JudgeServer(A wrapper for Judger): [https://github.com/QingdaoU/JudgeServer](https://github.com/QingdaoU/JudgeServer)
+## Features
 
-## Installation
+- **Contest Types:**
+  - **ACM (ICPC):** Only fully correct solutions are accepted (AC). No partial credit.
+  - **OI (Olympiad):** Partial scoring per test case. Each passed test case earns points.
+- **Judging Engines (Dual Engine):**
+  - **Internal Judger:** Lightweight, Docker-based C++ judger.
+  - **Judge0 Integration:** High-security, enterprise-grade sandbox for 60+ languages.
+- **Problem Management:**
+  - **Native Worksheet:** Edit test cases directly as text in the admin UI (no zips required).
+  - **Zip Upload:** Support for legacy bulk test case data.
+- **Submission Results:**
+  - **AC (Accepted):** Solution passed all test cases.
+  - **WA (Wrong Answer):** Solution failed at least one test case.
+  - **PC (Partial Correct):** (OI only) Some test cases passed, some failed.
 
-Follow me:  [https://github.com/QingdaoU/OnlineJudgeDeploy/tree/2.0](https://github.com/QingdaoU/OnlineJudgeDeploy/tree/2.0)
+- **User Authentication:**
+  - Registration, login, password reset, and email verification.
+  - Two-factor authentication (2FA) support.
+- **Proctoring:**
+  - Fullscreen enforcement during contests.
+  - Tracks and warns on fullscreen exits; auto-submits after repeated violations.
+  - Admin panel for real-time monitoring.
+- **Contest Result Emails:**
+  - After contest ends, users receive a summary of their results via email.
+- **Admin Tools:**
+  - Contest management, announcements, user management, and bulk result mailing.
+- **Extensible API:**
+  - RESTful endpoints for all major actions.
 
-## Documents
+---
 
-[http://opensource.qduoj.com/](http://opensource.qduoj.com/)
+## How It Works
 
-## Screenshots
+### Contest Flow
 
-### Frontend:
+1. **User registers and verifies email.**
+2. **User joins a contest (ACM or OI).**
+3. **Submits solutions:**
+   - ACM: Only AC counts.
+   - OI: Partial scores possible.
+4. **Proctoring active:**
+   - Must stay in fullscreen.
+   - Exiting fullscreen triggers warnings and is logged.
+5. **After contest:**
+   - Results are emailed to participants.
+   - Admin can view all attempts and violations.
 
-![problem-list](https://user-images.githubusercontent.com/20637881/33372506-402022e4-d539-11e7-8e64-6656f8ceb75a.png)
+### Email Services
 
-![problem-details](https://user-images.githubusercontent.com/20637881/33372507-4061a782-d539-11e7-8835-076ddae6b529.png)
+- **Authentication:**
+  - Email verification after registration.
+  - Password reset emails.
+- **Contest Results:**
+  - Automated summary sent to each participant after contest.
 
-![statistic-info](https://user-images.githubusercontent.com/20637881/33372508-40a0c6ce-d539-11e7-8d5e-024541b76750.png)
+---
 
-![contest-list](https://user-images.githubusercontent.com/20637881/33372509-40d880dc-d539-11e7-9eba-1f08dcb6b9a0.png)
+## Quick Start Guide
 
-You can control the menu and chart status in rankings.
+### Step 1: Install Backend Dependencies
 
-![acm-rankings](https://user-images.githubusercontent.com/20637881/33372510-41117f68-d539-11e7-9947-70e60bad3cf2.png)
+```bash
+cd OnlineJudge
+python3 -m venv venv
+source venv/bin/activate
+pip install -r deploy/requirements.txt
+```
 
-![oi-rankings](https://user-images.githubusercontent.com/20637881/33372511-41d406fa-d539-11e7-9947-7a2a088785b0.png)
+### Step 2: Run Database Migrations
 
-![status](https://user-images.githubusercontent.com/20637881/33372512-420ba240-d539-11e7-8645-594cac4a0b78.png)
+```bash
+python3 manage.py makemigrations
+python3 manage.py migrate
+```
 
-![status-details](https://user-images.githubusercontent.com/20637881/33365523-787bd0ea-d523-11e7-953f-dacbf7a506df.png)
+### Step 3: Create Super Admin
 
-![user-home](https://user-images.githubusercontent.com/20637881/33365521-7842d808-d523-11e7-84c1-2e2aa0079f32.png)
+```bash
+python3 manage.py createsuperuser
+```
 
-### Admin: 
+Follow prompts to set username, email, and password.
 
-![admin-users](https://user-images.githubusercontent.com/20637881/33372516-42c34fda-d539-11e7-9f4e-5109477f83be.png)
+### Step 4: Start Backend Server
 
-![judge-server](https://user-images.githubusercontent.com/20637881/33372517-42faef9e-d539-11e7-9f17-df9be3583900.png)
+```bash
+python3 manage.py runserver 0.0.0.0:8000
+```
 
-![create-problem](https://user-images.githubusercontent.com/20637881/33372513-42472162-d539-11e7-8659-5497bf52dbea.png)
+Backend will run at `http://localhost:8000`
 
-![create-contest](https://user-images.githubusercontent.com/20637881/33372514-428ab922-d539-11e7-8f68-da55dedf3ad3.png)
+### Step 5: Start Frontend (in new terminal)
 
-## Browser Support
+```bash
+cd ../OnlineJudgeFE
+npm install
+npm run dev
+```
 
-Modern browsers(chrome, firefox) and Internet Explorer 10+.
+Frontend will run at `http://localhost:8080`
 
-## Thanks
+### Step 6: Start Dramatiq Worker (in new terminal, for emails)
 
-+ I'd appreciate a star if you find this helpful.
-+ Thanks to everyone that contributes to this project.
-+ Special thanks to [heb1c](https://github.com/hebicheng), who has given us a lot of suggestions.
+```bash
+cd OnlineJudge
+source venv/bin/activate
+python3 -m dramatiq account.tasks
+```
+
+---
+
+## SMTP Setup (Enable Emails)
+
+### Option 1: Using Gmail (Recommended for Testing)
+
+1. **Enable 2-Step Verification** in your Google Account
+2. **Generate App Password:**
+   - Go to https://myaccount.google.com/apppasswords
+   - Select "Mail" and "Other (Custom name)"
+   - Copy the 16-character password
+
+3. **Configure in Admin Panel:**
+   - Login at `http://localhost:8080/admin`
+   - Navigate to **System** → **Configuration**
+   - Fill in SMTP settings:
+   ```
+   Server: smtp.gmail.com
+   Port: 587
+   Email: your-email@gmail.com
+   Password: [16-character app password]
+   TLS: ✓ Enable
+   ```
+
+   - Click **Save**
+   - Click **Test Email** to verify
+
+### Option 2: Using Other SMTP Providers
+
+**Outlook/Hotmail:**
+
+```
+Server: smtp-mail.outlook.com
+Port: 587
+TLS: Enabled
+```
+
+**Yahoo Mail:**
+
+```
+Server: smtp.mail.yahoo.com
+Port: 587
+TLS: Enabled
+```
+
+**SendGrid:**
+
+```
+Server: smtp.sendgrid.net
+Port: 587
+Email: apikey
+Password: [your SendGrid API key]
+TLS: Enabled
+```
+
+### Option 3: Using API (for programmatic setup)
+
+```bash
+curl -X POST http://localhost:8000/api/admin/conf/smtp/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "server": "smtp.gmail.com",
+    "port": 587,
+    "email": "your-email@gmail.com",
+    "password": "your-app-password",
+    "tls": true
+  }'
+```
+
+---
+
+## Complete Usage Guide
+
+### For Admins:
+
+1. **Login** at `http://localhost:8080/admin`
+2. **Configure SMTP** (see above)
+3. **Create a Contest:**
+   - Go to **Contest** → **Create Contest**
+   - Set title, start/end time, type (ACM/OI)
+   - Add problems
+4. **Add Problems:**
+   - Go to **Problem** → **Create Problem**
+   - Upload test cases
+5. **Monitor Contestants:**
+   - View real-time proctoring data
+   - Check submissions and rankings
+6. **Send Contest Results:**
+   - After contest ends, go to contest page
+   - Click "Send Result Emails" to notify all participants
+
+### For Students/Users:
+
+1. **Register** at `http://localhost:8080/register`
+2. **Verify Email** (check inbox for verification link)
+3. **Browse Contests** at `http://localhost:8080/contests`
+4. **Join Contest:**
+   - Click on contest
+   - Enter password if required
+   - Click "Start Contest"
+5. **Enter Fullscreen Mode** (required for proctored contests)
+6. **Submit Solutions:**
+   - Read problem
+   - Write code
+   - Submit
+7. **View Results** after contest ends (emailed to you)
+
+---
+
+## Troubleshooting
+
+### Emails not sending?
+
+- Check SMTP config in admin panel
+- Verify app password is correct (not regular password)
+- Check Dramatiq worker is running
+- Look at backend terminal for error logs
+
+### Can't login to admin?
+
+- Make sure you created superuser (Step 3)
+- Default URL: `http://localhost:8080/admin`
+
+### Frontend not loading?
+
+- Check if npm install completed
+- Verify backend is running on port 8000
+- Try `npm run dev` again
+
+### Database errors?
+
+- Run migrations again: `python3 manage.py migrate`
+- Delete `db.sqlite3` and start fresh if needed
+
+---
+
+## API Endpoints (Highlights)
+
+- `/api/register` — User registration
+- `/api/verify_email` — Email verification
+- `/api/apply_reset_password` — Request password reset
+- `/api/contest/start` — Start contest
+- `/api/contest/stop` — Stop contest
+- `/api/contest/proctor` — Log proctoring events
+- `/api/admin/contest/send_results` — Admin: send contest result emails
+
+---
+
+## File Structure Overview
+
+- `OnlineJudge/` — Django backend
+  - `account/` — User management, authentication, email
+  - `contest/` — Contest logic, attempts, proctoring
+  - `utils/mail.py` — Email utilities
+  - `account/templates/` — Email HTML templates
+- `OnlineJudgeFE/` — Frontend (Vue.js)
+
+---
+
+## Contact & Support
+
+For issues, feature requests, or support, contact the **avpthegreat** team.
+
+---
 
 ## License
 
-[MIT](http://opensource.org/licenses/MIT)
+**Proprietary – All rights reserved.**
+
+This software and its source code are proprietary to avpthegreat and Nexus Code. Unauthorized copying, distribution, modification, or use of this software, in whole or in part, is strictly prohibited.
+
+This software is provided for demonstration and evaluation purposes only. Commercial use, redistribution, or deployment is not permitted without explicit written permission from avpthegreat.
+
+For licensing inquiries, partnership, or SaaS offerings, contact avpthegreat directly.
+
+---
+
+## Credits
+
+Developed and maintained by **avpthegreat** for Nexus Code.

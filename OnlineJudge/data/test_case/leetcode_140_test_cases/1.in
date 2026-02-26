@@ -1,1 +1,1 @@
-s = &quot;catsanddog&quot;, wordDict = [&quot;cat&quot;,&quot;cats&quot;,&quot;and&quot;,&quot;sand&quot;,&quot;dog&quot;]
+s = "catsanddog", wordDict = ["cat","cats","and","sand","dog"]

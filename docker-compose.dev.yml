@@ -32,7 +32,7 @@ services:
   # Backend Django Development Server
   backend:
     build:
-      context: ./OnlineJudge/OnlineJudge
+      context: ./OnlineJudge/OnlineJudge/OnlineJudge
       dockerfile: Dockerfile.dev
     command: python manage.py runserver 0.0.0.0:8000
     environment:
@@ -50,7 +50,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./OnlineJudge/OnlineJudge:/app
+      - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
       - ./OnlineJudge/data:/app/data
       - /app/node_modules
     depends_on:
@@ -114,7 +114,7 @@ services:
   # Dramatiq Worker for async tasks
   worker:
     build:
-      context: ./OnlineJudge/OnlineJudge
+      context: ./OnlineJudge/OnlineJudge/OnlineJudge
       dockerfile: Dockerfile.dev
     command: python manage.py rundramatiq
     environment:
@@ -128,7 +128,7 @@ services:
       - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
       - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
     volumes:
-      - ./OnlineJudge/OnlineJudge:/app
+      - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
       - ./OnlineJudge/data:/app/data
     depends_on:
       - redis

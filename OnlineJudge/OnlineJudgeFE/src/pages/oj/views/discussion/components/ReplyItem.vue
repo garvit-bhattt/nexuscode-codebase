@@ -104,7 +104,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['user', 'isAuthenticated']),
+    ...mapGetters(['user', 'isAuthenticated', 'isAdminRole']),
     isThreadAuthor() {
       return this.reply.author_id === this.threadAuthorId
     },
@@ -114,7 +114,7 @@ export default {
     canEditReply() {
       return this.user && (
         this.reply.author_id === this.user.id ||
-        this.user.admin_type === 'Super Admin'
+        this.isAdminRole
       )
     },
     canAcceptReply() {

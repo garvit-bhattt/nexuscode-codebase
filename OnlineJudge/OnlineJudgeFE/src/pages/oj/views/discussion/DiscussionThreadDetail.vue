@@ -271,7 +271,7 @@ export default {
     ...mapGetters(['user', 'isAuthenticated']),
     canEditThread() {
       return this.thread && this.user && (
-        this.thread.author_id === this.user.id || this.user.admin_type === 'Super Admin'
+        this.thread.author_id === this.user.id || this.isAdminRole
       )
     }
   },

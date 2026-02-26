@@ -23,7 +23,12 @@ class CircuitBreaker:
 
     def report_failure(self):
         """Increments the failure counter and trips the circuit if threshold is reached."""
-        failures = cache.incr(f"{self.name}:failures")
+        try:
+            failures = cache.incr(f"{self.name}:failures")
+        except ValueError:
+            cache.set(f"{self.name}:failures", 1)
+            failures = 1
+            
         if failures >= self.failure_threshold:
             cache.set(f"{self.name}:tripped", True, self.recovery_timeout)
             return True

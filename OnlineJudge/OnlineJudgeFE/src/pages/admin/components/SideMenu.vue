@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="icon-rail expanded"
-  >
+  <div class="icon-rail expanded">
     <!-- Logo -->
     <div class="rail-logo">
       <img src="../../../assets/logo.svg" alt="OJ Admin" />
@@ -16,7 +14,7 @@
       </router-link>
 
       <!-- Users & Access (SuperAdmin) -->
-      <div v-if="isSuperAdmin" class="rail-group">
+      <div v-if="isAdminRole" class="rail-group">
         <div class="rail-item rail-header">
           <i class="el-icon-fa-users"></i>
           <span class="rail-label">Users</span>
@@ -39,13 +37,13 @@
         </div>
         <div class="rail-subitems">
           <div class="rail-subgroup-title">Problems</div>
-          <router-link v-if="hasProblemPermission" to="/problems" class="rail-subitem" :class="{ active: isActive('/problems') }">
+          <router-link to="/problems" class="rail-subitem" :class="{ active: isActive('/problems') }">
             Problem List
           </router-link>
-          <router-link v-if="hasProblemPermission" to="/problem/create" class="rail-subitem" :class="{ active: isActive('/problem/create') }">
+          <router-link to="/problem/create" class="rail-subitem" :class="{ active: isActive('/problem/create') }">
             Create Problem
           </router-link>
-          <router-link v-if="hasProblemPermission" to="/problem/batch_ops" class="rail-subitem" :class="{ active: isActive('/problem/batch_ops') }">
+          <router-link to="/problem/batch_ops" class="rail-subitem" :class="{ active: isActive('/problem/batch_ops') }">
             Import / Export
           </router-link>
           <div class="rail-subgroup-title">Contests</div>
@@ -58,20 +56,23 @@
         </div>
       </div>
 
-      <!-- Insights -->
-      <div class="rail-group">
+      <!-- Insights (SuperAdmin) -->
+      <div v-if="isAdminRole" class="rail-group">
         <div class="rail-item rail-header">
           <i class="el-icon-fa-line-chart"></i>
           <span class="rail-label">Insights</span>
         </div>
         <div class="rail-subitems">
-          <router-link to="/analytics/class-health" class="rail-subitem" :class="{ active: isActive('/analytics/class-health') }">
+          <router-link to="/analytics/class-health" class="rail-subitem"
+            :class="{ active: isActive('/analytics/class-health') }">
             Class Health
           </router-link>
-          <router-link to="/analytics/integrity" class="rail-subitem" :class="{ active: isActive('/analytics/integrity') }">
+          <router-link to="/analytics/integrity" class="rail-subitem"
+            :class="{ active: isActive('/analytics/integrity') }">
             Integrity Center
           </router-link>
-          <router-link to="/analytics/contest-analysis" class="rail-subitem" :class="{ active: isActive('/analytics/contest-analysis') }">
+          <router-link to="/analytics/contest-analysis" class="rail-subitem"
+            :class="{ active: isActive('/analytics/contest-analysis') }">
             Contest Analysis
           </router-link>
         </div>
@@ -127,7 +128,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['user', 'isSuperAdmin', 'hasProblemPermission'])
+    ...mapGetters(['user', 'isSuperAdmin', 'isAdminRole', 'hasProblemPermission'])
   },
   methods: {
     isActive(path) {
@@ -169,7 +170,7 @@ export default {
 .rail-logo {
   padding: 16px;
   text-align: center;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 
   img {
     width: 36px;
@@ -250,7 +251,7 @@ export default {
 }
 
 .rail-subitems {
-  background: rgba(0,0,0,0.15);
+  background: rgba(0, 0, 0, 0.15);
   overflow: hidden;
 }
 
@@ -275,23 +276,25 @@ export default {
 .rail-subgroup-title {
   padding: 8px 18px 4px 54px;
   font-size: 11px;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255, 255, 255, 0.4);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .rail-group {
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 // Slide transition
-.slide-enter-active, .slide-leave-active {
+.slide-enter-active,
+.slide-leave-active {
   transition: max-height 0.3s ease, opacity 0.3s ease;
   max-height: 500px;
   opacity: 1;
 }
 
-.slide-enter, .slide-leave-to {
+.slide-enter,
+.slide-leave-to {
   max-height: 0;
   opacity: 0;
 }

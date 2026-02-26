@@ -1,0 +1,424 @@
+2026-02-11 18:06:03,153 INFO o.a.j.u.JMeterUtils: Setting Locale to en_EN
+2026-02-11 18:06:03,164 INFO o.a.j.JMeter: Loading user properties from: /opt/homebrew/Cellar/jmeter/5.6.3/libexec/bin/user.properties
+2026-02-11 18:06:03,165 INFO o.a.j.JMeter: Loading system properties from: /opt/homebrew/Cellar/jmeter/5.6.3/libexec/bin/system.properties
+2026-02-11 18:06:03,165 INFO o.a.j.JMeter: Setting JMeter property: CookieManager.save.cookies=true
+2026-02-11 18:06:03,165 INFO o.a.j.JMeter: Setting JMeter property: threads=200
+2026-02-11 18:06:03,165 INFO o.a.j.JMeter: Setting JMeter property: loops=30
+2026-02-11 18:06:03,165 INFO o.a.j.JMeter: Setting JMeter property: rampup=30
+2026-02-11 18:06:03,165 INFO o.a.j.JMeter: Setting JMeter property: username=avpthegreat
+2026-02-11 18:06:03,165 INFO o.a.j.JMeter: Setting JMeter property: password=Anant@2004
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: Copyright (c) 1998-2024 The Apache Software Foundation
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: Version 5.6.3
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: java.version=21.0.10
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: java.vm.name=OpenJDK 64-Bit Server VM
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: os.name=Mac OS X
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: os.arch=aarch64
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: os.version=26.2
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: file.encoding=UTF-8
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: java.awt.headless=true
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: Max memory     =1073741824
+2026-02-11 18:06:03,168 INFO o.a.j.JMeter: Available Processors =8
+2026-02-11 18:06:03,173 INFO o.a.j.JMeter: Default Locale=English (EN)
+2026-02-11 18:06:03,173 INFO o.a.j.JMeter: JMeter  Locale=English (EN)
+2026-02-11 18:06:03,173 INFO o.a.j.JMeter: JMeterHome=/opt/homebrew/Cellar/jmeter/5.6.3/libexec
+2026-02-11 18:06:03,173 INFO o.a.j.JMeter: user.dir  =/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1
+2026-02-11 18:06:03,173 INFO o.a.j.JMeter: PWD       =/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1
+2026-02-11 18:06:03,175 INFO o.a.j.JMeter: IP: 127.0.0.1 Name: ANANTs-MacBook-Air.local FullName: localhost
+2026-02-11 18:06:03,181 INFO o.a.j.JMeter: Setting property 'jmeter.reportgenerator.outputdir' to:'/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/loadtest_results/submission_20260211_180602/tier5_report'
+2026-02-11 18:06:03,183 INFO o.a.j.s.FileServer: Default base='/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1'
+2026-02-11 18:06:03,183 INFO o.a.j.s.FileServer: Set new base='/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1'
+2026-02-11 18:06:03,261 INFO o.a.j.s.SaveService: Testplan (JMX) version: 2.2. Testlog (JTL) version: 2.2
+2026-02-11 18:06:03,276 INFO o.a.j.s.SaveService: Using SaveService properties version 5.0
+2026-02-11 18:06:03,278 INFO o.a.j.s.SaveService: Using SaveService properties file encoding UTF-8
+2026-02-11 18:06:03,279 INFO o.a.j.s.SaveService: Loading file: /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/NexusCode_SubmissionLoadTest.jmx
+2026-02-11 18:06:03,294 INFO o.a.j.p.h.c.CookieManager: Settings: Delete null: true Check: true Allow variable: true Save: true Prefix: COOKIE_
+2026-02-11 18:06:03,305 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/html is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-02-11 18:06:03,305 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xhtml+xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-02-11 18:06:03,305 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-02-11 18:06:03,306 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-02-11 18:06:03,306 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/vnd.wap.wml is org.apache.jmeter.protocol.http.parser.RegexpHTMLParser
+2026-02-11 18:06:03,306 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/css is org.apache.jmeter.protocol.http.parser.CssParser
+2026-02-11 18:06:03,330 INFO o.a.j.JMeter: Creating summariser <summary>
+2026-02-11 18:06:03,331 INFO o.a.j.r.d.ReportGenerator: ReportGenerator will use for Parsing the separator: ','
+2026-02-11 18:06:03,332 INFO o.a.j.r.d.ReportGenerator: Will generate report at end of test from  results file: /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/loadtest_results/submission_20260211_180602/tier5_results.jtl
+2026-02-11 18:06:03,332 INFO o.a.j.r.d.ReportGenerator: Reading report generator properties from: /opt/homebrew/Cellar/jmeter/5.6.3/libexec/bin/reportgenerator.properties
+2026-02-11 18:06:03,332 INFO o.a.j.r.d.ReportGenerator: Merging with JMeter properties
+2026-02-11 18:06:03,333 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.temp_dir' not found, using default value 'temp' instead.
+2026-02-11 18:06:03,334 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.apdex_per_transaction' not found, using default value 'null' instead.
+2026-02-11 18:06:03,334 INFO o.a.j.r.c.ReportGeneratorConfiguration: apdex_per_transaction is empty, not APDEX per transaction customization
+2026-02-11 18:06:03,334 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.sample_filter' not found, using default value 'null' instead.
+2026-02-11 18:06:03,334 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.report_title' not found, using default value 'null' instead.
+2026-02-11 18:06:03,334 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.start_date' not found, using default value 'null' instead.
+2026-02-11 18:06:03,334 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.end_date' not found, using default value 'null' instead.
+2026-02-11 18:06:03,334 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.date_format' not found, using default value 'null' instead.
+2026-02-11 18:06:03,334 INFO o.a.j.r.c.ReportGeneratorConfiguration: Will use date range start date: null, end date: null
+2026-02-11 18:06:03,336 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.totalTPS.exclude_controllers' not found, using default value 'false' instead.
+2026-02-11 18:06:03,336 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.activeThreadsOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-02-11 18:06:03,336 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.timeVsThreads.exclude_controllers' not found, using default value 'false' instead.
+2026-02-11 18:06:03,336 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimeDistribution.exclude_controllers' not found, using default value 'false' instead.
+2026-02-11 18:06:03,336 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.transactionsPerSecond.exclude_controllers' not found, using default value 'false' instead.
+2026-02-11 18:06:03,336 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimePercentiles.exclude_controllers' not found, using default value 'false' instead.
+2026-02-11 18:06:03,336 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimePercentilesOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-02-11 18:06:03,336 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimesOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-02-11 18:06:03,336 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.connectTimeOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-02-11 18:06:03,337 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.latenciesOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-02-11 18:06:03,337 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.json.filters_only_sample_series' not found, using default value 'true' instead.
+2026-02-11 18:06:03,337 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.json.series_filter' not found, using default value '' instead.
+2026-02-11 18:06:03,337 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.json.show_controllers_only' not found, using default value 'false' instead.
+2026-02-11 18:06:03,337 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.html.filters_only_sample_series' not found, using default value 'true' instead.
+2026-02-11 18:06:03,337 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.html.series_filter' not found, using default value '' instead.
+2026-02-11 18:06:03,337 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.html.show_controllers_only' not found, using default value 'false' instead.
+2026-02-11 18:06:03,344 INFO o.a.j.e.StandardJMeterEngine: Running the test!
+2026-02-11 18:06:03,344 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-02-11 18:06:03,344 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-02-11 18:06:03,346 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must contain the string: '.functions.'
+2026-02-11 18:06:03,346 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must not contain the string: '.gui.'
+2026-02-11 18:06:03,363 INFO o.a.j.r.ClassFinder: Will scan jar /opt/homebrew/Cellar/jmeter/5.6.3/libexec/lib/ext/jmeter-plugins-manager-1.9.jar with filter ExtendsClassFilter [parents=[interface org.apache.jmeter.functions.Function], inner=false, contains=null, notContains=null]. Consider exposing JMeter plugins via META-INF/services, and add JMeter-Skip-Class-Scanning=true manifest attribute so JMeter can skip classfile scanning
+2026-02-11 18:06:03,514 INFO o.a.j.JMeter: Running test (1770813363514)
+2026-02-11 18:06:03,524 INFO o.a.j.e.StandardJMeterEngine: Starting ThreadGroup: 1 : Submission Load Test
+2026-02-11 18:06:03,524 INFO o.a.j.e.StandardJMeterEngine: Starting 200 threads for group Submission Load Test.
+2026-02-11 18:06:03,524 INFO o.a.j.e.StandardJMeterEngine: Thread will continue on error
+2026-02-11 18:06:03,524 INFO o.a.j.t.ThreadGroup: Starting thread group... number=1 threads=200 ramp-up=30 delayedStart=false
+2026-02-11 18:06:03,527 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-1
+2026-02-11 18:06:03,565 INFO o.a.j.t.ThreadGroup: Started thread group number 1
+2026-02-11 18:06:03,565 INFO o.a.j.e.StandardJMeterEngine: All thread groups have been started
+2026-02-11 18:06:03,676 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-2
+2026-02-11 18:06:03,826 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-3
+2026-02-11 18:06:03,980 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-4
+2026-02-11 18:06:04,050 INFO o.a.j.p.h.s.HTTPHCAbstractImpl: Local host = ANANTs-MacBook-Air.local
+2026-02-11 18:06:04,053 INFO o.a.j.p.h.s.HTTPHC4Impl: HTTP request retry count = 0
+2026-02-11 18:06:04,054 INFO o.a.j.s.SampleResult: Note: Sample TimeStamps are START times
+2026-02-11 18:06:04,055 INFO o.a.j.s.SampleResult: sampleresult.default.encoding is set to UTF-8
+2026-02-11 18:06:04,055 INFO o.a.j.s.SampleResult: sampleresult.useNanoTime=true
+2026-02-11 18:06:04,055 INFO o.a.j.s.SampleResult: sampleresult.nanoThreadSleep=5000
+2026-02-11 18:06:04,125 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-5
+2026-02-11 18:06:04,149 INFO o.a.j.p.h.s.h.LazyLayeredConnectionSocketFactory: Setting up HTTPS TrustAll Socket Factory
+2026-02-11 18:06:04,151 INFO o.a.j.u.JsseSSLManager: Using default SSL protocol: TLS
+2026-02-11 18:06:04,151 INFO o.a.j.u.JsseSSLManager: SSL session context: per-thread
+2026-02-11 18:06:04,277 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-6
+2026-02-11 18:06:04,429 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-7
+2026-02-11 18:06:04,493 INFO o.a.j.u.SSLManager: JmeterKeyStore Location:  type JKS
+2026-02-11 18:06:04,496 INFO o.a.j.u.SSLManager: KeyStore created OK
+2026-02-11 18:06:04,496 WARN o.a.j.u.SSLManager: Keystore file not found, loading empty keystore
+2026-02-11 18:06:04,579 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-8
+2026-02-11 18:06:04,725 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-9
+2026-02-11 18:06:04,876 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-10
+2026-02-11 18:06:05,027 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-11
+2026-02-11 18:06:05,177 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-12
+2026-02-11 18:06:05,326 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-13
+2026-02-11 18:06:05,383 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: gPKhY44C...
+2026-02-11 18:06:05,383 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: dXBXy2Nu...
+2026-02-11 18:06:05,383 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: H5FuUFMM...
+2026-02-11 18:06:05,383 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: gmbkr4gp...
+2026-02-11 18:06:05,385 INFO o.a.j.r.Summariser: summary +      1 in 00:00:02 =    0.5/s Avg:   816 Min:   816 Max:   816 Err:     0 (0.00%) Active: 13 Started: 13 Finished: 0
+2026-02-11 18:06:05,477 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-14
+2026-02-11 18:06:05,478 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 9CPFsPBM...
+2026-02-11 18:06:05,570 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: tOXZv1j0...
+2026-02-11 18:06:05,626 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-15
+2026-02-11 18:06:05,718 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: s6K5y4yM...
+2026-02-11 18:06:05,775 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-16
+2026-02-11 18:06:05,823 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: cmuucHzX...
+2026-02-11 18:06:05,926 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-17
+2026-02-11 18:06:06,026 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: VyHonpT5...
+2026-02-11 18:06:06,079 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-18
+2026-02-11 18:06:06,187 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 9aSnaazP...
+2026-02-11 18:06:06,212 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:06,212 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:06,212 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:06,212 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:06,229 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-19
+2026-02-11 18:06:06,257 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:06,336 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: pdQc34Px...
+2026-02-11 18:06:06,336 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:06,375 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-20
+2026-02-11 18:06:06,486 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: KBpUdXJi...
+2026-02-11 18:06:06,487 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:06,526 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-21
+2026-02-11 18:06:06,584 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:06,591 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 3crgcG4t...
+2026-02-11 18:06:06,680 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-22
+2026-02-11 18:06:06,704 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 2ski8BNz...
+2026-02-11 18:06:06,797 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:06,827 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-23
+2026-02-11 18:06:06,901 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: bVDrH6XD...
+2026-02-11 18:06:06,945 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:06,976 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-24
+2026-02-11 18:06:07,009 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 3q0Upfpo...
+2026-02-11 18:06:07,102 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:07,128 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-25
+2026-02-11 18:06:07,206 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: IJ5DTjsp...
+2026-02-11 18:06:07,257 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:07,279 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-26
+2026-02-11 18:06:07,358 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:07,364 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: Wxk4k9oh...
+2026-02-11 18:06:07,426 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-27
+2026-02-11 18:06:07,457 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:07,516 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: HyeaDGWD...
+2026-02-11 18:06:07,575 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-28
+2026-02-11 18:06:07,660 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: WdKdSHZz...
+2026-02-11 18:06:07,670 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:07,731 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-29
+2026-02-11 18:06:07,748 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: mdWtrZ3j...
+2026-02-11 18:06:07,749 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:07,876 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-30
+2026-02-11 18:06:07,948 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 5jzjD566...
+2026-02-11 18:06:07,950 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:08,022 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: H9OUWTBp...
+2026-02-11 18:06:08,026 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-31
+2026-02-11 18:06:08,133 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:08,177 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-32
+2026-02-11 18:06:08,254 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: HT7wJhNX...
+2026-02-11 18:06:08,269 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:08,330 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-33
+2026-02-11 18:06:08,353 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: Z2br83sB...
+2026-02-11 18:06:08,435 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:08,477 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-34
+2026-02-11 18:06:08,492 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:08,536 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: uEu0Fi8a...
+2026-02-11 18:06:08,629 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-35
+2026-02-11 18:06:08,642 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: ZfjS5qOI...
+2026-02-11 18:06:08,737 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:08,775 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-36
+2026-02-11 18:06:08,788 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:08,843 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: scTDgDvL...
+2026-02-11 18:06:08,925 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-37
+2026-02-11 18:06:08,957 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 4l2YG1jG...
+2026-02-11 18:06:09,051 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:09,077 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-38
+2026-02-11 18:06:09,134 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:09,134 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: K7U8PqK2...
+2026-02-11 18:06:09,227 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-39
+2026-02-11 18:06:09,299 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: GYbq35Y8...
+2026-02-11 18:06:09,303 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:09,371 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: Vp8GbgAp...
+2026-02-11 18:06:09,376 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-40
+2026-02-11 18:06:09,382 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:09,525 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-41
+2026-02-11 18:06:09,612 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: uxIoFiaC...
+2026-02-11 18:06:09,613 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:09,676 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-42
+2026-02-11 18:06:09,699 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:09,813 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: MVBpH7Uw...
+2026-02-11 18:06:09,827 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-43
+2026-02-11 18:06:09,868 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: wqL2Xn6T...
+2026-02-11 18:06:09,916 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:09,976 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-44
+2026-02-11 18:06:10,013 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: kMqJELDq...
+2026-02-11 18:06:10,062 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:10,115 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:10,126 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-45
+2026-02-11 18:06:10,279 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-46
+2026-02-11 18:06:10,290 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 14qMtH3T...
+2026-02-11 18:06:10,328 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: ACtlGYdu...
+2026-02-11 18:06:10,386 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:10,427 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-47
+2026-02-11 18:06:10,516 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 2nosFdlv...
+2026-02-11 18:06:10,576 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-48
+2026-02-11 18:06:10,596 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:10,629 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:10,727 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-49
+2026-02-11 18:06:10,764 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:10,768 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: vA5rWahz...
+2026-02-11 18:06:10,776 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 6eGbTnDM...
+2026-02-11 18:06:10,876 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-50
+2026-02-11 18:06:10,906 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 8hXyG8DR...
+2026-02-11 18:06:11,025 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-51
+2026-02-11 18:06:11,051 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: KHH0jqnB...
+2026-02-11 18:06:11,077 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:11,077 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:11,180 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-52
+2026-02-11 18:06:11,249 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: oT04lBBA...
+2026-02-11 18:06:11,303 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:11,325 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-53
+2026-02-11 18:06:11,363 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: yz5STIzp...
+2026-02-11 18:06:11,479 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-54
+2026-02-11 18:06:11,557 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:11,572 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: zpoxNSmt...
+2026-02-11 18:06:11,608 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:11,627 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-55
+2026-02-11 18:06:11,654 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:11,701 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: eOWUnVYa...
+2026-02-11 18:06:11,777 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-56
+2026-02-11 18:06:11,818 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: oi8Yifoz...
+2026-02-11 18:06:11,818 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:11,931 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-57
+2026-02-11 18:06:12,026 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:12,026 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: EGhGYBvW...
+2026-02-11 18:06:12,081 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-58
+2026-02-11 18:06:12,126 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:12,172 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: i5nA8MGJ...
+2026-02-11 18:06:12,226 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-59
+2026-02-11 18:06:12,330 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: vFr0tiAL...
+2026-02-11 18:06:12,372 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:12,379 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-60
+2026-02-11 18:06:12,480 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:12,480 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: 57Zq2Vkk...
+2026-02-11 18:06:12,527 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-61
+2026-02-11 18:06:12,578 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:12,635 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: hrj7I4nq...
+2026-02-11 18:06:12,679 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-62
+2026-02-11 18:06:12,793 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:12,793 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: pPzpri4D...
+2026-02-11 18:06:12,830 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-63
+2026-02-11 18:06:12,893 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: uT1Ecgq9...
+2026-02-11 18:06:12,945 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:12,979 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-64
+2026-02-11 18:06:13,048 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: imHg1gGw...
+2026-02-11 18:06:13,092 INFO o.a.j.e.J.Log Login Result: Login response code: 200 body: {
+    "error": "server-error",
+    "data": "server error"
+}
+2026-02-11 18:06:13,129 INFO o.a.j.t.JMeterThread: Thread started: Submission Load Test 1-65
+2026-02-11 18:06:13,196 INFO o.a.j.e.J.Log CSRF Cookie: CSRF token extracted from cookie: OdbZ2bBN...
+2026-02-11 18:06:13,199 INFO o.a.j.r.ResultCollector: Shutdown hook started
+2026-02-11 18:06:13,199 INFO o.a.j.r.ResultCollector: Shutdown hook ended

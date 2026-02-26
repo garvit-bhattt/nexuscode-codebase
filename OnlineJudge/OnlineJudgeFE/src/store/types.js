@@ -35,4 +35,5 @@ export default keyMirror({
 
   // Nexus Pro features
   UPDATE_PROBLEM_SETTINGS: null,
+  SET_PROBLEM_NAVIGATION: null,
 });

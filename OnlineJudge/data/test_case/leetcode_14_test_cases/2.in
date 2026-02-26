@@ -1,1 +1,1 @@
-strs = [&quot;dog&quot;,&quot;racecar&quot;,&quot;car&quot;]
+strs = ["dog","racecar","car"]

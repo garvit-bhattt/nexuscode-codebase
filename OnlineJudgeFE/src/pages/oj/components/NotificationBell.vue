@@ -270,38 +270,58 @@ export default {
 }
 
 .notification-dropdown {
-  width: 360px;
-  max-height: 450px;
+  width: 380px;
+  max-height: 500px;
   overflow: hidden;
-  background: #0D1117 !important;
-  border: 1px solid #1F2937 !important;
-  border-radius: 8px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  background: rgba(13, 17, 23, 0.7) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 20px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  margin-top: 12px;
+  animation: dropdownEntrance 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdownEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .notification-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  border-bottom: 1px solid #1F2937;
-  background: transparent;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
 
   .title {
-    font-weight: 600;
+    font-weight: 700;
     color: #ffffff;
-    font-size: 14px;
+    font-size: 15px;
+    letter-spacing: 0.5px;
   }
 
   .mark-read {
     font-size: 12px;
-    color: #4ADE80;
+    color: @nexus-primary;
+    background: rgba(74, 222, 128, 0.1);
+    padding: 4px 10px;
+    border-radius: 8px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
     &:hover {
-      text-decoration: underline;
-      color: #2ea043;
+      background: rgba(74, 222, 128, 0.2);
+      transform: translateY(-1px);
     }
   }
 }
@@ -312,60 +332,97 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
-  color: #888;
+  padding: 60px 40px;
+  color: rgba(255, 255, 255, 0.4);
+
+  :deep(.ivu-spin) {
+    color: @nexus-primary;
+  }
 
   p {
-    margin-top: 10px;
+    margin-top: 16px;
     font-size: 14px;
+    font-weight: 500;
   }
 }
 
 .notification-list {
-  max-height: 350px;
+  max-height: 380px;
   overflow-y: auto;
+  padding: 8px;
 
   &::-webkit-scrollbar {
-    width: 6px;
+    width: 4px;
   }
 
   &::-webkit-scrollbar-track {
-    background: #1a1a2e;
+    background: transparent;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #4d4d6a;
-    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
   }
 }
 
 .notification-item {
   display: flex;
-  align-items: flex-start;
-  padding: 12px 16px;
+  align-items: center;
+  padding: 12px 14px;
+  margin-bottom: 4px;
   cursor: pointer;
-  transition: background 0.2s;
-  border-bottom: 1px solid #1F2937;
+  border-radius: 12px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid transparent;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
 
   &:hover {
-    background: rgba(74, 222, 128, 0.06);
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.05);
   }
 
   &.unread {
-    background: rgba(74, 222, 128, 0.08);
+    background: rgba(74, 222, 128, 0.04);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      width: 6px;
+      height: 6px;
+      background: @nexus-primary;
+      border-radius: 50%;
+      box-shadow: 0 0 10px @nexus-primary;
+    }
 
     &:hover {
-      background: rgba(74, 222, 128, 0.12);
+      background: rgba(74, 222, 128, 0.08);
     }
   }
 }
 
 .notification-icon {
   flex-shrink: 0;
-  margin-right: 12px;
+  width: 40px;
+  height: 40px;
+  margin-right: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 
   .icon-emoji {
-    font-size: 20px;
+    font-size: 18px;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.1));
   }
 }
 
@@ -374,57 +431,81 @@ export default {
   min-width: 0;
 
   .notification-message {
-    color: #ffffff;
+    color: rgba(255, 255, 255, 0.9);
     font-size: 13px;
-    line-height: 1.4;
+    line-height: 1.5;
     margin: 0;
-    word-break: break-word;
+    font-weight: 500;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .notification-time {
-    color: #9CA3AF;
+    color: rgba(255, 255, 255, 0.35);
     font-size: 11px;
     margin-top: 4px;
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
   }
 }
 
 .notification-actions {
   flex-shrink: 0;
-  margin-left: 8px;
+  margin-left: 12px;
   opacity: 0;
-  transition: opacity 0.2s;
+  transform: translateX(5px);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   .delete-btn {
-    color: #6B7280;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(248, 113, 113, 0.1);
+    color: #F87171;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    transition: color 0.2s;
+    transition: all 0.2s;
 
     &:hover {
-      color: #F87171;
+      background: #F87171;
+      color: white;
+      transform: scale(1.1);
     }
   }
 }
 
 .notification-item:hover .notification-actions {
   opacity: 1;
+  transform: translateX(0);
 }
 
 .notification-footer {
-  padding: 10px 16px;
+  padding: 12px 16px;
   text-align: center;
-  border-top: 1px solid #1F2937;
-  background: rgba(3, 7, 18, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
 
   a {
-    color: #4ADE80;
+    color: @nexus-primary;
     font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 8px;
 
     &:hover {
-      text-decoration: underline;
-      color: #2ea043;
+      background: rgba(74, 222, 128, 0.1);
+      transform: translateY(-1px);
     }
   }
 }

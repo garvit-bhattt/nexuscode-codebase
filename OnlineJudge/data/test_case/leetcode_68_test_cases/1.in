@@ -1,1 +1,1 @@
-words = [&quot;This&quot;, &quot;is&quot;, &quot;an&quot;, &quot;example&quot;, &quot;of&quot;, &quot;text&quot;, &quot;justification.&quot;], maxWidth = 16
+words = ["This", "is", "an", "example", "of", "text", "justification."], maxWidth = 16

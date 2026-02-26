@@ -1,1 +1,1 @@
-board = [[&quot;a&quot;,&quot;b&quot;],[&quot;c&quot;,&quot;d&quot;]], words = [&quot;abcb&quot;]
+board = [["a","b"],["c","d"]], words = ["abcb"]

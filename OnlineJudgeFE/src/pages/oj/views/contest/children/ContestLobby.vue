@@ -68,7 +68,6 @@
               <!-- PROBLEM NAME Column -->
               <td class="col-problem">
                 <div class="problem-name-cell">
-                  <span class="problem-id">#{{ problem._id }}</span>
                   <span class="problem-title">{{ problem.title }}</span>
                 </div>
               </td>

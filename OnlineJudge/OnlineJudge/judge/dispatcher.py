@@ -175,6 +175,7 @@ class Judge0Dispatcher(DispatcherBase):
             submissions.append({
                 "source_code": base64.b64encode(self.code.encode("utf-8")).decode("utf-8"),
                 "language_id": language_id,
+                "compiler_options": "-std=c++17" if language_id == 54 else "",
                 "stdin": stdin,
                 "expected_output": expected_output,
                 "cpu_time_limit": self.problem.time_limit / 1000,
@@ -193,7 +194,7 @@ class Judge0Dispatcher(DispatcherBase):
         logger.info(f"🚀 SENDING TO JUDGE | {len(submissions)} test cases → Judge0")
         try:
             response = requests.post(
-                urljoin(settings.JUDGE0_URL, "submissions/batch?base64_encoded=true&wait=true"),
+                urljoin(settings.JUDGE0_URL, "submissions/batch?base64_encoded=true"),
                 json={"submissions": submissions},
                 timeout=15 # Tightened timeout for better fail-fast
             )
@@ -230,7 +231,8 @@ class Judge0Dispatcher(DispatcherBase):
                 "result": self._map_status(status_id),
                 "cpu_time": int(float(resp.get("time") or 0) * 1000),
                 "memory": int(resp.get("memory") or 0) * 1024,
-                "output": base64.b64decode(resp.get("stdout", "") or "").decode("utf-8", "ignore")
+                "output": base64.b64decode(resp.get("stdout", "") or "").decode("utf-8", "ignore"),
+                "stderr": base64.b64decode(resp.get("stderr", "") or "").decode("utf-8", "ignore")
             })
         
         # Log final result summary
@@ -361,6 +363,10 @@ class JudgeDispatcher(DispatcherBase):
 
     def _compute_statistic_info(self, resp_data):
         # 用时和内存占用保存为多个测试点中最长的那个
+        if not resp_data:
+            self.submission.statistic_info["time_cost"] = 0
+            self.submission.statistic_info["memory_cost"] = 0
+            return
         self.submission.statistic_info["time_cost"] = max([x["cpu_time"] for x in resp_data])
         self.submission.statistic_info["memory_cost"] = max([x["memory"] for x in resp_data])
 
@@ -440,16 +446,25 @@ class JudgeDispatcher(DispatcherBase):
             logger.info(f"📡 ASYNC HANDOFF | Submission {self.submission.id} handed to poll_judge0_results_task")
             return
 
+        logger.info(f"--- Calling update_submission_result for {self.submission.id} ---")
         self.update_submission_result(resp)
+        logger.info(f"--- Finished update_submission_result for {self.submission.id} ---")
 
     def update_submission_result(self, resp):
         if resp["err"]:
-            if resp["err"] == "Compile Error":
+            logger.info(f"DEBUG: Compile Error Detected for {self.submission.id}: {resp['err']}")
+            if resp["err"] in ["Compile Error", "CompileError"]:
                 self.submission.result = JudgeStatus.COMPILE_ERROR
             else:
                 self.submission.result = JudgeStatus.SYSTEM_ERROR
-            self.submission.statistic_info["err_info"] = resp["data"]
-            self.submission.statistic_info["score"] = 0
+                
+            self.submission.statistic_info = {
+                "err_info": resp["data"],
+                "score": 0,
+                "time_cost": 0,
+                "memory_cost": 0
+            }
+            logger.info(f"DEBUG: Stats updated for {self.submission.id}")
         else:
             resp["data"].sort(key=lambda x: int(x["test_case"]))
             self.submission.info = resp
@@ -468,8 +483,12 @@ class JudgeDispatcher(DispatcherBase):
                 self.submission.result = JudgeStatus.ACCEPTED
             elif self.problem.rule_type == ProblemRuleType.ACM or len(error_test_case) == len(resp["data"]):
                 self.submission.result = error_test_case[0]["result"]
+                if error_test_case[0].get("stderr"):
+                    self.submission.statistic_info["err_info"] = error_test_case[0]["stderr"]
             else:
                 self.submission.result = JudgeStatus.PARTIALLY_ACCEPTED
+                if error_test_case[0].get("stderr"):
+                    self.submission.statistic_info["err_info"] = error_test_case[0]["stderr"]
         self.submission.save()
         self._send_socket_update()
 

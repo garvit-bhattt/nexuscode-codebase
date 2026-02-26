@@ -79,7 +79,6 @@ export default {
   },
   data() {
     return {
-      problemList: [],
       loadingProblems: false,
       streak: 0
     }
@@ -87,7 +86,6 @@ export default {
   mounted() {
     this.getProfile()
     localStorage.setItem('theme', 'dark')
-    this.fetchProblemList()
     if (this.isAuthenticated) {
       this.calculateStreak()
     }
@@ -154,48 +152,25 @@ export default {
       })
     },
     fetchProblemList() {
-      this.loadingProblems = true
-      if (this.isContestMode) {
-        api.getContestProblemList(this.contestID).then(res => {
-          this.loadingProblems = false
-          this.problemList = res.data.data.map(p => p._id)
-        }).catch(() => {
-          this.loadingProblems = false
-        })
-      } else {
-        api.getProblemList(0, 5000, {}).then(res => {
-          this.loadingProblems = false
-          this.problemList = res.data.data.results.map(p => p._id)
-        }).catch(() => {
-          this.loadingProblems = false
-        })
-      }
+      // Logic moved to backend. No longer need to fetch 5000 problems in frontend.
     },
     goPrevious() {
-      if (this.problemList.length === 0) return
-      const currentId = this.$route.params.problemID
-      const currentIndex = this.problemList.indexOf(currentId)
-      if (currentIndex > 0) {
-        const prevId = this.problemList[currentIndex - 1]
+      if (this.navigationIds.prev_id) {
         if (this.isContestMode) {
-          this.$router.push({ name: 'contest-problem-details', params: { contestID: this.contestID, problemID: prevId } })
+          this.$router.push({ name: 'contest-problem-details', params: { contestID: this.contestID, problemID: this.navigationIds.prev_id } })
         } else {
-          this.$router.push({ name: 'problem-details', params: { problemID: prevId } })
+          this.$router.push({ name: 'problem-details', params: { problemID: this.navigationIds.prev_id } })
         }
       } else {
         this.$Message.info('This is the first problem.')
       }
     },
     goNext() {
-      if (this.problemList.length === 0) return
-      const currentId = this.$route.params.problemID
-      const currentIndex = this.problemList.indexOf(currentId)
-      if (currentIndex !== -1 && currentIndex < this.problemList.length - 1) {
-        const nextId = this.problemList[currentIndex + 1]
+      if (this.navigationIds.next_id) {
         if (this.isContestMode) {
-          this.$router.push({ name: 'contest-problem-details', params: { contestID: this.contestID, problemID: nextId } })
+          this.$router.push({ name: 'contest-problem-details', params: { contestID: this.contestID, problemID: this.navigationIds.next_id } })
         } else {
-          this.$router.push({ name: 'problem-details', params: { problemID: nextId } })
+          this.$router.push({ name: 'problem-details', params: { problemID: this.navigationIds.next_id } })
         }
       } else {
         this.$Message.info('This is the last problem.')
@@ -211,7 +186,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'profile']),
+    ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'profile', 'navigationIds']),
     modalVisible: {
       get() {
         return this.modalStatus.visible

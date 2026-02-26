@@ -41,23 +41,23 @@ echo -e "${BLUE}🛑 Stopping ALL potentially conflicting OJ containers...${NC}"
 # Stop production stack if it's running
 docker-compose down --remove-orphans 2>/dev/null || true
 # Stop dev stack
-docker-compose -p oj-dev -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || true
+docker-compose -p v2-oj -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || true
 
 # Force remove any stuck oj containers
-docker rm -f $(docker ps -a -q --filter "name=oj-") 2>/dev/null || true
+docker rm -f $(docker ps -a -q --filter "name=v2-oj-") 2>/dev/null || true
 docker rm -f $(docker ps -a -q --filter "name=judge0") 2>/dev/null || true
 
 # Prune stopped containers to clear out ID conflicts
 docker container prune -f >/dev/null 2>&1 || true
 
 echo -e "${BLUE}Creating volumes and networks...${NC}"
-docker network create oj-network 2>/dev/null || true
+docker network create v2-oj-network 2>/dev/null || true
 
 echo -e "${BLUE}Starting services with hot reload (Isolated Project)...${NC}"
-# Use -p oj-dev to isolate from and bypass ghost containers tied to other project names
+# Use -p v2-oj to isolate from and bypass ghost containers tied to other project names
 RETRY_COUNT=0
 while [ $RETRY_COUNT -lt 3 ]; do
-    if docker-compose -p oj-dev -f docker-compose.dev.yml up -d --remove-orphans; then
+    if docker-compose -p v2-oj -f docker-compose.dev.yml up -d --remove-orphans; then
         break
     else
         echo -e "${YELLOW}⚠️ Docker error during startup, retrying cleanup and restart ($((RETRY_COUNT+1))/3)...${NC}"
@@ -81,7 +81,7 @@ echo -e "${BLUE}Waiting for backend to be healthy...${NC}"
 WAIT_COUNT=0
 MAX_WAIT=30
 while [ $WAIT_COUNT -lt $MAX_WAIT ]; do
-    if docker-compose -p oj-dev -f docker-compose.dev.yml exec -T backend curl -s http://localhost:8000/api/website > /dev/null 2>&1; then
+    if docker-compose -p v2-oj -f docker-compose.dev.yml exec -T backend curl -s http://localhost:8000/api/website > /dev/null 2>&1; then
         echo -e "${GREEN}Backend is ready!${NC}"
         break
     fi
@@ -95,7 +95,7 @@ if [ $WAIT_COUNT -eq $MAX_WAIT ]; then
 fi
 
 echo -e "${BLUE}Running database migrations...${NC}"
-docker-compose -p oj-dev -f docker-compose.dev.yml exec -T backend python manage.py migrate || true
+docker-compose -p v2-oj -f docker-compose.dev.yml exec -T backend python manage.py migrate || true
 
 echo ""
 echo -e "${GREEN}✅ Development environment is ready!${NC}"

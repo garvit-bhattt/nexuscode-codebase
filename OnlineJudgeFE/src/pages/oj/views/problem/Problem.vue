@@ -591,7 +591,7 @@ export default {
       submissionExists: false,
       statusVisible: false,
       code: '',
-      language: 'C++',
+      language: 'Python3',
       theme: 'solarized',
       submissionId: '',
       submitted: false,
@@ -907,7 +907,13 @@ export default {
           return
         }
         // try to load problem template
-        this.language = this.problem.languages[0]
+        // Force Python3 as default if available
+        const preferredLang = 'Python3'
+        if (this.problem.languages.includes(preferredLang)) {
+          this.language = preferredLang
+        } else {
+          this.language = this.problem.languages[0]
+        }
         let template = this.problem.template
         if (template && template[this.language]) {
           this.code = template[this.language]

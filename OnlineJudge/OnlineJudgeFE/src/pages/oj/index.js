@@ -33,15 +33,30 @@ import katex from "@/plugins/katex";
 import filters from "@/utils/filters.js";
 import NexusNotification from "@/plugins/nexusNotification";
 
-// Silence Monaco Web Worker warnings by providing a no-op environment
-// Silence Monaco Web Worker warnings by providing a no-op worker via Data URI
+// Monaco Editor Environment Configuration (v0.20.0)
 window.MonacoEnvironment = {
   getWorkerUrl: function (workerId, label) {
+    const version = "0.20.0";
+    const baseUrl = `https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/${version}/min/vs`;
+
+    if (label === "json") {
+      return `data:text/javascript;charset=utf-8,${encodeURIComponent(`
+        importScripts('${baseUrl}/language/json/jsonWorker.js');`)}`;
+    }
+    if (label === "css") {
+      return `data:text/javascript;charset=utf-8,${encodeURIComponent(`
+        importScripts('${baseUrl}/language/css/cssWorker.js');`)}`;
+    }
+    if (label === "html") {
+      return `data:text/javascript;charset=utf-8,${encodeURIComponent(`
+        importScripts('${baseUrl}/language/html/htmlWorker.js');`)}`;
+    }
+    if (label === "typescript" || label === "javascript") {
+      return `data:text/javascript;charset=utf-8,${encodeURIComponent(`
+        importScripts('${baseUrl}/language/typescript/tsWorker.js');`)}`;
+    }
     return `data:text/javascript;charset=utf-8,${encodeURIComponent(`
-      self.MonacoEnvironment = {
-        baseUrl: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/'
-      };
-      importScripts('https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/base/worker/workerMain.js');`)}`;
+      importScripts('${baseUrl}/base/worker/workerMain.js');`)}`;
   },
 };
 

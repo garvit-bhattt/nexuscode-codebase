@@ -185,6 +185,7 @@ export default {
         parameterHints: {
           enabled: true
         },
+        wordWrap: 'on',
         ...this.options
       })
 

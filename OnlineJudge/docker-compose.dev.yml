@@ -51,6 +51,7 @@ services:
       - "8000:8000"
     volumes:
       - ./OnlineJudge/OnlineJudge:/app
+      - ./OnlineJudge/data:/app/data
       - /app/node_modules
     depends_on:
       db:
@@ -70,11 +71,11 @@ services:
       - NODE_ENV=development
       - VUE_APP_API_HOST=http://localhost:8000
       - TARGET=http://backend:8000
+      - CHOKIDAR_USEPOLLING=true
     ports:
       - "8080:8080"
     volumes:
-      - ./OnlineJudgeFE/src:/app/src
-      - ./OnlineJudgeFE/public:/app/public
+      - ./OnlineJudgeFE:/app
       - /app/node_modules
     depends_on:
       - backend
@@ -128,6 +129,7 @@ services:
       - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
     volumes:
       - ./OnlineJudge/OnlineJudge:/app
+      - ./OnlineJudge/data:/app/data
     depends_on:
       - redis
       - db
@@ -210,7 +212,7 @@ services:
     ports:
       - "127.0.0.1:9999:8080"
     environment:
-      DOZZLE_FILTER: "name=oj-dev-*"
+      DOZZLE_FILTER: "name=v2-oj-*"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:

@@ -1,106 +1,143 @@
 <template>
-  <el-row type="flex" :gutter="20">
-    <el-col :md="10" :lg="8">
-      <el-card class="admin-info">
-        <el-row :gutter="20">
-          <el-col :span="10">
-            <img class="avatar" :src="profile.avatar" />
-          </el-col>
-          <el-col :span="14">
-            <p class="admin-info-name">{{ user.username }}</p>
-            <p>{{ user.admin_type }}</p>
-          </el-col>
-        </el-row>
-        <hr />
-        <div class="last-info">
-          <p class="last-info-title">{{ $t('m.Last_Login') }}</p>
-          <el-form label-width="80px" class="last-info-body">
-            <el-form-item label="Time:">
-              <span>{{ session.last_activity | localtime }}</span>
-            </el-form-item>
-            <el-form-item label="IP:">
-              <span>{{ session.ip }}</span>
-            </el-form-item>
-            <el-form-item label="OS">
-              <span>{{ os }}</span>
-            </el-form-item>
-            <el-form-item label="Browser:">
-              <span>{{ browser }}</span>
-            </el-form-item>
-          </el-form>
-        </div>
-      </el-card>
-      <panel :title="$t('m.System_Overview')" v-if="isSuperAdmin">
-        <p>{{ $t('m.DashBoardJudge_Server') }}: {{ infoData.judge_server_count }}</p>
-        <p>{{ $t('m.HTTPS_Status') }}:
-          <el-tag :type="https ? 'success' : 'danger'" size="small">
-            {{ https ? 'Enabled' : 'Disabled' }}
-          </el-tag>
-        </p>
-        <p>{{ $t('m.Force_HTTPS') }}:
-          <el-tag :type="forceHttps ? 'success' : 'danger'" size="small">
-            {{ forceHttps ? 'Enabled' : 'Disabled' }}
-          </el-tag>
-        </p>
-        <p>{{ $t('m.CDN_HOST') }}:
-          <el-tag :type="cdn ? 'success' : 'warning'" size="small">
-            {{ cdn ? cdn : 'Not Use' }}
-          </el-tag>
-        </p>
-      </panel>
-    </el-col>
-
-    <el-col :md="14" :lg="16" v-if="isSuperAdmin">
-      <div class="info-container">
-        <info-card color="#909399" icon="el-icon-fa-users" message="Total Users" iconSize="30px" class="info-item"
+  <div class="dashboard-wrapper">
+    <!-- Row 1: Key Statistics -->
+    <el-row :gutter="20" class="row-margin">
+      <el-col :sm="12" :md="6">
+        <info-card color="#909399" icon="el-icon-fa-users" message="Total Users" iconSize="30px"
           :value="infoData.user_count"></info-card>
-        <info-card color="#67C23A" icon="el-icon-fa-list" message="Today Submissions" class="info-item"
+      </el-col>
+      <el-col :sm="12" :md="6">
+        <info-card color="#67C23A" icon="el-icon-fa-list" message="Today Submissions"
           :value="infoData.today_submission_count"></info-card>
-        <info-card color="#409EFF" icon="el-icon-fa-trophy" message="Recent Contests" class="info-item"
+      </el-col>
+      <el-col :sm="12" :md="6">
+        <info-card color="#409EFF" icon="el-icon-fa-trophy" message="Recent Contests"
           :value="infoData.recent_contest_count"></info-card>
-      </div>
+      </el-col>
+      <el-col :sm="12" :md="6">
+        <info-card color="#E6A23C" icon="el-icon-fa-server" message="Judge Servers"
+          :value="infoData.judge_server_count"></info-card>
+      </el-col>
+    </el-row>
 
-      <!-- Security Activity Feed -->
-      <panel style="margin-top: 5px">
-        <span slot="title">
-          <i class="el-icon-fa-shield"></i> Security Activity Feed
-          <el-tag size="mini" type="success" style="margin-left: 8px">Live</el-tag>
-          <el-select v-model="activityFilter" size="mini" style="width: 120px; margin-left: 10px;">
-            <el-option label="All Activity" value="all"></el-option>
-            <el-option label="Logins Only" value="login"></el-option>
-            <el-option label="Changes Only" value="changes"></el-option>
-          </el-select>
-        </span>
-        <div class="activity-feed" v-loading="loadingLogs">
-          <div v-if="filteredLogs.length === 0" class="no-activity">
-            No recent activity
+    <!-- Row 2: Main Growth Trend -->
+    <el-row :gutter="20" class="row-margin">
+      <el-col :span="24">
+        <panel :title="'Submission and User Growth (Last 14 Days)'">
+          <div class="chart-container">
+            <ECharts :options="chartOptions" style="width: 100%; height: 350px;" :autoresize="true"></ECharts>
           </div>
-          <div v-for="log in filteredLogs" :key="log.id" class="activity-item"
-            :class="{ 'activity-login': isLoginAction(log.action) }">
-            <div class="activity-icon" :class="getActionClass(log.action)">
-              <i :class="getActionIcon(log.action)"></i>
+        </panel>
+      </el-col>
+    </el-row>
+
+    <!-- Row 3: Distribution Analytics -->
+    <el-row :gutter="20" class="row-margin">
+      <el-col :md="12">
+        <panel :title="'Submission Outcomes'">
+          <div class="chart-container">
+            <ECharts :options="outcomeChartOptions" style="width: 100%; height: 300px;" :autoresize="true"></ECharts>
+          </div>
+        </panel>
+      </el-col>
+      <el-col :md="12">
+        <panel :title="'Language Distribution'">
+          <div class="chart-container">
+            <ECharts :options="languageChartOptions" style="width: 100%; height: 300px;" :autoresize="true"></ECharts>
+          </div>
+        </panel>
+      </el-col>
+    </el-row>
+
+    <!-- Row 4: Profile & Activity -->
+    <el-row :gutter="20">
+      <el-col :md="8">
+        <el-card class="admin-info shadow-card">
+          <div class="profile-header">
+            <img class="avatar" :src="profile.avatar" />
+            <div class="profile-title">
+              <p class="admin-info-name">{{ user.username }}</p>
+              <el-tag size="small" effect="dark">{{ user.admin_type }}</el-tag>
             </div>
-            <div class="activity-content">
-              <div class="activity-header">
-                <span class="activity-actor">{{ log.actor }}</span>
-                <span class="activity-action" :class="getActionTextClass(log.action)">{{ log.action }}</span>
-                <span class="activity-model">{{ log.model }}</span>
+          </div>
+          <hr class="divider" />
+          <div class="last-info">
+            <p class="section-subtitle">{{ $t('m.Last_Login') }}</p>
+            <el-form label-width="80px" size="mini" class="compact-form">
+              <el-form-item label="Time:">
+                <span class="meta-text">{{ session.last_activity | localtime }}</span>
+              </el-form-item>
+              <el-form-item label="IP:">
+                <span class="meta-text">{{ session.ip }}</span>
+              </el-form-item>
+              <el-form-item label="Browser:">
+                <span class="meta-text">{{ browser }}</span>
+              </el-form-item>
+            </el-form>
+          </div>
+        </el-card>
+
+        <panel :title="$t('m.System_Overview')" v-if="isSuperAdmin" class="shadow-card sys-overview">
+          <div class="overview-item">
+             <span>{{ $t('m.HTTPS_Status') }}</span>
+             <el-tag :type="https ? 'success' : 'danger'" size="mini">{{ https ? 'On' : 'Off' }}</el-tag>
+          </div>
+          <div class="overview-item">
+             <span>{{ $t('m.Force_HTTPS') }}</span>
+             <el-tag :type="forceHttps ? 'success' : 'danger'" size="mini">{{ forceHttps ? 'On' : 'Off' }}</el-tag>
+          </div>
+          <div class="overview-item">
+             <span>CDN</span>
+             <el-tag :type="cdn ? 'success' : 'info'" size="mini">{{ cdn ? 'Active' : 'N/A' }}</el-tag>
+          </div>
+        </panel>
+      </el-col>
+
+      <el-col :md="16">
+        <!-- Security Activity Feed -->
+        <panel class="shadow-card">
+          <span slot="title">
+            <i class="el-icon-fa-shield"></i> Security Activity Feed
+            <el-tag size="mini" type="success" style="margin-left: 8px">Live</el-tag>
+          </span>
+          <div slot="extra">
+             <el-select v-model="activityFilter" size="mini" style="width: 120px;">
+              <el-option label="All Activity" value="all"></el-option>
+              <el-option label="Logins Only" value="login"></el-option>
+              <el-option label="Changes Only" value="changes"></el-option>
+            </el-select>
+          </div>
+          <div class="activity-feed" v-loading="loadingLogs">
+            <div v-if="filteredLogs.length === 0" class="no-activity">
+              No recent activity
+            </div>
+            <div v-for="log in filteredLogs" :key="log.id" class="activity-item"
+              :class="{ 'activity-login': isLoginAction(log.action) }">
+              <div class="activity-icon" :class="getActionClass(log.action)">
+                <i :class="getActionIcon(log.action)"></i>
               </div>
-              <div class="activity-object">{{ log.object_repr }}</div>
-              <div class="activity-meta">
-                <span class="activity-time">
-                  <i class="el-icon-time"></i> {{ formatTime(log.timestamp) }}
-                </span>
-                <span v-if="log.ip_address" class="activity-ip">
-                  <i class="el-icon-fa-map-marker"></i> {{ log.ip_address }}
-                </span>
+              <div class="activity-content">
+                <div class="activity-header">
+                  <span class="activity-actor">{{ log.actor }}</span>
+                  <span class="activity-action" :class="getActionTextClass(log.action)">{{ log.action }}</span>
+                  <span class="activity-model">{{ log.model }}</span>
+                </div>
+                <div class="activity-object">{{ log.object_repr }}</div>
+                <div class="activity-meta">
+                  <span class="activity-time">
+                    <i class="el-icon-time"></i> {{ formatTime(log.timestamp) }}
+                  </span>
+                  <span v-if="log.ip_address" class="activity-ip">
+                    <i class="el-icon-fa-map-marker"></i> {{ log.ip_address }}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </panel>
-    </el-col>
-  </el-row>
+        </panel>
+      </el-col>
+    </el-row>
+  </div>
 </template>
 
 
@@ -128,13 +165,130 @@ export default {
       auditLogs: [],
       loadingLogs: true,
       pollInterval: null,
-      activityFilter: 'all'
+      activityFilter: 'all',
+      chartOptions: {
+        tooltip: {
+          trigger: 'axis'
+        },
+        legend: {
+          data: ['Submissions', 'Users'],
+          top: '0px'
+        },
+        grid: {
+          left: '3%',
+          right: '4%',
+          bottom: '3%',
+          containLabel: true
+        },
+        xAxis: {
+          type: 'category',
+          boundaryGap: false,
+          data: []
+        },
+        yAxis: {
+          type: 'value'
+        },
+        series: [
+          {
+            name: 'Submissions',
+            type: 'line',
+            smooth: true,
+            data: [],
+            itemStyle: { color: '#67C23A' },
+            areaStyle: {
+              normal: {
+                color: {
+                  type: 'linear',
+                  x: 0, y: 0, x2: 0, y2: 1,
+                  colorStops: [{ offset: 0, color: 'rgba(103, 194, 58, 0.3)' }, { offset: 1, color: 'rgba(103, 194, 58, 0)' }]
+                }
+              }
+            }
+          },
+          {
+            name: 'Users',
+            type: 'line',
+            smooth: true,
+            data: [],
+            itemStyle: { color: '#909399' },
+            areaStyle: {
+              normal: {
+                color: {
+                  type: 'linear',
+                  x: 0, y: 0, x2: 0, y2: 1,
+                  colorStops: [{ offset: 0, color: 'rgba(144, 147, 153, 0.3)' }, { offset: 1, color: 'rgba(144, 147, 153, 0)' }]
+                }
+              }
+            }
+          }
+        ]
+      },
+      outcomeChartOptions: {
+        tooltip: {
+          trigger: 'item',
+          formatter: '{a} <br/>{b} : {c} ({d}%)'
+        },
+        legend: {
+          orient: 'vertical',
+          left: 'left',
+          data: ['AC', 'WA', 'TLE', 'RE', 'CE', 'Others']
+        },
+        series: [
+          {
+            name: 'Outcome',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            center: ['60%', '50%'],
+            avoidLabelOverlap: false,
+            itemStyle: {
+              borderRadius: 10,
+              borderColor: '#fff',
+              borderWidth: 2
+            },
+            label: {
+              show: false,
+              position: 'center'
+            },
+            emphasis: {
+              label: {
+                show: true,
+                fontSize: '20',
+                fontWeight: 'bold'
+              }
+            },
+            labelLine: {
+              show: false
+            },
+            data: []
+          }
+        ]
+      },
+      languageChartOptions: {
+        tooltip: {
+          trigger: 'item',
+          formatter: '{a} <br/>{b} : {c} ({d}%)'
+        },
+        series: [
+          {
+            name: 'Language',
+            type: 'pie',
+            radius: '70%',
+            center: ['50%', '50%'],
+            roseType: 'radius',
+            itemStyle: {
+              borderRadius: 8
+            },
+            data: []
+          }
+        ]
+      }
     }
   },
   mounted() {
     if (this.isSuperAdmin) {
       api.getDashboardInfo().then(resp => {
         this.infoData = resp.data.data
+        this.updateChartData()
       }, () => {
       })
     }
@@ -156,6 +310,50 @@ export default {
     }
   },
   methods: {
+    updateChartData() {
+      if (!this.infoData.submission_stats || !this.infoData.user_stats) return
+
+      // Update Main Line Chart
+      this.chartOptions.xAxis.data = this.infoData.submission_stats.map(s => {
+        const parts = s.date.split('-')
+        return parts[1] + '/' + parts[2]
+      })
+      this.chartOptions.series[0].data = this.infoData.submission_stats.map(s => s.count)
+      this.chartOptions.series[1].data = this.infoData.user_stats.map(s => s.count)
+
+      // Update Outcome Pie Chart
+      const statusMap = {
+        0: { label: 'AC', color: '#67C23A' },
+        '-1': { label: 'WA', color: '#F56C6C' },
+        1: { label: 'TLE', color: '#E6A23C' },
+        2: { label: 'TLE', color: '#E6A23C' },
+        '-2': { label: 'CE', color: '#909399' },
+        4: { label: 'RE', color: '#F56C6C' }
+      }
+
+      const outcomes = {}
+      this.infoData.outcome_stats.forEach(s => {
+        const mapped = statusMap[s.result] || { label: 'Others', color: '#DCDFE6' }
+        if (!outcomes[mapped.label]) {
+          outcomes[mapped.label] = { value: 0, itemStyle: { color: mapped.color } }
+        }
+        outcomes[mapped.label].value += s.count
+      })
+
+      this.outcomeChartOptions.series[0].data = Object.keys(outcomes).map(k => ({
+        name: k,
+        value: outcomes[k].value,
+        itemStyle: outcomes[k].itemStyle
+      }))
+
+      // Update Language Pie Chart
+      const colors = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#B388FF', '#FF80AB', '#00B8D4', '#64DD17', '#FFD600']
+      this.languageChartOptions.series[0].data = this.infoData.language_stats.map((s, index) => ({
+        name: s.language,
+        value: s.count,
+        itemStyle: { color: colors[index % colors.length] }
+      }))
+    },
     parseSession(sessions) {
       let session = sessions[0]
       if (sessions.length > 1) {
@@ -254,176 +452,180 @@ export default {
 </script>
 
 <style lang="less">
-.admin-info {
-  margin-bottom: 20px;
+.dashboard-wrapper {
+  padding: 10px;
 
-  &-name {
-    font-size: 24px;
-    font-weight: 700;
-    margin-bottom: 10px;
-    color: #409EFF;
+  .row-margin {
+    margin-bottom: 25px;
   }
 
-  .avatar {
-    max-width: 100%;
+  .shadow-card {
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+
+    &:hover {
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
   }
 
-  .last-info {
-    &-title {
-      font-size: 16px;
+  .admin-info {
+    margin-bottom: 20px;
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 10px 0;
+
+      .avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+
+      .admin-info-name {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+        color: #303133;
+      }
     }
 
-    &-body {
+    .divider {
+      border: 0;
+      border-top: 1px solid #ebeef5;
+      margin: 15px 0;
+    }
+
+    .section-subtitle {
+      font-size: 14px;
+      font-weight: 600;
+      color: #909399;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .compact-form {
       .el-form-item {
-        margin-bottom: 5px;
+        margin-bottom: 2px;
+
+        /deep/ .el-form-item__label {
+          color: #909399;
+        }
+      }
+
+      .meta-text {
+        color: #606266;
+        font-weight: 500;
       }
     }
   }
-}
 
-.info-container {
-  display: flex;
-  justify-content: flex-start;
-  flex-wrap: wrap;
+  .sys-overview {
+    .overview-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f2f5;
 
-  .info-item {
-    flex: 1 0 auto;
-    min-width: 200px;
-    margin-bottom: 10px;
-  }
-}
+      &:last-child {
+        border-bottom: none;
+      }
 
-.activity-feed {
-  max-height: 450px;
-  overflow-y: auto;
-}
-
-.no-activity {
-  text-align: center;
-  color: #909399;
-  padding: 40px;
-}
-
-.activity-item {
-  display: flex;
-  padding: 12px 0;
-  border-bottom: 1px solid #ebeef5;
-
-  &:last-child {
-    border-bottom: none;
-  }
-
-  &.activity-login {
-    background: rgba(64, 158, 255, 0.03);
-  }
-}
-
-.activity-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 12px;
-  flex-shrink: 0;
-
-  i {
-    color: #fff;
-    font-size: 14px;
-  }
-
-  &.action-create {
-    background: #67C23A;
-  }
-
-  &.action-update {
-    background: #E6A23C;
-  }
-
-  &.action-delete {
-    background: #F56C6C;
-  }
-
-  &.action-login {
-    background: #409EFF;
-  }
-
-  &.action-logout {
-    background: #909399;
-  }
-
-  &.action-danger {
-    background: #F56C6C;
-  }
-
-  &.action-default {
-    background: #909399;
-  }
-}
-
-.activity-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.activity-header {
-  margin-bottom: 4px;
-
-  .activity-actor {
-    font-weight: 600;
-    color: #303133;
-  }
-
-  .activity-action {
-    color: #606266;
-    margin: 0 4px;
-
-    &.text-danger {
-      color: #F56C6C;
-      font-weight: 600;
-    }
-
-    &.text-success {
-      color: #67C23A;
+      span {
+        font-size: 13px;
+        color: #606266;
+        font-weight: 500;
+      }
     }
   }
 
-  .activity-model {
-    background: #f0f2f5;
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-size: 12px;
-    color: #606266;
+  .activity-feed {
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 5px;
+
+    &::-webkit-scrollbar {
+      width: 5px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: #dcdfe6;
+      border-radius: 10px;
+    }
   }
-}
 
-.activity-object {
-  color: #303133;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  .activity-item {
+    display: flex;
+    padding: 15px 0;
+    border-bottom: 1px solid #f0f2f5;
+    transition: background 0.2s ease;
 
-.activity-meta {
-  display: flex;
-  gap: 16px;
-  margin-top: 4px;
-}
+    &:hover {
+      background: #fafafa;
+    }
 
-.activity-time,
-.activity-ip {
-  font-size: 12px;
-  color: #909399;
-
-  i {
-    margin-right: 4px;
+    &:last-child {
+      border-bottom: none;
+    }
   }
-}
 
-.activity-ip {
-  color: #606266;
-  font-family: monospace;
+  .activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    flex-shrink: 0;
+
+    i { color: #fff; font-size: 16px; }
+
+    &.action-create { background: linear-gradient(135deg, #67C23A, #85ce61); }
+    &.action-update { background: linear-gradient(135deg, #E6A23C, #ebb563); }
+    &.action-delete { background: linear-gradient(135deg, #F56C6C, #f78989); }
+    &.action-login { background: linear-gradient(135deg, #409EFF, #66b1ff); }
+    &.action-logout { background: linear-gradient(135deg, #909399, #a6a9ad); }
+    &.action-danger { background: linear-gradient(135deg, #F56C6C, #f78989); }
+    &.action-default { background: #909399; }
+  }
+
+  .activity-content {
+    flex: 1;
+    min-width: 0;
+
+    .activity-header {
+      margin-bottom: 6px;
+      .activity-actor { font-weight: 600; color: #303133; }
+      .activity-action { margin: 0 6px; font-weight: 500; }
+      .text-danger { color: #F56C6C; }
+      .text-success { color: #67C23A; }
+      .activity-model {
+        background: #f4f4f5;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        color: #909399;
+        font-weight: 600;
+      }
+    }
+
+    .activity-object {
+      color: #606266;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .activity-meta {
+      display: flex;
+      gap: 15px;
+      span { font-size: 12px; color: #c0c4cc; i { margin-right: 4px; } }
+      .activity-ip { color: #909399; font-family: 'Courier New', Courier, monospace; }
+    }
+  }
 }
 </style>

@@ -78,7 +78,6 @@
 
                   <!-- Title -->
                   <div class="col-title cell-title">
-                    <span class="id-num">{{ problem._id }}.</span>
                     <span class="title-txt">{{ problem.title }}</span>
                     <div v-if="problem.tags && problem.tags.length" class="row-tags">
                       <Tag v-for="tag in problem.tags.slice(0, 3)" :key="tag" class="mini-tag">{{ tag }}</Tag>

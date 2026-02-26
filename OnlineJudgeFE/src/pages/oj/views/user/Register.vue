@@ -39,7 +39,7 @@
         </FormItem>
       </div>
 
-      <FormItem prop="captcha">
+      <FormItem prop="captcha" v-if="false">
         <div class="oj-captcha-flex">
           <Input v-model="formRegister.captcha" placeholder="Captcha" size="large" @on-enter="handleRegister"
             class="dark-input captcha-input">
@@ -158,9 +158,7 @@ export default {
         passwordAgain: [
           { required: true, validator: CheckAgainPassword, trigger: 'change' }
         ],
-        captcha: [
-          { required: true, trigger: 'blur', min: 1, max: 10 }
-        ]
+        captcha: []
       }
     }
   },

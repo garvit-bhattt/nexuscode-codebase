@@ -61,6 +61,10 @@ class problem_permission_required(admin_role_required):
         if self.request.method == "POST":
             return True
             
+        # Super Admin has all permissions
+        if self.request.user.is_super_admin():
+            return True
+            
         # Management (GET, PUT, DELETE) requires specific problem permissions
         if self.request.user.problem_permission == ProblemPermission.NONE:
             return False

@@ -1,0 +1,86 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1770799215662,1219,0. Get CSRF Token,200,OK,Submission Load Test 1-1,text,true,,602,191,4,4,https://app.nexuscode.codes/api/website,1215,0,932
+1770799216627,818,0. Get CSRF Token,200,OK,Submission Load Test 1-2,text,true,,602,191,5,5,https://app.nexuscode.codes/api/website,818,0,528
+1770799217623,742,0. Get CSRF Token,200,OK,Submission Load Test 1-3,text,true,,602,191,5,5,https://app.nexuscode.codes/api/website,742,0,475
+1770799218626,759,0. Get CSRF Token,200,OK,Submission Load Test 1-4,text,true,,602,191,5,5,https://app.nexuscode.codes/api/website,759,0,503
+1770799219649,273,1. Login,403,Forbidden,Submission Load Test 1-1,text,false,,1703,336,5,5,https://app.nexuscode.codes/api/login,273,0,0
+1770799219981,268,1. Login,403,Forbidden,Submission Load Test 1-2,text,false,,1703,336,5,5,https://app.nexuscode.codes/api/login,268,0,0
+1770799219623,804,0. Get CSRF Token,200,OK,Submission Load Test 1-5,text,true,,602,191,5,5,https://app.nexuscode.codes/api/website,804,0,537
+1770799220873,250,1. Login,403,Forbidden,Submission Load Test 1-3,text,false,,1703,336,5,5,https://app.nexuscode.codes/api/login,249,0,0
+1770799221889,258,1. Login,403,Forbidden,Submission Load Test 1-4,text,false,,1703,336,5,5,https://app.nexuscode.codes/api/login,258,0,0
+1770799222524,273,2. GET Problem List,200,OK,Submission Load Test 1-1,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,272,0,0
+1770799222756,266,2. GET Problem List,200,OK,Submission Load Test 1-2,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,266,0,0
+1770799222933,259,1. Login,403,Forbidden,Submission Load Test 1-5,text,false,,1703,336,5,5,https://app.nexuscode.codes/api/login,259,0,0
+1770799223630,234,2. GET Problem List,200,OK,Submission Load Test 1-3,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,234,0,0
+1770799224655,254,2. GET Problem List,200,OK,Submission Load Test 1-4,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,254,0,0
+1770799225302,273,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-1,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,273,0,0
+1770799225524,268,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-2,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,267,0,0
+1770799225700,261,2. GET Problem List,200,OK,Submission Load Test 1-5,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,261,0,0
+1770799226373,237,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-3,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,237,0,0
+1770799227413,266,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-4,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,266,0,0
+1770799228082,281,4. POST Submit C++,403,Forbidden,Submission Load Test 1-1,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,281,0,0
+1770799228295,274,4. POST Submit C++,403,Forbidden,Submission Load Test 1-2,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,274,0,0
+1770799228463,259,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-5,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,258,0,0
+1770799229114,240,4. POST Submit C++,403,Forbidden,Submission Load Test 1-3,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,240,0,0
+1770799230183,261,4. POST Submit C++,403,Forbidden,Submission Load Test 1-4,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,261,0,0
+1770799230867,271,5. POST Code Run (IDE),200,OK,Submission Load Test 1-1,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,271,0,0
+1770799231074,269,5. POST Code Run (IDE),200,OK,Submission Load Test 1-2,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,269,0,0
+1770799231226,259,4. POST Submit C++,403,Forbidden,Submission Load Test 1-5,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,259,0,0
+1770799231856,241,5. POST Code Run (IDE),200,OK,Submission Load Test 1-3,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,241,0,0
+1770799232949,252,5. POST Code Run (IDE),200,OK,Submission Load Test 1-4,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,252,0,0
+1770799233645,273,6. GET Submissions List,200,OK,Submission Load Test 1-1,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,273,0,0
+1770799233850,286,6. GET Submissions List,200,OK,Submission Load Test 1-2,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,286,0,0
+1770799233991,253,5. POST Code Run (IDE),200,OK,Submission Load Test 1-5,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,253,0,0
+1770799234603,236,6. GET Submissions List,200,OK,Submission Load Test 1-3,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,236,0,0
+1770799235706,368,6. GET Submissions List,200,OK,Submission Load Test 1-4,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,368,0,0
+1770799236425,270,2. GET Problem List,200,OK,Submission Load Test 1-1,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,270,0,0
+1770799236643,270,2. GET Problem List,200,OK,Submission Load Test 1-2,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,270,0,0
+1770799236747,260,6. GET Submissions List,200,OK,Submission Load Test 1-5,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,260,0,0
+1770799237345,240,2. GET Problem List,200,OK,Submission Load Test 1-3,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,240,0,0
+1770799238581,254,2. GET Problem List,200,OK,Submission Load Test 1-4,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,254,0,0
+1770799239199,275,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-1,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,275,0,0
+1770799239415,277,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-2,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,277,0,0
+1770799239509,262,2. GET Problem List,200,OK,Submission Load Test 1-5,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,262,0,0
+1770799240090,255,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-3,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,255,0,0
+1770799241342,257,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-4,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,257,0,0
+1770799241981,284,4. POST Submit C++,403,Forbidden,Submission Load Test 1-1,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,284,0,0
+1770799242196,268,4. POST Submit C++,403,Forbidden,Submission Load Test 1-2,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,268,0,0
+1770799242275,257,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-5,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,257,0,0
+1770799242850,235,4. POST Submit C++,403,Forbidden,Submission Load Test 1-3,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,235,0,0
+1770799244106,256,4. POST Submit C++,403,Forbidden,Submission Load Test 1-4,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,256,0,0
+1770799244767,267,5. POST Code Run (IDE),200,OK,Submission Load Test 1-1,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,267,0,0
+1770799244966,262,5. POST Code Run (IDE),200,OK,Submission Load Test 1-2,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,262,0,0
+1770799245039,254,4. POST Submit C++,403,Forbidden,Submission Load Test 1-5,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,254,0,0
+1770799245590,238,5. POST Code Run (IDE),200,OK,Submission Load Test 1-3,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,238,0,0
+1770799246865,262,5. POST Code Run (IDE),200,OK,Submission Load Test 1-4,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,262,0,0
+1770799247539,268,6. GET Submissions List,200,OK,Submission Load Test 1-1,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,268,0,0
+1770799247733,264,6. GET Submissions List,200,OK,Submission Load Test 1-2,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,264,0,0
+1770799247798,278,5. POST Code Run (IDE),200,OK,Submission Load Test 1-5,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,278,0,0
+1770799248330,254,6. GET Submissions List,200,OK,Submission Load Test 1-3,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,254,0,0
+1770799249633,250,6. GET Submissions List,200,OK,Submission Load Test 1-4,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,250,0,0
+1770799250310,268,2. GET Problem List,200,OK,Submission Load Test 1-1,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,268,0,0
+1770799250503,265,2. GET Problem List,200,OK,Submission Load Test 1-2,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,265,0,0
+1770799250582,263,6. GET Submissions List,200,OK,Submission Load Test 1-5,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,263,0,0
+1770799251091,333,2. GET Problem List,200,OK,Submission Load Test 1-3,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,333,0,0
+1770799252390,246,2. GET Problem List,200,OK,Submission Load Test 1-4,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,246,0,0
+1770799253081,278,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-1,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,278,0,0
+1770799253273,266,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-2,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,266,0,0
+1770799253349,263,2. GET Problem List,200,OK,Submission Load Test 1-5,text,true,,365,191,5,5,https://app.nexuscode.codes/api/problem,263,0,0
+1770799253930,236,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-3,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,236,0,0
+1770799255141,249,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-4,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,249,0,0
+1770799255863,282,4. POST Submit C++,403,Forbidden,Submission Load Test 1-1,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,282,0,0
+1770799256045,267,4. POST Submit C++,403,Forbidden,Submission Load Test 1-2,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,267,0,0
+1770799256122,274,3. POST Submit Python3,403,Forbidden,Submission Load Test 1-5,text,false,,1703,672,5,5,https://app.nexuscode.codes/api/submission,274,0,0
+1770799256673,238,4. POST Submit C++,403,Forbidden,Submission Load Test 1-3,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,238,0,0
+1770799257894,250,4. POST Submit C++,403,Forbidden,Submission Load Test 1-4,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,250,0,0
+1770799258649,280,5. POST Code Run (IDE),200,OK,Submission Load Test 1-1,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,280,0,0
+1770799258816,265,5. POST Code Run (IDE),200,OK,Submission Load Test 1-2,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,265,0,0
+1770799258902,266,4. POST Submit C++,403,Forbidden,Submission Load Test 1-5,text,false,,1703,968,5,5,https://app.nexuscode.codes/api/submission,266,0,0
+1770799259413,285,5. POST Code Run (IDE),200,OK,Submission Load Test 1-3,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,285,0,0
+1770799260650,248,5. POST Code Run (IDE),200,OK,Submission Load Test 1-4,text,true,,380,687,5,5,https://app.nexuscode.codes/api/code_run,248,0,0
+1770799261430,278,6. GET Submissions List,200,OK,Submission Load Test 1-1,text,true,,365,195,5,5,https://app.nexuscode.codes/api/submissions,278,0,0
+1770799261584,315,6. GET Submissions List,200,OK,Submission Load Test 1-2,text,true,,365,195,4,4,https://app.nexuscode.codes/api/submissions,315,0,0
+1770799261671,256,5. POST Code Run (IDE),200,OK,Submission Load Test 1-5,text,true,,380,687,3,3,https://app.nexuscode.codes/api/code_run,256,0,0
+1770799262199,287,6. GET Submissions List,200,OK,Submission Load Test 1-3,text,true,,365,195,3,3,https://app.nexuscode.codes/api/submissions,286,0,0
+1770799263405,318,6. GET Submissions List,200,OK,Submission Load Test 1-4,text,true,,365,195,2,2,https://app.nexuscode.codes/api/submissions,318,0,0
+1770799264433,303,6. GET Submissions List,200,OK,Submission Load Test 1-5,text,true,,365,195,1,1,https://app.nexuscode.codes/api/submissions,303,0,0

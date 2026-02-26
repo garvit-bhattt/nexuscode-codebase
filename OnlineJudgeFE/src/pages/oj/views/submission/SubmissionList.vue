@@ -135,7 +135,7 @@ export default {
                   }
                 }
               },
-              params.row.problem)
+              params.row.problem_title || params.row.problem)
           }
         },
         {

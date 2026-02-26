@@ -1,0 +1,55 @@
+
+> codebase@2.9.5 dev
+> node build/dev-server.js
+
+current version is "20260211-1307e"
+All entries: 
+oj
+- ./src/pages/oj/index.js
+
+admin
+- ./src/pages/admin/index.js
+
+[HPM] Proxy created: /api  ->  http://127.0.0.1:8000
+[HPM] Proxy created: /public  ->  http://127.0.0.1:8000
+[HPM] Proxy created: /ws  ->  http://127.0.0.1:8000
+> Starting dev server...
+{ parser: "babylon" } is deprecated; we now treat it as { parser: "babel" }.
+ DONE  Compiled successfully in 7225ms6:42:50 AM
+
+> Listening at http://localhost:8080
+
+(node:97742) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected
+[HPM] Upgrading to WebSocket
+[HPM] Client disconnected

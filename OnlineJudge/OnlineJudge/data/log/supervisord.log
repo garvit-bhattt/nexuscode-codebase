@@ -1,0 +1,502 @@
+2025-11-18 19:36:02,333 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-18 19:36:02,336 INFO RPC interface 'supervisor' initialized
+2025-11-18 19:36:02,336 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-18 19:36:02,336 INFO supervisord started with pid 1
+2025-11-18 19:36:03,347 INFO spawned: 'dramatiq' with pid 64
+2025-11-18 19:36:03,351 INFO spawned: 'gunicorn' with pid 65
+2025-11-18 19:36:03,356 INFO spawned: 'nginx' with pid 66
+2025-11-18 19:36:08,947 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-18 19:36:08,950 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-18 19:36:08,950 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-18 19:43:49,614 WARN received SIGTERM indicating exit request
+2025-11-18 19:43:49,615 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-18 19:43:49,644 INFO stopped: nginx (exit status 0)
+2025-11-18 19:44:03,096 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-18 19:44:03,099 INFO RPC interface 'supervisor' initialized
+2025-11-18 19:44:03,099 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-18 19:44:03,099 INFO supervisord started with pid 1
+2025-11-18 19:44:04,100 INFO spawned: 'dramatiq' with pid 31
+2025-11-18 19:44:04,102 INFO spawned: 'gunicorn' with pid 32
+2025-11-18 19:44:04,105 INFO spawned: 'nginx' with pid 33
+2025-11-18 19:44:09,277 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-18 19:44:09,277 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-18 19:44:09,277 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-19 09:02:15,102 WARN received SIGTERM indicating exit request
+2025-11-19 09:02:15,107 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-19 09:02:15,148 INFO stopped: nginx (exit status 0)
+2025-11-19 11:22:29,089 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-19 11:22:29,108 INFO RPC interface 'supervisor' initialized
+2025-11-19 11:22:29,108 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-19 11:22:29,110 INFO supervisord started with pid 1
+2025-11-19 11:22:30,120 INFO spawned: 'dramatiq' with pid 48
+2025-11-19 11:22:30,122 INFO spawned: 'gunicorn' with pid 49
+2025-11-19 11:22:30,128 INFO spawned: 'nginx' with pid 50
+2025-11-19 11:22:35,406 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-19 11:22:35,407 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-19 11:22:35,407 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-19 11:27:42,342 WARN received SIGTERM indicating exit request
+2025-11-19 11:27:42,348 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-19 11:27:45,925 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-19 11:27:45,927 INFO RPC interface 'supervisor' initialized
+2025-11-19 11:27:45,927 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-19 11:27:45,927 INFO supervisord started with pid 1
+2025-11-19 11:27:46,929 INFO spawned: 'dramatiq' with pid 41
+2025-11-19 11:27:46,930 INFO spawned: 'gunicorn' with pid 42
+2025-11-19 11:27:46,931 INFO spawned: 'nginx' with pid 43
+2025-11-19 11:27:52,047 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-19 11:27:52,048 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-19 11:27:52,049 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-19 11:46:56,834 INFO reaped unknown pid 946 (exit status 0)
+2025-11-20 14:45:07,702 WARN exited: gunicorn (exit status 255; not expected)
+2025-11-20 14:45:08,733 INFO spawned: 'gunicorn' with pid 38900
+2025-11-20 14:45:14,441 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-20 19:29:33,856 WARN received SIGTERM indicating exit request
+2025-11-20 19:29:33,861 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-20 19:29:39,097 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-20 19:29:39,102 INFO RPC interface 'supervisor' initialized
+2025-11-20 19:29:39,102 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-20 19:29:39,103 INFO supervisord started with pid 1
+2025-11-20 19:29:40,105 INFO spawned: 'dramatiq' with pid 139
+2025-11-20 19:29:40,106 INFO spawned: 'gunicorn' with pid 140
+2025-11-20 19:29:40,108 INFO spawned: 'nginx' with pid 141
+2025-11-20 19:29:45,347 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-20 19:29:45,348 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-20 19:29:45,349 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-20 19:30:58,992 WARN received SIGTERM indicating exit request
+2025-11-20 19:30:58,993 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-20 19:31:03,587 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-20 19:31:03,590 INFO RPC interface 'supervisor' initialized
+2025-11-20 19:31:03,590 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-20 19:31:03,590 INFO supervisord started with pid 1
+2025-11-20 19:31:04,593 INFO spawned: 'dramatiq' with pid 139
+2025-11-20 19:31:04,595 INFO spawned: 'gunicorn' with pid 140
+2025-11-20 19:31:04,597 INFO spawned: 'nginx' with pid 141
+2025-11-20 19:31:09,700 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-20 19:31:09,701 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-20 19:31:09,701 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 08:49:17,451 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 08:49:17,463 INFO RPC interface 'supervisor' initialized
+2025-11-21 08:49:17,463 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 08:49:17,463 INFO supervisord started with pid 1
+2025-11-21 08:49:18,467 INFO spawned: 'dramatiq' with pid 138
+2025-11-21 08:49:18,470 INFO spawned: 'gunicorn' with pid 139
+2025-11-21 08:49:18,474 INFO spawned: 'nginx' with pid 140
+2025-11-21 08:49:23,600 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 08:49:23,602 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 08:49:23,602 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 08:49:29,481 WARN received SIGTERM indicating exit request
+2025-11-21 08:49:29,482 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 08:49:29,639 INFO stopped: nginx (exit status 0)
+2025-11-21 13:53:11,470 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 13:53:11,480 INFO RPC interface 'supervisor' initialized
+2025-11-21 13:53:11,480 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 13:53:11,480 INFO supervisord started with pid 1
+2025-11-21 13:53:12,487 INFO spawned: 'dramatiq' with pid 146
+2025-11-21 13:53:12,493 INFO spawned: 'gunicorn' with pid 147
+2025-11-21 13:53:12,497 INFO spawned: 'nginx' with pid 148
+2025-11-21 13:53:17,972 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 13:53:17,972 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 13:53:17,972 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 13:54:20,658 WARN received SIGTERM indicating exit request
+2025-11-21 13:54:20,659 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 13:54:29,762 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 13:54:29,768 INFO RPC interface 'supervisor' initialized
+2025-11-21 13:54:29,769 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 13:54:29,769 INFO supervisord started with pid 1
+2025-11-21 13:54:30,772 INFO spawned: 'dramatiq' with pid 138
+2025-11-21 13:54:30,774 INFO spawned: 'gunicorn' with pid 139
+2025-11-21 13:54:30,777 INFO spawned: 'nginx' with pid 140
+2025-11-21 13:54:36,447 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 13:54:36,447 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 13:54:36,448 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 13:59:45,273 WARN received SIGTERM indicating exit request
+2025-11-21 13:59:45,274 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 13:59:54,262 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 13:59:54,278 INFO RPC interface 'supervisor' initialized
+2025-11-21 13:59:54,278 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 13:59:54,279 INFO supervisord started with pid 1
+2025-11-21 13:59:55,281 INFO spawned: 'dramatiq' with pid 139
+2025-11-21 13:59:55,282 INFO spawned: 'gunicorn' with pid 140
+2025-11-21 13:59:55,284 INFO spawned: 'nginx' with pid 141
+2025-11-21 14:00:00,862 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 14:00:00,863 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 14:00:00,863 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 14:45:26,188 WARN received SIGTERM indicating exit request
+2025-11-21 14:45:26,191 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 14:45:26,344 INFO stopped: nginx (exit status 0)
+2025-11-21 15:42:43,708 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 15:42:43,721 INFO RPC interface 'supervisor' initialized
+2025-11-21 15:42:43,723 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 15:42:43,723 INFO supervisord started with pid 1
+2025-11-21 15:42:44,728 INFO spawned: 'dramatiq' with pid 153
+2025-11-21 15:42:44,736 INFO spawned: 'gunicorn' with pid 154
+2025-11-21 15:42:44,740 INFO spawned: 'nginx' with pid 155
+2025-11-21 15:42:49,989 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 15:42:49,994 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 15:42:49,994 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 17:35:18,048 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 17:35:18,055 INFO RPC interface 'supervisor' initialized
+2025-11-21 17:35:18,056 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 17:35:18,056 INFO supervisord started with pid 1
+2025-11-21 17:35:19,058 INFO spawned: 'dramatiq' with pid 146
+2025-11-21 17:35:19,059 INFO spawned: 'gunicorn' with pid 147
+2025-11-21 17:35:19,060 INFO spawned: 'nginx' with pid 148
+2025-11-21 17:35:24,999 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 17:35:24,999 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 17:35:24,999 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 17:35:38,031 WARN received SIGTERM indicating exit request
+2025-11-21 17:35:38,032 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 17:35:38,081 INFO stopped: nginx (exit status 0)
+2025-11-21 17:35:42,050 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 17:35:42,052 INFO RPC interface 'supervisor' initialized
+2025-11-21 17:35:42,052 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 17:35:42,052 INFO supervisord started with pid 1
+2025-11-21 17:35:43,055 INFO spawned: 'dramatiq' with pid 139
+2025-11-21 17:35:43,056 INFO spawned: 'gunicorn' with pid 140
+2025-11-21 17:35:43,056 INFO spawned: 'nginx' with pid 141
+2025-11-21 17:35:48,175 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 17:35:48,177 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 17:35:48,178 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 19:10:54,181 WARN received SIGTERM indicating exit request
+2025-11-21 19:10:54,183 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 19:10:58,812 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 19:10:58,815 INFO RPC interface 'supervisor' initialized
+2025-11-21 19:10:58,816 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 19:10:58,817 INFO supervisord started with pid 1
+2025-11-21 19:10:59,819 INFO spawned: 'dramatiq' with pid 138
+2025-11-21 19:10:59,820 INFO spawned: 'gunicorn' with pid 139
+2025-11-21 19:10:59,824 INFO spawned: 'nginx' with pid 140
+2025-11-21 19:11:05,189 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 19:11:05,190 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 19:11:05,190 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 19:59:31,191 WARN received SIGTERM indicating exit request
+2025-11-21 19:59:31,200 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 19:59:36,531 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 19:59:36,536 INFO RPC interface 'supervisor' initialized
+2025-11-21 19:59:36,536 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 19:59:36,536 INFO supervisord started with pid 1
+2025-11-21 19:59:37,542 INFO spawned: 'dramatiq' with pid 139
+2025-11-21 19:59:37,543 INFO spawned: 'gunicorn' with pid 140
+2025-11-21 19:59:37,544 INFO spawned: 'nginx' with pid 141
+2025-11-21 19:59:43,056 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 19:59:43,057 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 19:59:43,057 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:01:55,671 WARN received SIGTERM indicating exit request
+2025-11-21 20:01:55,674 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 20:01:55,722 INFO stopped: nginx (exit status 0)
+2025-11-21 20:01:58,735 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 20:01:58,738 INFO RPC interface 'supervisor' initialized
+2025-11-21 20:01:58,738 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 20:01:58,738 INFO supervisord started with pid 1
+2025-11-21 20:01:59,747 INFO spawned: 'dramatiq' with pid 138
+2025-11-21 20:01:59,753 INFO spawned: 'gunicorn' with pid 139
+2025-11-21 20:01:59,756 INFO spawned: 'nginx' with pid 140
+2025-11-21 20:02:04,793 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:02:04,794 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:02:04,794 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:11:43,590 WARN received SIGTERM indicating exit request
+2025-11-21 20:11:43,595 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 20:11:46,106 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 20:11:46,110 INFO RPC interface 'supervisor' initialized
+2025-11-21 20:11:46,110 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 20:11:46,110 INFO supervisord started with pid 1
+2025-11-21 20:11:47,119 INFO spawned: 'dramatiq' with pid 138
+2025-11-21 20:11:47,123 INFO spawned: 'gunicorn' with pid 139
+2025-11-21 20:11:47,131 INFO spawned: 'nginx' with pid 140
+2025-11-21 20:11:53,114 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:11:53,116 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:11:53,117 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:40:36,516 WARN received SIGTERM indicating exit request
+2025-11-21 20:40:36,517 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 20:40:43,016 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 20:40:43,022 INFO RPC interface 'supervisor' initialized
+2025-11-21 20:40:43,022 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 20:40:43,022 INFO supervisord started with pid 1
+2025-11-21 20:40:44,029 INFO spawned: 'dramatiq' with pid 139
+2025-11-21 20:40:44,033 INFO spawned: 'gunicorn' with pid 140
+2025-11-21 20:40:44,037 INFO spawned: 'nginx' with pid 141
+2025-11-21 20:40:49,707 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:40:49,709 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:40:49,709 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:52:10,861 WARN received SIGTERM indicating exit request
+2025-11-21 20:52:10,864 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 20:52:10,896 INFO stopped: nginx (exit status 0)
+2025-11-21 20:52:14,110 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 20:52:14,113 INFO RPC interface 'supervisor' initialized
+2025-11-21 20:52:14,113 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 20:52:14,113 INFO supervisord started with pid 1
+2025-11-21 20:52:15,125 INFO spawned: 'dramatiq' with pid 138
+2025-11-21 20:52:15,130 INFO spawned: 'gunicorn' with pid 139
+2025-11-21 20:52:15,133 INFO spawned: 'nginx' with pid 140
+2025-11-21 20:52:20,169 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:52:20,171 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:52:20,171 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:53:08,269 WARN received SIGTERM indicating exit request
+2025-11-21 20:53:08,272 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 20:53:08,299 INFO stopped: nginx (exit status 0)
+2025-11-21 20:53:15,224 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 20:53:15,229 INFO RPC interface 'supervisor' initialized
+2025-11-21 20:53:15,229 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 20:53:15,229 INFO supervisord started with pid 1
+2025-11-21 20:53:16,232 INFO spawned: 'dramatiq' with pid 139
+2025-11-21 20:53:16,233 INFO spawned: 'gunicorn' with pid 140
+2025-11-21 20:53:16,238 INFO spawned: 'nginx' with pid 141
+2025-11-21 20:53:21,530 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:53:21,531 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:53:21,531 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:55:09,523 WARN received SIGTERM indicating exit request
+2025-11-21 20:55:09,524 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 20:55:12,059 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 20:55:12,062 INFO RPC interface 'supervisor' initialized
+2025-11-21 20:55:12,062 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 20:55:12,062 INFO supervisord started with pid 1
+2025-11-21 20:55:13,067 INFO spawned: 'dramatiq' with pid 138
+2025-11-21 20:55:13,072 INFO spawned: 'gunicorn' with pid 139
+2025-11-21 20:55:13,073 INFO spawned: 'nginx' with pid 140
+2025-11-21 20:55:18,866 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:55:18,868 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:55:18,868 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:56:12,933 WARN received SIGTERM indicating exit request
+2025-11-21 20:56:12,936 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 20:56:16,662 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 20:56:16,665 INFO RPC interface 'supervisor' initialized
+2025-11-21 20:56:16,665 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 20:56:16,665 INFO supervisord started with pid 1
+2025-11-21 20:56:17,677 INFO spawned: 'dramatiq' with pid 138
+2025-11-21 20:56:17,681 INFO spawned: 'gunicorn' with pid 139
+2025-11-21 20:56:17,685 INFO spawned: 'nginx' with pid 140
+2025-11-21 20:56:22,726 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:56:22,727 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 20:56:22,727 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 21:02:39,255 WARN received SIGTERM indicating exit request
+2025-11-21 21:02:39,257 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 21:02:42,134 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 21:02:42,137 INFO RPC interface 'supervisor' initialized
+2025-11-21 21:02:42,137 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 21:02:42,138 INFO supervisord started with pid 1
+2025-11-21 21:02:43,149 INFO spawned: 'dramatiq' with pid 138
+2025-11-21 21:02:43,152 INFO spawned: 'gunicorn' with pid 139
+2025-11-21 21:02:43,156 INFO spawned: 'nginx' with pid 140
+2025-11-21 21:02:48,340 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 21:02:48,342 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 21:02:48,343 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 21:04:22,662 WARN received SIGTERM indicating exit request
+2025-11-21 21:04:22,665 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-21 21:04:27,492 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-21 21:04:27,503 INFO RPC interface 'supervisor' initialized
+2025-11-21 21:04:27,503 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-21 21:04:27,503 INFO supervisord started with pid 1
+2025-11-21 21:04:28,509 INFO spawned: 'dramatiq' with pid 138
+2025-11-21 21:04:28,512 INFO spawned: 'gunicorn' with pid 139
+2025-11-21 21:04:28,529 INFO spawned: 'nginx' with pid 140
+2025-11-21 21:04:34,413 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 21:04:34,414 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-21 21:04:34,414 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-22 16:49:36,471 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-22 16:49:36,476 INFO RPC interface 'supervisor' initialized
+2025-11-22 16:49:36,476 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-22 16:49:36,476 INFO supervisord started with pid 1
+2025-11-22 16:49:37,483 INFO spawned: 'dramatiq' with pid 147
+2025-11-22 16:49:37,487 INFO spawned: 'gunicorn' with pid 148
+2025-11-22 16:49:37,490 INFO spawned: 'nginx' with pid 149
+2025-11-22 16:49:43,407 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-22 16:49:43,411 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-22 16:49:43,411 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-22 16:50:33,505 WARN received SIGTERM indicating exit request
+2025-11-22 16:50:33,510 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-22 16:50:38,571 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-22 16:50:38,574 INFO RPC interface 'supervisor' initialized
+2025-11-22 16:50:38,574 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-22 16:50:38,574 INFO supervisord started with pid 1
+2025-11-22 16:50:39,576 INFO spawned: 'dramatiq' with pid 139
+2025-11-22 16:50:39,578 INFO spawned: 'gunicorn' with pid 140
+2025-11-22 16:50:39,580 INFO spawned: 'nginx' with pid 141
+2025-11-22 16:50:44,931 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-22 16:50:44,932 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-22 16:50:44,932 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-23 03:42:50,056 WARN received SIGTERM indicating exit request
+2025-11-23 03:42:50,078 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-23 03:42:50,285 INFO stopped: nginx (exit status 0)
+2025-11-23 15:16:05,608 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-23 15:16:05,627 INFO RPC interface 'supervisor' initialized
+2025-11-23 15:16:05,628 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-23 15:16:05,629 INFO supervisord started with pid 1
+2025-11-23 15:16:06,631 INFO spawned: 'dramatiq' with pid 146
+2025-11-23 15:16:06,632 INFO spawned: 'gunicorn' with pid 147
+2025-11-23 15:16:06,634 INFO spawned: 'nginx' with pid 148
+2025-11-23 15:16:12,201 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-23 15:16:12,202 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-23 15:16:12,202 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-23 15:16:36,253 WARN received SIGTERM indicating exit request
+2025-11-23 15:16:36,256 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-23 15:16:44,494 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-23 15:16:44,513 INFO RPC interface 'supervisor' initialized
+2025-11-23 15:16:44,513 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-23 15:16:44,513 INFO supervisord started with pid 1
+2025-11-23 15:16:45,519 INFO spawned: 'dramatiq' with pid 139
+2025-11-23 15:16:45,523 INFO spawned: 'gunicorn' with pid 140
+2025-11-23 15:16:45,526 INFO spawned: 'nginx' with pid 141
+2025-11-23 15:16:50,889 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-23 15:16:50,892 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-23 15:16:50,893 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-23 17:38:50,913 WARN received SIGTERM indicating exit request
+2025-11-23 17:38:50,916 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-23 17:38:55,680 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-23 17:38:55,685 INFO RPC interface 'supervisor' initialized
+2025-11-23 17:38:55,686 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-23 17:38:55,686 INFO supervisord started with pid 1
+2025-11-23 17:38:56,688 INFO spawned: 'dramatiq' with pid 138
+2025-11-23 17:38:56,693 INFO spawned: 'gunicorn' with pid 139
+2025-11-23 17:38:56,694 INFO spawned: 'nginx' with pid 140
+2025-11-23 17:39:01,832 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-23 17:39:01,833 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-23 17:39:01,834 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-24 03:22:52,153 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-24 03:22:52,158 INFO RPC interface 'supervisor' initialized
+2025-11-24 03:22:52,158 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-24 03:22:52,158 INFO supervisord started with pid 1
+2025-11-24 03:22:53,164 INFO spawned: 'dramatiq' with pid 147
+2025-11-24 03:22:53,167 INFO spawned: 'gunicorn' with pid 148
+2025-11-24 03:22:53,170 INFO spawned: 'nginx' with pid 149
+2025-11-24 03:22:59,029 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-24 03:22:59,031 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-24 03:22:59,031 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-24 03:23:50,149 WARN received SIGTERM indicating exit request
+2025-11-24 03:23:50,153 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-24 03:23:56,525 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-24 03:23:56,528 INFO RPC interface 'supervisor' initialized
+2025-11-24 03:23:56,528 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-24 03:23:56,528 INFO supervisord started with pid 1
+2025-11-24 03:23:57,529 INFO spawned: 'dramatiq' with pid 139
+2025-11-24 03:23:57,531 INFO spawned: 'gunicorn' with pid 140
+2025-11-24 03:23:57,532 INFO spawned: 'nginx' with pid 141
+2025-11-24 03:24:02,565 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-24 03:24:02,565 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-24 03:24:02,565 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-24 11:39:26,341 WARN exited: gunicorn (exit status 255; not expected)
+2025-11-24 11:39:27,355 INFO spawned: 'gunicorn' with pid 10186
+2025-11-24 11:39:32,871 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-29 23:12:47,596 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-29 23:12:47,601 INFO RPC interface 'supervisor' initialized
+2025-11-29 23:12:47,601 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-29 23:12:47,601 INFO supervisord started with pid 1
+2025-11-29 23:12:48,611 INFO spawned: 'dramatiq' with pid 147
+2025-11-29 23:12:48,617 INFO spawned: 'gunicorn' with pid 148
+2025-11-29 23:12:48,625 INFO spawned: 'nginx' with pid 149
+2025-11-29 23:12:53,632 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-29 23:12:53,633 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-29 23:12:53,633 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-29 23:13:16,691 WARN received SIGTERM indicating exit request
+2025-11-29 23:13:16,693 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-29 23:13:23,548 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-11-29 23:13:23,552 INFO RPC interface 'supervisor' initialized
+2025-11-29 23:13:23,553 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-11-29 23:13:23,553 INFO supervisord started with pid 1
+2025-11-29 23:13:24,556 INFO spawned: 'dramatiq' with pid 139
+2025-11-29 23:13:24,557 INFO spawned: 'gunicorn' with pid 140
+2025-11-29 23:13:24,561 INFO spawned: 'nginx' with pid 141
+2025-11-29 23:13:29,674 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-29 23:13:29,675 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-29 23:13:29,675 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-11-30 17:41:59,509 WARN received SIGTERM indicating exit request
+2025-11-30 17:41:59,510 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-11-30 17:41:59,587 INFO stopped: nginx (exit status 0)
+2025-12-02 09:12:34,301 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-12-02 09:12:34,306 INFO RPC interface 'supervisor' initialized
+2025-12-02 09:12:34,306 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-12-02 09:12:34,307 INFO supervisord started with pid 1
+2025-12-02 09:12:35,315 INFO spawned: 'dramatiq' with pid 147
+2025-12-02 09:12:35,320 INFO spawned: 'gunicorn' with pid 148
+2025-12-02 09:12:35,325 INFO spawned: 'nginx' with pid 149
+2025-12-02 09:12:40,536 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 09:12:40,537 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 09:12:40,537 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 09:13:11,591 WARN received SIGTERM indicating exit request
+2025-12-02 09:13:11,593 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-12-02 09:13:16,683 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-12-02 09:13:16,686 INFO RPC interface 'supervisor' initialized
+2025-12-02 09:13:16,686 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-12-02 09:13:16,686 INFO supervisord started with pid 1
+2025-12-02 09:13:17,689 INFO spawned: 'dramatiq' with pid 139
+2025-12-02 09:13:17,691 INFO spawned: 'gunicorn' with pid 140
+2025-12-02 09:13:17,694 INFO spawned: 'nginx' with pid 141
+2025-12-02 09:13:23,010 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 09:13:23,011 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 09:13:23,011 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 09:39:23,427 WARN received SIGTERM indicating exit request
+2025-12-02 09:39:23,428 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-12-02 09:39:28,276 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-12-02 09:39:28,288 INFO RPC interface 'supervisor' initialized
+2025-12-02 09:39:28,290 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-12-02 09:39:28,290 INFO supervisord started with pid 1
+2025-12-02 09:39:29,292 INFO spawned: 'dramatiq' with pid 139
+2025-12-02 09:39:29,297 INFO spawned: 'gunicorn' with pid 140
+2025-12-02 09:39:29,299 INFO spawned: 'nginx' with pid 141
+2025-12-02 09:39:34,555 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 09:39:34,556 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 09:39:34,557 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 12:00:02,699 WARN received SIGTERM indicating exit request
+2025-12-02 12:00:02,701 INFO waiting for dramatiq, gunicorn, nginx to die
+2025-12-02 12:00:07,349 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-12-02 12:00:07,352 INFO RPC interface 'supervisor' initialized
+2025-12-02 12:00:07,352 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-12-02 12:00:07,352 INFO supervisord started with pid 1
+2025-12-02 12:00:08,357 INFO spawned: 'dramatiq' with pid 138
+2025-12-02 12:00:08,360 INFO spawned: 'gunicorn' with pid 139
+2025-12-02 12:00:08,362 INFO spawned: 'nginx' with pid 140
+2025-12-02 12:00:13,786 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 12:00:13,787 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-02 12:00:13,787 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-04 10:45:49,289 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-12-04 10:45:49,295 INFO RPC interface 'supervisor' initialized
+2025-12-04 10:45:49,295 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-12-04 10:45:49,295 INFO supervisord started with pid 1
+2025-12-04 10:45:50,300 INFO spawned: 'dramatiq' with pid 147
+2025-12-04 10:45:50,301 INFO spawned: 'gunicorn' with pid 148
+2025-12-04 10:45:50,302 INFO spawned: 'nginx' with pid 149
+2025-12-04 10:45:56,198 INFO success: dramatiq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-04 10:45:56,221 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-04 10:45:56,221 INFO success: nginx entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2025-12-05 19:01:16,422 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-12-05 19:01:16,431 INFO RPC interface 'supervisor' initialized
+2025-12-05 19:01:16,431 CRIT Server 'inet_http_server' running without any HTTP authentication checking
+2025-12-05 19:01:16,431 INFO supervisord started with pid 1
+2025-12-05 19:01:17,437 INFO spawned: 'dramatiq' with pid 168
+2025-12-05 19:01:17,440 INFO spawned: 'gunicorn' with pid 169
+2025-12-05 19:01:17,443 INFO spawned: 'nginx' with pid 170
+2025-12-05 19:01:17,596 WARN exited: dramatiq (exit status 1; not expected)
+2025-12-05 19:01:17,614 WARN exited: nginx (exit status 1; not expected)
+2025-12-05 19:01:18,417 WARN exited: gunicorn (exit status 1; not expected)
+2025-12-05 19:01:19,430 INFO spawned: 'dramatiq' with pid 179
+2025-12-05 19:01:19,435 INFO spawned: 'gunicorn' with pid 180
+2025-12-05 19:01:19,443 INFO spawned: 'nginx' with pid 181
+2025-12-05 19:01:19,444 INFO reaped unknown pid 176 (exit status 3)
+2025-12-05 19:01:19,444 INFO reaped unknown pid 177 (exit status 120)
+2025-12-05 19:01:19,444 INFO reaped unknown pid 178 (exit status 120)
+2025-12-05 19:01:19,460 WARN exited: nginx (exit status 1; not expected)
+2025-12-05 19:01:19,583 WARN exited: dramatiq (exit status 1; not expected)
+2025-12-05 19:01:19,851 WARN exited: gunicorn (exit status 1; not expected)
+2025-12-05 19:01:19,851 INFO reaped unknown pid 185 (exit status 3)
+2025-12-05 19:01:20,855 INFO reaped unknown pid 186 (exit status 3)
+2025-12-05 19:01:21,864 INFO spawned: 'dramatiq' with pid 187
+2025-12-05 19:01:21,867 INFO spawned: 'gunicorn' with pid 188
+2025-12-05 19:01:21,871 INFO spawned: 'nginx' with pid 189
+2025-12-05 19:01:21,887 WARN exited: nginx (exit status 1; not expected)
+2025-12-05 19:01:21,995 WARN exited: dramatiq (exit status 1; not expected)
+2025-12-05 19:01:22,288 WARN exited: gunicorn (exit status 1; not expected)
+2025-12-05 19:01:22,288 INFO reaped unknown pid 192 (exit status 3)
+2025-12-05 19:01:22,288 INFO reaped unknown pid 198 (exit status 3)
+2025-12-05 19:01:25,297 INFO spawned: 'dramatiq' with pid 200
+2025-12-05 19:01:25,299 INFO spawned: 'gunicorn' with pid 201
+2025-12-05 19:01:25,301 INFO spawned: 'nginx' with pid 202
+2025-12-05 19:01:25,311 WARN exited: nginx (exit status 1; not expected)
+2025-12-05 19:01:25,445 INFO gave up: nginx entered FATAL state, too many start retries too quickly
+2025-12-05 19:01:25,533 WARN exited: dramatiq (exit status 1; not expected)
+2025-12-05 19:01:25,547 INFO gave up: dramatiq entered FATAL state, too many start retries too quickly
+2025-12-05 19:01:26,066 WARN exited: gunicorn (exit status 1; not expected)
+2025-12-05 19:01:26,067 INFO reaped unknown pid 207 (exit status 3)
+2025-12-05 19:01:26,075 INFO gave up: gunicorn entered FATAL state, too many start retries too quickly
+2025-12-05 19:01:27,081 INFO reaped unknown pid 208 (exit status 3)
+2025-12-05 19:01:27,081 INFO reaped unknown pid 209 (exit status 3)
+2025-12-05 19:01:27,081 INFO reaped unknown pid 210 (exit status 120)
+2025-12-05 20:24:23,169 WARN received SIGTERM indicating exit request

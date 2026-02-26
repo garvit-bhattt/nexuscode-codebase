@@ -1,0 +1,2309 @@
+[2025-11-18 19:35:18 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-18 19:35:18 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-18 19:35:18 +0000] [1] [INFO] Using worker: gthread
+[2025-11-18 19:35:18 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-18 19:35:19 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-18 19:35:19 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-18 19:35:19 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-18 19:35:19 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-18 19:35:19 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-18 19:35:19 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-18 19:35:19 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-18 19:43:48 +0000] [1] [INFO] Handling signal: term
+[2025-11-18 19:43:48 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-11-18 19:43:48 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-11-18 19:43:48 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-11-18 19:43:48 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-11-18 19:43:49 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-11-18 19:43:49 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-11-18 19:43:49 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-11-18 19:43:49 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-11-18 19:43:49 +0000] [1] [INFO] Shutting down: Master
+[2025-11-18 19:43:59 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-18 19:43:59 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-18 19:43:59 +0000] [1] [INFO] Using worker: gthread
+[2025-11-18 19:43:59 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-18 19:43:59 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-18 19:43:59 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-18 19:43:59 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-18 19:43:59 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-18 19:43:59 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-18 19:43:59 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-18 19:43:59 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-19 09:02:15 +0000] [1] [INFO] Handling signal: term
+[2025-11-19 09:02:15 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-11-19 09:02:15 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-11-19 09:02:15 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-11-19 09:02:15 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-11-19 09:02:15 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-11-19 09:02:15 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-11-19 09:02:15 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-11-19 09:02:15 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-11-19 09:02:15 +0000] [1] [INFO] Shutting down: Master
+[2025-11-19 11:22:13 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-19 11:22:13 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-19 11:22:13 +0000] [1] [INFO] Using worker: gthread
+[2025-11-19 11:22:13 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-19 11:22:13 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-19 11:22:13 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-19 11:22:13 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-19 11:22:13 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-19 11:22:13 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-19 11:22:13 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-19 11:22:13 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-21 08:48:55 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-21 08:48:55 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-21 08:48:55 +0000] [1] [INFO] Using worker: gthread
+[2025-11-21 08:48:55 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-21 08:48:55 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-21 08:48:55 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-21 08:48:55 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-21 08:48:55 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-21 08:48:55 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-21 08:48:55 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-21 08:48:55 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-21 08:48:59 +0000] [1] [INFO] Handling signal: term
+[2025-11-21 08:49:00 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-11-21 08:49:00 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-11-21 08:49:00 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-11-21 08:49:00 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-11-21 08:49:00 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-11-21 08:49:00 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-11-21 08:49:00 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-11-21 08:49:00 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-11-21 08:49:12 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-21 08:49:12 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-21 08:49:12 +0000] [1] [INFO] Using worker: gthread
+[2025-11-21 08:49:12 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-21 08:49:12 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-21 08:49:12 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-21 08:49:12 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-21 08:49:12 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-21 08:49:12 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-21 08:49:12 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-21 08:49:12 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-21 08:49:29 +0000] [1] [INFO] Handling signal: term
+[2025-11-21 08:49:29 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-11-21 08:49:29 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-11-21 08:49:29 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-11-21 08:49:29 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-11-21 08:49:29 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-11-21 08:49:29 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-11-21 08:49:29 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-11-21 08:49:30 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-11-21 08:49:30 +0000] [1] [INFO] Shutting down: Master
+[2025-11-21 13:52:55 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-21 13:52:55 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-21 13:52:55 +0000] [1] [INFO] Using worker: gthread
+[2025-11-21 13:52:55 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-21 13:52:56 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-21 13:52:56 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-21 13:52:56 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-21 13:52:56 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-21 13:52:56 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-21 13:52:56 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-21 13:52:56 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-21 14:45:26 +0000] [1] [INFO] Handling signal: term
+[2025-11-21 14:45:26 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-11-21 14:45:26 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-11-21 14:45:26 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-11-21 14:45:26 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-11-21 14:45:26 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-11-21 14:45:26 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-11-21 14:45:26 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-11-21 15:42:24 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-21 15:42:24 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-21 15:42:24 +0000] [1] [INFO] Using worker: gthread
+[2025-11-21 15:42:24 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-21 15:42:24 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-21 15:42:24 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-21 15:42:24 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-21 15:42:24 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-21 15:42:24 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-21 15:42:24 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-21 15:42:24 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-21 17:35:05 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-21 17:35:05 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-21 17:35:05 +0000] [1] [INFO] Using worker: gthread
+[2025-11-21 17:35:05 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-21 17:35:06 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-21 17:35:06 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-21 17:35:06 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-21 17:35:06 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-21 17:35:06 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-21 17:35:06 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-21 17:35:06 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-22 16:49:25 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-22 16:49:25 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-22 16:49:25 +0000] [1] [INFO] Using worker: gthread
+[2025-11-22 16:49:25 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-22 16:49:25 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-22 16:49:25 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-22 16:49:25 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-22 16:49:25 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-22 16:49:25 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-22 16:49:25 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-22 16:49:25 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-23 03:42:49 +0000] [1] [INFO] Handling signal: term
+[2025-11-23 03:42:50 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-11-23 03:42:50 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-11-23 03:42:50 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-11-23 03:42:50 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-11-23 03:42:50 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-11-23 03:42:50 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-11-23 03:42:50 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-11-23 03:42:50 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-11-23 15:15:52 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-23 15:15:52 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-23 15:15:52 +0000] [1] [INFO] Using worker: gthread
+[2025-11-23 15:15:52 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-23 15:15:52 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-23 15:15:52 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-23 15:15:52 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-23 15:15:52 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-23 15:15:52 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-23 15:15:52 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-23 15:15:52 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-24 03:22:40 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-24 03:22:40 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-24 03:22:40 +0000] [1] [INFO] Using worker: gthread
+[2025-11-24 03:22:40 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-24 03:22:40 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-24 03:22:40 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-24 03:22:40 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-24 03:22:40 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-24 03:22:40 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-24 03:22:40 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-24 03:22:40 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-29 23:12:36 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-11-29 23:12:36 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-11-29 23:12:36 +0000] [1] [INFO] Using worker: gthread
+[2025-11-29 23:12:36 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-11-29 23:12:36 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-11-29 23:12:36 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-11-29 23:12:36 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-11-29 23:12:36 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-11-29 23:12:36 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-11-29 23:12:36 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-11-29 23:12:36 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-11-30 17:41:59 +0000] [1] [INFO] Handling signal: term
+[2025-11-30 17:41:59 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-11-30 17:41:59 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-11-30 17:41:59 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-11-30 17:41:59 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-11-30 17:41:59 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-11-30 17:41:59 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-11-30 17:42:00 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-11-30 17:42:00 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-11-30 17:42:00 +0000] [1] [INFO] Shutting down: Master
+[2025-12-02 09:12:22 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-02 09:12:22 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-02 09:12:22 +0000] [1] [INFO] Using worker: gthread
+[2025-12-02 09:12:22 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-02 09:12:22 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-02 09:12:22 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-02 09:12:22 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-02 09:12:22 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-02 09:12:22 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-02 09:12:22 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-02 09:12:22 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-04 10:45:37 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-04 10:45:37 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-04 10:45:37 +0000] [1] [INFO] Using worker: gthread
+[2025-12-04 10:45:37 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-04 10:45:37 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-04 10:45:38 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-04 10:45:38 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-04 10:45:38 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-04 10:45:38 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-04 10:45:38 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-04 10:45:38 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 19:00:31 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 19:00:31 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 19:00:31 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 19:00:31 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 19:00:31 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 19:00:31 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 19:00:32 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 19:00:32 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 19:00:32 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 19:00:32 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 19:00:32 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 20:24:20 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 20:24:20 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 20:24:20 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 20:24:21 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 20:24:21 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 20:24:21 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 20:24:21 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 20:24:21 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 20:24:21 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 20:25:00 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 20:25:00 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 20:25:00 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 20:25:00 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-05 20:25:00 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 20:25:00 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 20:25:00 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 20:25:01 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 20:25:01 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 20:25:01 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 20:25:01 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 20:30:56 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 20:30:56 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 20:30:56 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 20:30:56 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 20:30:56 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 20:30:56 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-05 20:30:56 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 20:30:56 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 20:30:56 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 20:30:56 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 20:31:45 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 20:31:45 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 20:31:45 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 20:31:45 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-05 20:31:45 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 20:31:45 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 20:31:45 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 20:31:45 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 20:31:45 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 20:31:45 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 20:31:45 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 20:37:39 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 20:37:39 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 20:37:39 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 20:37:40 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 20:37:40 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-05 20:37:40 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 20:37:40 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 20:37:40 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 20:37:40 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 20:37:40 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 20:38:29 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 20:38:29 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 20:38:29 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 20:38:29 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 20:38:29 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 20:38:29 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 20:38:29 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 20:38:29 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 20:38:29 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 20:38:29 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 20:38:29 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 20:45:13 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 20:45:13 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 20:45:13 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 20:45:13 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 20:45:13 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 20:45:13 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 20:45:13 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 20:45:13 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 20:45:13 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 20:45:13 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 20:50:03 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 20:50:03 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 20:50:03 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 20:50:03 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 20:50:03 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 20:50:03 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 20:50:03 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 20:50:03 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 20:50:03 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 20:50:03 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 20:50:03 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 20:52:59 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 20:52:59 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 20:52:59 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 20:53:00 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 20:53:00 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 20:53:00 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 20:53:00 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 20:53:00 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 20:53:00 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 20:53:00 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 20:53:04 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 20:53:04 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 20:53:04 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 20:53:04 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-05 20:53:04 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 20:53:04 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 20:53:05 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 20:53:05 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 20:53:05 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 20:53:05 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 20:53:05 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 21:04:59 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 21:04:59 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 21:04:59 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 21:04:59 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 21:04:59 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-05 21:04:59 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 21:04:59 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 21:04:59 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 21:04:59 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 21:05:05 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 21:05:05 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 21:05:05 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 21:05:05 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 21:05:05 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 21:05:05 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 21:05:05 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 21:05:05 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 21:05:05 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 21:05:05 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 21:05:06 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 21:10:34 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 21:10:35 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 21:10:35 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 21:10:35 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 21:10:35 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 21:10:35 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 21:10:35 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 21:10:35 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 21:10:35 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 21:10:35 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 21:11:21 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 21:11:21 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 21:11:21 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 21:11:21 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 21:11:21 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 21:11:21 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 21:11:21 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 21:11:21 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 21:11:22 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 21:11:22 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 21:11:22 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 21:24:50 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 21:24:50 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 21:24:50 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 21:24:50 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 21:24:50 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 21:24:50 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 21:24:50 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 21:24:50 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 21:24:51 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 21:24:51 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 21:25:19 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 21:25:19 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 21:25:19 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 21:25:19 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 21:25:19 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 21:25:19 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 21:25:19 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 21:25:19 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 21:25:19 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 21:25:19 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 21:25:19 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 21:28:35 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 21:28:36 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 21:28:36 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 21:28:36 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 21:28:36 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 21:28:36 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 21:28:36 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 21:28:36 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 21:28:36 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 21:28:36 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 21:34:57 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 21:34:57 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 21:34:57 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 21:34:57 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-05 21:34:57 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 21:34:57 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 21:34:57 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 21:34:57 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 21:34:57 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 21:34:57 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 21:34:57 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 22:03:09 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 22:03:09 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 22:03:09 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 22:03:09 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 22:03:09 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 22:03:09 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 22:03:09 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 22:03:09 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 22:03:09 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-05 22:03:09 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 22:03:16 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 22:03:16 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 22:03:16 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 22:03:16 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 22:03:16 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 22:03:16 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 22:03:16 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 22:03:16 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 22:03:16 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 22:03:16 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 22:03:17 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 22:06:29 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 22:06:30 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 22:06:30 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 22:06:30 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 22:06:30 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 22:06:30 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 22:06:30 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 22:06:30 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 22:06:30 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 22:06:47 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 22:06:47 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 22:06:47 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 22:06:47 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 22:06:47 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 22:06:47 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 22:06:47 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 22:06:47 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 22:06:48 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 22:06:48 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 22:06:48 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 22:45:52 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 22:45:52 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 22:45:53 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 22:45:53 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 22:45:53 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 22:45:53 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 22:45:53 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 22:45:53 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 22:45:53 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 22:45:53 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 22:46:40 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 22:46:40 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 22:46:40 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 22:46:40 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-05 22:46:40 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 22:46:40 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 22:46:40 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 22:46:40 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 22:46:40 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 22:46:40 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 22:46:40 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 23:00:09 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 23:00:10 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 23:00:10 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-05 23:00:10 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 23:00:10 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 23:00:10 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 23:00:10 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 23:00:10 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 23:00:10 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 23:00:10 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 23:00:11 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 23:00:11 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 23:00:11 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 23:00:11 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 23:00:11 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 23:00:11 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 23:00:11 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 23:00:11 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 23:00:11 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 23:00:11 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 23:00:11 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 23:02:33 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 23:02:33 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 23:02:33 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 23:02:33 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 23:02:33 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 23:02:33 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 23:02:33 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 23:02:34 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 23:02:34 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 23:02:35 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 23:02:35 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 23:02:35 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 23:02:35 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 23:02:35 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 23:02:35 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 23:02:35 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 23:02:35 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 23:02:35 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 23:02:35 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 23:02:35 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 23:03:07 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 23:03:07 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 23:03:07 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 23:03:07 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 23:03:07 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 23:03:07 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 23:03:07 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 23:03:07 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 23:03:08 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 23:03:08 +0000] [1] [INFO] Shutting down: Master
+[2025-12-05 23:03:08 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 23:03:08 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 23:03:08 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 23:03:08 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 23:03:08 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 23:03:08 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 23:03:08 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 23:03:09 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 23:03:09 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 23:03:09 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-05 23:03:09 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-05 23:10:24 +0000] [1] [INFO] Handling signal: term
+[2025-12-05 23:10:24 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-05 23:10:24 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-05 23:10:24 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-05 23:10:24 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-05 23:10:25 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-05 23:10:25 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-05 23:10:25 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-05 23:10:25 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-05 23:10:52 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-05 23:10:52 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-05 23:10:52 +0000] [1] [INFO] Using worker: gthread
+[2025-12-05 23:10:52 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-05 23:10:52 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-05 23:10:52 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-05 23:10:52 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-05 23:10:52 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-05 23:10:52 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-05 23:10:53 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-05 23:10:53 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-06 02:38:30 +0000] [1] [INFO] Handling signal: term
+[2025-12-06 02:38:30 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-06 02:38:30 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-06 02:38:30 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-06 02:38:30 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-06 02:38:31 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-06 02:38:31 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-06 02:38:31 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-06 02:38:31 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-06 02:38:31 +0000] [1] [INFO] Shutting down: Master
+[2025-12-06 09:12:38 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-06 09:12:38 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-06 09:12:38 +0000] [1] [INFO] Using worker: gthread
+[2025-12-06 09:12:38 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-06 09:12:38 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-06 09:12:38 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-06 09:12:38 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-06 09:12:38 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-06 09:12:38 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-06 09:12:38 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-06 09:12:38 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-06 09:12:44 +0000] [1] [INFO] Handling signal: term
+[2025-12-06 09:12:45 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-06 09:12:45 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-06 09:12:45 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-06 09:12:45 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-06 09:12:45 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-06 09:12:45 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-06 09:12:45 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-06 09:12:45 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-06 09:12:45 +0000] [1] [INFO] Shutting down: Master
+[2025-12-06 09:13:39 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-06 09:13:39 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-06 09:13:39 +0000] [1] [INFO] Using worker: gthread
+[2025-12-06 09:13:39 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-06 09:13:39 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-06 09:13:39 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-06 09:13:39 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-06 09:13:39 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-06 09:13:39 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-06 09:13:39 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-06 09:13:39 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-06 19:15:36 +0000] [1] [INFO] Handling signal: term
+[2025-12-06 19:15:36 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-06 19:15:36 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-06 19:15:37 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-06 19:15:37 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-06 19:15:37 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-06 19:15:37 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-06 19:15:37 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-06 19:15:37 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-06 19:24:47 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-06 19:24:47 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-06 19:24:47 +0000] [1] [INFO] Using worker: gthread
+[2025-12-06 19:24:47 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-06 19:24:47 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-06 19:24:47 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-06 19:24:47 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-06 19:24:47 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-06 19:24:47 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-06 19:24:47 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-06 19:24:47 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-06 19:37:22 +0000] [1] [INFO] Handling signal: term
+[2025-12-06 19:37:23 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-06 19:37:23 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-06 19:37:23 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-06 19:37:23 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-06 19:37:23 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-06 19:37:23 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-06 19:37:23 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-06 19:37:23 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-06 19:41:35 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-06 19:41:35 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-06 19:41:35 +0000] [1] [INFO] Using worker: gthread
+[2025-12-06 19:41:35 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-06 19:41:35 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-06 19:41:35 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-06 19:41:36 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-06 19:41:36 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-06 19:41:36 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-06 19:41:36 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-06 19:41:36 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-06 19:49:28 +0000] [1] [INFO] Handling signal: term
+[2025-12-06 19:49:28 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-06 19:49:28 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-06 19:49:28 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-06 19:49:28 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-06 19:49:28 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-06 19:49:28 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-06 19:49:28 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-06 19:49:28 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-06 19:49:29 +0000] [1] [INFO] Shutting down: Master
+[2025-12-06 19:53:32 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-06 19:53:32 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-06 19:53:32 +0000] [1] [INFO] Using worker: gthread
+[2025-12-06 19:53:32 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-06 19:53:32 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-06 19:53:32 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-06 19:53:32 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-06 19:53:32 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-06 19:53:32 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-06 19:53:32 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-06 19:53:32 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-06 20:15:29 +0000] [1] [INFO] Handling signal: term
+[2025-12-06 20:15:30 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-06 20:15:30 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-06 20:15:30 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-06 20:15:30 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-06 20:15:30 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-06 20:15:30 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-06 20:15:30 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-06 20:15:30 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-06 20:18:49 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-06 20:18:49 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-06 20:18:49 +0000] [1] [INFO] Using worker: gthread
+[2025-12-06 20:18:49 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-06 20:18:49 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-06 20:18:50 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-06 20:18:50 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-06 20:18:50 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-06 20:18:50 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-06 20:18:50 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-06 20:18:50 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-08 04:06:48 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:14)
+[2025-12-08 04:07:39 +0000] [1] [ERROR] Worker (pid:14) was sent SIGKILL! Perhaps out of memory?
+[2025-12-08 04:07:42 +0000] [50187] [INFO] Booting worker with pid: 50187
+[2025-12-08 04:17:52 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:50187)
+[2025-12-08 04:17:53 +0000] [50187] [INFO] Worker exiting (pid: 50187)
+[2025-12-08 04:18:27 +0000] [1] [ERROR] Worker (pid:50187) was sent SIGKILL! Perhaps out of memory?
+[2025-12-08 04:18:31 +0000] [50299] [INFO] Booting worker with pid: 50299
+[2025-12-08 04:21:51 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:15)
+[2025-12-08 06:58:45 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-08 06:59:01 +0000] [1] [ERROR] Worker (pid:15) was sent SIGKILL! Perhaps out of memory?
+[2025-12-08 06:59:01 +0000] [50397] [INFO] Booting worker with pid: 50397
+[2025-12-08 07:28:53 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:19)
+[2025-12-08 07:29:07 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-08 07:30:15 +0000] [1] [ERROR] Worker (pid:19) was sent SIGKILL! Perhaps out of memory?
+[2025-12-08 07:30:17 +0000] [51103] [INFO] Booting worker with pid: 51103
+[2025-12-08 07:31:35 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:18)
+[2025-12-08 07:31:42 +0000] [1] [ERROR] Worker (pid:18) was sent SIGKILL! Perhaps out of memory?
+[2025-12-08 07:31:43 +0000] [51116] [INFO] Booting worker with pid: 51116
+[2025-12-08 07:42:00 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:51116)
+[2025-12-08 07:46:12 +0000] [51116] [INFO] Worker exiting (pid: 51116)
+[2025-12-08 07:46:43 +0000] [1] [ERROR] Worker (pid:51116) was sent SIGKILL! Perhaps out of memory?
+[2025-12-08 07:46:44 +0000] [51524] [INFO] Booting worker with pid: 51524
+[2025-12-10 14:22:23 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-10 14:22:23 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-10 14:22:23 +0000] [1] [INFO] Using worker: gthread
+[2025-12-10 14:22:23 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-10 14:22:23 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-10 14:22:23 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-10 14:22:23 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-10 14:22:23 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-10 14:22:23 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-10 14:22:23 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-10 14:22:24 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-10 14:37:09 +0000] [1] [INFO] Handling signal: term
+[2025-12-10 14:37:09 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-10 14:37:09 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-10 14:37:09 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-10 14:37:09 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-10 14:37:10 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-10 14:37:10 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-10 14:37:10 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-10 14:37:10 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-10 14:37:13 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-10 14:37:13 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-10 14:37:13 +0000] [1] [INFO] Using worker: gthread
+[2025-12-10 14:37:13 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-10 14:37:13 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-10 14:37:13 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-10 14:37:13 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-10 14:37:13 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-10 14:37:13 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-10 14:37:14 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-10 14:37:14 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-11 03:48:15 +0000] [1] [INFO] Handling signal: term
+[2025-12-11 03:48:15 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-11 03:48:15 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-11 03:48:15 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-11 03:48:15 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-11 03:48:15 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-11 03:48:15 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-11 03:48:15 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-11 09:01:19 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-11 09:01:19 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-11 09:01:19 +0000] [1] [INFO] Using worker: gthread
+[2025-12-11 09:01:19 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-11 09:01:19 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-11 09:01:19 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-11 09:01:19 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-11 09:01:19 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-11 09:01:19 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-11 09:01:19 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-11 09:01:19 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-11 09:01:46 +0000] [1] [INFO] Handling signal: term
+[2025-12-11 09:01:47 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-11 09:01:47 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-11 09:01:47 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-11 09:01:47 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-11 09:01:47 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-11 09:01:47 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-11 09:01:47 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-11 09:01:47 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-11 09:01:47 +0000] [1] [INFO] Shutting down: Master
+[2025-12-11 09:09:42 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-11 09:09:42 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-11 09:09:42 +0000] [1] [INFO] Using worker: gthread
+[2025-12-11 09:09:42 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-11 09:09:42 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-11 09:09:42 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-11 09:09:43 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-11 09:09:43 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-11 09:09:43 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-11 09:09:43 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-11 09:09:43 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-11 14:29:24 +0000] [1] [INFO] Handling signal: term
+[2025-12-11 14:29:24 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-11 14:29:24 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-11 14:29:24 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-11 14:29:25 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-11 14:29:25 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-11 14:29:25 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-11 14:29:25 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-11 14:29:25 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-11 14:32:54 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-11 14:32:54 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-11 14:32:54 +0000] [1] [INFO] Using worker: gthread
+[2025-12-11 14:32:54 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-11 14:32:54 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-11 14:32:54 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-11 14:32:54 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-11 14:32:54 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-11 14:32:54 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-11 14:32:55 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-11 14:32:55 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-11 14:35:19 +0000] [1] [INFO] Handling signal: term
+[2025-12-11 14:35:19 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-11 14:35:20 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-11 14:35:20 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-11 14:35:20 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-11 14:35:20 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-11 14:35:20 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-11 14:35:20 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-11 14:35:20 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-11 14:36:40 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-11 14:36:40 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-11 14:36:40 +0000] [1] [INFO] Using worker: gthread
+[2025-12-11 14:36:40 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-11 14:36:40 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-11 14:36:40 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-11 14:36:40 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-11 14:36:40 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-11 14:36:40 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-11 14:36:40 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-11 14:36:40 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-11 17:21:08 +0000] [1] [INFO] Handling signal: term
+[2025-12-11 17:21:08 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-11 17:21:08 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-11 17:21:08 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-11 17:21:08 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-11 17:21:08 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-11 17:21:08 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-11 17:21:08 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-11 17:21:08 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-11 17:21:08 +0000] [1] [INFO] Shutting down: Master
+[2025-12-12 04:00:19 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 04:00:19 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 04:00:19 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 04:00:19 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-12 04:00:20 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 04:00:20 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 04:00:20 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 04:00:20 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 04:00:20 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 04:00:20 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 04:00:20 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 04:39:38 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 04:39:38 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 04:39:38 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 04:39:38 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-12 04:39:38 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 04:39:38 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 04:39:38 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 04:39:38 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 04:39:39 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 04:40:47 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 04:40:47 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 04:40:47 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 04:40:47 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-12 04:40:47 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 04:40:47 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 04:40:47 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 04:40:47 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 04:40:47 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 04:40:47 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 04:40:47 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 05:27:05 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 05:27:06 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 05:27:06 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 05:27:06 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 05:27:06 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 05:27:06 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 05:27:06 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-12 05:27:06 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 05:27:06 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 05:28:27 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 05:28:27 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 05:28:27 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 05:28:27 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-12 05:28:27 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 05:28:27 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 05:28:27 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 05:28:27 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 05:28:27 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 05:28:27 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 05:28:27 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 05:34:35 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 05:34:35 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 05:34:35 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-12 05:34:35 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 05:34:35 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 05:34:35 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 05:34:35 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 05:34:35 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 05:34:35 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 05:34:36 +0000] [1] [INFO] Shutting down: Master
+[2025-12-12 05:37:39 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 05:37:39 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 05:37:39 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 05:37:39 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-12 05:37:39 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 05:37:39 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 05:37:39 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 05:37:39 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 05:37:39 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 05:37:39 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 05:37:39 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 05:44:58 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 05:44:58 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 05:44:59 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 05:44:59 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 05:44:59 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 05:44:59 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 05:44:59 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 05:44:59 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 05:44:59 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-12 05:44:59 +0000] [1] [INFO] Shutting down: Master
+[2025-12-12 05:50:13 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 05:50:13 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 05:50:13 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 05:50:14 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-12 05:50:14 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 05:50:14 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 05:50:14 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 05:50:14 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 05:50:14 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 05:50:14 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 05:50:14 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 05:55:36 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 05:55:36 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 05:55:36 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 05:55:36 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 05:55:36 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 05:55:37 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 05:55:37 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 05:55:37 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 05:55:37 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-12 05:55:37 +0000] [1] [INFO] Shutting down: Master
+[2025-12-12 05:58:09 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 05:58:09 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 05:58:09 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 05:58:09 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 05:58:09 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 05:58:09 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 05:58:09 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 05:58:09 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 05:58:09 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 05:58:09 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 05:58:10 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 06:52:27 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 06:52:27 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 06:52:28 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 06:52:28 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 06:52:28 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 06:52:28 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 06:52:28 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 06:52:28 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 06:52:28 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 06:52:28 +0000] [1] [INFO] Shutting down: Master
+[2025-12-12 06:53:54 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 06:53:54 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 06:53:54 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 06:53:54 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 06:53:54 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 06:53:54 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 06:53:54 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 06:53:54 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 06:53:54 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 06:53:54 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 06:53:54 +0000] [22] [INFO] Booting worker with pid: 22
+[2025-12-12 07:12:34 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 07:12:34 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 07:12:34 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 07:12:34 +0000] [22] [INFO] Worker exiting (pid: 22)
+[2025-12-12 07:12:34 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 07:12:34 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 07:12:34 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 07:12:35 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 07:12:35 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 07:14:15 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 07:14:15 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 07:14:15 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 07:14:15 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 07:14:15 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 07:14:15 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 07:14:15 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 07:14:15 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 07:14:15 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 07:14:15 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 07:14:15 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 07:16:22 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 07:16:22 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 07:16:22 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 07:16:22 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 07:16:22 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 07:16:23 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 07:16:23 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 07:16:23 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 07:16:23 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 07:18:26 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 07:18:26 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 07:18:26 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 07:18:26 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-12 07:18:26 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 07:18:26 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 07:18:26 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 07:18:26 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 07:18:26 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 07:18:26 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 07:18:27 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 07:27:23 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 07:27:24 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 07:27:24 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 07:27:24 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 07:27:24 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-12 07:27:24 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 07:27:24 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 07:27:24 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 07:27:24 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 07:29:29 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 07:29:29 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 07:29:29 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 07:29:29 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 07:29:29 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 07:29:29 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 07:29:29 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 07:29:29 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 07:29:30 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 07:29:30 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 07:29:30 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 07:31:59 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 07:32:00 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 07:32:00 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 07:32:00 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 07:32:00 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 07:32:00 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 07:32:00 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 07:32:00 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 07:32:00 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 07:32:31 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 07:32:31 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 07:32:31 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 07:32:31 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 07:32:31 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 07:32:31 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 07:32:31 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 07:32:31 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 07:32:31 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 07:32:31 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 07:32:31 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 07:40:10 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 07:40:10 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 07:40:10 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 07:40:10 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 07:40:10 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 07:40:10 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 07:40:10 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 07:40:10 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 07:40:10 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 07:40:11 +0000] [1] [INFO] Shutting down: Master
+[2025-12-12 07:41:12 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 07:41:12 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 07:41:12 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 07:41:12 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 07:41:13 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 07:41:13 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 07:41:13 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 07:41:13 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 07:41:13 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 07:41:13 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 07:41:13 +0000] [22] [INFO] Booting worker with pid: 22
+[2025-12-12 08:13:42 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 08:13:42 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 08:13:42 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 08:13:42 +0000] [22] [INFO] Worker exiting (pid: 22)
+[2025-12-12 08:13:42 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 08:13:43 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 08:13:43 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 08:13:43 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 08:13:43 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 08:14:38 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 08:14:38 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 08:14:38 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 08:14:38 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 08:14:38 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 08:14:38 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 08:14:38 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 08:14:38 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 08:14:38 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 08:14:38 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 08:14:38 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 08:19:51 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 08:19:52 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 08:19:52 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 08:19:52 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 08:19:52 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 08:19:52 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 08:19:52 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 08:19:52 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 08:19:52 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 08:24:33 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 08:24:33 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 08:24:33 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 08:24:33 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 08:24:33 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 08:24:33 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 08:24:33 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 08:24:33 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 08:24:33 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 08:24:33 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 08:24:33 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 12:18:55 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 12:18:56 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 12:18:56 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 12:18:56 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 12:18:56 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 12:18:56 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 12:18:56 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 12:18:56 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 12:18:56 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 12:22:35 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 12:22:35 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 12:22:35 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 12:22:35 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 12:22:35 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 12:22:35 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 12:22:35 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 12:22:36 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 12:22:36 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 12:22:36 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 12:22:36 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 13:14:35 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 13:14:36 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 13:14:36 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 13:14:36 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 13:14:36 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 13:14:36 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 13:14:36 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 13:14:36 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 13:14:36 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 13:14:36 +0000] [1] [INFO] Shutting down: Master
+[2025-12-12 13:15:31 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 13:15:31 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 13:15:31 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 13:15:31 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-12 13:15:32 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 13:15:32 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 13:15:32 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 13:15:32 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 13:15:32 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 13:15:32 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 13:15:32 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 16:43:58 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 16:43:58 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 16:43:58 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 16:43:58 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 16:43:58 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-12 16:43:58 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 16:43:58 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 16:43:58 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 16:45:16 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 16:45:16 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 16:45:16 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 16:45:16 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 16:45:16 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 16:45:16 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 16:45:16 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 16:45:16 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 16:45:16 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 16:45:16 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 16:45:16 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 17:11:24 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 17:11:24 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 17:11:24 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 17:11:24 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 17:11:24 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 17:11:24 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 17:11:24 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 17:11:24 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 17:11:24 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 17:11:24 +0000] [1] [INFO] Shutting down: Master
+[2025-12-12 17:12:28 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 17:12:28 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 17:12:28 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 17:12:28 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 17:12:28 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 17:12:28 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 17:12:28 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 17:12:28 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 17:12:29 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 17:12:29 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 17:12:29 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 18:19:40 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 18:19:40 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 18:19:40 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 18:19:40 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 18:19:40 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 18:19:40 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 18:19:40 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 18:19:40 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 18:19:40 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 18:24:56 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 18:24:56 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 18:24:56 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 18:24:56 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 18:24:56 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 18:24:56 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 18:24:56 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 18:24:57 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 18:24:57 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 18:24:57 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 18:24:57 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 18:27:40 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 18:27:41 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 18:27:41 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 18:27:41 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 18:27:41 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 18:27:41 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 18:27:41 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 18:27:41 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 18:27:41 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 18:27:41 +0000] [1] [INFO] Shutting down: Master
+[2025-12-12 18:28:22 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 18:28:22 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 18:28:22 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 18:28:22 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 18:28:22 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 18:28:22 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 18:28:22 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 18:28:22 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 18:28:22 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 18:28:22 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 18:28:22 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 18:34:21 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 18:34:21 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 18:34:21 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 18:34:21 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 18:34:21 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 18:34:21 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 18:34:21 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 18:34:21 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 18:34:21 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 18:37:25 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 18:37:25 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 18:37:25 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 18:37:25 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-12 18:37:25 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 18:37:25 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 18:37:25 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 18:37:25 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 18:37:25 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 18:37:25 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 18:37:25 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 19:01:25 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 19:01:25 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 19:01:25 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 19:01:25 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 19:01:26 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 19:01:26 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-12 19:01:26 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 19:01:26 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 19:04:07 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 19:04:07 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 19:04:07 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 19:04:07 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 19:04:07 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 19:04:07 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 19:04:07 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 19:04:07 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 19:04:07 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 19:04:07 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 19:04:07 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 19:36:24 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 19:36:24 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 19:36:24 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 19:36:24 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 19:36:24 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 19:36:24 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 19:36:26 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 19:36:26 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 19:36:26 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 19:40:52 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 19:40:52 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 19:40:52 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 19:40:52 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 19:40:52 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 19:40:52 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 19:40:52 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 19:40:52 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 19:40:53 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 19:40:53 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 19:40:53 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 19:52:57 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 19:52:57 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 19:52:57 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 19:52:57 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 19:52:57 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 19:52:58 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 19:52:58 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 19:52:58 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 19:52:58 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 19:57:25 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 19:57:25 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 19:57:25 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 19:57:25 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 19:57:25 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 19:57:25 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 19:57:25 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 19:57:25 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 19:57:26 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 19:57:26 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 19:57:26 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 19:59:57 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 19:59:57 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 19:59:57 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 19:59:57 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 19:59:57 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 19:59:57 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 19:59:58 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 19:59:58 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 20:01:02 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 20:01:02 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 20:01:02 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 20:01:02 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 20:01:02 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 20:01:02 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 20:01:02 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 20:01:02 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 20:01:03 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 20:01:03 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 20:01:03 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 20:17:45 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 20:17:45 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 20:17:46 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 20:17:46 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 20:17:46 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 20:17:46 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 20:17:46 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 20:17:46 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 20:17:46 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 20:22:54 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 20:22:54 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 20:22:54 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 20:22:54 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 20:22:54 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 20:22:54 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 20:22:54 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 20:22:54 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 20:22:54 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 20:22:54 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 20:22:55 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 20:30:44 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 20:30:45 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 20:30:45 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 20:30:45 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 20:30:45 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 20:30:45 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 20:30:45 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 20:30:45 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 20:30:45 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 20:35:46 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 20:35:46 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 20:35:46 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 20:35:46 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 20:35:46 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 20:35:46 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 20:35:46 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 20:35:46 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 20:35:46 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 20:35:46 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-12 20:35:46 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-12 20:58:46 +0000] [1] [INFO] Handling signal: term
+[2025-12-12 20:58:46 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-12 20:58:47 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-12 20:58:47 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-12 20:58:47 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-12 20:58:47 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-12 20:58:47 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-12 20:58:47 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-12 20:58:47 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-12 21:00:28 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-12 21:00:28 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-12 21:00:28 +0000] [1] [INFO] Using worker: gthread
+[2025-12-12 21:00:28 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-12 21:00:28 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-12 21:00:28 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-12 21:00:28 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-12 21:00:28 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-12 21:00:28 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-12 21:00:28 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-12 21:00:29 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-13 00:23:50 +0000] [1] [INFO] Handling signal: term
+[2025-12-13 00:23:50 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-13 00:23:50 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-13 00:23:50 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-13 00:23:50 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-13 00:23:50 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-13 00:23:51 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-13 00:23:51 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-13 00:23:51 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-13 00:24:52 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-13 00:24:52 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-13 00:24:52 +0000] [1] [INFO] Using worker: gthread
+[2025-12-13 00:24:52 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-13 00:24:52 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-13 00:24:52 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-13 00:24:52 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-13 00:24:52 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-13 00:24:52 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-13 00:24:52 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-13 00:24:52 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-13 01:00:27 +0000] [1] [INFO] Handling signal: term
+[2025-12-13 01:00:27 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-13 01:00:27 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-13 01:00:28 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-13 01:00:28 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-13 01:00:28 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-13 01:00:28 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-13 01:00:28 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-13 01:00:28 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-13 01:01:24 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-13 01:01:24 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-13 01:01:25 +0000] [1] [INFO] Using worker: gthread
+[2025-12-13 01:01:25 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-13 01:01:25 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-13 01:01:25 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-13 01:01:25 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-13 01:01:25 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-13 01:01:25 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-13 01:01:25 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-13 01:01:25 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-13 01:44:26 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:15)
+[2025-12-13 01:44:28 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-13 01:44:34 +0000] [1] [ERROR] Worker (pid:15) exited with code 1
+[2025-12-13 01:44:34 +0000] [1] [ERROR] Worker (pid:15) exited with code 1.
+[2025-12-13 01:44:34 +0000] [2542] [INFO] Booting worker with pid: 2542
+[2025-12-13 01:45:35 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:14)
+[2025-12-13 01:45:52 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-13 01:46:32 +0000] [1] [ERROR] Worker (pid:14) was sent SIGKILL! Perhaps out of memory?
+[2025-12-13 01:46:33 +0000] [2549] [INFO] Booting worker with pid: 2549
+[2025-12-13 05:21:13 +0000] [1] [INFO] Handling signal: term
+[2025-12-13 05:21:13 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-13 05:21:13 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-13 05:21:13 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-13 05:21:13 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-13 05:21:13 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-13 05:21:13 +0000] [2542] [INFO] Worker exiting (pid: 2542)
+[2025-12-13 05:21:13 +0000] [2549] [INFO] Worker exiting (pid: 2549)
+[2025-12-13 05:21:14 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-13 05:21:14 +0000] [1] [INFO] Shutting down: Master
+[2025-12-13 13:13:24 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-13 13:13:24 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-13 13:13:24 +0000] [1] [INFO] Using worker: gthread
+[2025-12-13 13:13:24 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-13 13:13:24 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-13 13:13:24 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-13 13:13:24 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-13 13:13:24 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-13 13:13:24 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-13 13:13:24 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-13 13:13:24 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-13 13:15:21 +0000] [1] [INFO] Handling signal: term
+[2025-12-13 13:15:21 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-13 13:15:21 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-13 13:15:21 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-13 13:15:21 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-13 13:15:21 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-13 13:15:21 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-13 13:15:21 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-13 13:15:21 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-13 13:15:22 +0000] [1] [INFO] Shutting down: Master
+[2025-12-13 14:02:34 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-13 14:02:34 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-13 14:02:34 +0000] [1] [INFO] Using worker: gthread
+[2025-12-13 14:02:34 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-13 14:02:35 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-13 14:02:35 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-13 14:02:35 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-13 14:02:35 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-13 14:02:35 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-13 14:02:35 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-13 14:02:35 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-13 14:10:55 +0000] [1] [INFO] Handling signal: term
+[2025-12-13 14:10:56 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-13 14:10:56 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-13 14:10:56 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-13 14:10:56 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-13 14:10:56 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-13 14:10:56 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-13 14:10:56 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-13 14:10:56 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-13 14:10:56 +0000] [1] [INFO] Shutting down: Master
+[2025-12-13 14:11:27 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-13 14:11:27 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-13 14:11:27 +0000] [1] [INFO] Using worker: gthread
+[2025-12-13 14:11:27 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-13 14:11:27 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-13 14:11:27 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-13 14:11:27 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-13 14:11:27 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-13 14:11:27 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-13 14:11:27 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-13 14:11:27 +0000] [22] [INFO] Booting worker with pid: 22
+[2025-12-13 17:03:23 +0000] [1] [INFO] Handling signal: term
+[2025-12-13 17:03:23 +0000] [22] [INFO] Worker exiting (pid: 22)
+[2025-12-13 17:03:23 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-13 17:03:23 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-13 17:03:23 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-13 17:03:23 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-13 17:03:23 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-13 17:03:24 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-13 17:03:24 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-13 17:03:24 +0000] [1] [INFO] Shutting down: Master
+[2025-12-13 17:04:21 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-13 17:04:21 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-13 17:04:21 +0000] [1] [INFO] Using worker: gthread
+[2025-12-13 17:04:21 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-13 17:04:21 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-13 17:04:21 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-13 17:04:21 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-13 17:04:21 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-13 17:04:22 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-13 17:04:22 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-13 17:04:22 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-13 17:18:14 +0000] [1] [INFO] Handling signal: term
+[2025-12-13 17:18:15 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-13 17:18:15 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-13 17:18:15 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-13 17:18:15 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-13 17:18:15 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-13 17:18:15 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-13 17:18:15 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-13 17:18:15 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-13 17:40:58 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-13 17:40:58 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-13 17:40:58 +0000] [1] [INFO] Using worker: gthread
+[2025-12-13 17:40:58 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-13 17:40:58 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-13 17:40:58 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-13 17:40:58 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-13 17:40:58 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-13 17:40:58 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-13 17:40:58 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-13 17:40:58 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-13 23:46:21 +0000] [1] [INFO] Handling signal: term
+[2025-12-13 23:46:21 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-13 23:46:21 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-13 23:46:21 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-13 23:46:22 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-13 23:46:22 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-13 23:46:22 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-13 23:46:22 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-13 23:46:22 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-13 23:52:28 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-13 23:52:28 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-13 23:52:28 +0000] [1] [INFO] Using worker: gthread
+[2025-12-13 23:52:28 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-13 23:52:28 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-13 23:52:28 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-13 23:52:28 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-13 23:52:28 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-13 23:52:28 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-13 23:52:28 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-13 23:52:28 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-13 23:57:01 +0000] [1] [INFO] Handling signal: term
+[2025-12-13 23:57:01 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-13 23:57:01 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-13 23:57:01 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-13 23:57:01 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-13 23:57:01 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-13 23:57:02 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-13 23:57:02 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-13 23:57:02 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-14 09:07:34 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-14 09:07:34 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-14 09:07:34 +0000] [1] [INFO] Using worker: gthread
+[2025-12-14 09:07:34 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-14 09:07:34 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-14 09:07:34 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-14 09:07:34 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-14 09:07:34 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-14 09:07:34 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-14 09:07:34 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-14 09:07:34 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-14 09:09:13 +0000] [1] [INFO] Handling signal: term
+[2025-12-14 09:09:13 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-14 09:09:13 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-14 09:09:13 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-14 09:09:13 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-14 09:09:13 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-14 09:09:13 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-14 09:09:13 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-14 09:09:13 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-14 09:09:13 +0000] [1] [INFO] Shutting down: Master
+[2025-12-14 09:12:24 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-14 09:12:24 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-14 09:12:24 +0000] [1] [INFO] Using worker: gthread
+[2025-12-14 09:12:24 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-14 09:12:24 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-14 09:12:24 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-14 09:12:24 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-14 09:12:24 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-14 09:12:24 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-14 09:12:24 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-14 09:12:25 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-14 09:52:51 +0000] [1] [INFO] Handling signal: term
+[2025-12-14 09:52:51 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-14 09:52:51 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-14 09:52:51 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-14 09:52:51 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-14 09:52:51 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-14 09:52:51 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-14 09:52:51 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-14 09:52:51 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-14 09:52:52 +0000] [1] [INFO] Shutting down: Master
+[2025-12-14 09:52:54 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-14 09:52:54 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-14 09:52:54 +0000] [1] [INFO] Using worker: gthread
+[2025-12-14 09:52:54 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-14 09:52:54 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-14 09:52:54 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-14 09:52:54 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-14 09:52:54 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-14 09:52:54 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-14 09:52:54 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-14 09:52:54 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-14 09:55:29 +0000] [1] [INFO] Handling signal: term
+[2025-12-14 09:55:30 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-14 09:55:30 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-14 09:55:30 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-14 09:55:30 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-14 09:55:30 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-14 09:55:30 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-14 09:55:30 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-14 09:55:30 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-14 09:55:30 +0000] [1] [INFO] Shutting down: Master
+[2025-12-14 09:58:01 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-14 09:58:01 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-14 09:58:01 +0000] [1] [INFO] Using worker: gthread
+[2025-12-14 09:58:01 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-14 09:58:01 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-14 09:58:01 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-14 09:58:01 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-14 09:58:01 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-14 09:58:01 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-14 09:58:01 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-14 09:58:01 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-14 10:00:35 +0000] [1] [INFO] Handling signal: term
+[2025-12-14 10:00:36 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-14 10:00:36 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-14 10:00:36 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-14 10:00:36 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-14 10:00:36 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-14 10:00:36 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-14 10:00:36 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-14 10:00:36 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-14 10:00:36 +0000] [1] [INFO] Shutting down: Master
+[2025-12-14 10:02:32 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-14 10:02:32 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-14 10:02:32 +0000] [1] [INFO] Using worker: gthread
+[2025-12-14 10:02:32 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-14 10:02:32 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-14 10:02:32 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-14 10:02:32 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-14 10:02:32 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-14 10:02:32 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-14 10:02:32 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-14 10:02:32 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-14 10:09:29 +0000] [1] [INFO] Handling signal: term
+[2025-12-14 10:09:29 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-14 10:09:29 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-14 10:09:29 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-14 10:09:29 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-14 10:09:29 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-14 10:09:29 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-14 10:09:29 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-14 10:09:29 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-14 10:09:30 +0000] [1] [INFO] Shutting down: Master
+[2025-12-14 10:09:32 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-14 10:09:32 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-14 10:09:32 +0000] [1] [INFO] Using worker: gthread
+[2025-12-14 10:09:32 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-14 10:09:32 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-14 10:09:32 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-14 10:09:32 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-14 10:09:32 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-14 10:09:32 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-14 10:09:32 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-14 10:09:32 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-14 10:10:01 +0000] [1] [INFO] Handling signal: term
+[2025-12-14 10:10:02 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-14 10:10:02 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-14 10:10:02 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-14 10:10:02 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-14 10:10:02 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-14 10:10:02 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-14 10:10:02 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-14 10:10:02 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-14 10:10:02 +0000] [1] [INFO] Shutting down: Master
+[2025-12-14 10:11:41 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-14 10:11:41 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-14 10:11:41 +0000] [1] [INFO] Using worker: gthread
+[2025-12-14 10:11:41 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-14 10:11:41 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-14 10:11:41 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-14 10:11:42 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-14 10:11:42 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-14 10:11:42 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-14 10:11:42 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-14 10:11:42 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-14 10:13:01 +0000] [1] [INFO] Handling signal: term
+[2025-12-14 10:13:02 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-14 10:13:02 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-14 10:13:02 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-14 10:13:02 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-14 10:13:02 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-14 10:13:02 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-14 10:13:02 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-14 10:13:02 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-14 10:13:02 +0000] [1] [INFO] Shutting down: Master
+[2025-12-14 10:15:15 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-14 10:15:15 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-14 10:15:15 +0000] [1] [INFO] Using worker: gthread
+[2025-12-14 10:15:15 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-14 10:15:15 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-14 10:15:15 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-14 10:15:15 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-14 10:15:15 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-14 10:15:15 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-14 10:15:15 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-14 10:15:15 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-14 12:59:47 +0000] [1] [INFO] Handling signal: term
+[2025-12-14 12:59:48 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-14 12:59:48 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-14 12:59:48 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-14 12:59:48 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-14 12:59:48 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-14 12:59:48 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-14 12:59:49 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-14 12:59:49 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-14 13:03:36 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-14 13:03:36 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-14 13:03:36 +0000] [1] [INFO] Using worker: gthread
+[2025-12-14 13:03:36 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-14 13:03:36 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-14 13:03:36 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-14 13:03:36 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-14 13:03:36 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-14 13:03:36 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-14 13:03:36 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-14 13:03:36 +0000] [22] [INFO] Booting worker with pid: 22
+[2025-12-14 14:36:05 +0000] [1] [INFO] Handling signal: term
+[2025-12-14 14:36:05 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-14 14:36:05 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-14 14:36:05 +0000] [22] [INFO] Worker exiting (pid: 22)
+[2025-12-14 14:36:05 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-14 14:36:05 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-14 14:36:05 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-14 14:36:05 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-14 14:36:05 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-14 14:45:04 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-14 14:45:04 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-14 14:45:04 +0000] [1] [INFO] Using worker: gthread
+[2025-12-14 14:45:04 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-14 14:45:04 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-14 14:45:04 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-14 14:45:04 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-14 14:45:04 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-14 14:45:04 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-14 14:45:04 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-14 14:45:04 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-14 16:04:27 +0000] [1] [INFO] Handling signal: term
+[2025-12-14 16:04:27 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-14 16:04:27 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-14 16:04:27 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-14 16:04:27 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-14 16:04:28 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-14 16:04:28 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-14 16:04:28 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-14 16:04:28 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-14 16:04:28 +0000] [1] [INFO] Shutting down: Master
+[2025-12-15 00:34:57 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-15 00:34:57 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-15 00:34:57 +0000] [1] [INFO] Using worker: gthread
+[2025-12-15 00:34:57 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-15 00:34:57 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-15 00:34:57 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-15 00:34:57 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-15 00:34:57 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-15 00:34:57 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-15 00:34:57 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-15 00:34:57 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-15 09:45:02 +0000] [1] [INFO] Handling signal: term
+[2025-12-15 09:45:02 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-15 09:45:02 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-15 09:45:02 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-15 09:45:02 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-15 09:45:03 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-15 09:45:03 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-15 09:45:03 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-15 09:45:03 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-15 09:45:03 +0000] [1] [INFO] Shutting down: Master
+[2025-12-27 16:13:25 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-27 16:13:25 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-27 16:13:25 +0000] [1] [INFO] Using worker: gthread
+[2025-12-27 16:13:25 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-27 16:13:26 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-27 16:13:26 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-27 16:13:26 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-27 16:13:26 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-27 16:13:26 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-27 16:13:26 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-27 16:13:26 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-27 16:30:50 +0000] [1] [INFO] Handling signal: term
+[2025-12-27 16:30:51 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-27 16:30:51 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-27 16:30:51 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-27 16:30:51 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-27 16:30:51 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-27 16:30:51 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-27 16:30:51 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-27 16:30:51 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-27 16:33:03 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-27 16:33:03 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-27 16:33:03 +0000] [1] [INFO] Using worker: gthread
+[2025-12-27 16:33:03 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-27 16:33:03 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-27 16:33:04 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-27 16:33:04 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-27 16:33:04 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-27 16:33:04 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-27 16:33:04 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-27 16:33:04 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-27 19:27:00 +0000] [1] [INFO] Handling signal: term
+[2025-12-27 19:27:00 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-27 19:27:00 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-27 19:27:00 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-27 19:27:00 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-27 19:27:00 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-27 19:27:00 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-27 19:27:01 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-28 21:18:06 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-28 21:18:06 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-28 21:18:06 +0000] [1] [INFO] Using worker: gthread
+[2025-12-28 21:18:06 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-28 21:18:06 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-28 21:18:06 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-28 21:18:06 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-28 21:18:06 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-28 21:18:06 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-28 21:18:06 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-28 21:18:06 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-28 22:46:46 +0000] [1] [INFO] Handling signal: term
+[2025-12-28 22:46:46 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-28 22:46:46 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-28 22:46:46 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-28 22:46:46 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-28 22:46:47 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-28 22:46:47 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-28 22:46:47 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-28 22:46:47 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-28 23:19:22 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-28 23:19:22 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-28 23:19:22 +0000] [1] [INFO] Using worker: gthread
+[2025-12-28 23:19:22 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-28 23:19:22 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-28 23:19:23 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-28 23:19:23 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-28 23:19:23 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-28 23:19:23 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-28 23:19:23 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-28 23:19:23 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-29 07:50:54 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-29 07:50:54 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-29 07:50:54 +0000] [1] [INFO] Using worker: gthread
+[2025-12-29 07:50:54 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-29 07:50:55 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-29 07:50:55 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-29 07:50:55 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-29 07:50:55 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-29 07:50:55 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-29 07:50:55 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-29 07:50:55 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-29 11:43:35 +0000] [1] [INFO] Handling signal: term
+[2025-12-29 11:43:35 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-29 11:43:35 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-29 11:43:35 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-29 11:43:35 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-29 11:43:35 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-29 11:43:35 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-29 11:43:35 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-29 11:43:36 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-29 11:45:55 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-29 11:45:55 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-29 11:45:55 +0000] [1] [INFO] Using worker: gthread
+[2025-12-29 11:45:55 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-29 11:45:55 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-29 11:45:55 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-29 11:45:55 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-29 11:45:55 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-29 11:45:55 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-29 11:45:55 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-29 11:45:56 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-29 12:59:38 +0000] [1] [INFO] Handling signal: term
+[2025-12-29 12:59:38 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-29 12:59:38 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-29 12:59:39 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-29 12:59:39 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-29 12:59:39 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-29 12:59:39 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-29 12:59:39 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-29 12:59:39 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-29 12:59:39 +0000] [1] [INFO] Shutting down: Master
+[2025-12-29 13:01:24 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-29 13:01:24 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-29 13:01:24 +0000] [1] [INFO] Using worker: gthread
+[2025-12-29 13:01:24 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-29 13:01:24 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-29 13:01:24 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-29 13:01:24 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-29 13:01:24 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-29 13:01:24 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-29 13:01:24 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-29 13:01:24 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-29 15:42:42 +0000] [1] [INFO] Handling signal: term
+[2025-12-29 15:42:42 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-29 15:42:42 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-29 15:42:42 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-29 15:42:42 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-29 15:42:42 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-29 15:42:43 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-29 15:45:00 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-29 15:45:00 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-29 15:45:00 +0000] [1] [INFO] Using worker: gthread
+[2025-12-29 15:45:00 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-29 15:45:00 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-29 15:45:00 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-29 15:45:01 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-29 15:45:01 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-29 15:45:01 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-29 15:45:01 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-29 15:45:01 +0000] [22] [INFO] Booting worker with pid: 22
+[2025-12-29 20:14:20 +0000] [1] [INFO] Handling signal: term
+[2025-12-29 20:14:20 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-29 20:14:20 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-29 20:14:20 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-29 20:14:20 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-29 20:14:20 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-29 20:14:20 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-29 20:14:20 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-29 20:16:52 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-29 20:16:52 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-29 20:16:52 +0000] [1] [INFO] Using worker: gthread
+[2025-12-29 20:16:52 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-29 20:16:52 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-29 20:16:52 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-29 20:16:52 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-29 20:16:53 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-29 20:16:53 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-29 20:16:53 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-29 20:16:53 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-29 20:44:05 +0000] [1] [INFO] Handling signal: term
+[2025-12-29 20:44:05 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-29 20:44:05 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-29 20:44:05 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-29 20:44:06 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-29 20:44:06 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-29 20:44:06 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-29 20:46:57 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-29 20:46:57 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-29 20:46:57 +0000] [1] [INFO] Using worker: gthread
+[2025-12-29 20:46:57 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-29 20:46:57 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-29 20:46:58 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-29 20:46:58 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-29 20:46:58 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-29 20:46:58 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-29 20:46:58 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-29 20:46:58 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-29 22:11:03 +0000] [1] [INFO] Handling signal: term
+[2025-12-29 22:11:03 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-29 22:11:03 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-29 22:11:04 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-29 22:11:04 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-29 22:11:04 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-29 22:13:57 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-29 22:13:57 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-29 22:13:57 +0000] [1] [INFO] Using worker: gthread
+[2025-12-29 22:13:57 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-29 22:13:57 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-29 22:13:57 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-29 22:13:57 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-29 22:13:58 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-29 22:13:58 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-29 22:13:58 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-29 22:13:58 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-30 09:29:18 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-30 09:29:18 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-30 09:29:18 +0000] [1] [INFO] Using worker: gthread
+[2025-12-30 09:29:18 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-30 09:29:18 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-30 09:29:18 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-30 09:29:18 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-30 09:29:18 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-30 09:29:18 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-30 09:29:19 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-30 09:29:19 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-30 09:52:28 +0000] [1] [INFO] Handling signal: term
+[2025-12-30 09:52:28 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-30 09:52:28 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-30 09:52:28 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-30 09:52:28 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-30 09:52:28 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-30 09:52:28 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-30 09:52:29 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-30 09:52:29 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-30 09:54:25 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-30 09:54:25 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-30 09:54:25 +0000] [1] [INFO] Using worker: gthread
+[2025-12-30 09:54:25 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-30 09:54:25 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-30 09:54:25 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-30 09:54:25 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-30 09:54:25 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-30 09:54:25 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-30 09:54:26 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-30 09:54:26 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-30 11:20:23 +0000] [1] [INFO] Handling signal: term
+[2025-12-30 11:20:23 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-30 11:20:24 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-30 11:20:24 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-30 11:20:24 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-30 11:20:24 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-30 11:20:24 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-30 11:20:24 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-30 11:20:24 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-30 11:21:48 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-30 11:21:48 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-30 11:21:48 +0000] [1] [INFO] Using worker: gthread
+[2025-12-30 11:21:48 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-30 11:21:48 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-30 11:21:48 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-30 11:21:48 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-30 11:21:48 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-30 11:21:48 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-30 11:21:48 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-30 11:21:48 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-30 11:53:29 +0000] [1] [INFO] Handling signal: term
+[2025-12-30 11:53:29 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-30 11:53:29 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-30 11:53:30 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-30 11:53:30 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-30 11:53:30 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-30 11:53:30 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-30 11:53:30 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-30 11:53:30 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-30 11:53:30 +0000] [1] [INFO] Shutting down: Master
+[2025-12-30 11:55:10 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-30 11:55:10 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-30 11:55:10 +0000] [1] [INFO] Using worker: gthread
+[2025-12-30 11:55:10 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-30 11:55:10 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-30 11:55:10 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-30 11:55:10 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-30 11:55:10 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-30 11:55:10 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-30 11:55:10 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-30 11:55:10 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-30 19:44:23 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:15)
+[2025-12-30 19:44:29 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-30 19:44:34 +0000] [1] [ERROR] Worker (pid:15) exited with code 1
+[2025-12-30 19:44:34 +0000] [1] [ERROR] Worker (pid:15) exited with code 1.
+[2025-12-30 19:44:34 +0000] [29268] [INFO] Booting worker with pid: 29268
+[2025-12-30 19:51:57 +0000] [1] [INFO] Handling signal: term
+[2025-12-30 19:51:57 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-30 19:51:57 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-30 19:51:57 +0000] [29268] [INFO] Worker exiting (pid: 29268)
+[2025-12-30 19:51:57 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-30 19:51:57 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-30 19:51:57 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-30 19:51:57 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-30 19:51:57 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-30 19:51:58 +0000] [1] [INFO] Shutting down: Master
+[2025-12-30 19:54:32 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-30 19:54:32 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-30 19:54:32 +0000] [1] [INFO] Using worker: gthread
+[2025-12-30 19:54:32 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-30 19:54:32 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-30 19:54:32 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-30 19:54:32 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-30 19:54:32 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-30 19:54:32 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-30 19:54:32 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-30 19:54:32 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-31 08:46:55 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-31 08:46:55 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-31 08:46:55 +0000] [1] [INFO] Using worker: gthread
+[2025-12-31 08:46:55 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-31 08:46:55 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-31 08:46:55 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-31 08:46:55 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-31 08:46:55 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-31 08:46:55 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-31 08:46:55 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-31 08:46:55 +0000] [22] [INFO] Booting worker with pid: 22
+[2025-12-31 11:00:14 +0000] [1] [INFO] Handling signal: term
+[2025-12-31 11:00:14 +0000] [22] [INFO] Worker exiting (pid: 22)
+[2025-12-31 11:00:14 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-31 11:00:14 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-31 11:00:14 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-31 11:00:14 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-31 11:00:15 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-31 11:00:15 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-31 11:00:15 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-31 11:01:51 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-31 11:01:51 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-31 11:01:51 +0000] [1] [INFO] Using worker: gthread
+[2025-12-31 11:01:51 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-31 11:01:51 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-31 11:01:52 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-31 11:01:52 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-31 11:01:52 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-31 11:01:52 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-31 11:01:52 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-31 11:01:52 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-31 11:07:14 +0000] [1] [INFO] Handling signal: term
+[2025-12-31 11:07:15 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-31 11:07:15 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-31 11:07:15 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-31 11:07:15 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-31 11:07:15 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-31 11:07:15 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-31 11:07:15 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-31 11:07:15 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-31 11:56:19 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-31 11:56:19 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-31 11:56:19 +0000] [1] [INFO] Using worker: gthread
+[2025-12-31 11:56:19 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-31 11:56:19 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-31 11:56:19 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-31 11:56:19 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-31 11:56:20 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-31 11:56:20 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-31 11:56:20 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-31 11:56:20 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-31 12:15:15 +0000] [1] [INFO] Handling signal: term
+[2025-12-31 12:15:16 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-31 12:15:16 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-31 12:15:16 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-31 12:15:16 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-31 12:15:16 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-31 12:15:16 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-31 12:15:16 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-31 12:15:17 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-31 15:08:24 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-31 15:08:24 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-31 15:08:24 +0000] [1] [INFO] Using worker: gthread
+[2025-12-31 15:08:24 +0000] [13] [INFO] Booting worker with pid: 13
+[2025-12-31 15:08:24 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-31 15:08:24 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-31 15:08:24 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-31 15:08:24 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-31 15:08:25 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-31 15:08:25 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-31 15:08:25 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-31 17:31:34 +0000] [1] [INFO] Handling signal: term
+[2025-12-31 17:31:35 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-31 17:31:35 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2025-12-31 17:31:35 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-31 17:31:35 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-31 17:31:35 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-31 17:31:35 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-31 17:31:35 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-31 17:31:35 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-31 17:34:27 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2025-12-31 17:34:27 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2025-12-31 17:34:27 +0000] [1] [INFO] Using worker: gthread
+[2025-12-31 17:34:27 +0000] [14] [INFO] Booting worker with pid: 14
+[2025-12-31 17:34:28 +0000] [15] [INFO] Booting worker with pid: 15
+[2025-12-31 17:34:28 +0000] [16] [INFO] Booting worker with pid: 16
+[2025-12-31 17:34:28 +0000] [17] [INFO] Booting worker with pid: 17
+[2025-12-31 17:34:28 +0000] [18] [INFO] Booting worker with pid: 18
+[2025-12-31 17:34:28 +0000] [19] [INFO] Booting worker with pid: 19
+[2025-12-31 17:34:28 +0000] [20] [INFO] Booting worker with pid: 20
+[2025-12-31 17:34:28 +0000] [21] [INFO] Booting worker with pid: 21
+[2025-12-31 17:43:55 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:16)
+[2025-12-31 17:43:58 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2025-12-31 17:44:25 +0000] [1] [ERROR] Worker (pid:16) exited with code 1
+[2025-12-31 17:44:25 +0000] [1] [ERROR] Worker (pid:16) exited with code 1.
+[2025-12-31 17:44:25 +0000] [362] [INFO] Booting worker with pid: 362
+[2025-12-31 18:12:17 +0000] [1] [INFO] Handling signal: term
+[2025-12-31 18:12:18 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2025-12-31 18:12:18 +0000] [362] [INFO] Worker exiting (pid: 362)
+[2025-12-31 18:12:18 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2025-12-31 18:12:18 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2025-12-31 18:12:18 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2025-12-31 18:12:18 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2025-12-31 18:12:18 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2025-12-31 18:12:18 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2025-12-31 18:12:18 +0000] [1] [INFO] Shutting down: Master
+[2026-01-01 14:23:44 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-01-01 14:23:44 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-01-01 14:23:44 +0000] [1] [INFO] Using worker: gthread
+[2026-01-01 14:23:44 +0000] [14] [INFO] Booting worker with pid: 14
+[2026-01-01 14:23:44 +0000] [15] [INFO] Booting worker with pid: 15
+[2026-01-01 14:23:44 +0000] [16] [INFO] Booting worker with pid: 16
+[2026-01-01 14:23:44 +0000] [17] [INFO] Booting worker with pid: 17
+[2026-01-01 14:23:44 +0000] [18] [INFO] Booting worker with pid: 18
+[2026-01-01 14:23:44 +0000] [19] [INFO] Booting worker with pid: 19
+[2026-01-01 14:23:44 +0000] [20] [INFO] Booting worker with pid: 20
+[2026-01-01 14:23:44 +0000] [21] [INFO] Booting worker with pid: 21
+[2026-01-01 14:30:51 +0000] [1] [INFO] Handling signal: term
+[2026-01-01 14:30:52 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2026-01-01 14:30:52 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2026-01-01 14:30:52 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2026-01-01 14:30:52 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2026-01-01 14:30:52 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2026-01-01 14:30:52 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2026-01-01 14:30:52 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2026-01-01 14:30:52 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2026-01-01 14:30:52 +0000] [1] [INFO] Shutting down: Master
+[2026-01-01 17:09:45 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-01-01 17:09:45 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-01-01 17:09:45 +0000] [1] [INFO] Using worker: gthread
+[2026-01-01 17:09:45 +0000] [14] [INFO] Booting worker with pid: 14
+[2026-01-01 17:09:45 +0000] [15] [INFO] Booting worker with pid: 15
+[2026-01-01 17:09:45 +0000] [16] [INFO] Booting worker with pid: 16
+[2026-01-01 17:09:45 +0000] [17] [INFO] Booting worker with pid: 17
+[2026-01-01 17:09:45 +0000] [18] [INFO] Booting worker with pid: 18
+[2026-01-01 17:09:45 +0000] [19] [INFO] Booting worker with pid: 19
+[2026-01-01 17:09:45 +0000] [20] [INFO] Booting worker with pid: 20
+[2026-01-01 17:09:45 +0000] [21] [INFO] Booting worker with pid: 21
+[2026-01-02 07:28:24 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-01-02 07:28:24 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-01-02 07:28:24 +0000] [1] [INFO] Using worker: gthread
+[2026-01-02 07:28:24 +0000] [14] [INFO] Booting worker with pid: 14
+[2026-01-02 07:28:24 +0000] [15] [INFO] Booting worker with pid: 15
+[2026-01-02 07:28:25 +0000] [16] [INFO] Booting worker with pid: 16
+[2026-01-02 07:28:25 +0000] [17] [INFO] Booting worker with pid: 17
+[2026-01-02 07:28:25 +0000] [18] [INFO] Booting worker with pid: 18
+[2026-01-02 07:28:25 +0000] [19] [INFO] Booting worker with pid: 19
+[2026-01-02 07:28:25 +0000] [20] [INFO] Booting worker with pid: 20
+[2026-01-02 07:28:25 +0000] [21] [INFO] Booting worker with pid: 21
+[2026-01-02 14:23:43 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-01-02 14:23:43 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-01-02 14:23:43 +0000] [1] [INFO] Using worker: gthread
+[2026-01-02 14:23:43 +0000] [14] [INFO] Booting worker with pid: 14
+[2026-01-02 14:23:43 +0000] [15] [INFO] Booting worker with pid: 15
+[2026-01-02 14:23:43 +0000] [16] [INFO] Booting worker with pid: 16
+[2026-01-02 14:23:43 +0000] [17] [INFO] Booting worker with pid: 17
+[2026-01-02 14:23:43 +0000] [18] [INFO] Booting worker with pid: 18
+[2026-01-02 14:23:44 +0000] [19] [INFO] Booting worker with pid: 19
+[2026-01-02 14:23:44 +0000] [20] [INFO] Booting worker with pid: 20
+[2026-01-02 14:23:44 +0000] [21] [INFO] Booting worker with pid: 21
+[2026-01-02 14:23:54 +0000] [1] [INFO] Handling signal: term
+[2026-01-02 14:23:55 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2026-01-02 14:23:55 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2026-01-02 14:23:55 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2026-01-02 14:23:55 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2026-01-02 14:23:55 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2026-01-02 14:23:55 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2026-01-02 14:23:55 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2026-01-02 14:23:55 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2026-01-02 14:24:01 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-01-02 14:24:01 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-01-02 14:24:01 +0000] [1] [INFO] Using worker: gthread
+[2026-01-02 14:24:01 +0000] [14] [INFO] Booting worker with pid: 14
+[2026-01-02 14:24:01 +0000] [15] [INFO] Booting worker with pid: 15
+[2026-01-02 14:24:01 +0000] [16] [INFO] Booting worker with pid: 16
+[2026-01-02 14:24:01 +0000] [17] [INFO] Booting worker with pid: 17
+[2026-01-02 14:24:01 +0000] [18] [INFO] Booting worker with pid: 18
+[2026-01-02 14:24:01 +0000] [19] [INFO] Booting worker with pid: 19
+[2026-01-02 14:24:01 +0000] [20] [INFO] Booting worker with pid: 20
+[2026-01-02 14:24:01 +0000] [21] [INFO] Booting worker with pid: 21
+[2026-01-02 14:37:32 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-01-02 14:37:32 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-01-02 14:37:32 +0000] [1] [INFO] Using worker: gthread
+[2026-01-02 14:37:32 +0000] [14] [INFO] Booting worker with pid: 14
+[2026-01-02 14:37:32 +0000] [15] [INFO] Booting worker with pid: 15
+[2026-01-02 14:37:32 +0000] [16] [INFO] Booting worker with pid: 16
+[2026-01-02 14:37:32 +0000] [17] [INFO] Booting worker with pid: 17
+[2026-01-02 14:37:32 +0000] [18] [INFO] Booting worker with pid: 18
+[2026-01-02 14:37:32 +0000] [19] [INFO] Booting worker with pid: 19
+[2026-01-02 14:37:32 +0000] [20] [INFO] Booting worker with pid: 20
+[2026-01-02 14:37:32 +0000] [21] [INFO] Booting worker with pid: 21
+[2026-01-02 14:37:48 +0000] [1] [INFO] Handling signal: term
+[2026-01-02 14:37:49 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2026-01-02 14:37:49 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2026-01-02 14:37:49 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2026-01-02 14:37:49 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2026-01-02 14:37:49 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2026-01-02 14:37:49 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2026-01-02 14:37:49 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2026-01-02 14:37:49 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2026-01-02 14:37:49 +0000] [1] [INFO] Shutting down: Master
+[2026-01-02 18:44:19 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-01-02 18:44:19 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-01-02 18:44:19 +0000] [1] [INFO] Using worker: gthread
+[2026-01-02 18:44:19 +0000] [14] [INFO] Booting worker with pid: 14
+[2026-01-02 18:44:19 +0000] [15] [INFO] Booting worker with pid: 15
+[2026-01-02 18:44:19 +0000] [16] [INFO] Booting worker with pid: 16
+[2026-01-02 18:44:19 +0000] [17] [INFO] Booting worker with pid: 17
+[2026-01-02 18:44:19 +0000] [18] [INFO] Booting worker with pid: 18
+[2026-01-02 18:44:19 +0000] [19] [INFO] Booting worker with pid: 19
+[2026-01-02 18:44:19 +0000] [20] [INFO] Booting worker with pid: 20
+[2026-01-02 18:44:19 +0000] [21] [INFO] Booting worker with pid: 21
+[2026-01-02 18:54:50 +0000] [1] [INFO] Handling signal: term
+[2026-01-02 18:54:50 +0000] [17] [INFO] Worker exiting (pid: 17)
+[2026-01-02 18:54:50 +0000] [15] [INFO] Worker exiting (pid: 15)
+[2026-01-02 18:54:50 +0000] [14] [INFO] Worker exiting (pid: 14)
+[2026-01-02 18:54:50 +0000] [16] [INFO] Worker exiting (pid: 16)
+[2026-01-02 18:54:51 +0000] [18] [INFO] Worker exiting (pid: 18)
+[2026-01-02 18:54:51 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2026-01-02 18:54:51 +0000] [21] [INFO] Worker exiting (pid: 21)
+[2026-01-02 18:54:51 +0000] [20] [INFO] Worker exiting (pid: 20)
+[2026-01-02 18:54:51 +0000] [1] [INFO] Shutting down: Master

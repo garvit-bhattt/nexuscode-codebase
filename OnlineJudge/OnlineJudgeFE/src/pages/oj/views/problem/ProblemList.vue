@@ -40,6 +40,12 @@
             </div>
 
             <div class="right-controls">
+              <div class="limit-cycle-picker">
+                <button class="cycle-btn" @click="cycleLimit">
+                  <span class="limit-val">{{ query.limit }}</span>
+                  <span class="limit-unit">per page</span>
+                </button>
+              </div>
               <Button :icon="viewMode === 'list' ? 'grid' : 'navicon-round'"
                 @click="viewMode = viewMode === 'list' ? 'card' : 'list'" class="nexus-icon-button view-toggle-btn">
               </Button>
@@ -120,12 +126,30 @@
             </div>
           </div>
 
-          <!-- Pagination -->
-          <div class="pagination-wrapper" v-if="total > query.limit">
-            <Button type="primary" @click="handleNextPage" :disabled="(query.page * query.limit) >= total"
-              class="next-page-btn">
-              Next Page <Icon type="chevron-right"></Icon>
-            </Button>
+          <!-- Premium Nexus Pagination -->
+          <div class="nexus-pagination">
+            <div class="pagination-left">
+              <span class="total-count">Total <strong>{{ total }}</strong> problems</span>
+            </div>
+
+            <div class="pagination-center">
+              <button class="nav-btn prev" :disabled="query.page === 1" @click="changePage(query.page - 1)">
+                <Icon type="ios-arrow-back" />
+              </button>
+
+              <div class="page-numbers">
+                <button v-for="p in pageNumbers" :key="p"
+                  :class="['page-btn', { active: query.page === p, dots: p === '...' }]"
+                  :disabled="p === '...'"
+                  @click="p !== '...' && changePage(p)">
+                  {{ p }}
+                </button>
+              </div>
+
+              <button class="nav-btn next" :disabled="query.page * query.limit >= total" @click="changePage(query.page + 1)">
+                <Icon type="ios-arrow-forward" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -322,7 +346,7 @@ export default {
         difficulty: '',
         tag: '',
         page: 1,
-        limit: 70
+        limit: 10
       },
       // Calendar data
       calendarDays: [],
@@ -352,7 +376,7 @@ export default {
       if (this.query.page < 1) {
         this.query.page = 1
       }
-      this.query.limit = parseInt(query.limit) || 70
+      this.query.limit = parseInt(query.limit) || 10
       if (!simulate) {
         this.getTagList()
       }
@@ -367,7 +391,7 @@ export default {
     getProblemList() {
       let offset = (this.query.page - 1) * this.query.limit
       this.loadings.table = true
-      api.getProblemList(offset, this.limit, this.query).then(res => {
+      api.getProblemList(offset, this.query.limit, this.query).then(res => {
         this.loadings.table = false
         this.total = res.data.data.total
         this.problemList = res.data.data.results
@@ -603,13 +627,48 @@ export default {
       if (difficulty === 'Mid') return 'M'
       if (difficulty === 'High') return 'H'
       return '?'
+    },
+    changePage(page) {
+      this.query.page = page
+      this.pushRouter()
+    },
+    changeLimit(limit) {
+      if (![10, 20, 50].includes(limit)) return
+      this.query.limit = limit
+      this.query.page = 1
+      this.pushRouter()
+    },
+    cycleLimit() {
+      const limits = [10, 20, 50]
+      const currentIndex = limits.indexOf(this.query.limit)
+      const nextIndex = (currentIndex + 1) % limits.length
+      this.changeLimit(limits[nextIndex])
     }
   },
   computed: {
     ...mapGetters(['isAuthenticated']),
-    handleNextPage() {
-      this.query.page++
-      this.pushRouter()
+    pageNumbers() {
+      const totalPages = Math.ceil(this.total / this.query.limit)
+      const current = this.query.page
+      const pages = []
+
+      if (totalPages <= 7) {
+        for (let i = 1; i <= totalPages; i++) pages.push(i)
+      } else {
+        pages.push(1)
+        if (current > 4) pages.push('...')
+
+        const start = Math.max(2, current - 2)
+        const end = Math.min(totalPages - 1, current + 2)
+
+        for (let i = start; i <= end; i++) {
+          if (!pages.includes(i)) pages.push(i)
+        }
+
+        if (current < totalPages - 3) pages.push('...')
+        if (!pages.includes(totalPages)) pages.push(totalPages)
+      }
+      return pages
     },
     filteredProblemList() {
       if (this.filterStatus === 'all') {
@@ -790,6 +849,50 @@ export default {
       .sort-label {
         font-weight: 600;
         font-size: 14px;
+      }
+    }
+  }
+
+  .right-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .limit-cycle-picker {
+      .cycle-btn {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 5px 14px;
+        height: 32px;
+        border-radius: 8px;
+        color: #94a3b8;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        font-family: 'Inter', sans-serif;
+
+        &:hover {
+          border-color: #f97316;
+          background: rgba(249, 115, 22, 0.05);
+          color: #fff;
+          box-shadow: 0 0 15px rgba(249, 115, 22, 0.1);
+        }
+
+        .limit-val {
+          font-weight: 700;
+          color: #f97316;
+          font-family: monospace;
+          font-size: 13px;
+        }
+
+        .limit-unit {
+          font-size: 10px;
+          text-transform: uppercase;
+          font-weight: 600;
+          opacity: 0.6;
+        }
       }
     }
   }
@@ -1340,5 +1443,100 @@ export default {
   background: rgba(179, 157, 219, 0.15) !important;
   border: 1px solid rgba(179, 157, 219, 0.5) !important;
   color: #b39ddb !important;
+}
+
+/* ==================== PREMIUM NEXUS PAGINATION ==================== */
+.nexus-pagination {
+  margin-top: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  gap: 20px;
+  flex-wrap: wrap;
+
+  .pagination-left {
+    display: flex;
+    align-items: center;
+
+    .total-count {
+      color: #94a3b8;
+      font-size: 13px;
+
+      strong {
+        color: #f97316;
+        font-family: monospace;
+        font-size: 15px;
+      }
+    }
+  }
+
+  .pagination-center {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .nav-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover:not(:disabled) {
+        border-color: #f97316;
+        color: #f97316;
+        background: rgba(249, 115, 22, 0.05);
+      }
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+    }
+
+    .page-numbers {
+      display: flex;
+      gap: 6px;
+
+      .page-btn {
+        min-width: 40px;
+        height: 40px;
+        padding: 0 8px;
+        border-radius: 12px;
+        background: transparent;
+        border: 1px solid transparent;
+        color: #94a3b8;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &:hover:not(.dots) {
+          background: rgba(255, 255, 255, 0.05);
+          color: #fff;
+        }
+
+        &.active {
+          background: rgba(249, 115, 22, 0.1);
+          border-color: #f97316;
+          color: #f97316;
+          box-shadow: 0 0 15px rgba(249, 115, 22, 0.2);
+        }
+
+        &.dots {
+          cursor: default;
+          opacity: 0.5;
+        }
+      }
+    }
+  }
 }
 </style>

@@ -49,12 +49,6 @@ export default function Navbar() {
           >
             FAQ
           </Link>
-          <a
-            href="http://app.nexuscode.codes/login"
-            className="text-sm text-zinc-300 hover:text-white transition-colors font-medium"
-          >
-            Login
-          </a>
 
           <a
             href="http://app.nexuscode.codes/"
@@ -94,13 +88,6 @@ export default function Navbar() {
             >
               FAQ
             </Link>
-            <a
-              href="http://app.nexuscode.codes/login"
-              onClick={() => setIsOpen(false)}
-              className="text-2xl text-white font-medium hover:text-nexus-orange transition-colors"
-            >
-              Login
-            </a>
             <a
               href="http://app.nexuscode.codes/"
               onClick={() => setIsOpen(false)}
