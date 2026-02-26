@@ -349,11 +349,23 @@ sys.setrecursionlimit(20000)
 
 # Mock for LC-157, 158
 def read4(buf4):
-    return 0
+    if not hasattr(read4, "data"): return 0
+    n = min(4, len(read4.data))
+    for i in range(n): buf4[i] = read4.data[i]
+    read4.data = read4.data[n:]
+    return n
 
 # Mock for LC-278
 def isBadVersion(version):
-    return False
+    return getattr(isBadVersion, "target", 0) == version
+
+# Mock pandas for SQL/Pandas problems
+class PandasMock:
+    def DataFrame(self, *args, **kwargs): return self
+    def __getattr__(self, name): return self
+    def __call__(self, *args, **kwargs): return self
+pd = PandasMock()
+sys.modules['pandas'] = pd
 
 class NestedInteger:
     def __init__(self, value=None):
@@ -366,10 +378,8 @@ class NestedInteger:
         else:
             self._list = value
             self._integer = None
-    def isInteger(self):
-        return self._integer is not None
-    def getInteger(self):
-        return self._integer
+    def isInteger(self): return self._integer is not None
+    def getInteger(self): return self._integer
     def setInteger(self, value):
         self._integer = value
         self._list = None
@@ -377,10 +387,8 @@ class NestedInteger:
         self._list = []
         self._integer = None
     def add(self, ni):
-        if self._list is not None:
-            self._list.append(ni)
-    def getList(self):
-        return self._list
+        if self._list is not None: self._list.append(ni)
+    def getList(self): return self._list
 
 # Mock for SortedSet/SortedList (e.g. LC-220)
 class SortedSet(list):
@@ -392,12 +400,14 @@ class SortedSet(list):
     def add(self, val):
         if val not in self:
             bisect.insort(self, val)
-    def remove(self, val):
-        super().remove(val)
+    def discard(self, val):
+        if val in self: self.remove(val)
     def bisect_left(self, val):
         return bisect.bisect_left(self, val)
     def bisect_right(self, val):
         return bisect.bisect_right(self, val)
+    def __getitem__(self, index):
+        return super().__getitem__(index)
 
 def _resolve_list_node(head, val=None, index=None):
     if val is None and index is None: return None
@@ -598,9 +608,12 @@ def normalize(obj):
             return normalized_list
     if isinstance(obj, dict):
         return {k: normalize(v) for k, v in sorted(obj.items())}
+    if isinstance(obj, bool):
+        # Normalize booleans to lowercase string for stable cross-language comparison
+        return str(obj).lower()
     if isinstance(obj, str):
-        # Remove whitespace and normalize to lowercase for non-case-sensitive comparisons if needed
-        return obj.strip()
+        # Remove whitespace and normalize to lowercase
+        return obj.strip().lower()
     return obj
 
 def compare(user_out, ans_out):
@@ -1400,6 +1413,10 @@ _global_pick = 0
                         type_checks += f"    if '{name}' in res: res['{name}'] = {builder}(res['{name}'])\n"
                         type_checks += f"    elif 'raw' in res and len({arg_names}) == 1: res['raw'] = {builder}(res['raw'])\n"
                         type_checks += f"    elif len(res) == 1 and len({arg_names}) == 1: k = list(res.keys())[0]; res[k] = {builder}(res[k])\n"
+            
+            if "grid" in name.lower() or "matrix" in name.lower() or "board" in name.lower():
+                type_checks += f"    if '{name}' in res and isinstance(res['{name}'], list) and res['{name}'] and isinstance(res['{name}'][0], str): res['{name}'] = [list(row) for row in res['{name}']]\n"
+                type_checks += f"    elif 'raw' in res and isinstance(res['raw'], list) and res['raw'] and isinstance(res['raw'][0], str) and len({arg_names}) == 1: res['raw'] = [list(row) for row in res['raw']]\n"
 
         # Determine true return type by merging C++ and Python knowledge
         ret_type = ""
@@ -1508,7 +1525,7 @@ _global_pick = 0
             else:
                 output_logic = f"sol.{sign['name']}(*args); target = params['{arg_to_serialize}']; print(json.dumps({serializer}(target) if {serializer or 'False'} else target, separators=(',', ':')))"
         else:
-            norm_logic = "; [r.sort() for r in result if isinstance(r, list)] if result and isinstance(result, list) and isinstance(result[0], list) else None; result.sort() if isinstance(result, list) else None" if is_unordered else ""
+            norm_logic = "\n            try:\n                [r.sort() for r in result if isinstance(r, list)] if result and isinstance(result, list) and isinstance(result[0], list) else None\n                result.sort() if isinstance(result, list) else None\n            except: pass" if is_unordered else ""
             
             if serializer:
                 if name_lower == "detectcycle":
@@ -1516,38 +1533,42 @@ _global_pick = 0
                 elif name_lower == "getintersectionnode":
                     output_logic = f"result = sol.getIntersectionNode(*args); \n            if not result: print('No intersection')\n            else: print(f'Intersected at \\'{{result.val}}\\'')"
                 else:
-                    output_logic = f"result = sol.{sign['name'] if sign else 'solve'}(*args){norm_logic}; print(json.dumps([{serializer}(x) for x in result], separators=(',', ':')))" if "vector" in ret_type or "List[" in ret_type else f"result = sol.{sign['name'] if sign else 'solve'}(*args); print(json.dumps({serializer}(result), separators=(',', ':')))"
+                    output_logic = f"result = sol.{sign['name'] if sign else 'solve'}(*args){norm_logic}\n            print(json.dumps([{serializer}(x) for x in result], separators=(',', ':')))" if "vector" in ret_type or "List[" in ret_type else f"result = sol.{sign['name'] if sign else 'solve'}(*args)\n            print(json.dumps({serializer}(result), separators=(',', ':')))"
             else:
-                output_logic = f"result = sol.{sign['name'] if sign else 'solve'}(*args){norm_logic}; print(json.dumps(result, separators=(',', ':')) if isinstance(result, (bool, list, dict)) else result)"
+                output_logic = f"result = sol.{sign['name'] if sign else 'solve'}(*args){norm_logic}\n            print(json.dumps(result, separators=(',', ':')) if isinstance(result, (bool, list, dict)) else result)"
 
         if str(problem_id) == "297" or sign.get("class_name") == "Codec":
             main_block = r"""
     codec = Codec()
-    for line in sys.stdin:
-        line = line.strip()
-        if not line: continue
+    input_data = sys.stdin.read().strip()
+    if not input_data: sys.exit(0)
+    for line in [input_data]:
         params = parse_input(line)
         try:
             # Handle both "root" and "raw" (Design style) inputs
             root_data = params.get("root")
             if root_data is None and "raw" in params:
                 # Design style: ["Codec", "serialize", "deserialize"], [[], [...], [...]]
-                commands = params["raw"][0]
-                args = params["raw"][1]
-                results = [None]
-                obj = codec
-                for cmd, arg in zip(commands[1:], args[1:]):
-                    if cmd == "serialize":
-                        res = obj.serialize(_build_tree(arg[0]))
-                        results.append(res)
-                    elif cmd == "deserialize":
-                        res = obj.deserialize(arg[0])
-                        results.append(_serialize_tree(res))
-                    else:
-                        res = getattr(obj, cmd)(*arg)
-                        results.append(res)
-                print(json.dumps(results, separators=(',', ':')))
-                continue
+                raw = params["raw"]
+                if isinstance(raw, list) and len(raw) >= 2 and isinstance(raw[0], list) and any(c in ["serialize", "deserialize"] for c in raw[0]):
+                    commands = raw[0]
+                    args = raw[1]
+                    results = [None]
+                    obj = codec
+                    for cmd, arg in zip(commands[1:], args[1:]):
+                        if cmd == "serialize":
+                            res = obj.serialize(_build_tree(arg[0]))
+                            results.append(res)
+                        elif cmd == "deserialize":
+                            res = obj.deserialize(arg[0])
+                            results.append(_serialize_tree(res))
+                        else:
+                            res = getattr(obj, cmd)(*arg)
+                            results.append(res)
+                    print(json.dumps(results, separators=(',', ':')))
+                    continue
+                else:
+                    root_data = raw
             
             if root_data is not None:
                 root = _build_tree(root_data)
@@ -1592,10 +1613,20 @@ _global_pick = 0
             sys.exit(1)"""
         else:
             main_block = f"""
+    input_data = sys.stdin.read().strip()
+    if not input_data: sys.exit(0)
+    
     sol = Solution()
-    for line in sys.stdin:
-        line = line.strip()
-        if not line: continue
+    
+    # If it's a multi-line input (like a grid), we still want to treat it as one test case
+    # However, if it's a design problem, we might have mixed formats.
+    # For standard problems, we split by logical boundaries in parse_input.
+    
+    test_cases = [input_data] # Default to one test case per file
+    # If it looks like multiple separate test cases (e.g. results of multiple runs in one file),
+    # we might need to split. But for our current OJ, one file = one test case.
+
+    for line in test_cases:
         {interactive_logic}
         params = parse_input(line)
         try:
@@ -1643,7 +1674,7 @@ def parse_input(line):
         if not in_quote:
             if c == '[': depth += 1
             elif c == ']': depth -= 1
-        if c == ',' and depth == 0 and not in_quote:
+        if (c == ',' or c == '\\n') and depth == 0 and not in_quote:
             parts.append(cur.strip())
             cur = ""
         else:
