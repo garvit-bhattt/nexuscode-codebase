@@ -7,13 +7,6 @@ webpackJsonp([14],{
 
 /***/ }),
 
-/***/ "/cLY":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
 /***/ 0:
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -701,7 +694,7 @@ https://highlightjs.org/
     if (options.hideUpgradeWarningAcceptNoSupportOrSecurityUpdates)
       return true;
 
-    if (typeof process === "object" && "object" === "object" && Object({"NODE_ENV":"production","VERSION":"20260227-9113c","USE_SENTRY":0})["HLJS_HIDE_UPGRADE_WARNING"])
+    if (typeof process === "object" && "object" === "object" && Object({"NODE_ENV":"production","VERSION":"20260227-605ae","USE_SENTRY":0})["HLJS_HIDE_UPGRADE_WARNING"])
       return true;
   }
 
@@ -1386,6 +1379,13 @@ https://highlightjs.org/
 
 /***/ }),
 
+/***/ "7xBY":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
 /***/ "7xfo":
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -1654,6 +1654,13 @@ module.exports = vendor_b64803bb9c9d73e1de74_dll;
 /***/ }),
 
 /***/ "8gg3":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
+/***/ "96kF":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin
@@ -42089,7 +42096,7 @@ var ProblemNavBar_Component = ProblemNavBar_normalizeComponent(
   },
   data: function data() {
     return {
-      version: "20260227-9113c"
+      version: "20260227-605ae"
     };
   },
   created: function created() {
@@ -42180,6 +42187,11 @@ var Pagination = __webpack_require__("26Oo");
 
 
 
+//
+//
+//
+//
+//
 //
 //
 //
@@ -42923,16 +42935,16 @@ var Pagination = __webpack_require__("26Oo");
     }
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-77c0668f","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/problem/ProblemList.vue
-var ProblemList_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"problem-list-container"},[_c('div',{staticClass:"page-content"},[_c('div',{staticClass:"main-column nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('div',{staticClass:"topic-bar"},[_c('div',{staticClass:"topic-scroll-container"},[_c('button',{class:['topic-pill', { active: _vm.query.tag === '' }],on:{"click":function($event){return _vm.filterByTag('')}}},[_vm._v("\n              All Topics\n            ")]),_vm._v(" "),_vm._l((_vm.tagList),function(tag){return _c('button',{key:tag.name,class:['topic-pill', { active: _vm.query.tag === tag.name }],on:{"click":function($event){return _vm.filterByTag(tag.name)}}},[_vm._v("\n              "+_vm._s(tag.name)+"\n            ")])})],2)]),_vm._v(" "),_c('div',{staticClass:"filter-row"},[_c('div',{staticClass:"left-filters"},[_c('Dropdown',{attrs:{"trigger":"click","placement":"bottom-start"},on:{"on-click":_vm.handleSortCommand}},[_c('div',{staticClass:"sort-trigger"},[_c('SortIcon',{staticClass:"sort-icon",attrs:{"size":20}}),_vm._v(" "),_c('span',{staticClass:"sort-label"},[_vm._v("Sort By")])],1),_vm._v(" "),_c('DropdownMenu',{staticClass:"nexus-dropdown-menu",attrs:{"slot":"list"},slot:"list"},[_c('DropdownItem',{class:{ active: _vm.currentSort === 'difficulty' },attrs:{"name":"difficulty"}},[_vm._v("Difficulty\n                ")]),_vm._v(" "),_c('DropdownItem',{class:{ active: _vm.currentSort === 'solved' },attrs:{"name":"solved"}},[_vm._v("Solved")]),_vm._v(" "),_c('DropdownItem',{class:{ active: _vm.currentSort === 'unsolved' },attrs:{"name":"unsolved"}},[_vm._v("Unsolved")]),_vm._v(" "),_c('DropdownItem',{class:{ active: _vm.currentSort === 'default' },attrs:{"name":"default"}},[_vm._v("Default")])],1)],1),_vm._v(" "),_c('Button',{staticClass:"nexus-btn-primary pick-one-btn",attrs:{"type":"primary"},on:{"click":_vm.pickone}},[_c('Icon',{attrs:{"type":"shuffle"}}),_vm._v(" Pick One\n            ")],1)],1),_vm._v(" "),_c('div',{staticClass:"right-controls"},[_c('div',{staticClass:"limit-cycle-picker"},[_c('button',{staticClass:"cycle-btn",on:{"click":_vm.cycleLimit}},[_c('span',{staticClass:"limit-val"},[_vm._v(_vm._s(_vm.query.limit))]),_vm._v(" "),_c('span',{staticClass:"limit-unit"},[_vm._v("per page")])])]),_vm._v(" "),_c('Button',{staticClass:"nexus-icon-button view-toggle-btn",attrs:{"icon":_vm.viewMode === 'list' ? 'grid' : 'navicon-round'},on:{"click":function($event){_vm.viewMode = _vm.viewMode === 'list' ? 'card' : 'list'}}})],1)]),_vm._v(" "),(_vm.viewMode === 'list')?_c('div',{staticClass:"problem-list-view nexus-table-container"},[_c('div',{staticClass:"nexus-grid-table"},[_vm._m(0),_vm._v(" "),_c('div',{staticClass:"nexus-grid-body"},_vm._l((_vm.filteredProblemList),function(problem){return _c('div',{key:problem._id,staticClass:"nexus-grid-row",on:{"click":function($event){return _vm.toProblem(problem._id)}}},[_c('div',{staticClass:"col-status cell-center"},[(problem.my_status === 0)?_c('Icon',{staticClass:"status-icon success",attrs:{"type":"checkmark-circled","size":"20"}}):(problem.my_status > 0)?_c('Icon',{staticClass:"status-icon warning",attrs:{"type":"minus-circled","size":"20"}}):_vm._e()],1),_vm._v(" "),_c('div',{staticClass:"col-title cell-title"},[_c('span',{staticClass:"title-txt"},[_vm._v(_vm._s(problem.title))]),_vm._v(" "),(problem.tags && problem.tags.length)?_c('div',{staticClass:"row-tags"},_vm._l((problem.tags.slice(0, 3)),function(tag){return _c('Tag',{key:tag,staticClass:"mini-tag"},[_vm._v(_vm._s(tag))])}),1):_vm._e()]),_vm._v(" "),_c('div',{staticClass:"col-acceptance cell-center"},[_c('span',{staticClass:"acc-value"},[_vm._v(_vm._s(_vm.getACRate(problem.accepted_number, problem.submission_number)))])]),_vm._v(" "),_c('div',{staticClass:"col-difficulty cell-center"},[_c('div',{staticClass:"diff-badge",class:_vm.getDifficultyClass(problem.difficulty)},[_vm._v("\n                    "+_vm._s(_vm.getDifficultyLetter(problem.difficulty))+"\n                  ")])])])}),0)])]):_c('div',{staticClass:"problem-card-view"},[_c('div',{staticClass:"card-grid"},_vm._l((_vm.filteredProblemList),function(problem){return _c('div',{key:problem._id,staticClass:"problem-card",on:{"click":function($event){return _vm.toProblem(problem._id)}}},[_c('div',{staticClass:"card-header"},[_c('h3',{staticClass:"problem-title"},[_vm._v(_vm._s(problem.title))]),_vm._v(" "),_c('Tag',{staticClass:"difficulty-tag",attrs:{"color":_vm.getDifficultyColor(problem.difficulty)}},[_vm._v("\n                  "+_vm._s(problem.difficulty === 'Low' ? 'Easy' : problem.difficulty === 'Mid' ? 'Medium' : 'Hard')+"\n                ")])],1),_vm._v(" "),_c('div',{staticClass:"card-tags"},_vm._l((problem.tags.slice(0, 3)),function(tag){return _c('Tag',{key:tag,staticClass:"tag-pill"},[_vm._v(_vm._s(tag))])}),1),_vm._v(" "),_c('div',{staticClass:"card-footer"},[_c('div',{staticClass:"acceptance"},[_c('span',{staticClass:"label"},[_vm._v("Acceptance:")]),_vm._v(" "),_c('span',{staticClass:"value"},[_vm._v(_vm._s(_vm.getACRate(problem.accepted_number, problem.submission_number)))])]),_vm._v(" "),_c('Button',{staticClass:"solve-btn",attrs:{"type":"primary","size":"small"}},[_vm._v("Solve Now")])],1)])}),0)]),_vm._v(" "),_c('div',{staticClass:"nexus-pagination"},[_c('div',{staticClass:"pagination-left"},[_c('span',{staticClass:"total-count"},[_vm._v("Total "),_c('strong',[_vm._v(_vm._s(_vm.total))]),_vm._v(" problems")])]),_vm._v(" "),_c('div',{staticClass:"pagination-center"},[_c('button',{staticClass:"nav-btn prev",attrs:{"disabled":_vm.query.page === 1},on:{"click":function($event){return _vm.changePage(_vm.query.page - 1)}}},[_c('Icon',{attrs:{"type":"ios-arrow-back"}})],1),_vm._v(" "),_c('div',{staticClass:"page-numbers"},_vm._l((_vm.pageNumbers),function(p){return _c('button',{key:p,class:['page-btn', { active: _vm.query.page === p, dots: p === '...' }],attrs:{"disabled":p === '...'},on:{"click":function($event){p !== '...' && _vm.changePage(p)}}},[_vm._v("\n                "+_vm._s(p)+"\n              ")])}),0),_vm._v(" "),_c('button',{staticClass:"nav-btn next",attrs:{"disabled":_vm.query.page * _vm.query.limit >= _vm.total},on:{"click":function($event){return _vm.changePage(_vm.query.page + 1)}}},[_c('Icon',{attrs:{"type":"ios-arrow-forward"}})],1)])])])]),_vm._v(" "),_c('div',{staticClass:"sidebar-column"},[_c('div',{staticClass:"sidebar-widget calendar-widget nexus-glass-card"},[_c('div',{staticClass:"widget-header"},[_c('div',{staticClass:"header-content"},[_c('h3',[_vm._v("Daily Streak")]),_vm._v(" "),_c('Tooltip',{attrs:{"content":"Track your daily coding activity. Solve at least one problem each day to maintain your streak!","placement":"bottom"}},[_c('Icon',{staticStyle:{"color":"var(--nexus-text-secondary)","cursor":"help"},attrs:{"type":"ios-information-circle-outline","size":"16"}})],1)],1),_vm._v(" "),_c('span',{staticClass:"streak-count"},[_vm._v("🔥 "+_vm._s(_vm.currentStreak)+" "+_vm._s(_vm.currentStreak === 1 ? 'day' : 'days'))])]),_vm._v(" "),_c('div',{staticClass:"calendar-placeholder"},[_c('div',{staticClass:"calendar-nav"},[_c('Button',{attrs:{"type":"text","size":"small","disabled":!_vm.canGoPrev},on:{"click":function($event){return _vm.changeMonth(-1)}}},[_c('Icon',{attrs:{"type":"ios-arrow-back"}})],1),_vm._v(" "),_c('span',{staticClass:"view-month"},[_vm._v(_vm._s(_vm.viewMonthDisplay))]),_vm._v(" "),_c('Button',{attrs:{"type":"text","size":"small","disabled":!_vm.canGoNext},on:{"click":function($event){return _vm.changeMonth(1)}}},[_c('Icon',{attrs:{"type":"ios-arrow-forward"}})],1)],1),_vm._v(" "),_c('div',{staticClass:"calendar-grid"},_vm._l((_vm.calendarDays),function(dayData){return _c('div',{key:dayData.day,class:['day-cell', { 'current': dayData.isToday, 'active': dayData.hasActivity }]},[_vm._v("\n              "+_vm._s(dayData.day)+"\n            ")])}),0)])]),_vm._v(" "),_c('div',{staticClass:"sidebar-widget trending-widget nexus-glass-card"},[_vm._m(1),_vm._v(" "),_c('div',{staticClass:"search-company"},[_c('Input',{staticClass:"dark-input",attrs:{"placeholder":"Search for a company...","icon":"ios-search"}})],1),_vm._v(" "),_c('div',{staticClass:"company-tags"},_vm._l((['Google', 'Meta', 'Amazon', 'Microsoft', 'Apple', 'Uber']),function(company,index){return _c('Tag',{key:company,staticClass:"trend-tag",class:'trend-color-' + (index % 5)},[_vm._v("\n            "+_vm._s(company)+"\n          ")])}),1)])])])])}
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-883bea10","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/problem/ProblemList.vue
+var ProblemList_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"problem-list-container"},[_c('div',{staticClass:"page-content"},[_c('div',{staticClass:"main-column nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('div',{staticClass:"topic-bar"},[_c('div',{staticClass:"topic-scroll-container"},[_c('button',{class:['topic-pill', { active: _vm.query.tag === '' }],on:{"click":function($event){return _vm.filterByTag('')}}},[_vm._v("\n              All Topics\n            ")]),_vm._v(" "),_vm._l((_vm.tagList),function(tag){return _c('button',{key:tag.name,class:['topic-pill', { active: _vm.query.tag === tag.name }],on:{"click":function($event){return _vm.filterByTag(tag.name)}}},[_vm._v("\n              "+_vm._s(tag.name)+"\n            ")])})],2)]),_vm._v(" "),_c('div',{staticClass:"filter-row"},[_c('div',{staticClass:"left-filters"},[_c('Dropdown',{attrs:{"trigger":"click","placement":"bottom-start"},on:{"on-click":_vm.handleSortCommand}},[_c('div',{staticClass:"sort-trigger"},[_c('SortIcon',{staticClass:"sort-icon",attrs:{"size":20}}),_vm._v(" "),_c('span',{staticClass:"sort-label"},[_vm._v("Sort By")])],1),_vm._v(" "),_c('DropdownMenu',{staticClass:"nexus-dropdown-menu",attrs:{"slot":"list"},slot:"list"},[_c('DropdownItem',{class:{ active: _vm.currentSort === 'difficulty' },attrs:{"name":"difficulty"}},[_vm._v("Difficulty\n                ")]),_vm._v(" "),_c('DropdownItem',{class:{ active: _vm.currentSort === 'solved' },attrs:{"name":"solved"}},[_vm._v("Solved")]),_vm._v(" "),_c('DropdownItem',{class:{ active: _vm.currentSort === 'unsolved' },attrs:{"name":"unsolved"}},[_vm._v("Unsolved")]),_vm._v(" "),_c('DropdownItem',{class:{ active: _vm.currentSort === 'default' },attrs:{"name":"default"}},[_vm._v("Default")])],1)],1),_vm._v(" "),_c('Button',{staticClass:"nexus-btn-primary pick-one-btn",attrs:{"type":"primary"},on:{"click":_vm.pickone}},[_c('Icon',{attrs:{"type":"shuffle"}}),_vm._v(" Pick One\n            ")],1)],1),_vm._v(" "),_c('div',{staticClass:"right-controls"},[_c('div',{staticClass:"limit-cycle-picker"},[_c('button',{staticClass:"cycle-btn",on:{"click":_vm.cycleLimit}},[_c('span',{staticClass:"limit-val"},[_vm._v(_vm._s(_vm.query.limit))]),_vm._v(" "),_c('span',{staticClass:"limit-unit"},[_vm._v("per page")])])]),_vm._v(" "),_c('Button',{staticClass:"nexus-icon-button view-toggle-btn",attrs:{"icon":_vm.viewMode === 'list' ? 'grid' : 'navicon-round'},on:{"click":function($event){_vm.viewMode = _vm.viewMode === 'list' ? 'card' : 'list'}}})],1)]),_vm._v(" "),_c('div',{staticStyle:{"background":"#ef4444","color":"#fff","padding":"10px","text-align":"center","font-weight":"bold","border-radius":"8px","margin-bottom":"20px"}},[_vm._v("\n          DEPLOYMENT V3 ACTIVE - LATEST BUILD APPLIED\n        ")]),_vm._v(" "),(_vm.viewMode === 'list')?_c('div',{staticClass:"problem-list-view nexus-table-container"},[_c('div',{staticClass:"nexus-grid-table"},[_vm._m(0),_vm._v(" "),_c('div',{staticClass:"nexus-grid-body"},_vm._l((_vm.filteredProblemList),function(problem){return _c('div',{key:problem._id,staticClass:"nexus-grid-row",on:{"click":function($event){return _vm.toProblem(problem._id)}}},[_c('div',{staticClass:"col-status cell-center"},[(problem.my_status === 0)?_c('Icon',{staticClass:"status-icon success",attrs:{"type":"checkmark-circled","size":"20"}}):(problem.my_status > 0)?_c('Icon',{staticClass:"status-icon warning",attrs:{"type":"minus-circled","size":"20"}}):_vm._e()],1),_vm._v(" "),_c('div',{staticClass:"col-title cell-title"},[_c('span',{staticClass:"title-txt"},[_vm._v(_vm._s(problem.title))]),_vm._v(" "),(problem.tags && problem.tags.length)?_c('div',{staticClass:"row-tags"},_vm._l((problem.tags.slice(0, 3)),function(tag){return _c('Tag',{key:tag,staticClass:"mini-tag"},[_vm._v(_vm._s(tag))])}),1):_vm._e()]),_vm._v(" "),_c('div',{staticClass:"col-acceptance cell-center"},[_c('span',{staticClass:"acc-value"},[_vm._v(_vm._s(_vm.getACRate(problem.accepted_number, problem.submission_number)))])]),_vm._v(" "),_c('div',{staticClass:"col-difficulty cell-center"},[_c('div',{staticClass:"diff-badge",class:_vm.getDifficultyClass(problem.difficulty)},[_vm._v("\n                    "+_vm._s(_vm.getDifficultyLetter(problem.difficulty))+"\n                  ")])])])}),0)])]):_c('div',{staticClass:"problem-card-view"},[_c('div',{staticClass:"card-grid"},_vm._l((_vm.filteredProblemList),function(problem){return _c('div',{key:problem._id,staticClass:"problem-card",on:{"click":function($event){return _vm.toProblem(problem._id)}}},[_c('div',{staticClass:"card-header"},[_c('h3',{staticClass:"problem-title"},[_vm._v(_vm._s(problem.title))]),_vm._v(" "),_c('Tag',{staticClass:"difficulty-tag",attrs:{"color":_vm.getDifficultyColor(problem.difficulty)}},[_vm._v("\n                  "+_vm._s(problem.difficulty === 'Low' ? 'Easy' : problem.difficulty === 'Mid' ? 'Medium' : 'Hard')+"\n                ")])],1),_vm._v(" "),_c('div',{staticClass:"card-tags"},_vm._l((problem.tags.slice(0, 3)),function(tag){return _c('Tag',{key:tag,staticClass:"tag-pill"},[_vm._v(_vm._s(tag))])}),1),_vm._v(" "),_c('div',{staticClass:"card-footer"},[_c('div',{staticClass:"acceptance"},[_c('span',{staticClass:"label"},[_vm._v("Acceptance:")]),_vm._v(" "),_c('span',{staticClass:"value"},[_vm._v(_vm._s(_vm.getACRate(problem.accepted_number, problem.submission_number)))])]),_vm._v(" "),_c('Button',{staticClass:"solve-btn",attrs:{"type":"primary","size":"small"}},[_vm._v("Solve Now")])],1)])}),0)]),_vm._v(" "),_c('div',{staticClass:"nexus-pagination"},[_c('div',{staticClass:"pagination-left"},[_c('span',{staticClass:"total-count"},[_vm._v("Total "),_c('strong',[_vm._v(_vm._s(_vm.total))]),_vm._v(" problems")])]),_vm._v(" "),_c('div',{staticClass:"pagination-center"},[_c('button',{staticClass:"nav-btn prev",attrs:{"disabled":_vm.query.page === 1},on:{"click":function($event){return _vm.changePage(_vm.query.page - 1)}}},[_c('Icon',{attrs:{"type":"ios-arrow-back"}})],1),_vm._v(" "),_c('div',{staticClass:"page-numbers"},_vm._l((_vm.pageNumbers),function(p){return _c('button',{key:p,class:['page-btn', { active: _vm.query.page === p, dots: p === '...' }],attrs:{"disabled":p === '...'},on:{"click":function($event){p !== '...' && _vm.changePage(p)}}},[_vm._v("\n                "+_vm._s(p)+"\n              ")])}),0),_vm._v(" "),_c('button',{staticClass:"nav-btn next",attrs:{"disabled":_vm.query.page * _vm.query.limit >= _vm.total},on:{"click":function($event){return _vm.changePage(_vm.query.page + 1)}}},[_c('Icon',{attrs:{"type":"ios-arrow-forward"}})],1)])])])]),_vm._v(" "),_c('div',{staticClass:"sidebar-column"},[_c('div',{staticClass:"sidebar-widget calendar-widget nexus-glass-card"},[_c('div',{staticClass:"widget-header"},[_c('div',{staticClass:"header-content"},[_c('h3',[_vm._v("Daily Streak")]),_vm._v(" "),_c('Tooltip',{attrs:{"content":"Track your daily coding activity. Solve at least one problem each day to maintain your streak!","placement":"bottom"}},[_c('Icon',{staticStyle:{"color":"var(--nexus-text-secondary)","cursor":"help"},attrs:{"type":"ios-information-circle-outline","size":"16"}})],1)],1),_vm._v(" "),_c('span',{staticClass:"streak-count"},[_vm._v("🔥 "+_vm._s(_vm.currentStreak)+" "+_vm._s(_vm.currentStreak === 1 ? 'day' : 'days'))])]),_vm._v(" "),_c('div',{staticClass:"calendar-placeholder"},[_c('div',{staticClass:"calendar-nav"},[_c('Button',{attrs:{"type":"text","size":"small","disabled":!_vm.canGoPrev},on:{"click":function($event){return _vm.changeMonth(-1)}}},[_c('Icon',{attrs:{"type":"ios-arrow-back"}})],1),_vm._v(" "),_c('span',{staticClass:"view-month"},[_vm._v(_vm._s(_vm.viewMonthDisplay))]),_vm._v(" "),_c('Button',{attrs:{"type":"text","size":"small","disabled":!_vm.canGoNext},on:{"click":function($event){return _vm.changeMonth(1)}}},[_c('Icon',{attrs:{"type":"ios-arrow-forward"}})],1)],1),_vm._v(" "),_c('div',{staticClass:"calendar-grid"},_vm._l((_vm.calendarDays),function(dayData){return _c('div',{key:dayData.day,class:['day-cell', { 'current': dayData.isToday, 'active': dayData.hasActivity }]},[_vm._v("\n              "+_vm._s(dayData.day)+"\n            ")])}),0)])]),_vm._v(" "),_c('div',{staticClass:"sidebar-widget trending-widget nexus-glass-card"},[_vm._m(1),_vm._v(" "),_c('div',{staticClass:"search-company"},[_c('Input',{staticClass:"dark-input",attrs:{"placeholder":"Search for a company...","icon":"ios-search"}})],1),_vm._v(" "),_c('div',{staticClass:"company-tags"},_vm._l((['Google', 'Meta', 'Amazon', 'Microsoft', 'Apple', 'Uber']),function(company,index){return _c('Tag',{key:company,staticClass:"trend-tag",class:'trend-color-' + (index % 5)},[_vm._v("\n            "+_vm._s(company)+"\n          ")])}),1)])])])])}
 var ProblemList_staticRenderFns = [function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"nexus-grid-header"},[_c('div',{staticClass:"col-status"},[_vm._v("Status")]),_vm._v(" "),_c('div',{staticClass:"col-title"},[_vm._v("Title")]),_vm._v(" "),_c('div',{staticClass:"col-acceptance"},[_vm._v("Acceptance")]),_vm._v(" "),_c('div',{staticClass:"col-difficulty"},[_vm._v("Difficulty")])])},function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"widget-header"},[_c('h3',[_vm._v("Trending Companies")])])}]
 var ProblemList_esExports = { render: ProblemList_render, staticRenderFns: ProblemList_staticRenderFns }
 /* harmony default export */ var problem_ProblemList = (ProblemList_esExports);
 // CONCATENATED MODULE: ./src/pages/oj/views/problem/ProblemList.vue
 function ProblemList_injectStyle (ssrContext) {
-  __webpack_require__("TZVK")
-  __webpack_require__("RcM2")
-  __webpack_require__("/cLY")
+  __webpack_require__("jAnt")
+  __webpack_require__("96kF")
+  __webpack_require__("7xBY")
 }
 var ProblemList_normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -42945,7 +42957,7 @@ var ProblemList___vue_template_functional__ = false
 /* styles */
 var ProblemList___vue_styles__ = ProblemList_injectStyle
 /* scopeId */
-var ProblemList___vue_scopeId__ = "data-v-77c0668f"
+var ProblemList___vue_scopeId__ = "data-v-883bea10"
 /* moduleIdentifier (server only) */
 var ProblemList___vue_module_identifier__ = null
 var ProblemList_Component = ProblemList_normalizeComponent(
@@ -105898,20 +105910,6 @@ var Component = normalizeComponent(
 
 /***/ }),
 
-/***/ "RcM2":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
-/***/ "TZVK":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
 /***/ "W1rN":
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -106386,6 +106384,13 @@ module.exports = function(hljs) {
 /***/ }),
 
 /***/ "h32W":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
+/***/ "jAnt":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin

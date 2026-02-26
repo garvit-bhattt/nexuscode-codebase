@@ -40817,7 +40817,7 @@ var KatexEditor_Component = KatexEditor_normalizeComponent(
   name: 'app',
   data: function data() {
     return {
-      version: "20260227-9113c",
+      version: "20260227-605ae",
       katexVisible: false
     };
   },
