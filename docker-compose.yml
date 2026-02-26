@@ -93,7 +93,7 @@ services:
 
   oj-backend:
     build:
-      context: ./OnlineJudge/OnlineJudge
+      context: ./OnlineJudge/OnlineJudge/OnlineJudge
     image: oj-backend:latest
     # container_name removed to allow deploy.replicas scaling
     restart: unless-stopped
@@ -119,7 +119,7 @@ services:
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
       JUDGE_ENGINE: INTERNAL
     volumes:
-      - ./OnlineJudge/OnlineJudge:/app
+      - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
       - ./OnlineJudge/data:/data
     depends_on:
       pgbouncer:
@@ -161,7 +161,7 @@ services:
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
       JUDGE_ENGINE: INTERNAL
     volumes:
-      - ./OnlineJudge/OnlineJudge:/app
+      - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
       - ./OnlineJudge/data:/data
     depends_on:
       pgbouncer:
