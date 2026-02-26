@@ -112,7 +112,7 @@ var regenerator_default = /*#__PURE__*/__webpack_require__.n(regenerator);
 var asyncToGenerator = __webpack_require__("exGp");
 var asyncToGenerator_default = /*#__PURE__*/__webpack_require__.n(asyncToGenerator);
 
-// EXTERNAL MODULE: ./src/pages/oj/components/MonacoEditor.vue + 537 modules
+// EXTERNAL MODULE: ./src/pages/oj/components/MonacoEditor.vue + 538 modules
 var MonacoEditor = __webpack_require__("cOUz");
 
 // EXTERNAL MODULE: ./src/pages/oj/components/NexusLanguageSelector.vue + 2 modules
@@ -433,7 +433,8 @@ var momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default = /*#__PURE
             var _this5 = this;
 
             return asyncToGenerator_default()( /*#__PURE__*/regenerator_default.a.mark(function _callee2() {
-                var samples, i, data, res, result, errorMsg;
+                var samples, i, input, data, res, result, errorMsg, resultMap, _errorMsg, detail, memoryMB, errMsg;
+
                 return regenerator_default.a.wrap(function _callee2$(_context2) {
                     while (1) {
                         switch (_context2.prev = _context2.next) {
@@ -468,68 +469,89 @@ var momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default = /*#__PURE
 
                             case 13:
                                 if (!(i < samples.length)) {
-                                    _context2.next = 31;
+                                    _context2.next = 34;
                                     break;
                                 }
 
                                 _this5.addLog('system', 'Running Test Case ' + (i + 1) + '...');
+                                input = samples[i].input;
+
+                                if (input && !input.endsWith('\n')) {
+                                    input += '\n';
+                                }
                                 data = {
                                     problem_id: _this5.problem.id,
                                     language: _this5.language,
                                     code: _this5.code,
-                                    input: samples[i].input
+                                    input: input
                                 };
-                                _context2.prev = 16;
-                                _context2.next = 19;
+                                _context2.prev = 18;
+                                _context2.next = 21;
                                 return api["a" /* default */].runCode(data);
 
-                            case 19:
+                            case 21:
                                 res = _context2.sent;
                                 result = res.data.data;
 
-                                if (res.data.error || result.error !== '0') {
-                                    errorMsg = result.data || res.data.data || 'Unknown error';
 
-                                    _this5.addLog('error', 'Test Case ' + (i + 1) + ' Failed: ' + errorMsg);
+                                if (res.data.error || result.status === 'error' || result.result === 5) {
+                                    errorMsg = result.error || res.data.data || (result.result === 5 ? 'System Error' : 'Nexus Engine Error');
+
+                                    _this5.addLog('error', 'Test Case ' + (i + 1) + ' Error: ' + errorMsg);
+                                } else if (result.result !== 0 && result.result !== -1) {
+                                    resultMap = {
+                                        '-2': 'Compile Error',
+                                        '1': 'Time Limit Exceeded',
+                                        '2': 'Time Limit Exceeded',
+                                        '3': 'Memory Limit Exceeded',
+                                        '4': 'Runtime Error'
+                                    };
+                                    _errorMsg = resultMap[result.result] || 'Execution Error';
+                                    detail = result.error ? '\n' + result.error : '';
+
+                                    _this5.addLog('error', 'Test Case ' + (i + 1) + ' ' + _errorMsg + ':' + detail);
                                 } else {
-                                    _this5.addLog('output', 'Input: ' + samples[i].input);
-                                    _this5.addLog('output', 'Output: ' + result.data);
-                                    _this5.addLog('system', 'Expected: ' + samples[i].output);
+                                    // Success (0) or Wrong Answer (-1) -> code ran and produced output
+                                    memoryMB = (result.memory / 1024 / 1024).toFixed(2);
 
-                                    // Simple check
-                                    if (result.data && result.data.trim() === samples[i].output.trim()) {
-                                        _this5.addLog('system', 'Result: PASSED \u2705');
+                                    _this5.addLog('info', 'Test Case ' + (i + 1) + ' | Time: ' + result.cpu_time + 'ms | Memory: ' + memoryMB + 'MB');
+                                    _this5.addLog('output', 'Output:\n' + result.output);
+
+                                    // Simple comparison
+                                    if (result.output && result.output.trim() === samples[i].output.trim()) {
+                                        _this5.addLog('success', 'Result: PASSED \u2705');
                                     } else {
-                                        _this5.addLog('error', 'Result: WRONG ANSWER \u274C');
+                                        _this5.addLog('error', 'Result: WRONG ANSWER \u274C (Expected: ' + samples[i].output.trim() + ')');
                                     }
                                 }
-                                _context2.next = 27;
+                                _context2.next = 30;
                                 break;
 
-                            case 24:
-                                _context2.prev = 24;
-                                _context2.t0 = _context2['catch'](16);
+                            case 26:
+                                _context2.prev = 26;
+                                _context2.t0 = _context2['catch'](18);
+                                errMsg = _context2.t0.data && _context2.t0.data.data ? _context2.t0.data.data : 'Network or Server Error';
 
-                                _this5.addLog('error', 'Execution Error occurred.');
+                                _this5.addLog('error', 'Test Case ' + (i + 1) + ' Failed: ' + errMsg);
 
-                            case 27:
+                            case 30:
                                 _this5.addLog('system', '-------------------');
 
-                            case 28:
+                            case 31:
                                 i++;
                                 _context2.next = 13;
                                 break;
 
-                            case 31:
+                            case 34:
                                 _this5.running = false;
                                 _this5.addLog('system', 'Trace Completed.');
 
-                            case 33:
+                            case 36:
                             case 'end':
                                 return _context2.stop();
                         }
                     }
-                }, _callee2, _this5, [[16, 24]]);
+                }, _callee2, _this5, [[18, 26]]);
             }))();
         },
         submitCode: function submitCode() {
@@ -614,14 +636,14 @@ var momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default = /*#__PURE
         }
     }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-482910f4","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/problem/NexusCode.vue
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-5fadcf92","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/problem/NexusCode.vue
 var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"nexus-code-layout"},[_c('header',{staticClass:"nexus-nav-glass"},[_c('div',{staticClass:"nav-left"},[_c('Button',{staticClass:"back-btn",attrs:{"icon":"ios-arrow-back"},on:{"click":_vm.goBack}},[_vm._v("Exit Editor")]),_vm._v(" "),_c('h2',{staticClass:"problem-title"},[_vm._v(_vm._s(_vm.problem.title))])],1),_vm._v(" "),_c('div',{staticClass:"nav-center"},[_c('div',{staticClass:"status-badge",class:_vm.statusClass},[_c('span',{staticClass:"pulse-dot"}),_vm._v("\n                "+_vm._s(_vm.statusText)+"\n            ")])]),_vm._v(" "),_c('div',{staticClass:"nav-right"},[_c('div',{staticClass:"action-group"},[_c('Tooltip',{attrs:{"content":_vm.syncStatusText,"placement":"bottom"}},[_c('div',{staticClass:"sync-status",class:_vm.syncStatus},[_c('Icon',{attrs:{"type":_vm.syncIcon}})],1)]),_vm._v(" "),_c('Button',{staticClass:"nexus-icon-btn",attrs:{"type":"text","title":"Save Draft"},on:{"click":function($event){return _vm.saveDraft(true)}}},[_c('Icon',{attrs:{"type":"md-cloud-upload","size":"20"}})],1),_vm._v(" "),_c('Button',{staticClass:"nexus-icon-btn",attrs:{"type":"text","title":"Reset to Template"},on:{"click":_vm.onReset}},[_c('Icon',{attrs:{"type":"md-refresh","size":"20"}})],1),_vm._v(" "),_c('div',{staticClass:"lang-pill"},[_c('NexusLanguageSelector',{attrs:{"value":_vm.language,"languages":_vm.problem.languages || []},on:{"on-change":_vm.onChangeLang}})],1)],1)])]),_vm._v(" "),_c('main',{staticClass:"nexus-split-container"},[_c('section',{staticClass:"problem-panel glass-panel"},[_c('div',{staticClass:"panel-tabs"},_vm._l((_vm.tabs),function(t){return _c('button',{key:t.id,class:{ active: _vm.activeTab === t.id },on:{"click":function($event){_vm.activeTab = t.id}}},[_vm._v("\n                    "+_vm._s(t.name)+"\n                ")])}),0),_vm._v(" "),_c('div',{staticClass:"panel-scroll-area nexus-scrollbar"},[_c('div',{directives:[{name:"show",rawName:"v-show",value:(_vm.activeTab === 'desc'),expression:"activeTab === 'desc'"},{name:"katex",rawName:"v-katex"}],staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.description)}}),_vm._v(" "),_c('div',{directives:[{name:"show",rawName:"v-show",value:(_vm.activeTab === 'input'),expression:"activeTab === 'input'"}],staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.input_description)}}),_vm._v(" "),_c('div',{directives:[{name:"show",rawName:"v-show",value:(_vm.activeTab === 'output'),expression:"activeTab === 'output'"}],staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.output_description)}}),_vm._v(" "),_c('div',{directives:[{name:"show",rawName:"v-show",value:(_vm.activeTab === 'samples'),expression:"activeTab === 'samples'"}],staticClass:"sample-sets"},_vm._l((_vm.problem.samples),function(s,i){return _c('div',{key:i,staticClass:"sample-row"},[_c('div',{staticClass:"sample-box"},[_c('label',[_vm._v("Input")]),_vm._v(" "),_c('div',{staticClass:"copy-box"},[_c('pre',[_vm._v(_vm._s(s.input))]),_vm._v(" "),_c('button',{directives:[{name:"clipboard",rawName:"v-clipboard:copy",value:(s.input),expression:"s.input",arg:"copy"},{name:"clipboard",rawName:"v-clipboard:success",value:(_vm.onCopy),expression:"onCopy",arg:"success"}],staticClass:"copy-small"},[_vm._v("COPY")])])]),_vm._v(" "),_c('div',{staticClass:"sample-box"},[_c('label',[_vm._v("Output")]),_vm._v(" "),_c('pre',[_vm._v(_vm._s(s.output))])])])}),0)])]),_vm._v(" "),_c('section',{staticClass:"editor-panel"},[_c('div',{staticClass:"editor-wrap"},[_c('MonacoEditor',{ref:"monaco",attrs:{"language":_vm.language,"theme":"nexus-dark"},on:{"change":_vm.onCodeChange},model:{value:(_vm.code),callback:function ($$v) {_vm.code=$$v},expression:"code"}})],1),_vm._v(" "),_c('div',{staticClass:"terminal-drawer",class:{ expanded: _vm.terminalExpanded }},[_c('div',{staticClass:"terminal-handle",on:{"click":function($event){_vm.terminalExpanded = !_vm.terminalExpanded}}},[_c('div',{staticClass:"handle-left"},[_c('Icon',{attrs:{"type":_vm.terminalExpanded ? 'ios-arrow-down' : 'ios-arrow-up'}}),_vm._v(" "),_c('span',[_vm._v("TERMINAL")])],1),_vm._v(" "),_c('div',{staticClass:"handle-right"},[(_vm.verdict)?_c('span',{staticClass:"verdict-label",class:_vm.verdict.type},[_vm._v(_vm._s(_vm.verdict.text))]):_vm._e(),_vm._v(" "),_c('button',{staticClass:"run-btn",attrs:{"disabled":_vm.running},on:{"click":function($event){$event.stopPropagation();return _vm.runCode.apply(null, arguments)}}},[(_vm.running)?_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}):_c('Icon',{attrs:{"type":"md-play"}}),_vm._v("\n                            "+_vm._s(_vm.running ? 'RUNNING' : 'RUN')+"\n                        ")],1),_vm._v(" "),_c('button',{staticClass:"submit-btn",attrs:{"disabled":_vm.submitting},on:{"click":function($event){$event.stopPropagation();return _vm.submitCode.apply(null, arguments)}}},[(_vm.submitting)?_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}):_c('Icon',{attrs:{"type":"md-rocket"}}),_vm._v("\n                            "+_vm._s(_vm.submitting ? 'SUBMITTING' : 'SUBMIT')+"\n                        ")],1)])]),_vm._v(" "),_c('div',{ref:"terminalBody",staticClass:"terminal-body nexus-scrollbar"},[(_vm.logs.length === 0)?_c('div',{staticClass:"empty-terminal"},[_vm._v("\n                        No output yet. Run your code to see results.\n                    ")]):_c('div',{staticClass:"log-stream"},_vm._l((_vm.logs),function(log,i){return _c('div',{key:i,class:['log-line', log.type]},[_c('span',{staticClass:"timestamp"},[_vm._v("["+_vm._s(log.time)+"]")]),_vm._v(" "),_c('span',{staticClass:"message",domProps:{"innerHTML":_vm._s(log.msg)}})])}),0)])])])])])}
 var staticRenderFns = []
 var esExports = { render: render, staticRenderFns: staticRenderFns }
 /* harmony default export */ var problem_NexusCode = (esExports);
 // CONCATENATED MODULE: ./src/pages/oj/views/problem/NexusCode.vue
 function injectStyle (ssrContext) {
-  __webpack_require__("KVPM")
+  __webpack_require__("LZ5b")
 }
 var normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -634,7 +656,7 @@ var __vue_template_functional__ = false
 /* styles */
 var __vue_styles__ = injectStyle
 /* scopeId */
-var __vue_scopeId__ = "data-v-482910f4"
+var __vue_scopeId__ = "data-v-5fadcf92"
 /* moduleIdentifier (server only) */
 var __vue_module_identifier__ = null
 var Component = normalizeComponent(
@@ -666,6 +688,13 @@ var Component = normalizeComponent(
 /***/ }),
 
 /***/ "1Z8u":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
+/***/ "2Xlz":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin
@@ -798,13 +827,6 @@ var Component = normalizeComponent(
 
 /***/ }),
 
-/***/ "DoWe":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
 /***/ "EG+O":
 /***/ (function(module, exports) {
 
@@ -820,13 +842,6 @@ var Component = normalizeComponent(
 /***/ }),
 
 /***/ "F5mM":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
-/***/ "FYrU":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin
@@ -875,13 +890,6 @@ var Component = normalizeComponent(
 
 /***/ }),
 
-/***/ "KVPM":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
 /***/ "LC7R":
 /***/ (function(module, exports) {
 
@@ -890,6 +898,13 @@ var Component = normalizeComponent(
 /***/ }),
 
 /***/ "LCUL":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
+/***/ "LZ5b":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin
@@ -939,13 +954,6 @@ var Component = normalizeComponent(
 /***/ }),
 
 /***/ "Q9Nm":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
-/***/ "QIiW":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin
@@ -1020,14 +1028,14 @@ var defineProperty_default = /*#__PURE__*/__webpack_require__.n(defineProperty);
 // EXTERNAL MODULE: delegated ../node_modules/vuex/dist/vuex.esm.js from dll-reference vendor_b64803bb9c9d73e1de74_dll
 var vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll = __webpack_require__("NYxO");
 
-// EXTERNAL MODULE: ./src/store/index.js + 5 modules
+// EXTERNAL MODULE: ./src/store/index.js + 6 modules
 var store = __webpack_require__("IcnI");
 
 // EXTERNAL MODULE: delegated ../node_modules/moment/moment.js from dll-reference vendor_b64803bb9c9d73e1de74_dll
 var momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll = __webpack_require__("PJh5");
 var momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default = /*#__PURE__*/__webpack_require__.n(momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll);
 
-// EXTERNAL MODULE: ./src/pages/oj/components/MonacoEditor.vue + 537 modules
+// EXTERNAL MODULE: ./src/pages/oj/components/MonacoEditor.vue + 538 modules
 var MonacoEditor = __webpack_require__("cOUz");
 
 // EXTERNAL MODULE: ./src/pages/oj/components/NexusLanguageSelector.vue + 2 modules
@@ -2200,6 +2208,31 @@ var css_xterm_default = /*#__PURE__*/__webpack_require__.n(css_xterm);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // Rebuild trigger 2025-12-07
 
@@ -2326,7 +2359,7 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
       problemID: '',
       submitting: false,
       submissionExists: false
-    }, defineProperty_default()(_ref, 'statusVisible', false), defineProperty_default()(_ref, 'code', ''), defineProperty_default()(_ref, 'language', 'C++'), defineProperty_default()(_ref, 'theme', 'solarized'), defineProperty_default()(_ref, 'submissionId', ''), defineProperty_default()(_ref, 'submitted', false), defineProperty_default()(_ref, 'result', {
+    }, defineProperty_default()(_ref, 'statusVisible', false), defineProperty_default()(_ref, 'code', ''), defineProperty_default()(_ref, 'language', 'Python3'), defineProperty_default()(_ref, 'theme', 'solarized'), defineProperty_default()(_ref, 'submissionId', ''), defineProperty_default()(_ref, 'submitted', false), defineProperty_default()(_ref, 'result', {
       result: 9
     }), defineProperty_default()(_ref, 'problem', {
       title: '',
@@ -2345,7 +2378,7 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
     }), defineProperty_default()(_ref, 'pie', pie), defineProperty_default()(_ref, 'largePie', largePie), defineProperty_default()(_ref, 'largePieInitOpts', {
       width: '500',
       height: '480'
-    }), defineProperty_default()(_ref, 'editorial', null), defineProperty_default()(_ref, 'editorialLoading', false), defineProperty_default()(_ref, 'editorialError', null), defineProperty_default()(_ref, 'activePanel', 'description'), defineProperty_default()(_ref, 'submissionTabMyself', false), defineProperty_default()(_ref, 'discussionMessage', ''), defineProperty_default()(_ref, 'hintLoading', false), defineProperty_default()(_ref, 'hintVisible', false), defineProperty_default()(_ref, 'hintContent', ''), defineProperty_default()(_ref, 'consoleExpanded', false), defineProperty_default()(_ref, 'customInput', ''), defineProperty_default()(_ref, 'runningCode', false), defineProperty_default()(_ref, 'runOutput', null), defineProperty_default()(_ref, 'runError', false), defineProperty_default()(_ref, 'runStats', null), defineProperty_default()(_ref, 'latestSubmission', null), defineProperty_default()(_ref, 'showAnalysis', false), defineProperty_default()(_ref, 'logs', []), defineProperty_default()(_ref, 'terminalTab', 'console'), defineProperty_default()(_ref, 'term', null), defineProperty_default()(_ref, 'fitAddon', null), defineProperty_default()(_ref, 'terminalInputBuffer', ''), defineProperty_default()(_ref, 'isTermInitialized', false), defineProperty_default()(_ref, 'userOverview', null), _ref;
+    }), defineProperty_default()(_ref, 'editorial', null), defineProperty_default()(_ref, 'editorialLoading', false), defineProperty_default()(_ref, 'editorialError', null), defineProperty_default()(_ref, 'activePanel', 'description'), defineProperty_default()(_ref, 'submissionTabMyself', false), defineProperty_default()(_ref, 'discussionMessage', ''), defineProperty_default()(_ref, 'hintLoading', false), defineProperty_default()(_ref, 'hintVisible', false), defineProperty_default()(_ref, 'hintContent', ''), defineProperty_default()(_ref, 'consoleExpanded', false), defineProperty_default()(_ref, 'customInput', ''), defineProperty_default()(_ref, 'runningCode', false), defineProperty_default()(_ref, 'runOutput', null), defineProperty_default()(_ref, 'runError', false), defineProperty_default()(_ref, 'runStats', null), defineProperty_default()(_ref, 'latestSubmission', null), defineProperty_default()(_ref, 'showAnalysis', false), defineProperty_default()(_ref, 'logs', []), defineProperty_default()(_ref, 'terminalTab', 'console'), defineProperty_default()(_ref, 'term', null), defineProperty_default()(_ref, 'fitAddon', null), defineProperty_default()(_ref, 'terminalInputBuffer', ''), defineProperty_default()(_ref, 'terminalHistory', []), defineProperty_default()(_ref, 'isTermInitialized', false), defineProperty_default()(_ref, 'userOverview', null), _ref;
   },
   beforeRouteEnter: function beforeRouteEnter(to, from, next) {
     var problemCode = storage["a" /* default */].get(Object(constants["j" /* buildProblemCodeKey */])(to.params.problemID, to.params.contestID));
@@ -2588,6 +2621,11 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
         problem.languages = problem.languages.sort();
         console.log('[Problem] Problem data loaded:', problem);
         _this4.problem = problem;
+        // Update global navigation IDs for the NavBar
+        _this4.$store.dispatch('setProblemNavigation', {
+          prev_id: problem.prev_id,
+          next_id: problem.next_id
+        });
         if (problem.statistic_info) {
           _this4.changePie(problem);
         }
@@ -2606,7 +2644,13 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
           return;
         }
         // try to load problem template
-        _this4.language = _this4.problem.languages[0];
+        // Force Python3 as default if available
+        var preferredLang = 'Python3';
+        if (_this4.problem.languages.includes(preferredLang)) {
+          _this4.language = preferredLang;
+        } else {
+          _this4.language = _this4.problem.languages[0];
+        }
         var template = _this4.problem.template;
         if (template && template[_this4.language]) {
           _this4.code = template[_this4.language];
@@ -2683,9 +2727,7 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
     },
     onChangeLang: function onChangeLang(newLang) {
       if (this.problem.template[newLang]) {
-        if (this.code.trim() === '') {
-          this.code = this.problem.template[newLang];
-        }
+        this.code = this.problem.template[newLang];
       }
       this.language = newLang;
     },
@@ -3064,8 +3106,43 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
       this.terminalTab = 'testcase'; // Switch to testcase tab on run
       this.scrollToBottom();
 
-      // v2.9.2 Logic: Correctly resolve input from override (string only) or fallback to customInput
-      var sanitizedInput = typeof inputOverride === 'string' ? inputOverride : this.customInput || '';
+      // Single-Cycle Focus Mode v3.1: Clear history and terminal on every run
+      this.terminalHistory = [];
+      if (this.term) {
+        this.term.reset();
+        this.term.write('\x1b[1;34m$ \x1b[0m');
+      }
+      this.scrollToBottomTestcase();
+
+      // v2.9.2 Logic: Correctly resolve input from multiple sources
+      // Priority: 1. inputOverride (for manual calls), 2. customInput (textarea), 3. terminalInputBuffer (unsent typing)
+      var inputSource = 'manual';
+      var sanitizedInput = '';
+
+      if (typeof inputOverride === 'string') {
+        sanitizedInput = inputOverride;
+        inputSource = 'override';
+      } else if (this.terminalInputBuffer.trim()) {
+        sanitizedInput = this.terminalInputBuffer;
+        inputSource = 'terminal';
+        // Cleanup terminal UI since we are "sending" this buffer via the button
+        this.term.write('\r\n');
+        this.terminalInputBuffer = '';
+      } else if (this.customInput.trim()) {
+        sanitizedInput = this.customInput;
+        inputSource = 'custom';
+      }
+
+      // AUTO-FILL: If still empty, try to use the first sample input
+      if (!sanitizedInput.trim()) {
+        if (this.problem.samples && this.problem.samples.length > 0) {
+          sanitizedInput = this.problem.samples[0].input;
+        }
+      }
+
+      if (sanitizedInput && !sanitizedInput.endsWith('\n')) {
+        sanitizedInput += '\n';
+      }
 
       var data = {
         problem_id: this.problem.id,
@@ -3079,12 +3156,12 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
         var result = res.data.data;
 
         if (result.status === 'error') {
-          _this15.logs.push({ type: 'error', message: 'Error encountered:' });
+          _this15.logs.push({ type: 'error', message: 'Nexus Engine Error:' });
           _this15.logs.push({ type: 'error', message: result.error });
           _this15.runError = true;
 
           // Redirect error to terminal-style interactive box
-          _this15.writeToTerminal('[System Error] ' + (result.error || 'Unknown'), 'error');
+          _this15.writeToTerminal('[System Error] Internal Engine Fault: ' + (result.error || 'Unknown'), 'error');
         } else {
           // Check execution result
           // For Run Test, -1 (Wrong Answer) is fine, we just want output.
@@ -3107,7 +3184,8 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
 
             // Redirect failure to terminal-style interactive box
             var detailedError = result.error ? errorMsg + '\n' + result.error : errorMsg;
-            _this15.writeToTerminal('[Execution Failed] ' + detailedError, 'error');
+            var label = result.result === -2 ? '[Compile Error]' : '[' + errorMsg + ']';
+            _this15.writeToTerminal(label + ' ' + detailedError, 'error');
           } else {
             // Success (0) or Wrong Answer (-1) -> Both mean code ran and produced output
             if (result.result === 0) {
@@ -3127,32 +3205,41 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
               _this15.runOutput = result.output;
 
               // Redirect output to terminal-style interactive box
-              _this15.writeToTerminal(result.output, 'output');
+              _this15.writeToTerminal(result.output, 'output', sanitizedInput);
             } else {
               _this15.logs.push({ type: 'info', message: 'Output: (None)' });
               _this15.runOutput = '';
-              _this15.writeToTerminal('(No output)', 'output');
+              _this15.writeToTerminal('(No output)', 'output', sanitizedInput);
             }
           }
         }
         // Timestamp
         _this15.logs.push({ type: 'timestamp', message: new Date().toLocaleString() });
         _this15.scrollToBottom();
+        _this15.$nextTick(function () {
+          _this15.scrollToBottomTestcase();
+        });
       }, function (err) {
         _this15.runningCode = false;
-        _this15.logs.push({ type: 'error', message: 'Failed to run code (Network/Server Error)' });
-        _this15.logs.push({ type: 'error', message: err.data && err.data.error || err.message });
         _this15.runError = true;
-        _this15.logs.push({ type: 'timestamp', message: new Date().toLocaleString() });
+        var errMsg = err.data && err.data.error || err.message;
+        _this15.logs.push({ type: 'error', message: 'Network/Server Error: ' + errMsg });
 
         // Redirect network error to terminal-style interactive box
-        _this15.writeToTerminal('[Network Error] Failed to reach judge server.', 'error');
+        _this15.writeToTerminal('[Network Error] Failed to reach judge server: ' + errMsg, 'error', sanitizedInput);
 
         _this15.scrollToBottom();
+        _this15.scrollToBottomTestcase();
       });
     },
     scrollToBottomTestcase: function scrollToBottomTestcase() {
-      // Handled by xterm automatically or fitAddon
+      var _this16 = this;
+
+      this.$nextTick(function () {
+        if (_this16.$refs.terminalView) {
+          _this16.$refs.terminalView.scrollTop = _this16.$refs.terminalView.scrollHeight;
+        }
+      });
     },
     focusTerminalInput: function focusTerminalInput() {
       if (this.term) {
@@ -3160,7 +3247,7 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
       }
     },
     initTerminal: function initTerminal() {
-      var _this16 = this;
+      var _this17 = this;
 
       if (this.isTermInitialized) return;
       var termContainer = this.$refs.xtermContainer;
@@ -3176,7 +3263,9 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
           cursor: '#3b82f6',
           selection: 'rgba(59, 130, 246, 0.3)'
         },
-        convertEol: true
+        convertEol: true,
+        scrollback: 5000,
+        disableStdin: false
       });
 
       this.fitAddon = new xterm_addon_fit["FitAddon"]();
@@ -3188,17 +3277,17 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
         var code = data.charCodeAt(0);
         if (code === 13) {
           // Enter
-          _this16.term.write('\r\n');
-          _this16.handleTerminalCommand();
+          _this17.term.write('\r\n');
+          _this17.handleTerminalCommand();
         } else if (code === 127) {
           // Backspace
-          if (_this16.terminalInputBuffer.length > 0) {
-            _this16.terminalInputBuffer = _this16.terminalInputBuffer.slice(0, -1);
-            _this16.term.write('\b \b');
+          if (_this17.terminalInputBuffer.length > 0) {
+            _this17.terminalInputBuffer = _this17.terminalInputBuffer.slice(0, -1);
+            _this17.term.write('\b \b');
           }
         } else {
-          _this16.terminalInputBuffer += data;
-          _this16.term.write(data);
+          _this17.terminalInputBuffer += data;
+          _this17.term.write(data);
         }
       });
 
@@ -3208,30 +3297,52 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
     handleTerminalCommand: function handleTerminalCommand() {
       var input = this.terminalInputBuffer.trim();
       if (input) {
-        this.runCode(input);
+        this.runCode(input + '\n');
       }
       this.terminalInputBuffer = '';
       this.term.write('\x1b[1;34m$ \x1b[0m');
     },
     writeToTerminal: function writeToTerminal(text) {
       var type = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'output';
+      var input = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : '';
 
-      if (!this.term) return;
-      if (type === 'output') {
-        this.term.writeln('\x1B[1;32m>> ' + text + '\x1B[0m');
-      } else if (type === 'error') {
-        this.term.writeln('\x1B[1;31m>> ' + text + '\x1B[0m');
-      } else {
-        this.term.writeln(text);
+      // Hybrid Model v3.0: Push to history instead of just writing to Xterm
+      var id = Date.now() + Math.random().toString(36).substr(2, 9);
+
+      // Sanitize output for HTML (preserve newlines but fix entities)
+      var sanitizedOutput = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+
+      this.terminalHistory.push({
+        id: id,
+        input: input.trim() || '(No input)',
+        output: sanitizedOutput,
+        type: type
+      });
+
+      // Sliding Window: Keep last 5 entries
+      if (this.terminalHistory.length > 5) {
+        this.terminalHistory.shift();
       }
-      this.term.write('\x1b[1;34m$ \x1b[0m');
+
+      // Xterm Logic: Clean slate for next input cycle
+      if (this.term) {
+        this.term.reset();
+        this.term.write('\x1b[1;34m$ \x1b[0m');
+        this.term.scrollToBottom();
+      }
+
+      this.scrollToBottomTestcase();
     },
     resetTerminal: function resetTerminal() {
-      if (!this.term) return;
-      this.term.reset();
+      // Clear Xterm
+      if (this.term) {
+        this.term.reset();
+        this.term.writeln('\x1b[1;34m$ \x1b[0mNexus Terminal ready (reset)...');
+        this.term.write('\x1b[1;34m$ \x1b[0m');
+      }
+      // Clear Hybrid History (v3.0)
+      this.terminalHistory = [];
       this.terminalInputBuffer = '';
-      this.term.writeln('\x1b[1;34m$ \x1b[0mNexus Terminal ready (reset)...');
-      this.term.write('\x1b[1;34m$ \x1b[0m');
     },
     clearConsole: function clearConsole() {
       this.logs = [];
@@ -3248,11 +3359,11 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
   watch: {
     'logs': {
       handler: function handler() {
-        var _this17 = this;
+        var _this18 = this;
 
         this.$nextTick(function () {
-          if (_this17.$refs.terminalLogs) {
-            _this17.$refs.terminalLogs.scrollTop = _this17.$refs.terminalLogs.scrollHeight;
+          if (_this18.$refs.terminalLogs) {
+            _this18.$refs.terminalLogs.scrollTop = _this18.$refs.terminalLogs.scrollHeight;
           }
         });
       },
@@ -3343,6 +3454,38 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
     }
   }),
   beforeRouteLeave: function beforeRouteLeave(to, from, next) {
+    var _this19 = this;
+
+    // Check if in active contest
+    var contestID = from.params.contestID;
+    if (contestID && this.contestStatus === constants["a" /* CONTEST_STATUS */].UNDERWAY && !this.isFinished) {
+      var internalRoutes = ['contest-problem-details', 'contest-lobby', 'contest-rank'];
+      if (!internalRoutes.includes(to.name)) {
+        this.$Modal.confirm({
+          title: 'Exit Contest Problem?',
+          content: '<p><strong>Warning:</strong> Leaving now will <strong>auto-submit your contest and flag your attempt</strong> for admin review. You will not be able to re-enter.</p>',
+          okText: 'Stay',
+          cancelText: 'Leave Anyway',
+          onOk: function onOk() {
+            // User clicked Stay - cancel navigation
+            next(false);
+          },
+          onCancel: function onCancel() {
+            // User clicked Leave Anyway - flag and submit
+            if (_this19.userOverview && _this19.userOverview.id) {
+              api["a" /* default */].contestStop(_this19.userOverview.id, { flagged: true, flagged_reason: 'User left problem page during contest' }).then(function (res) {
+                _this19.$warning('Contest submitted and flagged for review.');
+              }).catch(function (err) {
+                console.error('Flag and submit error:', err);
+              });
+            }
+            next();
+          }
+        });
+        return; // Important: prevent default navigation until modal is handled
+      }
+    }
+    // Normal cleanup for non-contest navigation or when staying within contest pages
     clearInterval(this.refreshStatus);
     this.$store.commit(store["b" /* types */].CHANGE_CONTEST_ITEM_VISIBLE, { menu: true });
     storage["a" /* default */].set(Object(constants["j" /* buildProblemCodeKey */])(this.problem._id, from.params.contestID), {
@@ -3353,14 +3496,14 @@ var filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8'];
     next();
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-4d6d5bfa","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/problem/Problem.vue
-var Problem_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',[(!_vm.isFinished)?_c('div',{staticClass:"nexus-problem-container"},[_c('div',{staticClass:"problem-intel nexus-panel"},[_c('div',{staticClass:"panel-header"},[_c('h1',{staticClass:"problem-title"},[_vm._v(_vm._s(_vm.problem.title))]),_vm._v(" "),_c('div',{staticClass:"header-actions"},[_c('Button',{staticClass:"nexus-mode-btn",attrs:{"type":"primary","ghost":""},on:{"click":_vm.launchNexusMode}},[_c('Icon',{attrs:{"type":"md-rocket"}}),_vm._v("\n            Launch Nexus Mode\n          ")],1),_vm._v(" "),(_vm.isContestMode)?[_c('div',{staticClass:"contest-mini-controls"},[_c('Tooltip',{attrs:{"content":"Back to Lobby"}},[_c('button',{staticClass:"icon-nav-btn",on:{"click":_vm.handleViewOverview}},[_c('svg',{attrs:{"width":"20","height":"20","viewBox":"0 0 24 24","fill":"none","xmlns":"http://www.w3.org/2000/svg"}},[_c('path',{attrs:{"d":"M20 12H4M4 12L10 18M4 12L10 6","stroke":"currentColor","stroke-width":"2.5","stroke-linecap":"round","stroke-linejoin":"round"}})])])]),_vm._v(" "),_c('div',{staticClass:"contest-mini-timer",class:{ 'warning': _vm.contestStatus === 1 }},[_c('Icon',{attrs:{"type":"ios-time-outline"}}),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.countdown))])],1),_vm._v(" "),(_vm.contestEnded && _vm.isPracticeMode)?_c('div',{staticClass:"practice-mode-badge pulse-tiny"},[_c('Icon',{attrs:{"type":"ios-flask"}}),_vm._v(" "),_c('span',[_vm._v("Practice Mode")])],1):_vm._e()],1)]:_vm._e()],2)]),_vm._v(" "),_c('div',{staticClass:"nexus-tabs"},[_c('button',{staticClass:"tab-item",class:{ active: _vm.activePanel === 'description' },on:{"click":function($event){_vm.activePanel = 'description'}}},[_vm._v("Description")]),_vm._v(" "),_c('button',{staticClass:"tab-item",class:{ active: _vm.activePanel === 'info' },on:{"click":function($event){_vm.activePanel = 'info'}}},[_vm._v("Information")]),_vm._v(" "),(_vm.showEditorial)?_c('button',{staticClass:"tab-item",class:{ active: _vm.activePanel === 'editorial' },on:{"click":function($event){_vm.activePanel = 'editorial'}}},[_vm._v("Editorial")]):_vm._e(),_vm._v(" "),(_vm.showDiscussion && !_vm.isContestUnderway)?_c('button',{staticClass:"tab-item",class:{ active: _vm.activePanel === 'discussion' },on:{"click":function($event){_vm.activePanel = 'discussion'}}},[_vm._v("Discussion")]):_vm._e(),_vm._v(" "),_c('button',{staticClass:"tab-item",class:{ active: _vm.activePanel === 'submissions' },on:{"click":function($event){_vm.activePanel = 'submissions'}}},[_vm._v("Submissions")])]),_vm._v(" "),_c('div',{staticClass:"panel-content nexus-scrollbar"},[_c('transition',{attrs:{"name":"fade-fast","mode":"out-in"}},[_c('div',{key:_vm.activePanel},[(_vm.activePanel === 'description')?[_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#f87171"}}),_vm._v("\n                  Question\n                ")],1),_vm._v(" "),_c('div',{directives:[{name:"katex",rawName:"v-katex"}],staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.description)}})]),_vm._v(" "),(_vm.problem.input_description)?_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#fb923c"}}),_vm._v("\n                  Input\n                ")],1),_vm._v(" "),_c('div',{staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.input_description)}})]):_vm._e(),_vm._v(" "),(_vm.problem.output_description)?_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#fbbf24"}}),_vm._v("\n                  Output\n                ")],1),_vm._v(" "),_c('div',{staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.output_description)}})]):_vm._e(),_vm._v(" "),(_vm.problem.samples && _vm.problem.samples.length)?_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#f472b6"}}),_vm._v("\n                  Example Cases\n                ")],1),_vm._v(" "),_vm._l((_vm.problem.samples),function(sample,index){return _c('div',{key:index,staticClass:"sample-pair"},[_c('div',{staticClass:"sample-box"},[_c('header',[_c('span',{staticClass:"box-label"},[_vm._v("Input")]),_c('button',{directives:[{name:"clipboard",rawName:"v-clipboard:copy",value:(sample.input),expression:"sample.input",arg:"copy"},{name:"clipboard",rawName:"v-clipboard:success",value:(_vm.onCopy),expression:"onCopy",arg:"success"}],staticClass:"copy-btn"},[_c('Icon',{attrs:{"type":"ios-copy-outline"}})],1)]),_vm._v(" "),_c('pre',{staticClass:"code-block"},[_vm._v(_vm._s(sample.input))])]),_vm._v(" "),_c('div',{staticClass:"sample-box"},[_c('header',[_c('span',{staticClass:"box-label"},[_vm._v("Output")])]),_vm._v(" "),_c('pre',{staticClass:"code-block"},[_vm._v(_vm._s(sample.output))])])])})],2):_vm._e(),_vm._v(" "),(_vm.problem.hint)?_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#a78bfa"}}),_vm._v("\n                  Hint\n                ")],1),_vm._v(" "),_c('div',{staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.hint)}})]):_vm._e()]:_vm._e(),_vm._v(" "),(_vm.activePanel === 'info')?[_c('div',{staticClass:"nexus-info-grid"},[_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Difficulty")]),_vm._v(" "),(_vm.problem.difficulty)?_c('div',{staticClass:"value"},[_c('span',{class:'diff-' + _vm.problem.difficulty.toLowerCase()},[_vm._v(_vm._s(_vm.problem.difficulty))])]):_vm._e()]),_vm._v(" "),_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Success Rate")]),_vm._v(" "),_c('div',{staticClass:"value"},[_vm._v(_vm._s(_vm.getAcRate(_vm.problem.accepted_number, _vm.problem.submission_number)))])]),_vm._v(" "),_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Total Attempts")]),_vm._v(" "),_c('div',{staticClass:"value"},[_vm._v(_vm._s(_vm.problem.submission_number))])]),_vm._v(" "),_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Total Accepted")]),_vm._v(" "),_c('div',{staticClass:"value"},[_vm._v(_vm._s(_vm.problem.accepted_number))])]),_vm._v(" "),_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Time Limit")]),_vm._v(" "),_c('div',{staticClass:"value"},[_vm._v(_vm._s(_vm.problem.time_limit)+"ms")])]),_vm._v(" "),_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Memory Limit")]),_vm._v(" "),_c('div',{staticClass:"value"},[_vm._v(_vm._s(_vm.problem.memory_limit)+"MB")])])]),_vm._v(" "),_c('div',{staticClass:"nexus-tags-container"},[_c('div',{staticClass:"section-heading"},[_vm._v("Tags")]),_vm._v(" "),_c('div',{staticClass:"tags-list"},_vm._l((_vm.problem.tags),function(tag,index){return _c('span',{key:tag,staticClass:"nexus-chip",class:'nexus-tag-' + (index % 6 + 1)},[_vm._v("\n                    "+_vm._s(tag)+"\n                  ")])}),0)])]:_vm._e(),_vm._v(" "),(_vm.activePanel === 'editorial')?[_c('div',{staticClass:"editorial-view"},[(_vm.editorialLoading)?_c('div',{staticClass:"loading-state"},[_c('Spin',{attrs:{"size":"large"}})],1):(_vm.editorial)?_c('div',{staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.editorial)}}):_c('div',{staticClass:"empty-state"},[_c('p',[_vm._v("Solve this problem to unlock the solution.")]),_vm._v(" "),_c('Button',{attrs:{"type":"primary","ghost":""},on:{"click":_vm.loadEditorial}},[_vm._v("Unlock Editorial")])],1)])]:_vm._e(),_vm._v(" "),(_vm.activePanel === 'submissions' || _vm.activePanel === 'my-submissions')?[_c('div',{staticClass:"submission-list-view"},[_c('div',{staticClass:"inner-tabs"},[_c('button',{staticClass:"inner-tab",class:{ active: !_vm.submissionTabMyself },on:{"click":function($event){_vm.submissionTabMyself = false; _vm.fetchSubmissions(false)}}},[_vm._v("all submissions")]),_vm._v(" "),_c('button',{staticClass:"inner-tab",class:{ active: _vm.submissionTabMyself },on:{"click":function($event){_vm.submissionTabMyself = true; _vm.fetchSubmissions(true)}}},[_vm._v("my submissions")])]),_vm._v(" "),(_vm.submissionTabMyself && _vm.mySubmissions.length > 0)?_c('div',{staticClass:"latest-submission-card"},[_c('div',{staticClass:"card-header"},[_c('div',{staticClass:"verdict-badge",class:_vm.getVerdictClass(_vm.mySubmissions[0].result)},[_vm._v("\n                      "+_vm._s(_vm.getResultName(_vm.mySubmissions[0].result))+"\n                    ")]),_vm._v(" "),_c('div',{staticClass:"submission-meta"},[_c('span',{staticClass:"submission-time"},[_vm._v(_vm._s(_vm.formatSubmissionTime(_vm.mySubmissions[0].create_time)))])])]),_vm._v(" "),_c('div',{staticClass:"card-metrics"},[_c('div',{staticClass:"metric-item"},[_c('svg',{staticClass:"metric-icon",attrs:{"width":"16","height":"16","viewBox":"0 0 24 24","fill":"none"}},[_c('path',{attrs:{"d":"M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}})]),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.getTimeDisplay(_vm.mySubmissions[0])))])]),_vm._v(" "),_c('div',{staticClass:"metric-item"},[_c('svg',{staticClass:"metric-icon",attrs:{"width":"16","height":"16","viewBox":"0 0 24 24","fill":"none"}},[_c('path',{attrs:{"d":"M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}})]),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.getMemoryDisplay(_vm.mySubmissions[0])))])]),_vm._v(" "),_c('div',{staticClass:"metric-item"},[_c('div',{staticClass:"language-badge"},[_c('Icon',{attrs:{"type":_vm.getLanguageIcon(_vm.mySubmissions[0].language)}}),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.mySubmissions[0].language))])],1)])])]):_vm._e(),_vm._v(" "),(_vm.submissionTabMyself && _vm.mySubmissions.length > 1)?_c('div',{staticClass:"submissions-separator"},[_c('span',[_vm._v("old submissions")])]):_vm._e(),_vm._v(" "),(_vm.submissionTabMyself && _vm.mySubmissions.length > 0)?_c('div',{staticClass:"older-submissions"},_vm._l((_vm.mySubmissions.slice(1)),function(submission,index){return _c('div',{key:submission.id,staticClass:"submission-row",on:{"click":function($event){return _vm.showSolution(submission)}}},[_c('div',{staticClass:"row-verdict"},[_c('Tag',{attrs:{"color":_vm.JUDGE_STATUS[submission.result].color}},[_vm._v(_vm._s(_vm.JUDGE_STATUS[submission.result].name)+"\n                      ")])],1),_vm._v(" "),_c('div',{staticClass:"row-details"},[_c('span',{staticClass:"row-time"},[_vm._v(_vm._s(_vm.formatSubmissionTime(submission.create_time)))]),_vm._v(" "),_c('span',{staticClass:"row-metrics"},[_vm._v(_vm._s(_vm.getTimeDisplay(submission))+" · "+_vm._s(_vm.getMemoryDisplay(submission)))]),_vm._v(" "),_c('span',{staticClass:"row-language"},[_vm._v(_vm._s(submission.language))])])])}),0):_vm._e(),_vm._v(" "),(!_vm.submissionTabMyself)?_c('Table',{staticClass:"nexus-table",attrs:{"columns":_vm.allSubmissionColumns,"data":_vm.allSubmissions,"disabled-hover":"","size":"small"},on:{"on-row-click":_vm.showSolution}}):_vm._e()],1)]:_vm._e(),_vm._v(" "),(_vm.activePanel === 'discussion')?[_c('ProblemDiscussion',{attrs:{"problemID":_vm.problem._id,"contestID":_vm.contestID,"currentCode":_vm.code}})]:_vm._e()],2)])],1)]),_vm._v(" "),_c('div',{staticClass:"code-hub"},[_c('div',{staticClass:"editor-sub-panel nexus-panel"},[_c('div',{staticClass:"hub-header"},[_c('div',{staticClass:"lang-selector"},[_c('NexusLanguageSelector',{attrs:{"value":_vm.language,"languages":_vm.problem.languages.filter(function (l) { return l !== 'Python2'; })},on:{"on-change":_vm.onChangeLang}})],1),_vm._v(" "),_c('div',{staticClass:"hub-controls"},[_c('button',{staticClass:"icon-btn nexus-reset-btn",attrs:{"title":"Reset Code"},on:{"click":_vm.onResetToTemplate}},[_c('svg',{attrs:{"width":"20","height":"20","viewBox":"0 0 24 24","fill":"none","xmlns":"http://www.w3.org/2000/svg"}},[_c('path',{attrs:{"d":"M4.06189 13C4.02104 12.6724 4 12.3387 4 12C4 7.58172 7.58172 4 12 4C14.5006 4 16.7332 5.14727 18.2002 6.94488","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round"}}),_vm._v(" "),_c('path',{attrs:{"d":"M19.9381 11C19.979 11.3276 20 11.6613 20 12C20 16.4183 16.4183 20 12 20C9.49942 20 7.26677 18.8527 5.7998 17.0551","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round"}}),_vm._v(" "),_c('path',{attrs:{"d":"M3 17L6 17L6 20","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}}),_vm._v(" "),_c('path',{attrs:{"d":"M21 7L18 7L18 4","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}})])])])]),_vm._v(" "),_c('div',{staticClass:"editor-container"},[_c('MonacoEditor',{ref:"monacoEditor",attrs:{"language":_vm.language,"theme":"vs-dark"},on:{"change":_vm.onCodeChange},model:{value:(_vm.code),callback:function ($$v) {_vm.code=$$v},expression:"code"}})],1)]),_vm._v(" "),_c('div',{staticClass:"terminal-sub-panel nexus-panel"},[_c('div',{staticClass:"terminal-header"},[_c('div',{staticClass:"terminal-tabs"},[_c('button',{staticClass:"term-tab",class:{ 'active': _vm.terminalTab === 'console' },on:{"click":function($event){_vm.terminalTab = 'console'}}},[_c('Icon',{attrs:{"type":"ios-terminal"}}),_vm._v(" "),_c('span',[_vm._v("Console")])],1),_vm._v(" "),_c('button',{staticClass:"term-tab",class:{ 'active': _vm.terminalTab === 'testcase' },on:{"click":function($event){_vm.terminalTab = 'testcase'}}},[_c('Icon',{attrs:{"type":"ios-flask"}}),_vm._v(" "),_c('span',[_vm._v("Testcase")])],1)]),_vm._v(" "),_c('div',{staticClass:"terminal-actions"},[_c('button',{directives:[{name:"show",rawName:"v-show",value:(_vm.terminalTab === 'testcase'),expression:"terminalTab === 'testcase'"}],staticClass:"clear-terminal-icon-btn action-icon-btn",attrs:{"title":"Clear Terminal"},on:{"click":_vm.resetTerminal}},[_c('Icon',{attrs:{"type":"ios-trash-outline"}})],1),_vm._v(" "),_c('button',{staticClass:"nexus-btn secondary",attrs:{"disabled":_vm.runningCode},on:{"click":function($event){return _vm.runCode()}}},[(_vm.runningCode)?_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}):_c('Icon',{attrs:{"type":"ios-play"}}),_vm._v(" "),_c('span',[_vm._v("Run")])],1),_vm._v(" "),_c('button',{staticClass:"nexus-btn primary",attrs:{"disabled":_vm.submitting},on:{"click":_vm.submitCode}},[(_vm.submitting)?_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}):_c('Icon',{attrs:{"type":"ios-rocket"}}),_vm._v(" "),_c('span',[_vm._v("Submit")])],1)])]),_vm._v(" "),(_vm.contestID && _vm.contestEnded && !_vm.isPracticeMode)?_c('div',{staticClass:"practice-mode-recovery-bar"},[_c('Icon',{attrs:{"type":"ios-information-circle-outline"}}),_vm._v(" "),_c('span',[_vm._v("Contest has ended. Enable practice mode to submit.")]),_vm._v(" "),_c('Button',{attrs:{"type":"success","size":"small","ghost":""},on:{"click":_vm.enablePracticeMode}},[_vm._v("Solve for Practice")])],1):_vm._e(),_vm._v(" "),(_vm.submitting || _vm.submitted || _vm.runningCode)?_c('div',{staticClass:"status-indicator-bar",class:{ 'submitting': _vm.submitting, 'running': _vm.runningCode, 'accepted': _vm.result.result === 0, 'error': _vm.result.result !== 0 && _vm.result.result !== 9 && !_vm.submitting && !_vm.runningCode }},[(_vm.submitting)?[_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}),_vm._v(" "),_c('span',[_vm._v("Submitting to Judge...")])]:(_vm.runningCode)?[_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}),_vm._v(" "),_c('span',[_vm._v("Executing Code...")])]:(_vm.result.result === 9)?[_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}),_vm._v(" "),_c('span',[_vm._v("Pending in Queue...")])]:_vm._e(),_vm._v(" "),(_vm.terminalTab === 'console')?[_c('span',{staticClass:"status-label"},[_vm._v("Status:")]),_vm._v(" "),_c('span',{class:['status-value', _vm.statusClass]},[_vm._v(_vm._s(_vm.statusText))]),_vm._v(" "),(_vm.result.time && _vm.result.memory)?_c('span',{staticClass:"metrics"},[_vm._v("\n              ("+_vm._s(_vm.result.time)+"ms, "+_vm._s(_vm.result.memory)+"KB)\n            ")]):_vm._e(),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.getResultName(_vm.result.result)))])]:[_c('span',{staticClass:"status-label"},[_vm._v("Terminal")]),_vm._v(" "),_c('span',{staticClass:"status-value active"},[_vm._v("Interactive Mode")])]],2):_vm._e(),_vm._v(" "),_c('div',{staticClass:"terminal-content"},[_c('transition',{attrs:{"name":"fade-fast"}},[_c('div',{directives:[{name:"show",rawName:"v-show",value:(_vm.terminalTab === 'console'),expression:"terminalTab === 'console'"}],ref:"terminalLogs",staticClass:"terminal-body nexus-scrollbar"},[(_vm.logs.length === 0)?_c('div',{staticClass:"terminal-placeholder"},[_c('div',{staticClass:"placeholder-icon"},[_c('Icon',{attrs:{"type":"ios-code-working"}})],1),_vm._v(" "),_c('p',[_vm._v("Ready to execute. Click 'Run' to test your code or 'Submit' to judge.")])]):_c('div',{staticClass:"logs-container"},_vm._l((_vm.logs),function(log,index){return _c('div',{key:index,staticClass:"log-entry",class:log.type},[(log.type === 'output')?_c('div',{staticClass:"output-block-wrapper"},[_c('span',{staticClass:"log-content output-block",domProps:{"innerHTML":_vm._s(log.message)}}),_vm._v(" "),(log.raw)?_c('button',{directives:[{name:"clipboard",rawName:"v-clipboard:copy",value:(log.raw),expression:"log.raw",arg:"copy"},{name:"clipboard",rawName:"v-clipboard:success",value:(_vm.onCopy),expression:"onCopy",arg:"success"}],staticClass:"copy-output-btn"},[_c('Icon',{attrs:{"type":"ios-copy-outline"}}),_vm._v(" Copy Result\n                    ")],1):_vm._e()]):_c('span',{staticClass:"log-content"},[_vm._v(_vm._s(log.message))])])}),0)])]),_vm._v(" "),_c('transition',{attrs:{"name":"fade-fast"}},[_c('div',{directives:[{name:"show",rawName:"v-show",value:(_vm.terminalTab === 'testcase'),expression:"terminalTab === 'testcase'"}],staticClass:"terminal-body nexus-terminal-view"},[_c('div',{ref:"xtermContainer",attrs:{"id":"xterm-container"},on:{"click":_vm.focusTerminalInput}}),_vm._v(" "),_c('div',{staticClass:"custom-input-section"},[_c('label',[_vm._v("Custom Input")]),_vm._v(" "),_c('textarea',{directives:[{name:"model",rawName:"v-model",value:(_vm.customInput),expression:"customInput"}],attrs:{"placeholder":"Enter multi-line input here... Use 'Run' button above to execute."},domProps:{"value":(_vm.customInput)},on:{"input":function($event){if($event.target.composing){ return; }_vm.customInput=$event.target.value}}})])])])],1)])])]):_c('div',{staticClass:"finished-lockout-overlay"},[_c('div',{staticClass:"finished-lockout-content"},[_c('div',{staticClass:"lock-icon"},[_c('svg',{attrs:{"width":"48","height":"48","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('rect',{attrs:{"x":"3","y":"11","width":"18","height":"11","rx":"2","ry":"2"}}),_vm._v(" "),_c('path',{attrs:{"d":"M7 11V7a5 5 0 0 1 10 0v4"}})])]),_vm._v(" "),_c('h1',[_vm._v("Contest Already Submitted")]),_vm._v(" "),_c('p',[_vm._v("You have already finalized your submission for this contest. Access to individual problems is restricted to\n        preserve the integrity of the live contest leaderboard.")]),_vm._v(" "),_c('div',{staticClass:"lockout-actions"},[_c('button',{staticClass:"nexus-btn primary",on:{"click":_vm.handleViewOverview}},[_c('Icon',{attrs:{"type":"ios-arrow-back"}}),_vm._v(" Return to Lobby\n        ")],1)]),_vm._v(" "),_c('p',{staticClass:"practice-note"},[_vm._v("Problems will be available for practice once the contest officially ends.")])])]),_vm._v(" "),_c('Modal',{attrs:{"title":"Submission Detail","width":"800","class-name":"nexus-modal"},model:{value:(_vm.codeModalVisible),callback:function ($$v) {_vm.codeModalVisible=$$v},expression:"codeModalVisible"}},[(_vm.submissionModalLoading)?_c('div',{staticClass:"loading-state"},[_c('Spin',{attrs:{"size":"large"}})],1):_c('div',{staticClass:"modal-editor-container"},[_c('MonacoEditor',{attrs:{"language":_vm.language,"options":{ readOnly: true, automaticLayout: true },"theme":"vs-dark"},model:{value:(_vm.submissionCode),callback:function ($$v) {_vm.submissionCode=$$v},expression:"submissionCode"}})],1),_vm._v(" "),_c('div',{attrs:{"slot":"footer"},slot:"footer"},[_c('Button',{directives:[{name:"clipboard",rawName:"v-clipboard:copy",value:(_vm.submissionCode),expression:"submissionCode",arg:"copy"},{name:"clipboard",rawName:"v-clipboard:success",value:(_vm.onCopy),expression:"onCopy",arg:"success"}],attrs:{"ghost":""}},[_vm._v("Copy Code")]),_vm._v(" "),_c('Button',{attrs:{"type":"primary"},on:{"click":function($event){_vm.codeModalVisible = false}}},[_vm._v("Close")])],1)])],1)}
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-31711fac","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/problem/Problem.vue
+var Problem_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',[(!_vm.isFinished)?_c('div',{staticClass:"nexus-problem-container"},[_c('div',{staticClass:"problem-intel nexus-panel"},[_c('div',{staticClass:"panel-header"},[_c('h1',{staticClass:"problem-title"},[_vm._v(_vm._s(_vm.problem.title))]),_vm._v(" "),_c('div',{staticClass:"header-actions"},[_c('Button',{staticClass:"nexus-mode-btn",attrs:{"type":"primary","ghost":""},on:{"click":_vm.launchNexusMode}},[_c('Icon',{attrs:{"type":"md-rocket"}}),_vm._v("\n            Launch Nexus Mode\n          ")],1),_vm._v(" "),(_vm.isContestMode)?[_c('div',{staticClass:"contest-mini-controls"},[_c('Tooltip',{attrs:{"content":"Back to Lobby"}},[_c('button',{staticClass:"icon-nav-btn",on:{"click":_vm.handleViewOverview}},[_c('svg',{attrs:{"width":"20","height":"20","viewBox":"0 0 24 24","fill":"none","xmlns":"http://www.w3.org/2000/svg"}},[_c('path',{attrs:{"d":"M20 12H4M4 12L10 18M4 12L10 6","stroke":"currentColor","stroke-width":"2.5","stroke-linecap":"round","stroke-linejoin":"round"}})])])]),_vm._v(" "),_c('div',{staticClass:"contest-mini-timer",class:{ 'warning': _vm.contestStatus === 1 }},[_c('Icon',{attrs:{"type":"ios-time-outline"}}),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.countdown))])],1),_vm._v(" "),(_vm.contestEnded && _vm.isPracticeMode)?_c('div',{staticClass:"practice-mode-badge pulse-tiny"},[_c('Icon',{attrs:{"type":"ios-flask"}}),_vm._v(" "),_c('span',[_vm._v("Practice Mode")])],1):_vm._e()],1)]:_vm._e()],2)]),_vm._v(" "),_c('div',{staticClass:"nexus-tabs"},[_c('button',{staticClass:"tab-item",class:{ active: _vm.activePanel === 'description' },on:{"click":function($event){_vm.activePanel = 'description'}}},[_vm._v("Description")]),_vm._v(" "),_c('button',{staticClass:"tab-item",class:{ active: _vm.activePanel === 'info' },on:{"click":function($event){_vm.activePanel = 'info'}}},[_vm._v("Information")]),_vm._v(" "),(_vm.showEditorial)?_c('button',{staticClass:"tab-item",class:{ active: _vm.activePanel === 'editorial' },on:{"click":function($event){_vm.activePanel = 'editorial'}}},[_vm._v("Editorial")]):_vm._e(),_vm._v(" "),(_vm.showDiscussion && !_vm.isContestUnderway)?_c('button',{staticClass:"tab-item",class:{ active: _vm.activePanel === 'discussion' },on:{"click":function($event){_vm.activePanel = 'discussion'}}},[_vm._v("Discussion")]):_vm._e(),_vm._v(" "),_c('button',{staticClass:"tab-item",class:{ active: _vm.activePanel === 'submissions' },on:{"click":function($event){_vm.activePanel = 'submissions'}}},[_vm._v("Submissions")])]),_vm._v(" "),_c('div',{staticClass:"panel-content nexus-scrollbar"},[_c('transition',{attrs:{"name":"fade-fast","mode":"out-in"}},[_c('div',{key:_vm.activePanel},[(_vm.activePanel === 'description')?[_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#f87171"}}),_vm._v("\n                  Question\n                ")],1),_vm._v(" "),_c('div',{directives:[{name:"katex",rawName:"v-katex"}],staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.description)}})]),_vm._v(" "),(_vm.problem.input_description)?_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#fb923c"}}),_vm._v("\n                  Input\n                ")],1),_vm._v(" "),_c('div',{staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.input_description)}})]):_vm._e(),_vm._v(" "),(_vm.problem.output_description)?_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#fbbf24"}}),_vm._v("\n                  Output\n                ")],1),_vm._v(" "),_c('div',{staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.output_description)}})]):_vm._e(),_vm._v(" "),(_vm.problem.constraints)?_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#10b981"}}),_vm._v("\n                  Constraints\n                ")],1),_vm._v(" "),_c('div',{staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.constraints)}})]):_vm._e(),_vm._v(" "),(_vm.problem.samples && _vm.problem.samples.length)?_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#f472b6"}}),_vm._v("\n                  Example Cases\n                ")],1),_vm._v(" "),_vm._l((_vm.problem.samples),function(sample,index){return _c('div',{key:index,staticClass:"sample-pair"},[_c('div',{staticClass:"sample-box"},[_c('header',[_c('span',{staticClass:"box-label"},[_vm._v("Input")]),_c('button',{directives:[{name:"clipboard",rawName:"v-clipboard:copy",value:(sample.input),expression:"sample.input",arg:"copy"},{name:"clipboard",rawName:"v-clipboard:success",value:(_vm.onCopy),expression:"onCopy",arg:"success"}],staticClass:"copy-btn"},[_c('Icon',{attrs:{"type":"ios-copy-outline"}})],1)]),_vm._v(" "),_c('pre',{staticClass:"code-block"},[_vm._v(_vm._s(sample.input))])]),_vm._v(" "),_c('div',{staticClass:"sample-box"},[_c('header',[_c('span',{staticClass:"box-label"},[_vm._v("Output")])]),_vm._v(" "),_c('pre',{staticClass:"code-block"},[_vm._v(_vm._s(sample.output))])])])})],2):_vm._e(),_vm._v(" "),(_vm.problem.hint)?_c('section',{staticClass:"content-section"},[_c('div',{staticClass:"section-heading"},[_c('FlameIcon',{staticStyle:{"margin-right":"8px"},attrs:{"size":18,"color":"#a78bfa"}}),_vm._v("\n                  Hint\n                ")],1),_vm._v(" "),_c('div',{staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.problem.hint)}})]):_vm._e()]:_vm._e(),_vm._v(" "),(_vm.activePanel === 'info')?[_c('div',{staticClass:"nexus-info-grid"},[_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Difficulty")]),_vm._v(" "),(_vm.problem.difficulty)?_c('div',{staticClass:"value"},[_c('span',{class:'diff-' + _vm.problem.difficulty.toLowerCase()},[_vm._v(_vm._s(_vm.problem.difficulty))])]):_vm._e()]),_vm._v(" "),_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Success Rate")]),_vm._v(" "),_c('div',{staticClass:"value"},[_vm._v(_vm._s(_vm.getAcRate(_vm.problem.accepted_number, _vm.problem.submission_number)))])]),_vm._v(" "),_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Total Attempts")]),_vm._v(" "),_c('div',{staticClass:"value"},[_vm._v(_vm._s(_vm.problem.submission_number))])]),_vm._v(" "),_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Total Accepted")]),_vm._v(" "),_c('div',{staticClass:"value"},[_vm._v(_vm._s(_vm.problem.accepted_number))])]),_vm._v(" "),_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Time Limit")]),_vm._v(" "),_c('div',{staticClass:"value"},[_vm._v(_vm._s(_vm.problem.time_limit)+"ms")])]),_vm._v(" "),_c('div',{staticClass:"info-card"},[_c('label',[_vm._v("Memory Limit")]),_vm._v(" "),_c('div',{staticClass:"value"},[_vm._v(_vm._s(_vm.problem.memory_limit)+"MB")])])]),_vm._v(" "),_c('div',{staticClass:"nexus-tags-container"},[_c('div',{staticClass:"section-heading"},[_vm._v("Tags")]),_vm._v(" "),_c('div',{staticClass:"tags-list"},_vm._l((_vm.problem.tags),function(tag,index){return _c('span',{key:tag,staticClass:"nexus-chip",class:'nexus-tag-' + (index % 6 + 1)},[_vm._v("\n                    "+_vm._s(tag)+"\n                  ")])}),0)])]:_vm._e(),_vm._v(" "),(_vm.activePanel === 'editorial')?[_c('div',{staticClass:"editorial-view"},[(_vm.editorialLoading)?_c('div',{staticClass:"loading-state"},[_c('Spin',{attrs:{"size":"large"}})],1):(_vm.editorial)?_c('div',{staticClass:"markdown-body",domProps:{"innerHTML":_vm._s(_vm.editorial)}}):_c('div',{staticClass:"empty-state"},[_c('p',[_vm._v("Solve this problem to unlock the solution.")]),_vm._v(" "),_c('Button',{attrs:{"type":"primary","ghost":""},on:{"click":_vm.loadEditorial}},[_vm._v("Unlock Editorial")])],1)])]:_vm._e(),_vm._v(" "),(_vm.activePanel === 'submissions' || _vm.activePanel === 'my-submissions')?[_c('div',{staticClass:"submission-list-view"},[_c('div',{staticClass:"inner-tabs"},[_c('button',{staticClass:"inner-tab",class:{ active: !_vm.submissionTabMyself },on:{"click":function($event){_vm.submissionTabMyself = false; _vm.fetchSubmissions(false)}}},[_vm._v("all submissions")]),_vm._v(" "),_c('button',{staticClass:"inner-tab",class:{ active: _vm.submissionTabMyself },on:{"click":function($event){_vm.submissionTabMyself = true; _vm.fetchSubmissions(true)}}},[_vm._v("my submissions")])]),_vm._v(" "),(_vm.submissionTabMyself && _vm.mySubmissions.length > 0)?_c('div',{staticClass:"latest-submission-card"},[_c('div',{staticClass:"card-header"},[_c('div',{staticClass:"verdict-badge",class:_vm.getVerdictClass(_vm.mySubmissions[0].result)},[_vm._v("\n                      "+_vm._s(_vm.getResultName(_vm.mySubmissions[0].result))+"\n                    ")]),_vm._v(" "),_c('div',{staticClass:"submission-meta"},[_c('span',{staticClass:"submission-time"},[_vm._v(_vm._s(_vm.formatSubmissionTime(_vm.mySubmissions[0].create_time)))])])]),_vm._v(" "),_c('div',{staticClass:"card-metrics"},[_c('div',{staticClass:"metric-item"},[_c('svg',{staticClass:"metric-icon",attrs:{"width":"16","height":"16","viewBox":"0 0 24 24","fill":"none"}},[_c('path',{attrs:{"d":"M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}})]),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.getTimeDisplay(_vm.mySubmissions[0])))])]),_vm._v(" "),_c('div',{staticClass:"metric-item"},[_c('svg',{staticClass:"metric-icon",attrs:{"width":"16","height":"16","viewBox":"0 0 24 24","fill":"none"}},[_c('path',{attrs:{"d":"M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}})]),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.getMemoryDisplay(_vm.mySubmissions[0])))])]),_vm._v(" "),_c('div',{staticClass:"metric-item"},[_c('div',{staticClass:"language-badge"},[_c('Icon',{attrs:{"type":_vm.getLanguageIcon(_vm.mySubmissions[0].language)}}),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.mySubmissions[0].language))])],1)])])]):_vm._e(),_vm._v(" "),(_vm.submissionTabMyself && _vm.mySubmissions.length > 1)?_c('div',{staticClass:"submissions-separator"},[_c('span',[_vm._v("old submissions")])]):_vm._e(),_vm._v(" "),(_vm.submissionTabMyself && _vm.mySubmissions.length > 0)?_c('div',{staticClass:"older-submissions"},_vm._l((_vm.mySubmissions.slice(1)),function(submission,index){return _c('div',{key:submission.id,staticClass:"submission-row",on:{"click":function($event){return _vm.showSolution(submission)}}},[_c('div',{staticClass:"row-verdict"},[_c('Tag',{attrs:{"color":_vm.JUDGE_STATUS[submission.result].color}},[_vm._v(_vm._s(_vm.JUDGE_STATUS[submission.result].name)+"\n                      ")])],1),_vm._v(" "),_c('div',{staticClass:"row-details"},[_c('span',{staticClass:"row-time"},[_vm._v(_vm._s(_vm.formatSubmissionTime(submission.create_time)))]),_vm._v(" "),_c('span',{staticClass:"row-metrics"},[_vm._v(_vm._s(_vm.getTimeDisplay(submission))+" · "+_vm._s(_vm.getMemoryDisplay(submission)))]),_vm._v(" "),_c('span',{staticClass:"row-language"},[_vm._v(_vm._s(submission.language))])])])}),0):_vm._e(),_vm._v(" "),(!_vm.submissionTabMyself)?_c('Table',{staticClass:"nexus-table",attrs:{"columns":_vm.allSubmissionColumns,"data":_vm.allSubmissions,"disabled-hover":"","size":"small"},on:{"on-row-click":_vm.showSolution}}):_vm._e()],1)]:_vm._e(),_vm._v(" "),(_vm.activePanel === 'discussion')?[_c('ProblemDiscussion',{attrs:{"problemID":_vm.problem._id,"contestID":_vm.contestID,"currentCode":_vm.code}})]:_vm._e()],2)])],1)]),_vm._v(" "),_c('div',{staticClass:"code-hub"},[_c('div',{staticClass:"editor-sub-panel nexus-panel"},[_c('div',{staticClass:"hub-header"},[_c('div',{staticClass:"lang-selector"},[_c('NexusLanguageSelector',{attrs:{"value":_vm.language,"languages":_vm.problem.languages.filter(function (l) { return l !== 'Python2'; })},on:{"on-change":_vm.onChangeLang}})],1),_vm._v(" "),_c('div',{staticClass:"hub-controls"},[_c('button',{staticClass:"icon-btn nexus-reset-btn",attrs:{"title":"Reset Code"},on:{"click":_vm.onResetToTemplate}},[_c('svg',{attrs:{"width":"20","height":"20","viewBox":"0 0 24 24","fill":"none","xmlns":"http://www.w3.org/2000/svg"}},[_c('path',{attrs:{"d":"M4.06189 13C4.02104 12.6724 4 12.3387 4 12C4 7.58172 7.58172 4 12 4C14.5006 4 16.7332 5.14727 18.2002 6.94488","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round"}}),_vm._v(" "),_c('path',{attrs:{"d":"M19.9381 11C19.979 11.3276 20 11.6613 20 12C20 16.4183 16.4183 20 12 20C9.49942 20 7.26677 18.8527 5.7998 17.0551","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round"}}),_vm._v(" "),_c('path',{attrs:{"d":"M3 17L6 17L6 20","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}}),_vm._v(" "),_c('path',{attrs:{"d":"M21 7L18 7L18 4","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}})])])])]),_vm._v(" "),_c('div',{staticClass:"editor-container"},[_c('MonacoEditor',{ref:"monacoEditor",attrs:{"language":_vm.language,"theme":"vs-dark"},on:{"change":_vm.onCodeChange},model:{value:(_vm.code),callback:function ($$v) {_vm.code=$$v},expression:"code"}})],1)]),_vm._v(" "),_c('div',{staticClass:"terminal-sub-panel nexus-panel"},[_c('div',{staticClass:"terminal-header"},[_c('div',{staticClass:"terminal-tabs"},[_c('button',{staticClass:"term-tab",class:{ 'active': _vm.terminalTab === 'console' },on:{"click":function($event){_vm.terminalTab = 'console'}}},[_c('Icon',{attrs:{"type":"ios-terminal"}}),_vm._v(" "),_c('span',[_vm._v("Console")])],1),_vm._v(" "),_c('button',{staticClass:"term-tab",class:{ 'active': _vm.terminalTab === 'testcase' },on:{"click":function($event){_vm.terminalTab = 'testcase'}}},[_c('Icon',{attrs:{"type":"ios-flask"}}),_vm._v(" "),_c('span',[_vm._v("Testcase")])],1)]),_vm._v(" "),_c('div',{staticClass:"terminal-actions"},[_c('button',{directives:[{name:"show",rawName:"v-show",value:(_vm.terminalTab === 'testcase'),expression:"terminalTab === 'testcase'"}],staticClass:"clear-terminal-icon-btn action-icon-btn",attrs:{"title":"Clear Terminal"},on:{"click":_vm.resetTerminal}},[_c('Icon',{attrs:{"type":"ios-trash-outline"}})],1),_vm._v(" "),_c('button',{staticClass:"nexus-btn secondary",attrs:{"disabled":_vm.runningCode},on:{"click":function($event){return _vm.runCode()}}},[(_vm.runningCode)?_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}):_c('Icon',{attrs:{"type":"ios-play"}}),_vm._v(" "),_c('span',[_vm._v("Run")])],1),_vm._v(" "),_c('button',{staticClass:"nexus-btn primary",attrs:{"disabled":_vm.submitting},on:{"click":_vm.submitCode}},[(_vm.submitting)?_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}):_c('Icon',{attrs:{"type":"ios-rocket"}}),_vm._v(" "),_c('span',[_vm._v("Submit")])],1)])]),_vm._v(" "),(_vm.contestID && _vm.contestEnded && !_vm.isPracticeMode)?_c('div',{staticClass:"practice-mode-recovery-bar"},[_c('Icon',{attrs:{"type":"ios-information-circle-outline"}}),_vm._v(" "),_c('span',[_vm._v("Contest has ended. Enable practice mode to submit.")]),_vm._v(" "),_c('Button',{attrs:{"type":"success","size":"small","ghost":""},on:{"click":_vm.enablePracticeMode}},[_vm._v("Solve for Practice")])],1):_vm._e(),_vm._v(" "),(_vm.submitting || _vm.submitted || _vm.runningCode)?_c('div',{staticClass:"status-indicator-bar",class:{ 'submitting': _vm.submitting, 'running': _vm.runningCode, 'accepted': _vm.result.result === 0, 'error': _vm.result.result !== 0 && _vm.result.result !== 9 && _vm.result.result !== 7 && _vm.result.result !== 6 && !_vm.submitting && !_vm.runningCode }},[(_vm.submitting)?[_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}),_vm._v(" "),_c('span',[_vm._v("Submitting to Judge...")])]:(_vm.runningCode)?[_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}),_vm._v(" "),_c('span',[_vm._v("Executing Code...")])]:(_vm.result.result === 9)?[_c('Icon',{staticClass:"ivu-load-loop",attrs:{"type":"load-c"}}),_vm._v(" "),_c('span',[_vm._v("Pending in Queue...")])]:_vm._e(),_vm._v(" "),(_vm.terminalTab === 'console')?[_c('span',{staticClass:"status-label"},[_vm._v("Status:")]),_vm._v(" "),_c('span',{class:['status-value', _vm.statusClass]},[_vm._v(_vm._s(_vm.statusText))]),_vm._v(" "),(_vm.result.time && _vm.result.memory)?_c('span',{staticClass:"metrics"},[_vm._v("\n              ("+_vm._s(_vm.result.time)+"ms, "+_vm._s(_vm.result.memory)+"KB)\n            ")]):_vm._e()]:[_c('span',{staticClass:"status-label"},[_vm._v("Terminal")]),_vm._v(" "),_c('span',{staticClass:"status-value active"},[_vm._v("Interactive Mode")])]],2):_vm._e(),_vm._v(" "),_c('div',{staticClass:"terminal-content"},[_c('transition',{attrs:{"name":"fade-fast"}},[_c('div',{directives:[{name:"show",rawName:"v-show",value:(_vm.terminalTab === 'console'),expression:"terminalTab === 'console'"}],ref:"terminalLogs",staticClass:"terminal-body nexus-scrollbar"},[(_vm.logs.length === 0)?_c('div',{staticClass:"terminal-placeholder"},[_c('div',{staticClass:"placeholder-icon"},[_c('Icon',{attrs:{"type":"ios-code-working"}})],1),_vm._v(" "),_c('p',[_vm._v("Ready to execute. Click 'Run' to test your code or 'Submit' to judge.")])]):_c('div',{staticClass:"logs-container"},_vm._l((_vm.logs),function(log,index){return _c('div',{key:index,staticClass:"log-entry",class:log.type},[(log.type === 'output')?_c('div',{staticClass:"output-block-wrapper"},[_c('span',{staticClass:"log-content output-block"},[_vm._v(_vm._s(log.message))]),_vm._v(" "),(log.raw)?_c('button',{directives:[{name:"clipboard",rawName:"v-clipboard:copy",value:(log.raw),expression:"log.raw",arg:"copy"},{name:"clipboard",rawName:"v-clipboard:success",value:(_vm.onCopy),expression:"onCopy",arg:"success"}],staticClass:"copy-output-btn"},[_c('Icon',{attrs:{"type":"ios-copy-outline"}}),_vm._v(" Copy Result\n                    ")],1):_vm._e()]):_c('span',{staticClass:"log-content"},[_vm._v(_vm._s(log.message))])])}),0)])]),_vm._v(" "),_c('transition',{attrs:{"name":"fade-fast"}},[_c('div',{directives:[{name:"show",rawName:"v-show",value:(_vm.terminalTab === 'testcase'),expression:"terminalTab === 'testcase'"}],ref:"terminalView",staticClass:"terminal-body nexus-terminal-view"},[_c('div',{staticClass:"terminal-history-list"},[_c('transition-group',{attrs:{"name":"terminal-slide","tag":"div"}},_vm._l((_vm.terminalHistory),function(item){return _c('div',{key:item.id,staticClass:"history-item-pair"},[(item.input && item.input !== 'None')?_c('div',{staticClass:"history-line input"},[_c('span',{staticClass:"prompt"},[_vm._v("$")]),_vm._v(" "),_c('span',{staticClass:"content"},[_vm._v(_vm._s(item.input))])]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"history-line output",class:item.type},[_c('span',{staticClass:"prompt"},[_vm._v(">>")]),_vm._v(" "),_c('div',{staticClass:"content",domProps:{"innerHTML":_vm._s(item.output)}})])])}),0)],1),_vm._v(" "),_c('div',{ref:"xtermContainer",attrs:{"id":"xterm-container"},on:{"click":_vm.focusTerminalInput}}),_vm._v(" "),_c('div',{staticClass:"custom-input-section"},[_c('label',[_vm._v("Custom Input")]),_vm._v(" "),_c('textarea',{directives:[{name:"model",rawName:"v-model",value:(_vm.customInput),expression:"customInput"}],attrs:{"placeholder":"Enter multi-line input here... Use 'Run' button above to execute."},domProps:{"value":(_vm.customInput)},on:{"input":function($event){if($event.target.composing){ return; }_vm.customInput=$event.target.value}}})])])])],1)])])]):_c('div',{staticClass:"finished-lockout-overlay"},[_c('div',{staticClass:"finished-lockout-content"},[_c('div',{staticClass:"lock-icon"},[_c('svg',{attrs:{"width":"48","height":"48","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('rect',{attrs:{"x":"3","y":"11","width":"18","height":"11","rx":"2","ry":"2"}}),_vm._v(" "),_c('path',{attrs:{"d":"M7 11V7a5 5 0 0 1 10 0v4"}})])]),_vm._v(" "),_c('h1',[_vm._v("Contest Already Submitted")]),_vm._v(" "),_c('p',[_vm._v("You have already finalized your submission for this contest. Access to individual problems is restricted to\n        preserve the integrity of the live contest leaderboard.")]),_vm._v(" "),_c('div',{staticClass:"lockout-actions"},[_c('button',{staticClass:"nexus-btn primary",on:{"click":_vm.handleViewOverview}},[_c('Icon',{attrs:{"type":"ios-arrow-back"}}),_vm._v(" Return to Lobby\n        ")],1)]),_vm._v(" "),_c('p',{staticClass:"practice-note"},[_vm._v("Problems will be available for practice once the contest officially ends.")])])]),_vm._v(" "),_c('Modal',{attrs:{"title":"Submission Detail","width":"800","class-name":"nexus-modal"},model:{value:(_vm.codeModalVisible),callback:function ($$v) {_vm.codeModalVisible=$$v},expression:"codeModalVisible"}},[(_vm.submissionModalLoading)?_c('div',{staticClass:"loading-state"},[_c('Spin',{attrs:{"size":"large"}})],1):_c('div',{staticClass:"modal-editor-container"},[_c('MonacoEditor',{attrs:{"language":_vm.language,"options":{ readOnly: true, automaticLayout: true },"theme":"vs-dark"},model:{value:(_vm.submissionCode),callback:function ($$v) {_vm.submissionCode=$$v},expression:"submissionCode"}})],1),_vm._v(" "),_c('div',{attrs:{"slot":"footer"},slot:"footer"},[_c('Button',{directives:[{name:"clipboard",rawName:"v-clipboard:copy",value:(_vm.submissionCode),expression:"submissionCode",arg:"copy"},{name:"clipboard",rawName:"v-clipboard:success",value:(_vm.onCopy),expression:"onCopy",arg:"success"}],attrs:{"ghost":""}},[_vm._v("Copy Code")]),_vm._v(" "),_c('Button',{attrs:{"type":"primary"},on:{"click":function($event){_vm.codeModalVisible = false}}},[_vm._v("Close")])],1)])],1)}
 var Problem_staticRenderFns = []
 var Problem_esExports = { render: Problem_render, staticRenderFns: Problem_staticRenderFns }
 /* harmony default export */ var problem_Problem = (Problem_esExports);
 // CONCATENATED MODULE: ./src/pages/oj/views/problem/Problem.vue
 function Problem_injectStyle (ssrContext) {
-  __webpack_require__("DoWe")
+  __webpack_require__("dJCa")
 }
 var Problem_normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -3373,7 +3516,7 @@ var Problem___vue_template_functional__ = false
 /* styles */
 var Problem___vue_styles__ = Problem_injectStyle
 /* scopeId */
-var Problem___vue_scopeId__ = "data-v-4d6d5bfa"
+var Problem___vue_scopeId__ = "data-v-31711fac"
 /* moduleIdentifier (server only) */
 var Problem___vue_module_identifier__ = null
 var Problem_Component = Problem_normalizeComponent(
@@ -3464,7 +3607,7 @@ else if (typeof process === 'object') {
     _isLinux = (process.platform === 'linux');
     _locale = LANGUAGE_DEFAULT;
     _language = LANGUAGE_DEFAULT;
-    var rawNlsConfig = Object({"NODE_ENV":"production","VERSION":"20260204-local","USE_SENTRY":0})['VSCODE_NLS_CONFIG'];
+    var rawNlsConfig = Object({"NODE_ENV":"production","VERSION":"20260227-9113c","USE_SENTRY":0})['VSCODE_NLS_CONFIG'];
     if (rawNlsConfig) {
         try {
             var nlsConfig = JSON.parse(rawNlsConfig);
@@ -129004,8 +129147,11 @@ var get_iterator_default = /*#__PURE__*/__webpack_require__.n(get_iterator);
     registerFormatters: function registerFormatters(monaco) {
       var _this = this;
 
+      if (window.MonacoFormattersRegistered) return;
+      window.MonacoFormattersRegistered = true;
+
       // Brace-based languages: C, C++, C#, Java, JavaScript, Go
-      var braceLanguages = ['c', 'cpp', 'java', 'javascript', 'go', 'csharp'];
+      var braceLanguages = ["c", "cpp", "java", "javascript", "go", "csharp"];
 
       braceLanguages.forEach(function (lang) {
         monaco.languages.registerDocumentFormattingEditProvider(lang, {
@@ -129021,7 +129167,7 @@ var get_iterator_default = /*#__PURE__*/__webpack_require__.n(get_iterator);
       });
 
       // Python (Indentation-based)
-      monaco.languages.registerDocumentFormattingEditProvider('python', {
+      monaco.languages.registerDocumentFormattingEditProvider("python", {
         provideDocumentFormattingEdits: function provideDocumentFormattingEdits(model, options, token) {
           var text = model.getValue();
           var formatted = _this.formatPythonStyle(text, options.tabSize || 4);
@@ -129033,9 +129179,9 @@ var get_iterator_default = /*#__PURE__*/__webpack_require__.n(get_iterator);
       });
     },
     formatBraceStyle: function formatBraceStyle(text, tabSize) {
-      var lines = text.split('\n');
+      var lines = text.split("\n");
       var indentLevel = 0;
-      var indentString = ' '.repeat(tabSize);
+      var indentString = " ".repeat(tabSize);
       var formattedLines = [];
 
       var _iteratorNormalCompletion = true;
@@ -129048,19 +129194,19 @@ var get_iterator_default = /*#__PURE__*/__webpack_require__.n(get_iterator);
 
           line = line.trim();
           if (!line) {
-            formattedLines.push('');
+            formattedLines.push("");
             continue;
           }
 
           // Adjust indent level for closing braces
-          if (line.startsWith('}') || line.startsWith(']') || line.startsWith(')')) {
+          if (line.startsWith("}") || line.startsWith("]") || line.startsWith(")")) {
             indentLevel = Math.max(0, indentLevel - 1);
           }
 
           formattedLines.push(indentString.repeat(indentLevel) + line);
 
           // Adjust indent level for opening braces
-          if (line.endsWith('{') || line.endsWith('[') || line.endsWith('(')) {
+          if (line.endsWith("{") || line.endsWith("[") || line.endsWith("(")) {
             indentLevel++;
           }
         }
@@ -129079,28 +129225,180 @@ var get_iterator_default = /*#__PURE__*/__webpack_require__.n(get_iterator);
         }
       }
 
-      return formattedLines.join('\n');
+      return formattedLines.join("\n");
     },
     formatPythonStyle: function formatPythonStyle(text, tabSize) {
-      var lines = text.split('\n');
-      var indentString = ' '.repeat(tabSize);
+      var lines = text.split("\n");
+      var indentString = " ".repeat(tabSize);
       var indentLevel = 0;
       var formattedLines = [];
 
       for (var i = 0; i < lines.length; i++) {
         var line = lines[i].trim();
         if (!line) {
-          formattedLines.push('');
+          formattedLines.push("");
           continue;
         }
 
         formattedLines.push(indentString.repeat(indentLevel) + line);
 
-        if (line.endsWith(':')) {
+        if (line.endsWith(":")) {
           indentLevel++;
         }
       }
-      return formattedLines.join('\n');
+      return formattedLines.join("\n");
+    }
+  }
+});
+// EXTERNAL MODULE: ./node_modules/babel-runtime/helpers/toConsumableArray.js
+var toConsumableArray = __webpack_require__("Gu7T");
+var toConsumableArray_default = /*#__PURE__*/__webpack_require__.n(toConsumableArray);
+
+// CONCATENATED MODULE: ./src/pages/oj/components/mixins/suggestions.js
+
+/* eslint-disable no-template-curly-in-string */
+/* harmony default export */ var mixins_suggestions = ({
+  methods: {
+    registerSuggestions: function registerSuggestions(monaco) {
+      if (window.MonacoSuggestionsRegistered) return;
+      window.MonacoSuggestionsRegistered = true;
+
+      // Helper to create completion items with proper range
+      var createKItems = function createKItems(keywords, kind, range) {
+        return keywords.map(function (kw) {
+          return {
+            label: kw,
+            kind: kind,
+            insertText: kw,
+            range: range
+          };
+        });
+      };
+
+      // 1. Python Suggestions
+      var pythonKeywords = ["False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"];
+      var pythonBuiltins = ["abs", "all", "any", "ascii", "bin", "bool", "breakpoint", "bytearray", "bytes", "callable", "chr", "classmethod", "compile", "complex", "delattr", "dict", "dir", "divmod", "enumerate", "eval", "exec", "filter", "float", "format", "frozenset", "getattr", "globals", "hasattr", "hash", "help", "hex", "id", "input", "int", "isinstance", "issubclass", "iter", "len", "list", "locals", "map", "max", "memoryview", "min", "next", "object", "oct", "open", "ord", "pow", "print", "property", "range", "repr", "reversed", "round", "set", "setattr", "slice", "sorted", "staticmethod", "str", "sum", "super", "tuple", "type", "vars", "zip"];
+
+      monaco.languages.registerCompletionItemProvider("python", {
+        provideCompletionItems: function provideCompletionItems(model, position) {
+          var word = model.getWordUntilPosition(position);
+          var range = {
+            startLineNumber: position.lineNumber,
+            endLineNumber: position.lineNumber,
+            startColumn: word.startColumn,
+            endColumn: word.endColumn
+          };
+          var suggestions = [].concat(toConsumableArray_default()(createKItems(pythonKeywords, monaco.languages.CompletionItemKind.Keyword, range)), toConsumableArray_default()(createKItems(pythonBuiltins, monaco.languages.CompletionItemKind.Function, range)), [{
+            label: "for",
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: "for ${1:i} in range(${2:n}):\n\t${0:pass}",
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: "For loop",
+            range: range
+          }, {
+            label: "if",
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: "if ${1:condition}:\n\t${0:pass}",
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: "If statement",
+            range: range
+          }, {
+            label: "def",
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: "def ${1:function_name}(${2:args}):\n\t${0:pass}",
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: "Function definition",
+            range: range
+          }, {
+            label: "while",
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: "while ${1:condition}:\n\t${0:pass}",
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: "While loop",
+            range: range
+          }]);
+          return { suggestions: suggestions };
+        }
+      });
+
+      // 2. C++ Suggestions
+      var cppKeywords = ["if", "else", "for", "while", "do", "switch", "case", "break", "continue", "return", "int", "long", "float", "double", "char", "bool", "void", "const", "static", "struct", "class", "public", "private", "protected", "virtual", "override", "new", "delete", "namespace", "using", "std", "vector", "map", "set", "string", "cout", "cin", "endl", "include", "iostream", "algorithm", "cmath", "cstdio", "bits/stdc++.h"];
+
+      var cppProvider = {
+        provideCompletionItems: function provideCompletionItems(model, position) {
+          var word = model.getWordUntilPosition(position);
+          var range = {
+            startLineNumber: position.lineNumber,
+            endLineNumber: position.lineNumber,
+            startColumn: word.startColumn,
+            endColumn: word.endColumn
+          };
+          var suggestions = [].concat(toConsumableArray_default()(createKItems(cppKeywords, monaco.languages.CompletionItemKind.Keyword, range)), [{
+            label: "main",
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: "int main() {\n\t${0}\n\treturn 0;\n}",
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: "Main function",
+            range: range
+          }, {
+            label: "include",
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: "#include <${1:iostream}>",
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: "Include header",
+            range: range
+          }, {
+            label: "for",
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: "for (int ${1:i} = 0; ${1:i} < ${2:n}; ++${1:i}) {\n\t${0}\n}",
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: "For loop",
+            range: range
+          }, {
+            label: "cout",
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: "std::cout << ${1:value} << std::endl;",
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: "Print to console",
+            range: range
+          }]);
+          return { suggestions: suggestions };
+        }
+      };
+      monaco.languages.registerCompletionItemProvider("cpp", cppProvider);
+      monaco.languages.registerCompletionItemProvider("c", cppProvider);
+
+      // 3. Java Suggestions
+      var javaKeywords = ["abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "continue", "default", "do", "double", "else", "enum", "extends", "final", "finally", "float", "for", "if", "implements", "import", "instanceof", "int", "interface", "long", "native", "new", "package", "private", "protected", "public", "return", "short", "static", "strictfp", "super", "switch", "synchronized", "this", "throw", "throws", "transient", "try", "void", "volatile", "while", "String", "System", "out", "println"];
+
+      monaco.languages.registerCompletionItemProvider("java", {
+        provideCompletionItems: function provideCompletionItems(model, position) {
+          var word = model.getWordUntilPosition(position);
+          var range = {
+            startLineNumber: position.lineNumber,
+            endLineNumber: position.lineNumber,
+            startColumn: word.startColumn,
+            endColumn: word.endColumn
+          };
+          return {
+            suggestions: [].concat(toConsumableArray_default()(createKItems(javaKeywords, monaco.languages.CompletionItemKind.Keyword, range)), [{
+              label: "main",
+              kind: monaco.languages.CompletionItemKind.Snippet,
+              insertText: "public static void main(String[] args) {\n\t${0}\n}",
+              insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              documentation: "Main method",
+              range: range
+            }, {
+              label: "println",
+              kind: monaco.languages.CompletionItemKind.Snippet,
+              insertText: "System.out.println(${1:value});",
+              insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              documentation: "Print line",
+              range: range
+            }])
+          };
+        }
+      });
     }
   }
 });
@@ -129114,9 +129412,10 @@ var get_iterator_default = /*#__PURE__*/__webpack_require__.n(get_iterator);
 
 
 
+
 /* harmony default export */ var MonacoEditor = ({
   name: 'MonacoEditor',
-  mixins: [formatting],
+  mixins: [formatting, mixins_suggestions],
   props: {
     value: {
       type: String,
@@ -129204,6 +129503,8 @@ var get_iterator_default = /*#__PURE__*/__webpack_require__.n(get_iterator);
 
       // Register Custom Formatters (from mixin)
       this.registerFormatters(editor_main_namespaceObject);
+      // Register Custom Suggestions
+      this.registerSuggestions(editor_main_namespaceObject);
 
       // Define Nexus Dark Theme
       editor_api_editor.defineTheme('nexus-dark', {
@@ -129269,9 +129570,29 @@ var get_iterator_default = /*#__PURE__*/__webpack_require__.n(get_iterator);
         cursorBlinking: 'expand',
         cursorSmoothCaretAnimation: 'on',
         padding: { top: 16, bottom: 16 },
-        fixedOverflowWidgets: true,
+        fixedOverflowWidgets: false,
         // Sticky Scroll (Context Headers)
-        'stickyScroll.enabled': true
+        'stickyScroll.enabled': true,
+        // Smart Indentation & Formatting Features
+        trimAutoWhitespace: true,
+        // Advanced IntelliSense
+        suggestOnTriggerCharacters: true,
+        acceptSuggestionOnEnter: 'on',
+        quickSuggestions: {
+          other: true,
+          comments: true,
+          strings: true
+        },
+        suggest: {
+          snippetsPreventQuickSuggestions: false,
+          showIcons: true
+        },
+        snippetSuggestions: 'top',
+        wordBasedSuggestions: true,
+        parameterHints: {
+          enabled: true
+        },
+        wordWrap: 'on'
       }, this.options));
 
       // Event listener for content changes
@@ -129283,14 +129604,14 @@ var get_iterator_default = /*#__PURE__*/__webpack_require__.n(get_iterator);
     }
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-9bb92f0e","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/components/MonacoEditor.vue
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-4d6d94ef","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/components/MonacoEditor.vue
 var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{ref:"container",staticClass:"monaco-editor-container"})}
 var staticRenderFns = []
 var esExports = { render: render, staticRenderFns: staticRenderFns }
 /* harmony default export */ var components_MonacoEditor = (esExports);
 // CONCATENATED MODULE: ./src/pages/oj/components/MonacoEditor.vue
 function injectStyle (ssrContext) {
-  __webpack_require__("FYrU")
+  __webpack_require__("2Xlz")
 }
 var normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -129303,7 +129624,7 @@ var __vue_template_functional__ = false
 /* styles */
 var __vue_styles__ = injectStyle
 /* scopeId */
-var __vue_scopeId__ = "data-v-9bb92f0e"
+var __vue_scopeId__ = "data-v-4d6d94ef"
 /* moduleIdentifier (server only) */
 var __vue_module_identifier__ = null
 var Component = normalizeComponent(
@@ -129327,12 +129648,22 @@ var Component = normalizeComponent(
 
 /***/ }),
 
+/***/ "dJCa":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
 /***/ "f7jf":
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 
 // CONCATENATED MODULE: ./node_modules/babel-loader/lib!./node_modules/vue-loader/lib/selector.js?type=script&index=0!./src/pages/oj/components/NexusLanguageSelector.vue
+//
+//
+//
 //
 //
 //
@@ -129359,17 +129690,30 @@ var Component = normalizeComponent(
     methods: {
         handleChange: function handleChange(val) {
             this.$emit('on-change', val);
+        },
+        getIcon: function getIcon(lang) {
+            var iconMap = {
+                'C++': 'logo-codepen',
+                'C': 'ios-code',
+                'Java': 'logo-java',
+                'Python3': 'logo-python',
+                'Python2': 'logo-python',
+                'JavaScript': 'logo-javascript',
+                'Go': 'ios-code-working',
+                'Ruby': 'ios-code'
+            };
+            return iconMap[lang] || 'ios-code';
         }
     }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-25a5b9de","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/components/NexusLanguageSelector.vue
-var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"language-selector"},[_c('Select',{staticClass:"nexus-select",attrs:{"value":_vm.value},on:{"on-change":_vm.handleChange}},_vm._l((_vm.languages),function(lang){return _c('Option',{key:lang,attrs:{"value":lang}},[_vm._v(_vm._s(lang))])}),1)],1)}
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-3467ebee","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/components/NexusLanguageSelector.vue
+var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"language-selector"},[_c('Select',{staticClass:"nexus-select",attrs:{"value":_vm.value},on:{"on-change":_vm.handleChange}},_vm._l((_vm.languages),function(lang){return _c('Option',{key:lang,staticClass:"nexus-option",attrs:{"value":lang,"label":lang}},[_c('Icon',{staticClass:"lang-icon",attrs:{"type":_vm.getIcon(lang)}}),_vm._v(" "),_c('span',{staticClass:"lang-text"},[_vm._v(_vm._s(lang))])],1)}),1)],1)}
 var staticRenderFns = []
 var esExports = { render: render, staticRenderFns: staticRenderFns }
 /* harmony default export */ var components_NexusLanguageSelector = (esExports);
 // CONCATENATED MODULE: ./src/pages/oj/components/NexusLanguageSelector.vue
 function injectStyle (ssrContext) {
-  __webpack_require__("QIiW")
+  __webpack_require__("xO4Y")
 }
 var normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -129382,7 +129726,7 @@ var __vue_template_functional__ = false
 /* styles */
 var __vue_styles__ = injectStyle
 /* scopeId */
-var __vue_scopeId__ = "data-v-25a5b9de"
+var __vue_scopeId__ = "data-v-3467ebee"
 /* moduleIdentifier (server only) */
 var __vue_module_identifier__ = null
 var Component = normalizeComponent(
@@ -138751,6 +139095,13 @@ Copyright (c) 2014 Forbes Lindesay
 /***/ }),
 
 /***/ "xLAg":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
+/***/ "xO4Y":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin

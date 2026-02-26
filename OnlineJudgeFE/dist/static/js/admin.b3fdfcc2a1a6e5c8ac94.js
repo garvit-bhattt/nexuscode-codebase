@@ -7970,6 +7970,13 @@ echarts.registerProcessor(zrUtil.curry(dataFilter, 'themeRiver'));
 
 /***/ }),
 
+/***/ "7r/O":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
 /***/ "80zD":
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -18349,6 +18356,13 @@ module.exports = _default;
 
 /***/ }),
 
+/***/ "9/zV":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
 /***/ "997V":
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -19949,13 +19963,6 @@ module.exports = _default;
 
 /***/ }),
 
-/***/ "D7Fo":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
 /***/ "DHpS":
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -21306,13 +21313,6 @@ var TimelineModel = ComponentModel.extend({
 });
 var _default = TimelineModel;
 module.exports = _default;
-
-/***/ }),
-
-/***/ "FVwO":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
 
 /***/ }),
 
@@ -26548,13 +26548,6 @@ __webpack_require__("qSkD");
 __webpack_require__("MRvz");
 
 __webpack_require__("BqCv");
-
-/***/ }),
-
-/***/ "LoHp":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
 
 /***/ }),
 
@@ -31982,6 +31975,13 @@ src_radio.install = function (Vue) {
 
 /***/ }),
 
+/***/ "Rcf1":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
 /***/ "Rrel":
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -34987,13 +34987,6 @@ module.exports = normalizeWheel;
 
 /***/ }),
 
-/***/ "YKwt":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
 /***/ "YbE0":
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -35714,7 +35707,7 @@ var Component = normalizeComponent(
 
 /* harmony default export */ var pages_admin_App = (Component.exports);
 
-// EXTERNAL MODULE: ./src/store/index.js + 5 modules
+// EXTERNAL MODULE: ./src/store/index.js + 6 modules
 var store = __webpack_require__("IcnI");
 
 // EXTERNAL MODULE: ./src/i18n/index.js + 1 modules
@@ -35790,14 +35783,14 @@ var browser_detect_es5from_dll_reference_vendor_b64803bb9c9d73e1de74_dll = __web
     }
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-93bf0f16","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/components/infoCard.vue
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-62e4dda8","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/components/infoCard.vue
 var infoCard_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('el-card',{staticClass:"info-card",attrs:{"body-style":{padding: 0, height: '100%'}}},[_c('el-row',{staticClass:"info-card-container",attrs:{"type":"flex"}},[_c('el-col',{staticClass:"height-100",style:({'background-color': _vm.color}),attrs:{"span":8}},[_c('i',{class:['info-card-icon', _vm.icon],style:({'font-size': _vm.iconSize})})]),_vm._v(" "),_c('el-col',{staticClass:"info-card-text",attrs:{"span":16}},[_c('p',{style:(_vm.textStyle)},[_vm._v(_vm._s(_vm.value))]),_vm._v(" "),_c('p',{staticStyle:{"font-weight":"300"}},[_vm._v(_vm._s(_vm.message))])])],1)],1)}
 var infoCard_staticRenderFns = []
 var infoCard_esExports = { render: infoCard_render, staticRenderFns: infoCard_staticRenderFns }
 /* harmony default export */ var components_infoCard = (infoCard_esExports);
 // CONCATENATED MODULE: ./src/pages/admin/components/infoCard.vue
 function infoCard_injectStyle (ssrContext) {
-  __webpack_require__("k0SE")
+  __webpack_require__("lDvD")
 }
 var infoCard_normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -35810,7 +35803,7 @@ var infoCard___vue_template_functional__ = false
 /* styles */
 var infoCard___vue_styles__ = infoCard_injectStyle
 /* scopeId */
-var infoCard___vue_scopeId__ = "data-v-93bf0f16"
+var infoCard___vue_scopeId__ = "data-v-62e4dda8"
 /* moduleIdentifier (server only) */
 var infoCard___vue_module_identifier__ = null
 var infoCard_Component = infoCard_normalizeComponent(
@@ -36182,6 +36175,11 @@ axiosfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default.a.defaults.xsrfC
       data: data
     });
   },
+  reallowContestUser: function reallowContestUser(data) {
+    return ajax("admin/contest/reallow_user", "post", {
+      data: data
+    });
+  },
   getIntegrityAnomalies: function getIntegrityAnomalies(params) {
     return ajax("admin/analytics/integrity_anomalies", "get", {
       params: params
@@ -36358,6 +36356,45 @@ var reportCardAPI = {
 };
 // CONCATENATED MODULE: ./node_modules/babel-loader/lib!./node_modules/vue-loader/lib/selector.js?type=script&index=0!./src/pages/admin/views/general/Dashboard.vue
 
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -36487,23 +36524,137 @@ var reportCardAPI = {
       auditLogs: [],
       loadingLogs: true,
       pollInterval: null,
-      activityFilter: 'all'
+      activityFilter: 'all',
+      chartOptions: {
+        tooltip: {
+          trigger: 'axis'
+        },
+        legend: {
+          data: ['Submissions', 'Users'],
+          top: '0px'
+        },
+        grid: {
+          left: '3%',
+          right: '4%',
+          bottom: '3%',
+          containLabel: true
+        },
+        xAxis: {
+          type: 'category',
+          boundaryGap: false,
+          data: []
+        },
+        yAxis: {
+          type: 'value'
+        },
+        series: [{
+          name: 'Submissions',
+          type: 'line',
+          smooth: true,
+          data: [],
+          itemStyle: { color: '#67C23A' },
+          areaStyle: {
+            normal: {
+              color: {
+                type: 'linear',
+                x: 0, y: 0, x2: 0, y2: 1,
+                colorStops: [{ offset: 0, color: 'rgba(103, 194, 58, 0.3)' }, { offset: 1, color: 'rgba(103, 194, 58, 0)' }]
+              }
+            }
+          }
+        }, {
+          name: 'Users',
+          type: 'line',
+          smooth: true,
+          data: [],
+          itemStyle: { color: '#909399' },
+          areaStyle: {
+            normal: {
+              color: {
+                type: 'linear',
+                x: 0, y: 0, x2: 0, y2: 1,
+                colorStops: [{ offset: 0, color: 'rgba(144, 147, 153, 0.3)' }, { offset: 1, color: 'rgba(144, 147, 153, 0)' }]
+              }
+            }
+          }
+        }]
+      },
+      outcomeChartOptions: {
+        tooltip: {
+          trigger: 'item',
+          formatter: '{a} <br/>{b} : {c} ({d}%)'
+        },
+        legend: {
+          orient: 'vertical',
+          left: 'left',
+          data: ['AC', 'WA', 'TLE', 'RE', 'CE', 'Others']
+        },
+        series: [{
+          name: 'Outcome',
+          type: 'pie',
+          radius: ['40%', '70%'],
+          center: ['60%', '50%'],
+          avoidLabelOverlap: false,
+          itemStyle: {
+            borderRadius: 10,
+            borderColor: '#fff',
+            borderWidth: 2
+          },
+          label: {
+            show: false,
+            position: 'center'
+          },
+          emphasis: {
+            label: {
+              show: true,
+              fontSize: '20',
+              fontWeight: 'bold'
+            }
+          },
+          labelLine: {
+            show: false
+          },
+          data: []
+        }]
+      },
+      languageChartOptions: {
+        tooltip: {
+          trigger: 'item',
+          formatter: '{a} <br/>{b} : {c} ({d}%)'
+        },
+        series: [{
+          name: 'Language',
+          type: 'pie',
+          radius: '70%',
+          center: ['50%', '50%'],
+          roseType: 'radius',
+          itemStyle: {
+            borderRadius: 8
+          },
+          data: []
+        }]
+      }
     };
   },
   mounted: function mounted() {
     var _this = this;
 
-    api.getDashboardInfo().then(function (resp) {
-      _this.infoData = resp.data.data;
-    }, function () {});
+    if (this.isSuperAdmin) {
+      api.getDashboardInfo().then(function (resp) {
+        _this.infoData = resp.data.data;
+        _this.updateChartData();
+      }, function () {});
+    }
     api.getSessions().then(function (resp) {
       _this.parseSession(resp.data.data);
     }, function () {});
-    this.fetchAuditLogs();
-    // Poll for updates every 30 seconds
-    this.pollInterval = setInterval(function () {
-      _this.fetchAuditLogs();
-    }, 30000);
+    if (this.isSuperAdmin) {
+      this.fetchAuditLogs();
+      // Poll for updates every 30 seconds
+      this.pollInterval = setInterval(function () {
+        _this.fetchAuditLogs();
+      }, 30000);
+    }
   },
   beforeDestroy: function beforeDestroy() {
     if (this.pollInterval) {
@@ -36512,6 +36663,58 @@ var reportCardAPI = {
   },
 
   methods: {
+    updateChartData: function updateChartData() {
+      if (!this.infoData.submission_stats || !this.infoData.user_stats) return;
+
+      // Update Main Line Chart
+      this.chartOptions.xAxis.data = this.infoData.submission_stats.map(function (s) {
+        var parts = s.date.split('-');
+        return parts[1] + '/' + parts[2];
+      });
+      this.chartOptions.series[0].data = this.infoData.submission_stats.map(function (s) {
+        return s.count;
+      });
+      this.chartOptions.series[1].data = this.infoData.user_stats.map(function (s) {
+        return s.count;
+      });
+
+      // Update Outcome Pie Chart
+      var statusMap = {
+        0: { label: 'AC', color: '#67C23A' },
+        '-1': { label: 'WA', color: '#F56C6C' },
+        1: { label: 'TLE', color: '#E6A23C' },
+        2: { label: 'TLE', color: '#E6A23C' },
+        '-2': { label: 'CE', color: '#909399' },
+        4: { label: 'RE', color: '#F56C6C' }
+      };
+
+      var outcomes = {};
+      this.infoData.outcome_stats.forEach(function (s) {
+        var mapped = statusMap[s.result] || { label: 'Others', color: '#DCDFE6' };
+        if (!outcomes[mapped.label]) {
+          outcomes[mapped.label] = { value: 0, itemStyle: { color: mapped.color } };
+        }
+        outcomes[mapped.label].value += s.count;
+      });
+
+      this.outcomeChartOptions.series[0].data = keys_default()(outcomes).map(function (k) {
+        return {
+          name: k,
+          value: outcomes[k].value,
+          itemStyle: outcomes[k].itemStyle
+        };
+      });
+
+      // Update Language Pie Chart
+      var colors = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#B388FF', '#FF80AB', '#00B8D4', '#64DD17', '#FFD600'];
+      this.languageChartOptions.series[0].data = this.infoData.language_stats.map(function (s, index) {
+        return {
+          name: s.language,
+          value: s.count,
+          itemStyle: { color: colors[index % colors.length] }
+        };
+      });
+    },
     parseSession: function parseSession(sessions) {
       var session = sessions[0];
       if (sessions.length > 1) {
@@ -36616,14 +36819,14 @@ var reportCardAPI = {
     }
   })
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-ef68e6f8","hasScoped":false,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/views/general/Dashboard.vue
-var Dashboard_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('el-row',{attrs:{"type":"flex","gutter":20}},[_c('el-col',{attrs:{"md":10,"lg":8}},[_c('el-card',{staticClass:"admin-info"},[_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":10}},[_c('img',{staticClass:"avatar",attrs:{"src":_vm.profile.avatar}})]),_vm._v(" "),_c('el-col',{attrs:{"span":14}},[_c('p',{staticClass:"admin-info-name"},[_vm._v(_vm._s(_vm.user.username))]),_vm._v(" "),_c('p',[_vm._v(_vm._s(_vm.user.admin_type))])])],1),_vm._v(" "),_c('hr'),_vm._v(" "),_c('div',{staticClass:"last-info"},[_c('p',{staticClass:"last-info-title"},[_vm._v(_vm._s(_vm.$t('m.Last_Login')))]),_vm._v(" "),_c('el-form',{staticClass:"last-info-body",attrs:{"label-width":"80px"}},[_c('el-form-item',{attrs:{"label":"Time:"}},[_c('span',[_vm._v(_vm._s(_vm._f("localtime")(_vm.session.last_activity)))])]),_vm._v(" "),_c('el-form-item',{attrs:{"label":"IP:"}},[_c('span',[_vm._v(_vm._s(_vm.session.ip))])]),_vm._v(" "),_c('el-form-item',{attrs:{"label":"OS"}},[_c('span',[_vm._v(_vm._s(_vm.os))])]),_vm._v(" "),_c('el-form-item',{attrs:{"label":"Browser:"}},[_c('span',[_vm._v(_vm._s(_vm.browser))])])],1)],1)],1),_vm._v(" "),(_vm.isSuperAdmin)?_c('panel',{attrs:{"title":_vm.$t('m.System_Overview')}},[_c('p',[_vm._v(_vm._s(_vm.$t('m.DashBoardJudge_Server'))+":  "+_vm._s(_vm.infoData.judge_server_count))]),_vm._v(" "),_c('p',[_vm._v(_vm._s(_vm.$t('m.HTTPS_Status'))+":\n        "),_c('el-tag',{attrs:{"type":_vm.https ? 'success' : 'danger',"size":"small"}},[_vm._v("\n          "+_vm._s(_vm.https ? 'Enabled' : 'Disabled')+"\n        ")])],1),_vm._v(" "),_c('p',[_vm._v(_vm._s(_vm.$t('m.Force_HTTPS'))+":\n        "),_c('el-tag',{attrs:{"type":_vm.forceHttps ? 'success' : 'danger',"size":"small"}},[_vm._v("\n          "+_vm._s(_vm.forceHttps ? 'Enabled' : 'Disabled')+"\n        ")])],1),_vm._v(" "),_c('p',[_vm._v(_vm._s(_vm.$t('m.CDN_HOST'))+":\n        "),_c('el-tag',{attrs:{"type":_vm.cdn ? 'success' : 'warning',"size":"small"}},[_vm._v("\n          "+_vm._s(_vm.cdn ? _vm.cdn : 'Not Use')+"\n        ")])],1)]):_vm._e()],1),_vm._v(" "),(_vm.isSuperAdmin)?_c('el-col',{attrs:{"md":14,"lg":16}},[_c('div',{staticClass:"info-container"},[_c('info-card',{staticClass:"info-item",attrs:{"color":"#909399","icon":"el-icon-fa-users","message":"Total Users","iconSize":"30px","value":_vm.infoData.user_count}}),_vm._v(" "),_c('info-card',{staticClass:"info-item",attrs:{"color":"#67C23A","icon":"el-icon-fa-list","message":"Today Submissions","value":_vm.infoData.today_submission_count}}),_vm._v(" "),_c('info-card',{staticClass:"info-item",attrs:{"color":"#409EFF","icon":"el-icon-fa-trophy","message":"Recent Contests","value":_vm.infoData.recent_contest_count}})],1),_vm._v(" "),_c('panel',{staticStyle:{"margin-top":"5px"}},[_c('span',{attrs:{"slot":"title"},slot:"title"},[_c('i',{staticClass:"el-icon-fa-shield"}),_vm._v(" Security Activity Feed\n        "),_c('el-tag',{staticStyle:{"margin-left":"8px"},attrs:{"size":"mini","type":"success"}},[_vm._v("Live")]),_vm._v(" "),_c('el-select',{staticStyle:{"width":"120px","margin-left":"10px"},attrs:{"size":"mini"},model:{value:(_vm.activityFilter),callback:function ($$v) {_vm.activityFilter=$$v},expression:"activityFilter"}},[_c('el-option',{attrs:{"label":"All Activity","value":"all"}}),_vm._v(" "),_c('el-option',{attrs:{"label":"Logins Only","value":"login"}}),_vm._v(" "),_c('el-option',{attrs:{"label":"Changes Only","value":"changes"}})],1)],1),_vm._v(" "),_c('div',{directives:[{name:"loading",rawName:"v-loading",value:(_vm.loadingLogs),expression:"loadingLogs"}],staticClass:"activity-feed"},[(_vm.filteredLogs.length === 0)?_c('div',{staticClass:"no-activity"},[_vm._v("\n          No recent activity\n        ")]):_vm._e(),_vm._v(" "),_vm._l((_vm.filteredLogs),function(log){return _c('div',{key:log.id,staticClass:"activity-item",class:{'activity-login': _vm.isLoginAction(log.action)}},[_c('div',{staticClass:"activity-icon",class:_vm.getActionClass(log.action)},[_c('i',{class:_vm.getActionIcon(log.action)})]),_vm._v(" "),_c('div',{staticClass:"activity-content"},[_c('div',{staticClass:"activity-header"},[_c('span',{staticClass:"activity-actor"},[_vm._v(_vm._s(log.actor))]),_vm._v(" "),_c('span',{staticClass:"activity-action",class:_vm.getActionTextClass(log.action)},[_vm._v(_vm._s(log.action))]),_vm._v(" "),_c('span',{staticClass:"activity-model"},[_vm._v(_vm._s(log.model))])]),_vm._v(" "),_c('div',{staticClass:"activity-object"},[_vm._v(_vm._s(log.object_repr))]),_vm._v(" "),_c('div',{staticClass:"activity-meta"},[_c('span',{staticClass:"activity-time"},[_c('i',{staticClass:"el-icon-time"}),_vm._v(" "+_vm._s(_vm.formatTime(log.timestamp))+"\n              ")]),_vm._v(" "),(log.ip_address)?_c('span',{staticClass:"activity-ip"},[_c('i',{staticClass:"el-icon-fa-map-marker"}),_vm._v(" "+_vm._s(log.ip_address)+"\n              ")]):_vm._e()])])])})],2)])],1):_vm._e()],1)}
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-529aef53","hasScoped":false,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/views/general/Dashboard.vue
+var Dashboard_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"dashboard-wrapper"},[_c('el-row',{staticClass:"row-margin",attrs:{"gutter":20}},[_c('el-col',{attrs:{"sm":12,"md":6}},[_c('info-card',{attrs:{"color":"#909399","icon":"el-icon-fa-users","message":"Total Users","iconSize":"30px","value":_vm.infoData.user_count}})],1),_vm._v(" "),_c('el-col',{attrs:{"sm":12,"md":6}},[_c('info-card',{attrs:{"color":"#67C23A","icon":"el-icon-fa-list","message":"Today Submissions","value":_vm.infoData.today_submission_count}})],1),_vm._v(" "),_c('el-col',{attrs:{"sm":12,"md":6}},[_c('info-card',{attrs:{"color":"#409EFF","icon":"el-icon-fa-trophy","message":"Recent Contests","value":_vm.infoData.recent_contest_count}})],1),_vm._v(" "),_c('el-col',{attrs:{"sm":12,"md":6}},[_c('info-card',{attrs:{"color":"#E6A23C","icon":"el-icon-fa-server","message":"Judge Servers","value":_vm.infoData.judge_server_count}})],1)],1),_vm._v(" "),_c('el-row',{staticClass:"row-margin",attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":24}},[_c('panel',{attrs:{"title":'Submission and User Growth (Last 14 Days)'}},[_c('div',{staticClass:"chart-container"},[_c('ECharts',{staticStyle:{"width":"100%","height":"350px"},attrs:{"options":_vm.chartOptions,"autoresize":true}})],1)])],1)],1),_vm._v(" "),_c('el-row',{staticClass:"row-margin",attrs:{"gutter":20}},[_c('el-col',{attrs:{"md":12}},[_c('panel',{attrs:{"title":'Submission Outcomes'}},[_c('div',{staticClass:"chart-container"},[_c('ECharts',{staticStyle:{"width":"100%","height":"300px"},attrs:{"options":_vm.outcomeChartOptions,"autoresize":true}})],1)])],1),_vm._v(" "),_c('el-col',{attrs:{"md":12}},[_c('panel',{attrs:{"title":'Language Distribution'}},[_c('div',{staticClass:"chart-container"},[_c('ECharts',{staticStyle:{"width":"100%","height":"300px"},attrs:{"options":_vm.languageChartOptions,"autoresize":true}})],1)])],1)],1),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"md":8}},[_c('el-card',{staticClass:"admin-info shadow-card"},[_c('div',{staticClass:"profile-header"},[_c('img',{staticClass:"avatar",attrs:{"src":_vm.profile.avatar}}),_vm._v(" "),_c('div',{staticClass:"profile-title"},[_c('p',{staticClass:"admin-info-name"},[_vm._v(_vm._s(_vm.user.username))]),_vm._v(" "),_c('el-tag',{attrs:{"size":"small","effect":"dark"}},[_vm._v(_vm._s(_vm.user.admin_type))])],1)]),_vm._v(" "),_c('hr',{staticClass:"divider"}),_vm._v(" "),_c('div',{staticClass:"last-info"},[_c('p',{staticClass:"section-subtitle"},[_vm._v(_vm._s(_vm.$t('m.Last_Login')))]),_vm._v(" "),_c('el-form',{staticClass:"compact-form",attrs:{"label-width":"80px","size":"mini"}},[_c('el-form-item',{attrs:{"label":"Time:"}},[_c('span',{staticClass:"meta-text"},[_vm._v(_vm._s(_vm._f("localtime")(_vm.session.last_activity)))])]),_vm._v(" "),_c('el-form-item',{attrs:{"label":"IP:"}},[_c('span',{staticClass:"meta-text"},[_vm._v(_vm._s(_vm.session.ip))])]),_vm._v(" "),_c('el-form-item',{attrs:{"label":"Browser:"}},[_c('span',{staticClass:"meta-text"},[_vm._v(_vm._s(_vm.browser))])])],1)],1)]),_vm._v(" "),(_vm.isSuperAdmin)?_c('panel',{staticClass:"shadow-card sys-overview",attrs:{"title":_vm.$t('m.System_Overview')}},[_c('div',{staticClass:"overview-item"},[_c('span',[_vm._v(_vm._s(_vm.$t('m.HTTPS_Status')))]),_vm._v(" "),_c('el-tag',{attrs:{"type":_vm.https ? 'success' : 'danger',"size":"mini"}},[_vm._v(_vm._s(_vm.https ? 'On' : 'Off'))])],1),_vm._v(" "),_c('div',{staticClass:"overview-item"},[_c('span',[_vm._v(_vm._s(_vm.$t('m.Force_HTTPS')))]),_vm._v(" "),_c('el-tag',{attrs:{"type":_vm.forceHttps ? 'success' : 'danger',"size":"mini"}},[_vm._v(_vm._s(_vm.forceHttps ? 'On' : 'Off'))])],1),_vm._v(" "),_c('div',{staticClass:"overview-item"},[_c('span',[_vm._v("CDN")]),_vm._v(" "),_c('el-tag',{attrs:{"type":_vm.cdn ? 'success' : 'info',"size":"mini"}},[_vm._v(_vm._s(_vm.cdn ? 'Active' : 'N/A'))])],1)]):_vm._e()],1),_vm._v(" "),_c('el-col',{attrs:{"md":16}},[_c('panel',{staticClass:"shadow-card"},[_c('span',{attrs:{"slot":"title"},slot:"title"},[_c('i',{staticClass:"el-icon-fa-shield"}),_vm._v(" Security Activity Feed\n          "),_c('el-tag',{staticStyle:{"margin-left":"8px"},attrs:{"size":"mini","type":"success"}},[_vm._v("Live")])],1),_vm._v(" "),_c('div',{attrs:{"slot":"extra"},slot:"extra"},[_c('el-select',{staticStyle:{"width":"120px"},attrs:{"size":"mini"},model:{value:(_vm.activityFilter),callback:function ($$v) {_vm.activityFilter=$$v},expression:"activityFilter"}},[_c('el-option',{attrs:{"label":"All Activity","value":"all"}}),_vm._v(" "),_c('el-option',{attrs:{"label":"Logins Only","value":"login"}}),_vm._v(" "),_c('el-option',{attrs:{"label":"Changes Only","value":"changes"}})],1)],1),_vm._v(" "),_c('div',{directives:[{name:"loading",rawName:"v-loading",value:(_vm.loadingLogs),expression:"loadingLogs"}],staticClass:"activity-feed"},[(_vm.filteredLogs.length === 0)?_c('div',{staticClass:"no-activity"},[_vm._v("\n            No recent activity\n          ")]):_vm._e(),_vm._v(" "),_vm._l((_vm.filteredLogs),function(log){return _c('div',{key:log.id,staticClass:"activity-item",class:{ 'activity-login': _vm.isLoginAction(log.action) }},[_c('div',{staticClass:"activity-icon",class:_vm.getActionClass(log.action)},[_c('i',{class:_vm.getActionIcon(log.action)})]),_vm._v(" "),_c('div',{staticClass:"activity-content"},[_c('div',{staticClass:"activity-header"},[_c('span',{staticClass:"activity-actor"},[_vm._v(_vm._s(log.actor))]),_vm._v(" "),_c('span',{staticClass:"activity-action",class:_vm.getActionTextClass(log.action)},[_vm._v(_vm._s(log.action))]),_vm._v(" "),_c('span',{staticClass:"activity-model"},[_vm._v(_vm._s(log.model))])]),_vm._v(" "),_c('div',{staticClass:"activity-object"},[_vm._v(_vm._s(log.object_repr))]),_vm._v(" "),_c('div',{staticClass:"activity-meta"},[_c('span',{staticClass:"activity-time"},[_c('i',{staticClass:"el-icon-time"}),_vm._v(" "+_vm._s(_vm.formatTime(log.timestamp))+"\n                ")]),_vm._v(" "),(log.ip_address)?_c('span',{staticClass:"activity-ip"},[_c('i',{staticClass:"el-icon-fa-map-marker"}),_vm._v(" "+_vm._s(log.ip_address)+"\n                ")]):_vm._e()])])])})],2)])],1)],1)],1)}
 var Dashboard_staticRenderFns = []
 var Dashboard_esExports = { render: Dashboard_render, staticRenderFns: Dashboard_staticRenderFns }
 /* harmony default export */ var general_Dashboard = (Dashboard_esExports);
 // CONCATENATED MODULE: ./src/pages/admin/views/general/Dashboard.vue
 function Dashboard_injectStyle (ssrContext) {
-  __webpack_require__("r4zO")
+  __webpack_require__("hw/f")
 }
 var Dashboard_normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -38711,43 +38914,6 @@ var CodeMirror_Component = CodeMirror_normalizeComponent(
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 
 
@@ -38765,9 +38931,7 @@ var CodeMirror_Component = CodeMirror_normalizeComponent(
     return {
       rules: {
         _id: { required: true, message: 'Display ID is required', trigger: 'blur' },
-        title: { required: true, message: 'Title is required', trigger: 'blur' },
-        input_description: { required: true, message: 'Input Description is required', trigger: 'blur' },
-        output_description: { required: true, message: 'Output Description is required', trigger: 'blur' }
+        title: { required: true, message: 'Title is required', trigger: 'blur' }
       },
       loadingCompile: false,
       mode: '',
@@ -38825,6 +38989,7 @@ var CodeMirror_Component = CodeMirror_normalizeComponent(
         languages: [],
         template: {},
         samples: [{ input: '', output: '' }],
+        constraints: '',
         spj: false,
         spj_language: '',
         spj_code: '',
@@ -38919,6 +39084,7 @@ var CodeMirror_Component = CodeMirror_normalizeComponent(
             data[item] = { checked: true, code: _this2.problem.template[item], mode: langConfig.content_type };
           }
         } else {
+          // Preserve existing local state if user has already modified it
           data[item] = _this2.template[item];
         }
       };
@@ -39178,6 +39344,14 @@ var CodeMirror_Component = CodeMirror_normalizeComponent(
         return;
       }
 
+      // Collect all template data
+      this.problem.template = {};
+      for (var key in this.template) {
+        if (this.template[key].checked) {
+          this.problem.template[key] = this.template[key].code;
+        }
+      }
+
       var submitData = function submitData() {
         var funcName = '';
         if (_this7.problem.id) {
@@ -39253,15 +39427,15 @@ var CodeMirror_Component = CodeMirror_normalizeComponent(
     }
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-16cfbf0c","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/views/problem/Problem.vue
-var Problem_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"problem"},[_c('Panel',{attrs:{"title":_vm.title}},[_c('el-form',{ref:"form",attrs:{"model":_vm.problem,"rules":_vm.rules,"label-position":"top","label-width":"70px"}},[_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":6}},[_c('el-form-item',{attrs:{"prop":"_id","label":_vm.$t('m.Display_ID'),"required":this.routeName === 'create-contest-problem' || this.routeName === 'edit-contest-problem'}},[_c('el-input',{attrs:{"placeholder":_vm.$t('m.Display_ID')},model:{value:(_vm.problem._id),callback:function ($$v) {_vm.$set(_vm.problem, "_id", $$v)},expression:"problem._id"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":18}},[_c('el-form-item',{attrs:{"prop":"title","label":_vm.$t('m.Title'),"required":""}},[_c('el-input',{attrs:{"placeholder":_vm.$t('m.Title')},model:{value:(_vm.problem.title),callback:function ($$v) {_vm.$set(_vm.problem, "title", $$v)},expression:"problem.title"}})],1)],1)],1),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":24}},[_c('el-form-item',{attrs:{"prop":"description","label":_vm.$t('m.Description'),"required":""}},[_c('TiptapEditor',{model:{value:(_vm.problem.description),callback:function ($$v) {_vm.$set(_vm.problem, "description", $$v)},expression:"problem.description"}})],1)],1)],1),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":24}},[_c('el-form-item',{attrs:{"prop":"input_description","label":_vm.$t('m.Input_Description'),"required":""}},[_c('TiptapEditor',{model:{value:(_vm.problem.input_description),callback:function ($$v) {_vm.$set(_vm.problem, "input_description", $$v)},expression:"problem.input_description"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":24}},[_c('el-form-item',{attrs:{"prop":"output_description","label":_vm.$t('m.Output_Description'),"required":""}},[_c('TiptapEditor',{model:{value:(_vm.problem.output_description),callback:function ($$v) {_vm.$set(_vm.problem, "output_description", $$v)},expression:"problem.output_description"}})],1)],1)],1),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":8}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Time_Limit') + ' (ms)',"required":""}},[_c('el-input',{attrs:{"type":"Number","placeholder":_vm.$t('m.Time_Limit')},model:{value:(_vm.problem.time_limit),callback:function ($$v) {_vm.$set(_vm.problem, "time_limit", $$v)},expression:"problem.time_limit"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":8}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Memory_limit') + ' (MB)',"required":""}},[_c('el-input',{attrs:{"type":"Number","placeholder":_vm.$t('m.Memory_limit')},model:{value:(_vm.problem.memory_limit),callback:function ($$v) {_vm.$set(_vm.problem, "memory_limit", $$v)},expression:"problem.memory_limit"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":8}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Difficulty')}},[_c('el-select',{staticClass:"difficulty-select",attrs:{"size":"small","placeholder":_vm.$t('m.Difficulty')},model:{value:(_vm.problem.difficulty),callback:function ($$v) {_vm.$set(_vm.problem, "difficulty", $$v)},expression:"problem.difficulty"}},[_c('el-option',{attrs:{"label":_vm.$t('m.Low'),"value":"Low"}}),_vm._v(" "),_c('el-option',{attrs:{"label":_vm.$t('m.Mid'),"value":"Mid"}}),_vm._v(" "),_c('el-option',{attrs:{"label":_vm.$t('m.High'),"value":"High"}})],1)],1)],1)],1),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":4}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Visible')}},[_c('el-switch',{attrs:{"active-text":"","inactive-text":""},model:{value:(_vm.problem.visible),callback:function ($$v) {_vm.$set(_vm.problem, "visible", $$v)},expression:"problem.visible"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":4}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.ShareSubmission')}},[_c('el-switch',{attrs:{"active-text":"","inactive-text":""},model:{value:(_vm.problem.share_submission),callback:function ($$v) {_vm.$set(_vm.problem, "share_submission", $$v)},expression:"problem.share_submission"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":8}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Tag'),"error":_vm.error.tags}},[_c('span',{staticClass:"tags"},_vm._l((_vm.problem.tags),function(tag){return _c('el-tag',{key:tag,attrs:{"closable":true,"close-transition":false,"type":"success"},on:{"close":function($event){return _vm.closeTag(tag)}}},[_vm._v(_vm._s(tag))])}),1),_vm._v(" "),(_vm.inputVisible)?_c('el-autocomplete',{staticClass:"input-new-tag",attrs:{"size":"mini","popper-class":"problem-tag-poper","trigger-on-focus":false,"fetch-suggestions":_vm.querySearch},on:{"select":_vm.addTag},nativeOn:{"keyup":function($event){if(!$event.type.indexOf('key')&&_vm._k($event.keyCode,"enter",13,$event.key,"Enter")){ return null; }return _vm.addTag.apply(null, arguments)}},model:{value:(_vm.tagInput),callback:function ($$v) {_vm.tagInput=$$v},expression:"tagInput"}}):_c('el-button',{staticClass:"button-new-tag",attrs:{"size":"small"},on:{"click":function($event){_vm.inputVisible = true}}},[_vm._v("+ "+_vm._s(_vm.$t('m.New_Tag')))])],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":12}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Languages'),"error":_vm.error.languages,"required":""}},[_c('el-select',{staticStyle:{"width":"100%"},attrs:{"multiple":"","filterable":"","placeholder":_vm.$t('m.Select_Languages')},model:{value:(_vm.problem.languages),callback:function ($$v) {_vm.$set(_vm.problem, "languages", $$v)},expression:"problem.languages"}},_vm._l((_vm.allLanguage.languages),function(lang){return _c('el-option',{key:lang.name,attrs:{"label":lang.name,"value":lang.name}},[_c('span',{staticStyle:{"float":"left"}},[_vm._v(_vm._s(lang.name))]),_vm._v(" "),_c('span',{staticStyle:{"float":"right","color":"#8492a6","font-size":"13px"}},[_vm._v(_vm._s(lang.description))])])}),1)],1)],1)],1),_vm._v(" "),_c('div',_vm._l((_vm.problem.samples),function(sample,index){return _c('el-form-item',{key:'sample'+index},[_c('Accordion',{attrs:{"title":'Sample' + (index + 1)}},[_c('el-button',{attrs:{"slot":"header","type":"warning","size":"small","icon":"el-icon-delete"},on:{"click":function($event){return _vm.deleteSample(index)}},slot:"header"},[_vm._v("\n              Delete\n            ")]),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":12}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Input_Samples'),"required":""}},[_c('el-input',{attrs:{"rows":5,"type":"textarea","placeholder":_vm.$t('m.Input_Samples')},model:{value:(sample.input),callback:function ($$v) {_vm.$set(sample, "input", $$v)},expression:"sample.input"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":12}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Output_Samples'),"required":""}},[_c('el-input',{attrs:{"rows":5,"type":"textarea","placeholder":_vm.$t('m.Output_Samples')},model:{value:(sample.output),callback:function ($$v) {_vm.$set(sample, "output", $$v)},expression:"sample.output"}})],1)],1)],1)],1)],1)}),1),_vm._v(" "),_c('div',{staticClass:"add-sample-btn"},[_c('button',{staticClass:"add-samples",attrs:{"type":"button"},on:{"click":function($event){return _vm.addSample()}}},[_c('i',{staticClass:"el-icon-plus"}),_vm._v(_vm._s(_vm.$t('m.Add_Sample'))+"\n        ")])]),_vm._v(" "),_c('el-form-item',{staticStyle:{"margin-top":"20px"},attrs:{"label":_vm.$t('m.Hint')}},[_c('TiptapEditor',{attrs:{"placeholder":"Enter hint here..."},model:{value:(_vm.problem.hint),callback:function ($$v) {_vm.$set(_vm.problem, "hint", $$v)},expression:"problem.hint"}})],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":_vm.$t('m.Editorial')}},[_c('TiptapEditor',{attrs:{"placeholder":"Enter editorial here..."},model:{value:(_vm.problem.editorial),callback:function ($$v) {_vm.$set(_vm.problem, "editorial", $$v)},expression:"problem.editorial"}})],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":_vm.$t('m.Code_Template')}},[_c('el-row',[_c('el-col',{attrs:{"span":24}},[_c('el-select',{staticStyle:{"width":"100%","margin-bottom":"10px"},attrs:{"filterable":"","placeholder":_vm.$t('m.Select_Template_Language')},model:{value:(_vm.selectedTemplateLanguage),callback:function ($$v) {_vm.selectedTemplateLanguage=$$v},expression:"selectedTemplateLanguage"}},_vm._l((_vm.template),function(v,k){return _c('el-option',{key:k,attrs:{"label":k,"value":k}})}),1)],1),_vm._v(" "),(_vm.selectedTemplateLanguage && _vm.template[_vm.selectedTemplateLanguage])?_c('el-col',{attrs:{"span":24}},[_c('el-form-item',[_c('el-checkbox',{model:{value:(_vm.template[_vm.selectedTemplateLanguage].checked),callback:function ($$v) {_vm.$set(_vm.template[_vm.selectedTemplateLanguage], "checked", $$v)},expression:"template[selectedTemplateLanguage].checked"}},[_vm._v(_vm._s(_vm.selectedTemplateLanguage)+" Enabled")]),_vm._v(" "),(_vm.template[_vm.selectedTemplateLanguage].checked)?_c('div',{staticStyle:{"margin-top":"10px"}},[_c('code-mirror',{attrs:{"mode":_vm.template[_vm.selectedTemplateLanguage].mode},model:{value:(_vm.template[_vm.selectedTemplateLanguage].code),callback:function ($$v) {_vm.$set(_vm.template[_vm.selectedTemplateLanguage], "code", $$v)},expression:"template[selectedTemplateLanguage].code"}})],1):_vm._e()],1)],1):_vm._e()],1)],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":_vm.$t('m.Special_Judge'),"error":_vm.error.spj}},[_c('el-col',{attrs:{"span":24}},[_c('el-checkbox',{nativeOn:{"click":function($event){$event.preventDefault();return _vm.switchSpj()}},model:{value:(_vm.problem.spj),callback:function ($$v) {_vm.$set(_vm.problem, "spj", $$v)},expression:"problem.spj"}},[_vm._v(_vm._s(_vm.$t('m.Use_Special_Judge')))])],1)],1),_vm._v(" "),(_vm.problem.spj)?_c('el-form-item',[_c('Accordion',{attrs:{"title":_vm.$t('m.Special_Judge_Code')}},[_c('template',{slot:"header"},[_c('span',[_vm._v(_vm._s(_vm.$t('m.SPJ_language')))]),_vm._v(" "),_c('el-select',{staticStyle:{"width":"200px","margin-right":"15px"},attrs:{"filterable":"","placeholder":_vm.$t('m.Select_SPJ_Language')},model:{value:(_vm.problem.spj_language),callback:function ($$v) {_vm.$set(_vm.problem, "spj_language", $$v)},expression:"problem.spj_language"}},_vm._l((_vm.allLanguage.spj_languages),function(lang){return _c('el-option',{key:lang.name,attrs:{"label":lang.name,"value":lang.name}},[_c('span',{staticStyle:{"float":"left"}},[_vm._v(_vm._s(lang.name))]),_vm._v(" "),_c('span',{staticStyle:{"float":"right","color":"#8492a6","font-size":"13px"}},[_vm._v(_vm._s(lang.description))])])}),1),_vm._v(" "),_c('el-button',{attrs:{"type":"primary","size":"small","icon":"el-icon-fa-random","loading":_vm.loadingCompile},on:{"click":_vm.compileSPJ}},[_vm._v("\n              "+_vm._s(_vm.$t('m.Compile'))+"\n            ")])],1),_vm._v(" "),_c('code-mirror',{attrs:{"mode":_vm.spjMode},model:{value:(_vm.problem.spj_code),callback:function ($$v) {_vm.$set(_vm.problem, "spj_code", $$v)},expression:"problem.spj_code"}})],2)],1):_vm._e(),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":4}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Type')}},[_c('el-radio-group',{attrs:{"disabled":_vm.disableRuleType},model:{value:(_vm.problem.rule_type),callback:function ($$v) {_vm.$set(_vm.problem, "rule_type", $$v)},expression:"problem.rule_type"}},[_c('el-radio',{attrs:{"label":"ACM"}},[_vm._v("ACM")]),_vm._v(" "),_c('el-radio',{attrs:{"label":"OI"}},[_vm._v("OI")])],1)],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":6}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.TestCase'),"error":_vm.error.testcase}},[_c('el-radio-group',{staticStyle:{"margin-bottom":"10px"},attrs:{"size":"small"},model:{value:(_vm.testCaseMode),callback:function ($$v) {_vm.testCaseMode=$$v},expression:"testCaseMode"}},[_c('el-radio-button',{attrs:{"label":"native"}},[_vm._v("Native Worksheet")]),_vm._v(" "),_c('el-radio-button',{attrs:{"label":"zip"}},[_vm._v("Zip Upload")])],1),_vm._v(" "),(_vm.testCaseMode === 'zip')?_c('div',[_c('el-upload',{attrs:{"action":"/api/admin/test_case","name":"file","data":{spj: _vm.problem.spj},"show-file-list":true,"on-success":_vm.uploadSucceeded,"on-error":_vm.uploadFailed}},[_c('el-button',{attrs:{"size":"small","type":"primary","icon":"el-icon-fa-upload"}},[_vm._v("Choose File")])],1)],1):_c('div',[_c('el-button',{attrs:{"size":"small","type":"success","icon":"el-icon-plus"},on:{"click":_vm.addTestCase}},[_vm._v("Add Test Case")])],1)],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":6}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.IOMode')}},[_c('el-radio-group',{model:{value:(_vm.problem.io_mode.io_mode),callback:function ($$v) {_vm.$set(_vm.problem.io_mode, "io_mode", $$v)},expression:"problem.io_mode.io_mode"}},[_c('el-radio',{attrs:{"label":"Standard IO"}},[_vm._v("Standard IO")]),_vm._v(" "),_c('el-radio',{attrs:{"label":"File IO"}},[_vm._v("File IO")])],1)],1)],1),_vm._v(" "),(_vm.problem.io_mode.io_mode == 'File IO')?_c('el-col',{attrs:{"span":4}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.InputFileName'),"required":""}},[_c('el-input',{attrs:{"type":"text"},model:{value:(_vm.problem.io_mode.input),callback:function ($$v) {_vm.$set(_vm.problem.io_mode, "input", $$v)},expression:"problem.io_mode.input"}})],1)],1):_vm._e(),_vm._v(" "),(_vm.problem.io_mode.io_mode == 'File IO')?_c('el-col',{attrs:{"span":4}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.OutputFileName'),"required":""}},[_c('el-input',{attrs:{"type":"text"},model:{value:(_vm.problem.io_mode.output),callback:function ($$v) {_vm.$set(_vm.problem.io_mode, "output", $$v)},expression:"problem.io_mode.output"}})],1)],1):_vm._e(),_vm._v(" "),(_vm.testCaseMode === 'native')?_c('el-col',{attrs:{"span":24}},_vm._l((_vm.testCaseList),function(tc,index){return _c('div',{key:'tc'+index,staticClass:"test-case-card"},[_c('Accordion',{attrs:{"title":'Test Case #' + (index + 1)}},[_c('el-button',{attrs:{"slot":"header","type":"danger","size":"mini","icon":"el-icon-delete"},on:{"click":function($event){return _vm.deleteTestCase(index)}},slot:"header"},[_vm._v("\n                Delete\n              ")]),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":11}},[_c('el-form-item',{attrs:{"label":"Input","required":""}},[_c('el-input',{attrs:{"type":"textarea","rows":4,"placeholder":"Paste input here..."},model:{value:(tc.input),callback:function ($$v) {_vm.$set(tc, "input", $$v)},expression:"tc.input"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":11}},[_c('el-form-item',{attrs:{"label":"Expected Output","required":""}},[_c('el-input',{attrs:{"type":"textarea","rows":4,"placeholder":"Paste output here..."},model:{value:(tc.output),callback:function ($$v) {_vm.$set(tc, "output", $$v)},expression:"tc.output"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":2}},[(_vm.problem.rule_type === 'OI')?_c('el-form-item',{attrs:{"label":"Score"}},[_c('el-input',{attrs:{"placeholder":"0"},model:{value:(tc.score),callback:function ($$v) {_vm.$set(tc, "score", $$v)},expression:"tc.score"}})],1):_vm._e()],1)],1)],1)],1)}),0):_vm._e(),_vm._v(" "),(_vm.testCaseMode === 'zip')?_c('el-col',{attrs:{"span":24}},[_c('el-table',{staticStyle:{"width":"100%"},attrs:{"data":_vm.problem.test_case_score}},[_c('el-table-column',{attrs:{"prop":"input_name","label":_vm.$t('m.Input')}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"output_name","label":_vm.$t('m.Output')}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"score","label":_vm.$t('m.Score')},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-input',{attrs:{"size":"small","placeholder":_vm.$t('m.Score'),"disabled":_vm.problem.rule_type !== 'OI'},model:{value:(scope.row.score),callback:function ($$v) {_vm.$set(scope.row, "score", $$v)},expression:"scope.row.score"}})]}}],null,false,1281290099)})],1)],1):_vm._e()],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":_vm.$t('m.Source')}},[_c('el-input',{attrs:{"placeholder":_vm.$t('m.Source')},model:{value:(_vm.problem.source),callback:function ($$v) {_vm.$set(_vm.problem, "source", $$v)},expression:"problem.source"}})],1),_vm._v(" "),_c('save',{nativeOn:{"click":function($event){return _vm.submit()}}},[_vm._v("Save")])],1)],1)],1)}
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-4ceb6d07","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/views/problem/Problem.vue
+var Problem_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"problem"},[_c('Panel',{attrs:{"title":_vm.title}},[_c('el-form',{ref:"form",attrs:{"model":_vm.problem,"rules":_vm.rules,"label-position":"top","label-width":"70px"}},[_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":6}},[_c('el-form-item',{attrs:{"prop":"_id","label":_vm.$t('m.Display_ID'),"required":this.routeName === 'create-contest-problem' || this.routeName === 'edit-contest-problem'}},[_c('el-input',{attrs:{"placeholder":_vm.$t('m.Display_ID')},model:{value:(_vm.problem._id),callback:function ($$v) {_vm.$set(_vm.problem, "_id", $$v)},expression:"problem._id"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":18}},[_c('el-form-item',{attrs:{"prop":"title","label":_vm.$t('m.Title'),"required":""}},[_c('el-input',{attrs:{"placeholder":_vm.$t('m.Title')},model:{value:(_vm.problem.title),callback:function ($$v) {_vm.$set(_vm.problem, "title", $$v)},expression:"problem.title"}})],1)],1)],1),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":24}},[_c('el-form-item',{attrs:{"prop":"description","label":_vm.$t('m.Description'),"required":""}},[_c('TiptapEditor',{model:{value:(_vm.problem.description),callback:function ($$v) {_vm.$set(_vm.problem, "description", $$v)},expression:"problem.description"}})],1)],1)],1),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":24}},[_c('el-form-item',{attrs:{"prop":"input_description","label":_vm.$t('m.Input_Description')}},[_c('TiptapEditor',{model:{value:(_vm.problem.input_description),callback:function ($$v) {_vm.$set(_vm.problem, "input_description", $$v)},expression:"problem.input_description"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":24}},[_c('el-form-item',{attrs:{"prop":"output_description","label":_vm.$t('m.Output_Description')}},[_c('TiptapEditor',{model:{value:(_vm.problem.output_description),callback:function ($$v) {_vm.$set(_vm.problem, "output_description", $$v)},expression:"problem.output_description"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":24}},[_c('el-form-item',{attrs:{"prop":"constraints","label":_vm.$t('m.Constraints')}},[_c('TiptapEditor',{attrs:{"placeholder":"Enter constraints here..."},model:{value:(_vm.problem.constraints),callback:function ($$v) {_vm.$set(_vm.problem, "constraints", $$v)},expression:"problem.constraints"}})],1)],1)],1),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":8}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Time_Limit') + ' (ms)',"required":""}},[_c('el-input',{attrs:{"type":"Number","placeholder":_vm.$t('m.Time_Limit')},model:{value:(_vm.problem.time_limit),callback:function ($$v) {_vm.$set(_vm.problem, "time_limit", $$v)},expression:"problem.time_limit"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":8}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Memory_limit') + ' (MB)',"required":""}},[_c('el-input',{attrs:{"type":"Number","placeholder":_vm.$t('m.Memory_limit')},model:{value:(_vm.problem.memory_limit),callback:function ($$v) {_vm.$set(_vm.problem, "memory_limit", $$v)},expression:"problem.memory_limit"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":8}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Difficulty')}},[_c('el-select',{staticClass:"difficulty-select",attrs:{"size":"small","placeholder":_vm.$t('m.Difficulty')},model:{value:(_vm.problem.difficulty),callback:function ($$v) {_vm.$set(_vm.problem, "difficulty", $$v)},expression:"problem.difficulty"}},[_c('el-option',{attrs:{"label":_vm.$t('m.Low'),"value":"Low"}}),_vm._v(" "),_c('el-option',{attrs:{"label":_vm.$t('m.Mid'),"value":"Mid"}}),_vm._v(" "),_c('el-option',{attrs:{"label":_vm.$t('m.High'),"value":"High"}})],1)],1)],1)],1),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":4}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Visible')}},[_c('el-switch',{attrs:{"active-text":"","inactive-text":""},model:{value:(_vm.problem.visible),callback:function ($$v) {_vm.$set(_vm.problem, "visible", $$v)},expression:"problem.visible"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":4}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.ShareSubmission')}},[_c('el-switch',{attrs:{"active-text":"","inactive-text":""},model:{value:(_vm.problem.share_submission),callback:function ($$v) {_vm.$set(_vm.problem, "share_submission", $$v)},expression:"problem.share_submission"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":8}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Tag'),"error":_vm.error.tags}},[_c('span',{staticClass:"tags"},_vm._l((_vm.problem.tags),function(tag){return _c('el-tag',{key:tag,attrs:{"closable":true,"close-transition":false,"type":"success"},on:{"close":function($event){return _vm.closeTag(tag)}}},[_vm._v(_vm._s(tag))])}),1),_vm._v(" "),(_vm.inputVisible)?_c('el-autocomplete',{staticClass:"input-new-tag",attrs:{"size":"mini","popper-class":"problem-tag-poper","trigger-on-focus":false,"fetch-suggestions":_vm.querySearch},on:{"select":_vm.addTag},nativeOn:{"keyup":function($event){if(!$event.type.indexOf('key')&&_vm._k($event.keyCode,"enter",13,$event.key,"Enter")){ return null; }return _vm.addTag.apply(null, arguments)}},model:{value:(_vm.tagInput),callback:function ($$v) {_vm.tagInput=$$v},expression:"tagInput"}}):_c('el-button',{staticClass:"button-new-tag",attrs:{"size":"small"},on:{"click":function($event){_vm.inputVisible = true}}},[_vm._v("+\n              "+_vm._s(_vm.$t('m.New_Tag')))])],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":12}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Languages'),"error":_vm.error.languages,"required":""}},[_c('el-select',{staticStyle:{"width":"100%"},attrs:{"multiple":"","filterable":"","placeholder":_vm.$t('m.Select_Languages')},model:{value:(_vm.problem.languages),callback:function ($$v) {_vm.$set(_vm.problem, "languages", $$v)},expression:"problem.languages"}},_vm._l((_vm.allLanguage.languages),function(lang){return _c('el-option',{key:lang.name,attrs:{"label":lang.name,"value":lang.name}},[_c('span',{staticStyle:{"float":"left"}},[_vm._v(_vm._s(lang.name))]),_vm._v(" "),_c('span',{staticStyle:{"float":"right","color":"#8492a6","font-size":"13px"}},[_vm._v(_vm._s(lang.description))])])}),1)],1)],1)],1),_vm._v(" "),_c('div',_vm._l((_vm.problem.samples),function(sample,index){return _c('el-form-item',{key:'sample' + index},[_c('Accordion',{attrs:{"title":'Sample' + (index + 1)}},[_c('el-button',{attrs:{"slot":"header","type":"warning","size":"small","icon":"el-icon-delete"},on:{"click":function($event){return _vm.deleteSample(index)}},slot:"header"},[_vm._v("\n              Delete\n            ")]),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":12}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Input_Samples'),"required":""}},[_c('el-input',{attrs:{"rows":5,"type":"textarea","placeholder":_vm.$t('m.Input_Samples')},model:{value:(sample.input),callback:function ($$v) {_vm.$set(sample, "input", $$v)},expression:"sample.input"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":12}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Output_Samples'),"required":""}},[_c('el-input',{attrs:{"rows":5,"type":"textarea","placeholder":_vm.$t('m.Output_Samples')},model:{value:(sample.output),callback:function ($$v) {_vm.$set(sample, "output", $$v)},expression:"sample.output"}})],1)],1)],1)],1)],1)}),1),_vm._v(" "),_c('div',{staticClass:"add-sample-btn"},[_c('button',{staticClass:"add-samples",attrs:{"type":"button"},on:{"click":function($event){return _vm.addSample()}}},[_c('i',{staticClass:"el-icon-plus"}),_vm._v(_vm._s(_vm.$t('m.Add_Sample'))+"\n        ")])]),_vm._v(" "),_c('el-form-item',{staticStyle:{"margin-top":"20px"},attrs:{"label":_vm.$t('m.Hint')}},[_c('TiptapEditor',{attrs:{"placeholder":"Enter hint here..."},model:{value:(_vm.problem.hint),callback:function ($$v) {_vm.$set(_vm.problem, "hint", $$v)},expression:"problem.hint"}})],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":_vm.$t('m.Editorial')}},[_c('TiptapEditor',{attrs:{"placeholder":"Enter editorial here..."},model:{value:(_vm.problem.editorial),callback:function ($$v) {_vm.$set(_vm.problem, "editorial", $$v)},expression:"problem.editorial"}})],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":_vm.$t('m.Code_Template')}},[_c('el-row',[_c('el-col',{attrs:{"span":24}},[_c('el-select',{staticStyle:{"width":"100%","margin-bottom":"10px"},attrs:{"filterable":"","placeholder":_vm.$t('m.Select_Template_Language')},model:{value:(_vm.selectedTemplateLanguage),callback:function ($$v) {_vm.selectedTemplateLanguage=$$v},expression:"selectedTemplateLanguage"}},_vm._l((_vm.template),function(v,k){return _c('el-option',{key:k,attrs:{"label":k,"value":k}})}),1)],1),_vm._v(" "),(_vm.selectedTemplateLanguage && _vm.template[_vm.selectedTemplateLanguage])?_c('el-col',{attrs:{"span":24}},[_c('el-form-item',[_c('el-checkbox',{model:{value:(_vm.template[_vm.selectedTemplateLanguage].checked),callback:function ($$v) {_vm.$set(_vm.template[_vm.selectedTemplateLanguage], "checked", $$v)},expression:"template[selectedTemplateLanguage].checked"}},[_vm._v(_vm._s(_vm.selectedTemplateLanguage)+"\n                Enabled")]),_vm._v(" "),(_vm.template[_vm.selectedTemplateLanguage].checked)?_c('div',{staticStyle:{"margin-top":"10px"}},[_c('code-mirror',{attrs:{"mode":_vm.template[_vm.selectedTemplateLanguage].mode},model:{value:(_vm.template[_vm.selectedTemplateLanguage].code),callback:function ($$v) {_vm.$set(_vm.template[_vm.selectedTemplateLanguage], "code", $$v)},expression:"template[selectedTemplateLanguage].code"}})],1):_vm._e()],1)],1):_vm._e()],1)],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":_vm.$t('m.Special_Judge'),"error":_vm.error.spj}},[_c('el-col',{attrs:{"span":24}},[_c('el-checkbox',{nativeOn:{"click":function($event){$event.preventDefault();return _vm.switchSpj()}},model:{value:(_vm.problem.spj),callback:function ($$v) {_vm.$set(_vm.problem, "spj", $$v)},expression:"problem.spj"}},[_vm._v(_vm._s(_vm.$t('m.Use_Special_Judge')))])],1)],1),_vm._v(" "),(_vm.problem.spj)?_c('el-form-item',[_c('Accordion',{attrs:{"title":_vm.$t('m.Special_Judge_Code')}},[_c('template',{slot:"header"},[_c('span',[_vm._v(_vm._s(_vm.$t('m.SPJ_language')))]),_vm._v(" "),_c('el-select',{staticStyle:{"width":"200px","margin-right":"15px"},attrs:{"filterable":"","placeholder":_vm.$t('m.Select_SPJ_Language')},model:{value:(_vm.problem.spj_language),callback:function ($$v) {_vm.$set(_vm.problem, "spj_language", $$v)},expression:"problem.spj_language"}},_vm._l((_vm.allLanguage.spj_languages),function(lang){return _c('el-option',{key:lang.name,attrs:{"label":lang.name,"value":lang.name}},[_c('span',{staticStyle:{"float":"left"}},[_vm._v(_vm._s(lang.name))]),_vm._v(" "),_c('span',{staticStyle:{"float":"right","color":"#8492a6","font-size":"13px"}},[_vm._v(_vm._s(lang.description))])])}),1),_vm._v(" "),_c('el-button',{attrs:{"type":"primary","size":"small","icon":"el-icon-fa-random","loading":_vm.loadingCompile},on:{"click":_vm.compileSPJ}},[_vm._v("\n              "+_vm._s(_vm.$t('m.Compile'))+"\n            ")])],1),_vm._v(" "),_c('code-mirror',{attrs:{"mode":_vm.spjMode},model:{value:(_vm.problem.spj_code),callback:function ($$v) {_vm.$set(_vm.problem, "spj_code", $$v)},expression:"problem.spj_code"}})],2)],1):_vm._e(),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":4}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.Type')}},[_c('el-radio-group',{attrs:{"disabled":_vm.disableRuleType},model:{value:(_vm.problem.rule_type),callback:function ($$v) {_vm.$set(_vm.problem, "rule_type", $$v)},expression:"problem.rule_type"}},[_c('el-radio',{attrs:{"label":"ACM"}},[_vm._v("ACM")]),_vm._v(" "),_c('el-radio',{attrs:{"label":"OI"}},[_vm._v("OI")])],1)],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":6}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.TestCase'),"error":_vm.error.testcase}},[_c('el-radio-group',{staticStyle:{"margin-bottom":"10px"},attrs:{"size":"small"},model:{value:(_vm.testCaseMode),callback:function ($$v) {_vm.testCaseMode=$$v},expression:"testCaseMode"}},[_c('el-radio-button',{attrs:{"label":"native"}},[_vm._v("Native Worksheet")]),_vm._v(" "),_c('el-radio-button',{attrs:{"label":"zip"}},[_vm._v("Zip Upload")])],1),_vm._v(" "),(_vm.testCaseMode === 'zip')?_c('div',[_c('el-upload',{attrs:{"action":"/api/admin/test_case","name":"file","data":{ spj: _vm.problem.spj },"show-file-list":true,"on-success":_vm.uploadSucceeded,"on-error":_vm.uploadFailed}},[_c('el-button',{attrs:{"size":"small","type":"primary","icon":"el-icon-fa-upload"}},[_vm._v("Choose File")])],1)],1):_c('div',[_c('el-button',{attrs:{"size":"small","type":"success","icon":"el-icon-plus"},on:{"click":_vm.addTestCase}},[_vm._v("Add Test\n                Case")])],1)],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":6}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.IOMode')}},[_c('el-radio-group',{model:{value:(_vm.problem.io_mode.io_mode),callback:function ($$v) {_vm.$set(_vm.problem.io_mode, "io_mode", $$v)},expression:"problem.io_mode.io_mode"}},[_c('el-radio',{attrs:{"label":"Standard IO"}},[_vm._v("Standard IO")]),_vm._v(" "),_c('el-radio',{attrs:{"label":"File IO"}},[_vm._v("File IO")])],1)],1)],1),_vm._v(" "),(_vm.problem.io_mode.io_mode == 'File IO')?_c('el-col',{attrs:{"span":4}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.InputFileName'),"required":""}},[_c('el-input',{attrs:{"type":"text"},model:{value:(_vm.problem.io_mode.input),callback:function ($$v) {_vm.$set(_vm.problem.io_mode, "input", $$v)},expression:"problem.io_mode.input"}})],1)],1):_vm._e(),_vm._v(" "),(_vm.problem.io_mode.io_mode == 'File IO')?_c('el-col',{attrs:{"span":4}},[_c('el-form-item',{attrs:{"label":_vm.$t('m.OutputFileName'),"required":""}},[_c('el-input',{attrs:{"type":"text"},model:{value:(_vm.problem.io_mode.output),callback:function ($$v) {_vm.$set(_vm.problem.io_mode, "output", $$v)},expression:"problem.io_mode.output"}})],1)],1):_vm._e(),_vm._v(" "),(_vm.testCaseMode === 'native')?_c('el-col',{attrs:{"span":24}},_vm._l((_vm.testCaseList),function(tc,index){return _c('div',{key:'tc' + index,staticClass:"test-case-card"},[_c('Accordion',{attrs:{"title":'Test Case #' + (index + 1)}},[_c('el-button',{attrs:{"slot":"header","type":"danger","size":"mini","icon":"el-icon-delete"},on:{"click":function($event){return _vm.deleteTestCase(index)}},slot:"header"},[_vm._v("\n                Delete\n              ")]),_vm._v(" "),_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":11}},[_c('el-form-item',{attrs:{"label":"Input","required":""}},[_c('el-input',{attrs:{"type":"textarea","rows":4,"placeholder":"Paste input here..."},model:{value:(tc.input),callback:function ($$v) {_vm.$set(tc, "input", $$v)},expression:"tc.input"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":11}},[_c('el-form-item',{attrs:{"label":"Expected Output","required":""}},[_c('el-input',{attrs:{"type":"textarea","rows":4,"placeholder":"Paste output here..."},model:{value:(tc.output),callback:function ($$v) {_vm.$set(tc, "output", $$v)},expression:"tc.output"}})],1)],1),_vm._v(" "),_c('el-col',{attrs:{"span":2}},[(_vm.problem.rule_type === 'OI')?_c('el-form-item',{attrs:{"label":"Score"}},[_c('el-input',{attrs:{"placeholder":"0"},model:{value:(tc.score),callback:function ($$v) {_vm.$set(tc, "score", $$v)},expression:"tc.score"}})],1):_vm._e()],1)],1)],1)],1)}),0):_vm._e(),_vm._v(" "),(_vm.testCaseMode === 'zip')?_c('el-col',{attrs:{"span":24}},[_c('el-table',{staticStyle:{"width":"100%"},attrs:{"data":_vm.problem.test_case_score}},[_c('el-table-column',{attrs:{"prop":"input_name","label":_vm.$t('m.Input')}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"output_name","label":_vm.$t('m.Output')}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"score","label":_vm.$t('m.Score')},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-input',{attrs:{"size":"small","placeholder":_vm.$t('m.Score'),"disabled":_vm.problem.rule_type !== 'OI'},model:{value:(scope.row.score),callback:function ($$v) {_vm.$set(scope.row, "score", $$v)},expression:"scope.row.score"}})]}}],null,false,1281290099)})],1)],1):_vm._e()],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":_vm.$t('m.Source')}},[_c('el-input',{attrs:{"placeholder":_vm.$t('m.Source')},model:{value:(_vm.problem.source),callback:function ($$v) {_vm.$set(_vm.problem, "source", $$v)},expression:"problem.source"}})],1),_vm._v(" "),_c('save',{nativeOn:{"click":function($event){return _vm.submit()}}},[_vm._v("Save")])],1)],1)],1)}
 var Problem_staticRenderFns = []
 var Problem_esExports = { render: Problem_render, staticRenderFns: Problem_staticRenderFns }
 /* harmony default export */ var problem_Problem = (Problem_esExports);
 // CONCATENATED MODULE: ./src/pages/admin/views/problem/Problem.vue
 function Problem_injectStyle (ssrContext) {
-  __webpack_require__("D7Fo")
-  __webpack_require__("YKwt")
+  __webpack_require__("9/zV")
+  __webpack_require__("7r/O")
 }
 var Problem_normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -39274,7 +39448,7 @@ var Problem___vue_template_functional__ = false
 /* styles */
 var Problem___vue_styles__ = Problem_injectStyle
 /* scopeId */
-var Problem___vue_scopeId__ = "data-v-16cfbf0c"
+var Problem___vue_scopeId__ = "data-v-4ceb6d07"
 /* moduleIdentifier (server only) */
 var Problem___vue_module_identifier__ = null
 var Problem_Component = Problem_normalizeComponent(
@@ -40387,6 +40561,7 @@ var Login_Component = Login_normalizeComponent(
 //
 //
 //
+//
 
 
 
@@ -40398,21 +40573,21 @@ var Login_Component = Login_normalizeComponent(
     };
   },
 
-  computed: extends_default()({}, Object(vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll["mapGetters"])(['user', 'isSuperAdmin', 'hasProblemPermission'])),
+  computed: extends_default()({}, Object(vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll["mapGetters"])(['user', 'isSuperAdmin', 'isAdminRole', 'hasProblemPermission'])),
   methods: {
     isActive: function isActive(path) {
       return this.$route.path === path || this.$route.path.startsWith(path + '/');
     }
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-54c491b4","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/components/SideMenu.vue
-var SideMenu_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"icon-rail expanded"},[_vm._m(0),_vm._v(" "),_c('div',{staticClass:"rail-nav"},[_c('router-link',{staticClass:"rail-item",class:{ active: _vm.isActive('/') },attrs:{"to":"/"}},[_c('i',{staticClass:"el-icon-fa-dashboard"}),_vm._v(" "),_c('span',{staticClass:"rail-label"},[_vm._v("Dashboard")])]),_vm._v(" "),(_vm.isSuperAdmin)?_c('div',{staticClass:"rail-group"},[_vm._m(1),_vm._v(" "),_c('div',{staticClass:"rail-subitems"},[_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/user') },attrs:{"to":"/user"}},[_vm._v("\n          User Management\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/announcement') },attrs:{"to":"/announcement"}},[_vm._v("\n          Announcements\n        ")])],1)]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"rail-group"},[_vm._m(2),_vm._v(" "),_c('div',{staticClass:"rail-subitems"},[_c('div',{staticClass:"rail-subgroup-title"},[_vm._v("Problems")]),_vm._v(" "),(_vm.hasProblemPermission)?_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/problems') },attrs:{"to":"/problems"}},[_vm._v("\n          Problem List\n        ")]):_vm._e(),_vm._v(" "),(_vm.hasProblemPermission)?_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/problem/create') },attrs:{"to":"/problem/create"}},[_vm._v("\n          Create Problem\n        ")]):_vm._e(),_vm._v(" "),(_vm.hasProblemPermission)?_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/problem/batch_ops') },attrs:{"to":"/problem/batch_ops"}},[_vm._v("\n          Import / Export\n        ")]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"rail-subgroup-title"},[_vm._v("Contests")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/contest') },attrs:{"to":"/contest"}},[_vm._v("\n          Contest List\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/contest/create') },attrs:{"to":"/contest/create"}},[_vm._v("\n          Create Contest\n        ")])],1)]),_vm._v(" "),_c('div',{staticClass:"rail-group"},[_vm._m(3),_vm._v(" "),_c('div',{staticClass:"rail-subitems"},[_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/analytics/class-health') },attrs:{"to":"/analytics/class-health"}},[_vm._v("\n          Class Health\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/analytics/integrity') },attrs:{"to":"/analytics/integrity"}},[_vm._v("\n          Integrity Center\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/analytics/contest-analysis') },attrs:{"to":"/analytics/contest-analysis"}},[_vm._v("\n          Contest Analysis\n        ")])],1)]),_vm._v(" "),_c('div',{staticClass:"rail-group"},[_vm._m(4),_vm._v(" "),_c('div',{staticClass:"rail-subitems"},[_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/report-card') },attrs:{"to":"/report-card"}},[_vm._v("\n          Student Report Card\n        ")])],1)]),_vm._v(" "),(_vm.isSuperAdmin)?_c('div',{staticClass:"rail-group"},[_vm._m(5),_vm._v(" "),_c('div',{staticClass:"rail-subitems"},[_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/conf') },attrs:{"to":"/conf"}},[_vm._v("\n          System Config\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/judge-server') },attrs:{"to":"/judge-server"}},[_vm._v("\n          Judge Servers\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/prune-test-case') },attrs:{"to":"/prune-test-case"}},[_vm._v("\n          Prune Test Cases\n        ")]),_vm._v(" "),_vm._m(6)],1)]):_vm._e()],1)])}
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-6182c00c","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/components/SideMenu.vue
+var SideMenu_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"icon-rail expanded"},[_vm._m(0),_vm._v(" "),_c('div',{staticClass:"rail-nav"},[_c('router-link',{staticClass:"rail-item",class:{ active: _vm.isActive('/') },attrs:{"to":"/"}},[_c('i',{staticClass:"el-icon-fa-dashboard"}),_vm._v(" "),_c('span',{staticClass:"rail-label"},[_vm._v("Dashboard")])]),_vm._v(" "),(_vm.isAdminRole)?_c('div',{staticClass:"rail-group"},[_vm._m(1),_vm._v(" "),_c('div',{staticClass:"rail-subitems"},[_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/user') },attrs:{"to":"/user"}},[_vm._v("\n          User Management\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/announcement') },attrs:{"to":"/announcement"}},[_vm._v("\n          Announcements\n        ")])],1)]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"rail-group"},[_vm._m(2),_vm._v(" "),_c('div',{staticClass:"rail-subitems"},[_c('div',{staticClass:"rail-subgroup-title"},[_vm._v("Problems")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/problems') },attrs:{"to":"/problems"}},[_vm._v("\n          Problem List\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/problem/create') },attrs:{"to":"/problem/create"}},[_vm._v("\n          Create Problem\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/problem/batch_ops') },attrs:{"to":"/problem/batch_ops"}},[_vm._v("\n          Import / Export\n        ")]),_vm._v(" "),_c('div',{staticClass:"rail-subgroup-title"},[_vm._v("Contests")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/contest') },attrs:{"to":"/contest"}},[_vm._v("\n          Contest List\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/contest/create') },attrs:{"to":"/contest/create"}},[_vm._v("\n          Create Contest\n        ")])],1)]),_vm._v(" "),(_vm.isAdminRole)?_c('div',{staticClass:"rail-group"},[_vm._m(3),_vm._v(" "),_c('div',{staticClass:"rail-subitems"},[_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/analytics/class-health') },attrs:{"to":"/analytics/class-health"}},[_vm._v("\n          Class Health\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/analytics/integrity') },attrs:{"to":"/analytics/integrity"}},[_vm._v("\n          Integrity Center\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/analytics/contest-analysis') },attrs:{"to":"/analytics/contest-analysis"}},[_vm._v("\n          Contest Analysis\n        ")])],1)]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"rail-group"},[_vm._m(4),_vm._v(" "),_c('div',{staticClass:"rail-subitems"},[_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/report-card') },attrs:{"to":"/report-card"}},[_vm._v("\n          Student Report Card\n        ")])],1)]),_vm._v(" "),(_vm.isSuperAdmin)?_c('div',{staticClass:"rail-group"},[_vm._m(5),_vm._v(" "),_c('div',{staticClass:"rail-subitems"},[_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/conf') },attrs:{"to":"/conf"}},[_vm._v("\n          System Config\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/judge-server') },attrs:{"to":"/judge-server"}},[_vm._v("\n          Judge Servers\n        ")]),_vm._v(" "),_c('router-link',{staticClass:"rail-subitem",class:{ active: _vm.isActive('/prune-test-case') },attrs:{"to":"/prune-test-case"}},[_vm._v("\n          Prune Test Cases\n        ")]),_vm._v(" "),_vm._m(6)],1)]):_vm._e()],1)])}
 var SideMenu_staticRenderFns = [function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"rail-logo"},[_c('img',{attrs:{"src":__webpack_require__("AqYs"),"alt":"OJ Admin"}})])},function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"rail-item rail-header"},[_c('i',{staticClass:"el-icon-fa-users"}),_vm._v(" "),_c('span',{staticClass:"rail-label"},[_vm._v("Users")])])},function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"rail-item rail-header"},[_c('i',{staticClass:"el-icon-fa-folder-open"}),_vm._v(" "),_c('span',{staticClass:"rail-label"},[_vm._v("Content")])])},function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"rail-item rail-header"},[_c('i',{staticClass:"el-icon-fa-line-chart"}),_vm._v(" "),_c('span',{staticClass:"rail-label"},[_vm._v("Insights")])])},function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"rail-item rail-header"},[_c('i',{staticClass:"el-icon-fa-graduation-cap"}),_vm._v(" "),_c('span',{staticClass:"rail-label"},[_vm._v("Reports")])])},function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"rail-item rail-header"},[_c('i',{staticClass:"el-icon-fa-cogs"}),_vm._v(" "),_c('span',{staticClass:"rail-label"},[_vm._v("System")])])},function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('a',{staticClass:"rail-subitem dozzle-link",attrs:{"href":"http://localhost:9999","target":"_blank"}},[_c('i',{staticClass:"el-icon-fa-terminal"}),_vm._v(" Dozzle Logs\n          "),_c('i',{staticClass:"el-icon-fa-external-link",staticStyle:{"margin-left":"6px","font-size":"10px"}})])}]
 var SideMenu_esExports = { render: SideMenu_render, staticRenderFns: SideMenu_staticRenderFns }
 /* harmony default export */ var components_SideMenu = (SideMenu_esExports);
 // CONCATENATED MODULE: ./src/pages/admin/components/SideMenu.vue
 function SideMenu_injectStyle (ssrContext) {
-  __webpack_require__("LoHp")
+  __webpack_require__("tIK4")
 }
 var SideMenu_normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -40425,7 +40600,7 @@ var SideMenu___vue_template_functional__ = false
 /* styles */
 var SideMenu___vue_styles__ = SideMenu_injectStyle
 /* scopeId */
-var SideMenu___vue_scopeId__ = "data-v-54c491b4"
+var SideMenu___vue_scopeId__ = "data-v-6182c00c"
 /* moduleIdentifier (server only) */
 var SideMenu___vue_module_identifier__ = null
 var SideMenu_Component = SideMenu_normalizeComponent(
@@ -40642,7 +40817,7 @@ var KatexEditor_Component = KatexEditor_normalizeComponent(
   name: 'app',
   data: function data() {
     return {
-      version: "20260204-local",
+      version: "20260227-9113c",
       katexVisible: false
     };
   },
@@ -42212,6 +42387,34 @@ var set_default = /*#__PURE__*/__webpack_require__.n(set);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 
@@ -42597,12 +42800,30 @@ var set_default = /*#__PURE__*/__webpack_require__.n(set);
         });
       });
     },
+    reallowUser: function reallowUser(userId) {
+      var _this10 = this;
+
+      this.$confirm('Unflag and re-open this user\'s contest attempt?', 'Confirm', {
+        type: 'info'
+      }).then(function () {
+        api.reallowContestUser({
+          contest_id: _this10.contestId,
+          user_id: userId
+        }).then(function () {
+          _this10.$message.success('User attempt re-opened');
+          _this10.loadLeaderboard();
+          _this10.loadSubmissions();
+        }).catch(function () {
+          _this10.$message.error('Failed to re-allow user');
+        });
+      });
+    },
     viewLeaderboard: function viewLeaderboard() {
       this.activeTab = 'leaderboard';
       this.loadLeaderboard();
     },
     broadcastAnnouncement: function broadcastAnnouncement() {
-      var _this10 = this;
+      var _this11 = this;
 
       if (!this.announcement.title || !this.announcement.content) {
         this.$message.error('Please fill in both title and content');
@@ -42614,16 +42835,16 @@ var set_default = /*#__PURE__*/__webpack_require__.n(set);
         content: this.announcement.content,
         visible: true
       }).then(function () {
-        _this10.$message.success('Announcement broadcasted!');
-        _this10.showAnnouncementDialog = false;
-        _this10.announcement = { title: '', content: '' };
-        _this10.loadActivityFeed();
+        _this11.$message.success('Announcement broadcasted!');
+        _this11.showAnnouncementDialog = false;
+        _this11.announcement = { title: '', content: '' };
+        _this11.loadActivityFeed();
       }).catch(function () {
-        _this10.$message.error('Failed to broadcast announcement');
+        _this11.$message.error('Failed to broadcast announcement');
       });
     },
     endContestEarly: function endContestEarly() {
-      var _this11 = this;
+      var _this12 = this;
 
       this.$confirm('End this contest early? This action cannot be undone.', 'Warning', {
         type: 'warning',
@@ -42632,39 +42853,39 @@ var set_default = /*#__PURE__*/__webpack_require__.n(set);
       }).then(function () {
         var now = new Date().toISOString();
         api.editContest({
-          id: _this11.contestId,
+          id: _this12.contestId,
           end_time: now,
-          title: _this11.contestData.title,
-          start_time: _this11.contestData.start_time,
-          contest_type: _this11.contestData.contest_type,
-          rule_type: _this11.contestData.rule_type,
-          description: _this11.contestData.description,
-          visible: _this11.contestData.visible,
-          real_time_rank: _this11.contestData.real_time_rank,
-          allowed_ip_ranges: _this11.contestData.allowed_ip_ranges || []
+          title: _this12.contestData.title,
+          start_time: _this12.contestData.start_time,
+          contest_type: _this12.contestData.contest_type,
+          rule_type: _this12.contestData.rule_type,
+          description: _this12.contestData.description,
+          visible: _this12.contestData.visible,
+          real_time_rank: _this12.contestData.real_time_rank,
+          allowed_ip_ranges: _this12.contestData.allowed_ip_ranges || []
         }).then(function () {
-          _this11.$message.success('Contest ended');
-          _this11.loadContestData();
+          _this12.$message.success('Contest ended');
+          _this12.loadContestData();
         }).catch(function () {
-          _this11.$message.error('Failed to end contest');
+          _this12.$message.error('Failed to end contest');
         });
       });
     },
 
     // Time Extension Methods
     loadTimeExtensions: function loadTimeExtensions() {
-      var _this12 = this;
+      var _this13 = this;
 
       this.loadingExtensions = true;
       api.getTimeExtensions(this.contestId).then(function (res) {
-        _this12.timeExtensions = res.data.data;
-        _this12.loadingExtensions = false;
+        _this13.timeExtensions = res.data.data;
+        _this13.loadingExtensions = false;
       }).catch(function () {
-        _this12.loadingExtensions = false;
+        _this13.loadingExtensions = false;
       });
     },
     searchUsers: function searchUsers(query) {
-      var _this13 = this;
+      var _this14 = this;
 
       if (query.length < 2) {
         this.userSearchResults = [];
@@ -42672,14 +42893,14 @@ var set_default = /*#__PURE__*/__webpack_require__.n(set);
       }
       this.searchingUsers = true;
       api.getUserList(0, 20, query).then(function (res) {
-        _this13.userSearchResults = res.data.data.results;
-        _this13.searchingUsers = false;
+        _this14.userSearchResults = res.data.data.results;
+        _this14.searchingUsers = false;
       }).catch(function () {
-        _this13.searchingUsers = false;
+        _this14.searchingUsers = false;
       });
     },
     grantTimeExtension: function grantTimeExtension() {
-      var _this14 = this;
+      var _this15 = this;
 
       if (!this.timeExtension.user_id) {
         this.$message.warning('Please select a user');
@@ -42697,36 +42918,36 @@ var set_default = /*#__PURE__*/__webpack_require__.n(set);
         penalty_cleared_minutes: this.timeExtension.penalty_cleared_minutes,
         reason: this.timeExtension.reason || 'Admin granted extension'
       }).then(function (res) {
-        _this14.$message.success('Extension granted for ' + res.data.data.user);
-        _this14.submittingExtension = false;
-        _this14.timeExtension = {
+        _this15.$message.success('Extension granted for ' + res.data.data.user);
+        _this15.submittingExtension = false;
+        _this15.timeExtension = {
           user_id: null,
           extra_minutes: 0,
           penalty_cleared_minutes: 0,
           reason: ''
         };
-        _this14.loadTimeExtensions();
-        _this14.timeExtensionTab = 'list';
+        _this15.loadTimeExtensions();
+        _this15.timeExtensionTab = 'list';
       }).catch(function () {
-        _this14.submittingExtension = false;
+        _this15.submittingExtension = false;
       });
     },
     deleteTimeExtension: function deleteTimeExtension(extensionId) {
-      var _this15 = this;
+      var _this16 = this;
 
       this.$confirm('Remove this time extension?', 'Confirm', {
         type: 'warning'
       }).then(function () {
-        api.deleteTimeExtension(_this15.contestId, extensionId).then(function () {
-          _this15.$message.success('Extension removed');
-          _this15.loadTimeExtensions();
+        api.deleteTimeExtension(_this16.contestId, extensionId).then(function () {
+          _this16.$message.success('Extension removed');
+          _this16.loadTimeExtensions();
         });
       });
     },
 
     // Black Box Methods
     downloadBlackBox: function downloadBlackBox(format) {
-      var _this16 = this;
+      var _this17 = this;
 
       this.downloadingBlackBox = true;
       api.downloadBlackBox(this.contestId, format).then(function (response) {
@@ -42737,31 +42958,32 @@ var set_default = /*#__PURE__*/__webpack_require__.n(set);
 
         // Set filename based on format
         var ext = format === 'zip' || format === 'csv' ? 'zip' : 'json';
-        link.setAttribute('download', 'contest_' + _this16.contestId + '_blackbox.' + ext);
+        link.setAttribute('download', 'contest_' + _this17.contestId + '_blackbox.' + ext);
 
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
 
-        _this16.downloadingBlackBox = false;
-        _this16.showBlackBoxDialog = false;
-        _this16.$message.success('Black box downloaded successfully');
+        _this17.downloadingBlackBox = false;
+        _this17.showBlackBoxDialog = false;
+        _this17.$message.success('Black box downloaded successfully');
       }).catch(function () {
-        _this16.downloadingBlackBox = false;
-        _this16.$message.error('Failed to download black box');
+        _this17.downloadingBlackBox = false;
+        _this17.$message.error('Failed to download black box');
       });
     }
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-477e0dbf","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/views/analytics/LiveContestMonitor.vue
-var LiveContestMonitor_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"view"},[_c('Panel',{attrs:{"title":("Live Contest: " + _vm.contestTitle)}},[_c('el-row',{staticStyle:{"margin-bottom":"20px"},attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":8}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{staticClass:"stat-card"},[_c('i',{staticClass:"el-icon-time",staticStyle:{"color":"#409EFF","font-size":"32px"}}),_vm._v(" "),_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.timeRemaining))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Time Remaining")]),_vm._v(" "),_c('el-progress',{attrs:{"percentage":_vm.contestProgress,"status":_vm.contestProgress === 100 ? 'success' : null}})],1)])],1),_vm._v(" "),_c('el-col',{attrs:{"span":8}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{staticClass:"stat-card"},[_c('i',{staticClass:"el-icon-user",staticStyle:{"color":"#67C23A","font-size":"32px"}}),_vm._v(" "),_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.activeParticipants))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Active Participants (Last 10min)")])])])],1),_vm._v(" "),_c('el-col',{attrs:{"span":8}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{staticClass:"stat-card"},[_c('i',{staticClass:"el-icon-document",staticStyle:{"color":"#E6A23C","font-size":"32px"}}),_vm._v(" "),_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.totalSubmissions))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Total Submissions")])])])],1)],1),_vm._v(" "),_c('el-card',{staticStyle:{"margin-bottom":"20px"},attrs:{"shadow":"hover"}},[_c('div',{attrs:{"slot":"header"},slot:"header"},[_c('strong',[_vm._v("Quick Actions")])]),_vm._v(" "),_c('el-button',{attrs:{"type":"primary","icon":"el-icon-view"},on:{"click":_vm.viewLeaderboard}},[_vm._v("View Live Leaderboard")]),_vm._v(" "),_c('el-button',{attrs:{"type":"warning","icon":"el-icon-bell"},on:{"click":function($event){_vm.showAnnouncementDialog = true}}},[_vm._v("Broadcast\n        Announcement")]),_vm._v(" "),_c('el-button',{attrs:{"type":"success","icon":"el-icon-time"},on:{"click":function($event){_vm.showTimeExtensionDialog = true}}},[_vm._v("Time Extension")]),_vm._v(" "),_c('el-button',{attrs:{"type":"info","icon":"el-icon-download"},on:{"click":function($event){_vm.showBlackBoxDialog = true}}},[_vm._v("Download Black Box")]),_vm._v(" "),_c('el-button',{attrs:{"type":"danger","icon":"el-icon-circle-close"},on:{"click":_vm.endContestEarly}},[_vm._v("End Contest\n        Early")])],1),_vm._v(" "),_c('el-tabs',{model:{value:(_vm.activeTab),callback:function ($$v) {_vm.activeTab=$$v},expression:"activeTab"}},[_c('el-tab-pane',{attrs:{"label":"Live Submissions","name":"submissions"}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{attrs:{"slot":"header"},slot:"header"},[_c('strong',[_vm._v("Recent Submissions")]),_vm._v(" "),_c('span',{staticStyle:{"float":"right"}},[_c('el-tag',{attrs:{"type":"success","effect":"dark"}},[_c('i',{staticClass:"el-icon-loading"}),_vm._v(" Auto-refreshing every 5s\n              ")])],1)]),_vm._v(" "),_c('el-table',{directives:[{name:"loading",rawName:"v-loading",value:(_vm.loadingSubmissions),expression:"loadingSubmissions"}],attrs:{"data":_vm.submissions,"border":"","stripe":""}},[_c('el-table-column',{attrs:{"prop":"id","label":"ID","width":"80"}}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"When","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_vm._v("\n                "+_vm._s(_vm.formatTimeAgo(scope.row.create_time))+"\n              ")]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"username","label":"User","width":"150"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"problem","label":"Problem","width":"120"}}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Result","width":"150"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-tag',{attrs:{"type":_vm.getResultTagType(scope.row.result),"size":"small"}},[_vm._v("\n                  "+_vm._s(scope.row.result)+"\n                ")])]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"language","label":"Language","width":"100"}}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Time","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_vm._v("\n                "+_vm._s(scope.row.algorithm_time !== undefined ? scope.row.algorithm_time : (scope.row.statistic_info.time_cost || '-'))+" ms\n              ")]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Memory","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_vm._v("\n                "+_vm._s(scope.row.statistic_info.memory_cost || '-')+" MB\n              ")]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Actions","width":"200"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-button',{attrs:{"size":"mini","icon":"el-icon-refresh"},on:{"click":function($event){return _vm.rejudgeSubmission(scope.row.id)}}},[_vm._v("Rejudge")])]}}])})],1)],1)],1),_vm._v(" "),_c('el-tab-pane',{attrs:{"label":"Live Leaderboard","name":"leaderboard"}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{attrs:{"slot":"header"},slot:"header"},[_c('strong',[_vm._v("Current Rankings")])]),_vm._v(" "),_c('el-table',{directives:[{name:"loading",rawName:"v-loading",value:(_vm.loadingLeaderboard),expression:"loadingLeaderboard"}],attrs:{"data":_vm.leaderboard,"border":"","stripe":""}},[_c('el-table-column',{attrs:{"prop":"rank","label":"Rank","width":"80"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"username","label":"User","width":"150"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"score","label":"Score","width":"100"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"solved","label":"Solved","width":"100"}}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Actions","width":"200"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-button',{attrs:{"size":"mini","type":"danger"},on:{"click":function($event){return _vm.removeUserFromContest(scope.row.user_id)}}},[_vm._v("\n                  Remove from Contest\n                ")])]}}])})],1)],1)],1),_vm._v(" "),_c('el-tab-pane',{attrs:{"label":"Analytics","name":"analytics"}},[_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":12}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{attrs:{"slot":"header"},slot:"header"},[_c('strong',[_vm._v("Problem Difficulty Heatmap")])]),_vm._v(" "),_c('div',{staticClass:"echarts"},[_c('ECharts',{ref:"heatmap",attrs:{"options":_vm.heatmapOptions,"auto-resize":""}})],1)])],1),_vm._v(" "),_c('el-col',{attrs:{"span":12}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{attrs:{"slot":"header"},slot:"header"},[_c('strong',[_vm._v("Live Submission Rate")])]),_vm._v(" "),_c('div',{staticClass:"echarts"},[_c('ECharts',{ref:"submissionRate",attrs:{"options":_vm.submissionRateOptions,"auto-resize":""}})],1)])],1)],1)],1)],1)],1),_vm._v(" "),_c('el-dialog',{attrs:{"title":"Broadcast Announcement","visible":_vm.showAnnouncementDialog,"width":"50%"},on:{"update:visible":function($event){_vm.showAnnouncementDialog=$event}}},[_c('el-form',[_c('el-form-item',{attrs:{"label":"Announcement Title"}},[_c('el-input',{attrs:{"placeholder":"Enter title"},model:{value:(_vm.announcement.title),callback:function ($$v) {_vm.$set(_vm.announcement, "title", $$v)},expression:"announcement.title"}})],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":"Announcement Content"}},[_c('el-input',{attrs:{"type":"textarea","rows":4,"placeholder":"Enter announcement content"},model:{value:(_vm.announcement.content),callback:function ($$v) {_vm.$set(_vm.announcement, "content", $$v)},expression:"announcement.content"}})],1)],1),_vm._v(" "),_c('span',{attrs:{"slot":"footer"},slot:"footer"},[_c('el-button',{on:{"click":function($event){_vm.showAnnouncementDialog = false}}},[_vm._v("Cancel")]),_vm._v(" "),_c('el-button',{attrs:{"type":"primary"},on:{"click":_vm.broadcastAnnouncement}},[_vm._v("Broadcast")])],1)],1),_vm._v(" "),_c('el-dialog',{attrs:{"title":"Grant Time Extension","visible":_vm.showTimeExtensionDialog,"width":"50%"},on:{"update:visible":function($event){_vm.showTimeExtensionDialog=$event}}},[_c('el-tabs',{model:{value:(_vm.timeExtensionTab),callback:function ($$v) {_vm.timeExtensionTab=$$v},expression:"timeExtensionTab"}},[_c('el-tab-pane',{attrs:{"label":"Grant Extension","name":"grant"}},[_c('el-form',{attrs:{"model":_vm.timeExtension,"label-width":"150px"}},[_c('el-form-item',{attrs:{"label":"Search User"}},[_c('el-select',{attrs:{"filterable":"","remote":"","remote-method":_vm.searchUsers,"loading":_vm.searchingUsers,"placeholder":"Search by username"},model:{value:(_vm.timeExtension.user_id),callback:function ($$v) {_vm.$set(_vm.timeExtension, "user_id", $$v)},expression:"timeExtension.user_id"}},_vm._l((_vm.userSearchResults),function(user){return _c('el-option',{key:user.id,attrs:{"label":user.username,"value":user.id}},[_c('span',[_vm._v(_vm._s(user.username))]),_vm._v(" "),_c('span',{staticStyle:{"color":"#8492a6","font-size":"13px","margin-left":"10px"}},[_vm._v(_vm._s(user.real_name))])])}),1)],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":"Extra Time (minutes)"}},[_c('el-input-number',{attrs:{"min":0,"max":180},model:{value:(_vm.timeExtension.extra_minutes),callback:function ($$v) {_vm.$set(_vm.timeExtension, "extra_minutes", $$v)},expression:"timeExtension.extra_minutes"}})],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":"Clear Penalty (minutes)"}},[_c('el-input-number',{attrs:{"min":0,"max":300},model:{value:(_vm.timeExtension.penalty_cleared_minutes),callback:function ($$v) {_vm.$set(_vm.timeExtension, "penalty_cleared_minutes", $$v)},expression:"timeExtension.penalty_cleared_minutes"}}),_vm._v(" "),_c('el-tooltip',{attrs:{"content":"Removes penalty time from the user's total score (ACM mode only)","placement":"top"}},[_c('i',{staticClass:"el-icon-question",staticStyle:{"margin-left":"8px","color":"#909399"}})])],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":"Reason"}},[_c('el-input',{attrs:{"type":"textarea","rows":2,"placeholder":"Reason for the extension (e.g., technical issues)"},model:{value:(_vm.timeExtension.reason),callback:function ($$v) {_vm.$set(_vm.timeExtension, "reason", $$v)},expression:"timeExtension.reason"}})],1)],1)],1),_vm._v(" "),_c('el-tab-pane',{attrs:{"label":"Active Extensions","name":"list"}},[_c('el-table',{directives:[{name:"loading",rawName:"v-loading",value:(_vm.loadingExtensions),expression:"loadingExtensions"}],attrs:{"data":_vm.timeExtensions,"border":"","stripe":""}},[_c('el-table-column',{attrs:{"prop":"username","label":"User","width":"150"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"extra_minutes","label":"Extra Time","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_vm._v("\n              +"+_vm._s(scope.row.extra_minutes)+" min\n            ")]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"penalty_cleared_minutes","label":"Penalty Cleared","width":"120"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_vm._v("\n              -"+_vm._s(scope.row.penalty_cleared_minutes)+" min\n            ")]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"reason","label":"Reason"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"granted_by_username","label":"Granted By","width":"120"}}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Actions","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-button',{attrs:{"size":"mini","type":"danger"},on:{"click":function($event){return _vm.deleteTimeExtension(scope.row.id)}}},[_vm._v("\n                Remove\n              ")])]}}])})],1)],1)],1),_vm._v(" "),(_vm.timeExtensionTab === 'grant')?_c('span',{attrs:{"slot":"footer"},slot:"footer"},[_c('el-button',{on:{"click":function($event){_vm.showTimeExtensionDialog = false}}},[_vm._v("Cancel")]),_vm._v(" "),_c('el-button',{attrs:{"type":"primary","loading":_vm.submittingExtension},on:{"click":_vm.grantTimeExtension}},[_vm._v("\n        Grant Extension\n      ")])],1):_vm._e()],1),_vm._v(" "),_c('el-dialog',{attrs:{"title":"Download Contest Black Box","visible":_vm.showBlackBoxDialog,"width":"40%"},on:{"update:visible":function($event){_vm.showBlackBoxDialog=$event}}},[_c('div',{staticStyle:{"text-align":"center","padding":"20px"}},[_c('p',[_vm._v("Download a comprehensive audit trail of this contest including:")]),_vm._v(" "),_c('ul',{staticStyle:{"text-align":"left","margin":"20px 40px"}},[_c('li',[_vm._v("All submissions with source code")]),_vm._v(" "),_c('li',[_vm._v("Participant details and violations")]),_vm._v(" "),_c('li',[_vm._v("Time extensions granted")]),_vm._v(" "),_c('li',[_vm._v("Announcements made")]),_vm._v(" "),_c('li',[_vm._v("Rankings and problem statistics")])]),_vm._v(" "),_c('el-divider'),_vm._v(" "),_c('p',[_vm._v("Select download format:")]),_vm._v(" "),_c('el-button-group',[_c('el-button',{attrs:{"type":"primary","icon":"el-icon-download","loading":_vm.downloadingBlackBox},on:{"click":function($event){return _vm.downloadBlackBox('zip')}}},[_vm._v("\n          ZIP (with code)\n        ")]),_vm._v(" "),_c('el-button',{attrs:{"type":"info","icon":"el-icon-document","loading":_vm.downloadingBlackBox},on:{"click":function($event){return _vm.downloadBlackBox('json')}}},[_vm._v("\n          JSON\n        ")]),_vm._v(" "),_c('el-button',{attrs:{"type":"success","icon":"el-icon-document","loading":_vm.downloadingBlackBox},on:{"click":function($event){return _vm.downloadBlackBox('csv')}}},[_vm._v("\n          CSV\n        ")])],1)],1)])],1)}
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-81df36e6","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/views/analytics/LiveContestMonitor.vue
+var LiveContestMonitor_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"view"},[_c('Panel',{attrs:{"title":("Live Contest: " + _vm.contestTitle)}},[_c('el-row',{staticStyle:{"margin-bottom":"20px"},attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":8}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{staticClass:"stat-card"},[_c('i',{staticClass:"el-icon-time",staticStyle:{"color":"#409EFF","font-size":"32px"}}),_vm._v(" "),_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.timeRemaining))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Time Remaining")]),_vm._v(" "),_c('el-progress',{attrs:{"percentage":_vm.contestProgress,"status":_vm.contestProgress === 100 ? 'success' : null}})],1)])],1),_vm._v(" "),_c('el-col',{attrs:{"span":8}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{staticClass:"stat-card"},[_c('i',{staticClass:"el-icon-user",staticStyle:{"color":"#67C23A","font-size":"32px"}}),_vm._v(" "),_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.activeParticipants))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Active Participants (Last 10min)")])])])],1),_vm._v(" "),_c('el-col',{attrs:{"span":8}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{staticClass:"stat-card"},[_c('i',{staticClass:"el-icon-document",staticStyle:{"color":"#E6A23C","font-size":"32px"}}),_vm._v(" "),_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.totalSubmissions))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Total Submissions")])])])],1)],1),_vm._v(" "),_c('el-card',{staticStyle:{"margin-bottom":"20px"},attrs:{"shadow":"hover"}},[_c('div',{attrs:{"slot":"header"},slot:"header"},[_c('strong',[_vm._v("Quick Actions")])]),_vm._v(" "),_c('el-button',{attrs:{"type":"primary","icon":"el-icon-view"},on:{"click":_vm.viewLeaderboard}},[_vm._v("View Live Leaderboard")]),_vm._v(" "),_c('el-button',{attrs:{"type":"warning","icon":"el-icon-bell"},on:{"click":function($event){_vm.showAnnouncementDialog = true}}},[_vm._v("Broadcast\n        Announcement")]),_vm._v(" "),_c('el-button',{attrs:{"type":"success","icon":"el-icon-time"},on:{"click":function($event){_vm.showTimeExtensionDialog = true}}},[_vm._v("Time Extension")]),_vm._v(" "),_c('el-button',{attrs:{"type":"info","icon":"el-icon-download"},on:{"click":function($event){_vm.showBlackBoxDialog = true}}},[_vm._v("Download Black Box")]),_vm._v(" "),_c('el-button',{attrs:{"type":"danger","icon":"el-icon-circle-close"},on:{"click":_vm.endContestEarly}},[_vm._v("End Contest\n        Early")])],1),_vm._v(" "),_c('el-tabs',{model:{value:(_vm.activeTab),callback:function ($$v) {_vm.activeTab=$$v},expression:"activeTab"}},[_c('el-tab-pane',{attrs:{"label":"Live Submissions","name":"submissions"}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{attrs:{"slot":"header"},slot:"header"},[_c('strong',[_vm._v("Recent Submissions")]),_vm._v(" "),_c('span',{staticStyle:{"float":"right"}},[_c('el-tag',{attrs:{"type":"success","effect":"dark"}},[_c('i',{staticClass:"el-icon-loading"}),_vm._v(" Auto-refreshing every 5s\n              ")])],1)]),_vm._v(" "),_c('el-table',{directives:[{name:"loading",rawName:"v-loading",value:(_vm.loadingSubmissions),expression:"loadingSubmissions"}],attrs:{"data":_vm.submissions,"border":"","stripe":""}},[_c('el-table-column',{attrs:{"prop":"id","label":"ID","width":"80"}}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"When","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_vm._v("\n                "+_vm._s(_vm.formatTimeAgo(scope.row.create_time))+"\n              ")]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"username","label":"User","width":"150"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"problem","label":"Problem","width":"120"}}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Result","width":"150"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-tag',{attrs:{"type":_vm.getResultTagType(scope.row.result),"size":"small"}},[_vm._v("\n                  "+_vm._s(scope.row.result)+"\n                ")])]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"language","label":"Language","width":"100"}}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Time","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_vm._v("\n                "+_vm._s(scope.row.algorithm_time !== undefined ? scope.row.algorithm_time :
+                  (scope.row.statistic_info.time_cost || '-'))+" ms\n              ")]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Memory","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_vm._v("\n                "+_vm._s(scope.row.statistic_info.memory_cost || '-')+" MB\n              ")]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Actions","width":"200"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-button',{attrs:{"size":"mini","icon":"el-icon-refresh"},on:{"click":function($event){return _vm.rejudgeSubmission(scope.row.id)}}},[_vm._v("Rejudge")])]}}])})],1)],1)],1),_vm._v(" "),_c('el-tab-pane',{attrs:{"label":"Live Leaderboard","name":"leaderboard"}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{attrs:{"slot":"header"},slot:"header"},[_c('strong',[_vm._v("Current Rankings")])]),_vm._v(" "),_c('el-table',{directives:[{name:"loading",rawName:"v-loading",value:(_vm.loadingLeaderboard),expression:"loadingLeaderboard"}],attrs:{"data":_vm.leaderboard,"border":"","stripe":""}},[_c('el-table-column',{attrs:{"prop":"rank","label":"Rank","width":"80"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"username","label":"User","width":"150"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"score","label":"Score","width":"100"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"solved","label":"Solved","width":"100"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"fullscreen_exit_count","label":"Violations","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-tag',{attrs:{"type":scope.row.fullscreen_exit_count > 0 ? 'danger' : 'info',"size":"mini"}},[_vm._v("\n                  "+_vm._s(scope.row.fullscreen_exit_count || 0)+"\n                ")])]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"reallow_count","label":"Re-allows","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-tag',{attrs:{"type":scope.row.reallow_count > 0 ? 'warning' : 'info',"size":"mini"}},[_vm._v("\n                  "+_vm._s(scope.row.reallow_count || 0)+"\n                ")])]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Security Status","width":"200"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [(scope.row.flagged)?_c('el-tooltip',{attrs:{"content":scope.row.flagged_reason,"placement":"top"}},[_c('el-tag',{attrs:{"type":"danger","size":"mini"}},[_vm._v("Flagged")])],1):_c('el-tag',{attrs:{"type":"success","size":"mini"}},[_vm._v("Clear")])]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Actions","width":"250"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-button',{attrs:{"size":"mini","type":"danger"},on:{"click":function($event){return _vm.removeUserFromContest(scope.row.user_id)}}},[_vm._v("\n                  Remove\n                ")]),_vm._v(" "),(scope.row.flagged)?_c('el-button',{attrs:{"size":"mini","type":"warning"},on:{"click":function($event){return _vm.reallowUser(scope.row.user_id)}}},[_vm._v("\n                  Re-allow\n                ")]):_vm._e()]}}])})],1)],1)],1),_vm._v(" "),_c('el-tab-pane',{attrs:{"label":"Analytics","name":"analytics"}},[_c('el-row',{attrs:{"gutter":20}},[_c('el-col',{attrs:{"span":12}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{attrs:{"slot":"header"},slot:"header"},[_c('strong',[_vm._v("Problem Difficulty Heatmap")])]),_vm._v(" "),_c('div',{staticClass:"echarts"},[_c('ECharts',{ref:"heatmap",attrs:{"options":_vm.heatmapOptions,"auto-resize":""}})],1)])],1),_vm._v(" "),_c('el-col',{attrs:{"span":12}},[_c('el-card',{attrs:{"shadow":"hover"}},[_c('div',{attrs:{"slot":"header"},slot:"header"},[_c('strong',[_vm._v("Live Submission Rate")])]),_vm._v(" "),_c('div',{staticClass:"echarts"},[_c('ECharts',{ref:"submissionRate",attrs:{"options":_vm.submissionRateOptions,"auto-resize":""}})],1)])],1)],1)],1)],1)],1),_vm._v(" "),_c('el-dialog',{attrs:{"title":"Broadcast Announcement","visible":_vm.showAnnouncementDialog,"width":"50%"},on:{"update:visible":function($event){_vm.showAnnouncementDialog=$event}}},[_c('el-form',[_c('el-form-item',{attrs:{"label":"Announcement Title"}},[_c('el-input',{attrs:{"placeholder":"Enter title"},model:{value:(_vm.announcement.title),callback:function ($$v) {_vm.$set(_vm.announcement, "title", $$v)},expression:"announcement.title"}})],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":"Announcement Content"}},[_c('el-input',{attrs:{"type":"textarea","rows":4,"placeholder":"Enter announcement content"},model:{value:(_vm.announcement.content),callback:function ($$v) {_vm.$set(_vm.announcement, "content", $$v)},expression:"announcement.content"}})],1)],1),_vm._v(" "),_c('span',{attrs:{"slot":"footer"},slot:"footer"},[_c('el-button',{on:{"click":function($event){_vm.showAnnouncementDialog = false}}},[_vm._v("Cancel")]),_vm._v(" "),_c('el-button',{attrs:{"type":"primary"},on:{"click":_vm.broadcastAnnouncement}},[_vm._v("Broadcast")])],1)],1),_vm._v(" "),_c('el-dialog',{attrs:{"title":"Grant Time Extension","visible":_vm.showTimeExtensionDialog,"width":"50%"},on:{"update:visible":function($event){_vm.showTimeExtensionDialog=$event}}},[_c('el-tabs',{model:{value:(_vm.timeExtensionTab),callback:function ($$v) {_vm.timeExtensionTab=$$v},expression:"timeExtensionTab"}},[_c('el-tab-pane',{attrs:{"label":"Grant Extension","name":"grant"}},[_c('el-form',{attrs:{"model":_vm.timeExtension,"label-width":"150px"}},[_c('el-form-item',{attrs:{"label":"Search User"}},[_c('el-select',{attrs:{"filterable":"","remote":"","remote-method":_vm.searchUsers,"loading":_vm.searchingUsers,"placeholder":"Search by username"},model:{value:(_vm.timeExtension.user_id),callback:function ($$v) {_vm.$set(_vm.timeExtension, "user_id", $$v)},expression:"timeExtension.user_id"}},_vm._l((_vm.userSearchResults),function(user){return _c('el-option',{key:user.id,attrs:{"label":user.username,"value":user.id}},[_c('span',[_vm._v(_vm._s(user.username))]),_vm._v(" "),_c('span',{staticStyle:{"color":"#8492a6","font-size":"13px","margin-left":"10px"}},[_vm._v(_vm._s(user.real_name))])])}),1)],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":"Extra Time (minutes)"}},[_c('el-input-number',{attrs:{"min":0,"max":180},model:{value:(_vm.timeExtension.extra_minutes),callback:function ($$v) {_vm.$set(_vm.timeExtension, "extra_minutes", $$v)},expression:"timeExtension.extra_minutes"}})],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":"Clear Penalty (minutes)"}},[_c('el-input-number',{attrs:{"min":0,"max":300},model:{value:(_vm.timeExtension.penalty_cleared_minutes),callback:function ($$v) {_vm.$set(_vm.timeExtension, "penalty_cleared_minutes", $$v)},expression:"timeExtension.penalty_cleared_minutes"}}),_vm._v(" "),_c('el-tooltip',{attrs:{"content":"Removes penalty time from the user's total score (ACM mode only)","placement":"top"}},[_c('i',{staticClass:"el-icon-question",staticStyle:{"margin-left":"8px","color":"#909399"}})])],1),_vm._v(" "),_c('el-form-item',{attrs:{"label":"Reason"}},[_c('el-input',{attrs:{"type":"textarea","rows":2,"placeholder":"Reason for the extension (e.g., technical issues)"},model:{value:(_vm.timeExtension.reason),callback:function ($$v) {_vm.$set(_vm.timeExtension, "reason", $$v)},expression:"timeExtension.reason"}})],1)],1)],1),_vm._v(" "),_c('el-tab-pane',{attrs:{"label":"Active Extensions","name":"list"}},[_c('el-table',{directives:[{name:"loading",rawName:"v-loading",value:(_vm.loadingExtensions),expression:"loadingExtensions"}],attrs:{"data":_vm.timeExtensions,"border":"","stripe":""}},[_c('el-table-column',{attrs:{"prop":"username","label":"User","width":"150"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"extra_minutes","label":"Extra Time","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_vm._v("\n              +"+_vm._s(scope.row.extra_minutes)+" min\n            ")]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"penalty_cleared_minutes","label":"Penalty Cleared","width":"120"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_vm._v("\n              -"+_vm._s(scope.row.penalty_cleared_minutes)+" min\n            ")]}}])}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"reason","label":"Reason"}}),_vm._v(" "),_c('el-table-column',{attrs:{"prop":"granted_by_username","label":"Granted By","width":"120"}}),_vm._v(" "),_c('el-table-column',{attrs:{"label":"Actions","width":"100"},scopedSlots:_vm._u([{key:"default",fn:function(scope){return [_c('el-button',{attrs:{"size":"mini","type":"danger"},on:{"click":function($event){return _vm.deleteTimeExtension(scope.row.id)}}},[_vm._v("\n                Remove\n              ")])]}}])})],1)],1)],1),_vm._v(" "),(_vm.timeExtensionTab === 'grant')?_c('span',{attrs:{"slot":"footer"},slot:"footer"},[_c('el-button',{on:{"click":function($event){_vm.showTimeExtensionDialog = false}}},[_vm._v("Cancel")]),_vm._v(" "),_c('el-button',{attrs:{"type":"primary","loading":_vm.submittingExtension},on:{"click":_vm.grantTimeExtension}},[_vm._v("\n        Grant Extension\n      ")])],1):_vm._e()],1),_vm._v(" "),_c('el-dialog',{attrs:{"title":"Download Contest Black Box","visible":_vm.showBlackBoxDialog,"width":"40%"},on:{"update:visible":function($event){_vm.showBlackBoxDialog=$event}}},[_c('div',{staticStyle:{"text-align":"center","padding":"20px"}},[_c('p',[_vm._v("Download a comprehensive audit trail of this contest including:")]),_vm._v(" "),_c('ul',{staticStyle:{"text-align":"left","margin":"20px 40px"}},[_c('li',[_vm._v("All submissions with source code")]),_vm._v(" "),_c('li',[_vm._v("Participant details and violations")]),_vm._v(" "),_c('li',[_vm._v("Time extensions granted")]),_vm._v(" "),_c('li',[_vm._v("Announcements made")]),_vm._v(" "),_c('li',[_vm._v("Rankings and problem statistics")])]),_vm._v(" "),_c('el-divider'),_vm._v(" "),_c('p',[_vm._v("Select download format:")]),_vm._v(" "),_c('el-button-group',[_c('el-button',{attrs:{"type":"primary","icon":"el-icon-download","loading":_vm.downloadingBlackBox},on:{"click":function($event){return _vm.downloadBlackBox('zip')}}},[_vm._v("\n          ZIP (with code)\n        ")]),_vm._v(" "),_c('el-button',{attrs:{"type":"info","icon":"el-icon-document","loading":_vm.downloadingBlackBox},on:{"click":function($event){return _vm.downloadBlackBox('json')}}},[_vm._v("\n          JSON\n        ")]),_vm._v(" "),_c('el-button',{attrs:{"type":"success","icon":"el-icon-document","loading":_vm.downloadingBlackBox},on:{"click":function($event){return _vm.downloadBlackBox('csv')}}},[_vm._v("\n          CSV\n        ")])],1)],1)])],1)}
 var LiveContestMonitor_staticRenderFns = []
 var LiveContestMonitor_esExports = { render: LiveContestMonitor_render, staticRenderFns: LiveContestMonitor_staticRenderFns }
 /* harmony default export */ var analytics_LiveContestMonitor = (LiveContestMonitor_esExports);
 // CONCATENATED MODULE: ./src/pages/admin/views/analytics/LiveContestMonitor.vue
 function LiveContestMonitor_injectStyle (ssrContext) {
-  __webpack_require__("FVwO")
+  __webpack_require__("Rcf1")
 }
 var LiveContestMonitor_normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -42774,7 +42996,7 @@ var LiveContestMonitor___vue_template_functional__ = false
 /* styles */
 var LiveContestMonitor___vue_styles__ = LiveContestMonitor_injectStyle
 /* scopeId */
-var LiveContestMonitor___vue_scopeId__ = "data-v-477e0dbf"
+var LiveContestMonitor___vue_scopeId__ = "data-v-81df36e6"
 /* moduleIdentifier (server only) */
 var LiveContestMonitor___vue_module_identifier__ = null
 var LiveContestMonitor_Component = LiveContestMonitor_normalizeComponent(
@@ -44296,71 +44518,30 @@ var SubmissionHeatmap_Component = SubmissionHeatmap_normalizeComponent(
 
 /* harmony default export */ var components_reportCard_SubmissionHeatmap = (SubmissionHeatmap_Component.exports);
 
-// CONCATENATED MODULE: ./node_modules/babel-loader/lib!./node_modules/vue-loader/lib/selector.js?type=script&index=0!./src/pages/admin/components/reportCard/HealthAlerts.vue
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-/* harmony default export */ var HealthAlerts = ({
-  name: 'HealthAlerts',
-  props: { alerts: { type: Array, required: true } },
-  methods: {
-    alertType: function alertType(severity) {
-      return severity === 'CRITICAL' ? 'error' : severity === 'WARNING' ? 'warning' : 'info';
-    }
-  }
-});
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-5e2729d8","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/admin/components/reportCard/HealthAlerts.vue
-var HealthAlerts_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return (_vm.alerts.length > 0)?_c('div',{staticClass:"health-alerts-panel"},[_vm._m(0),_vm._v(" "),_vm._l((_vm.alerts),function(alert){return _c('el-alert',{key:alert.id,staticStyle:{"margin-bottom":"10px"},attrs:{"title":alert.message,"type":_vm.alertType(alert.severity),"closable":false,"show-icon":""},scopedSlots:_vm._u([{key:"default",fn:function(){return [_c('el-button',{attrs:{"size":"small"},on:{"click":function($event){return _vm.$emit('acknowledge', alert.id)}}},[_vm._v("\n        Acknowledge\n      ")])]},proxy:true}],null,true)})})],2):_vm._e()}
-var HealthAlerts_staticRenderFns = [function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('h3',[_c('i',{staticClass:"el-icon-fa-exclamation-triangle"}),_vm._v(" Health Alerts")])}]
-var HealthAlerts_esExports = { render: HealthAlerts_render, staticRenderFns: HealthAlerts_staticRenderFns }
-/* harmony default export */ var reportCard_HealthAlerts = (HealthAlerts_esExports);
 // CONCATENATED MODULE: ./src/pages/admin/components/reportCard/HealthAlerts.vue
-function HealthAlerts_injectStyle (ssrContext) {
-  __webpack_require__("eoZM")
-}
 var HealthAlerts_normalizeComponent = __webpack_require__("VU/8")
 /* script */
-
-
+var __vue_script__ = null
 /* template */
-
+var __vue_template__ = null
 /* template functional */
 var HealthAlerts___vue_template_functional__ = false
 /* styles */
-var HealthAlerts___vue_styles__ = HealthAlerts_injectStyle
+var HealthAlerts___vue_styles__ = null
 /* scopeId */
-var HealthAlerts___vue_scopeId__ = "data-v-5e2729d8"
+var HealthAlerts___vue_scopeId__ = null
 /* moduleIdentifier (server only) */
 var HealthAlerts___vue_module_identifier__ = null
 var HealthAlerts_Component = HealthAlerts_normalizeComponent(
-  HealthAlerts,
-  reportCard_HealthAlerts,
+  __vue_script__,
+  __vue_template__,
   HealthAlerts___vue_template_functional__,
   HealthAlerts___vue_styles__,
   HealthAlerts___vue_scopeId__,
   HealthAlerts___vue_module_identifier__
 )
 
-/* harmony default export */ var components_reportCard_HealthAlerts = (HealthAlerts_Component.exports);
+/* harmony default export */ var HealthAlerts = (HealthAlerts_Component.exports);
 
 // CONCATENATED MODULE: ./node_modules/babel-loader/lib!./node_modules/vue-loader/lib/selector.js?type=script&index=0!./src/pages/admin/views/reports/ReportCard.vue
 
@@ -44518,7 +44699,7 @@ var MAX_RECENT = 5;
     ProblemAnalytics: components_reportCard_ProblemAnalytics,
     ActivityTimeline: components_reportCard_ActivityTimeline,
     SubmissionHeatmap: components_reportCard_SubmissionHeatmap,
-    HealthAlerts: components_reportCard_HealthAlerts
+    HealthAlerts: HealthAlerts
   },
   data: function data() {
     return {
@@ -49766,13 +49947,6 @@ var FunnelSeries = echarts.extendSeriesModel({
 });
 var _default = FunnelSeries;
 module.exports = _default;
-
-/***/ }),
-
-/***/ "eoZM":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
 
 /***/ }),
 
@@ -61963,6 +62137,13 @@ module.exports = _default;
 
 /***/ }),
 
+/***/ "hw/f":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
 /***/ "hyEB":
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -65032,13 +65213,6 @@ Schema.messages = messages_messages;
 
 /***/ }),
 
-/***/ "k0SE":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
 /***/ "k7nC":
 /***/ (function(module, exports) {
 
@@ -66662,6 +66836,13 @@ module.exports = __webpack_require__("jmaC");
 /***/ }),
 
 /***/ "kPET":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
+/***/ "lDvD":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin
@@ -70253,13 +70434,6 @@ echarts.registerVisual(parallelVisual);
 
 /***/ }),
 
-/***/ "r4zO":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
-
-/***/ }),
-
 /***/ "rFvp":
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -72072,6 +72246,13 @@ __webpack_require__("0pMY");
  * Brush component entry
  */
 echarts.registerPreprocessor(preprocessor);
+
+/***/ }),
+
+/***/ "tIK4":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
 
 /***/ }),
 

@@ -1,4 +1,11 @@
-webpackJsonp([7],{
+webpackJsonp([8],{
+
+/***/ "M6BS":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
 
 /***/ "cayR":
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
@@ -20,7 +27,7 @@ var vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll = __webpack_requi
 var momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll = __webpack_require__("PJh5");
 var momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default = /*#__PURE__*/__webpack_require__.n(momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll);
 
-// EXTERNAL MODULE: ./src/store/index.js + 5 modules
+// EXTERNAL MODULE: ./src/store/index.js + 6 modules
 var store = __webpack_require__("IcnI");
 
 // EXTERNAL MODULE: ./src/utils/constants.js
@@ -28,6 +35,18 @@ var constants = __webpack_require__("FN8c");
 
 // CONCATENATED MODULE: ./node_modules/babel-loader/lib!./node_modules/vue-loader/lib/selector.js?type=script&index=0!./src/pages/oj/views/contest/children/ContestLobby.vue
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -236,9 +255,8 @@ var constants = __webpack_require__("FN8c");
   name: "ContestLobby",
   data: function data() {
     return {
-      contestID: "",
+      contestID: '',
       problems: [],
-      userOverview: {},
       userRank: {},
       rankTimer: null,
       isSubmitting: false,
@@ -255,8 +273,11 @@ var constants = __webpack_require__("FN8c");
     },
     now: function now(state) {
       return state.contest.now;
+    },
+    userOverview: function userOverview(state) {
+      return state.contest.userOverview;
     }
-  }), Object(vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll["mapGetters"])(["isAuthenticated", "contestStatus"]), {
+  }), Object(vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll["mapGetters"])(['isAuthenticated', 'contestStatus']), {
     isACM: function isACM() {
       return this.contest && this.contest.rule_type === "ACM";
     },
@@ -307,6 +328,9 @@ var constants = __webpack_require__("FN8c");
 
       var duration = momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default.a.duration(targetTime.diff(this.now));
       if (duration.asSeconds() <= 0) {
+        // This block is for when the countdown reaches zero or less.
+        // The original instruction snippet seems to be a misplaced part of a contestStatus getter.
+        // We will keep the existing logic for auto-submission and returning 'Ended'.
         if (this.contestStatus === constants["a" /* CONTEST_STATUS */].UNDERWAY) {
           this.autoSubmitContest();
         }
@@ -345,17 +369,18 @@ var constants = __webpack_require__("FN8c");
     if (this.contestStatus === constants["a" /* CONTEST_STATUS */].UNDERWAY && !this.isFinished && !internalRoutes.includes(to.name)) {
       this.$Modal.confirm({
         title: 'Exit Contest?',
-        content: '<p>The contest is still active. If you leave now, you might be restricted from re-entering. Are you sure you want to continue?</p>',
-        okText: 'Leave',
-        cancelText: 'Stay',
+        content: '<p><strong>Warning:</strong> The contest is still active. If you leave now, your attempt will be <strong>automatically submitted and flagged</strong> for admin review. You will not be able to re-enter.</p>',
+        okText: 'Stay',
+        cancelText: 'Leave Anyway',
         onOk: function onOk() {
-          // Auto-submit contest and show alert as requested
-          _this.submitContest(true);
-          _this.$success('Quiz submitted');
-          next();
+          // User clicked Stay - cancel navigation
+          next(false);
         },
         onCancel: function onCancel() {
-          next(false);
+          // User clicked Leave Anyway - auto-submit with flag
+          _this.submitContest(true, true, 'User chose to leave contest lobby');
+          _this.$warning('Contest submitted and flagged for review.');
+          next();
         }
       });
     } else {
@@ -394,8 +419,7 @@ var constants = __webpack_require__("FN8c");
       var _this3 = this;
 
       this.loadingOverview = true;
-      api["a" /* default */].getContestUserOverview(this.contestID).then(function (res) {
-        _this3.userOverview = res.data.data;
+      this.$store.dispatch('getContestUserOverview', this.contestID).then(function () {
         _this3.loadingOverview = false;
       }).catch(function () {
         _this3.loadingOverview = false;
@@ -478,9 +502,12 @@ var constants = __webpack_require__("FN8c");
       }
     },
     submitContest: function submitContest() {
+      var isAuto = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
+
       var _this6 = this;
 
-      var isAuto = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
+      var flagged = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+      var flaggedReason = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
 
       if (!this.userOverview || !this.userOverview.id) {
         this.$error('Active contest session not found');
@@ -488,12 +515,13 @@ var constants = __webpack_require__("FN8c");
       }
 
       this.isSubmitting = true;
-      api["a" /* default */].contestStop(this.userOverview.id).then(function (res) {
+      var payload = flagged ? { flagged: true, flagged_reason: flaggedReason } : {};
+      api["a" /* default */].contestStop(this.userOverview.id, payload).then(function (res) {
         _this6.isSubmitting = false;
         _this6.userOverview.finished_at = res.data.data.finished_at;
         if (!isAuto) {
           _this6.$success('Contest submitted successfully');
-        } else {
+        } else if (!flagged) {
           _this6.$Notice.warning({
             title: 'Contest Ended',
             desc: 'Your contest has been automatically submitted as the time has run out.'
@@ -524,6 +552,15 @@ var constants = __webpack_require__("FN8c");
         clearInterval(this.rankTimer);
         this.rankTimer = null;
       }
+    },
+    exitPracticeMode: function exitPracticeMode() {
+      this.$store.commit(store["b" /* types */].CONTEST_RESET_LOCK, { contestID: this.contestID });
+      this.$Message.success("Exiting practice mode...");
+      this.$router.push({ name: "contest-list" });
+    },
+    goContestList: function goContestList() {
+      this.$store.commit(store["b" /* types */].CONTEST_RESET_LOCK, { contestID: this.contestID });
+      this.$router.push({ name: "contest-list" });
     },
     goProblem: function goProblem(problemID) {
       if (this.contestStatus === constants["a" /* CONTEST_STATUS */].ENDED) {
@@ -561,14 +598,14 @@ var constants = __webpack_require__("FN8c");
     }
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-3ee73c9e","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/contest/children/ContestLobby.vue
-var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"contest-lobby-premium"},[(_vm.contest && _vm.contestStatus)?_c('div',{staticClass:"lobby-header-compact"},[_c('div',{staticClass:"header-left"},[_c('h1',{staticClass:"contest-title"},[_vm._v(_vm._s(_vm.contest.title))]),_vm._v(" "),_c('div',{staticClass:"contest-sub-meta"},[_c('span',{staticClass:"meta-tag"},[_vm._v(_vm._s(_vm.contest.contest_type)+" Rule")]),_vm._v(" "),_c('span',{staticClass:"status-indicator",class:_vm.contestStatusInfo.color},[_c('span',{staticClass:"pulse-dot"}),_vm._v("\n          "+_vm._s(_vm.contestStatusInfo.name)+"\n        ")])])]),_vm._v(" "),_c('div',{staticClass:"header-right"},[_c('div',{staticClass:"timer-card"},[_c('span',{staticClass:"timer-label"},[_vm._v("TIME REMAINING")]),_vm._v(" "),_c('span',{staticClass:"timer-value"},[_vm._v(_vm._s(_vm.countdown))])])])]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"lobby-content-wrapper"},[_c('div',{staticClass:"table-section"},[_c('table',{staticClass:"problems-table"},[_vm._m(0),_vm._v(" "),_c('tbody',_vm._l((_vm.problems),function(problem){return _c('tr',{key:problem.id,staticClass:"problem-row",on:{"click":function($event){return _vm.goProblem(problem._id)}}},[_c('td',{staticClass:"col-status"},[_c('div',{staticClass:"status-indicator-cell"},[(problem.my_status === 0)?_c('div',{staticClass:"status-icon success"},[_c('svg',{attrs:{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('polyline',{attrs:{"points":"20 6 9 17 4 12"}})])]):(problem.my_status !== null && problem.my_status !== undefined && problem.my_status !== -10)?_c('div',{staticClass:"status-icon error"},[_c('svg',{attrs:{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('line',{attrs:{"x1":"18","y1":"6","x2":"6","y2":"18"}}),_vm._v(" "),_c('line',{attrs:{"x1":"6","y1":"6","x2":"18","y2":"18"}})])]):_c('div',{staticClass:"status-icon unvisited"},[_c('svg',{attrs:{"width":"16","height":"16","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('circle',{attrs:{"cx":"12","cy":"12","r":"10"}}),_vm._v(" "),_c('path',{attrs:{"d":"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"}}),_vm._v(" "),_c('line',{attrs:{"x1":"12","y1":"17","x2":"12.01","y2":"17"}})])])])]),_vm._v(" "),_c('td',{staticClass:"col-problem"},[_c('div',{staticClass:"problem-name-cell"},[_c('span',{staticClass:"problem-id"},[_vm._v("#"+_vm._s(problem._id))]),_vm._v(" "),_c('span',{staticClass:"problem-title"},[_vm._v(_vm._s(problem.title))])])]),_vm._v(" "),_c('td',{staticClass:"col-difficulty"},[_c('span',{staticClass:"difficulty-badge",class:_vm.getDifficultyClass(problem)},[_vm._v("\n                "+_vm._s(_vm.getDifficulty(problem))+"\n              ")])]),_vm._v(" "),_c('td',{staticClass:"col-score"},[(!_vm.isACM)?_c('span',{staticClass:"score-value"},[_vm._v(_vm._s(problem.my_score || 0)+" / "+_vm._s(problem.total_score || 100))]):_c('span',{staticClass:"score-value"},[_vm._v("-")])])])}),0)]),_vm._v(" "),(_vm.problems.length === 0)?_c('div',{staticClass:"empty-state"},[_c('Icon',{attrs:{"type":"md-folder-open","size":"48"}}),_vm._v(" "),_c('p',[_vm._v("Scanning for challenges...")])],1):_vm._e()]),_vm._v(" "),_c('div',{staticClass:"stats-sidebar"},[_c('div',{staticClass:"stat-card rank-card"},[_c('div',{staticClass:"rank-header"},[_c('span',{staticClass:"stat-label"},[_vm._v("RANK")]),_vm._v(" "),_c('button',{staticClass:"refresh-btn",class:{ 'spinning': _vm.isRefreshingRank },attrs:{"disabled":_vm.isRefreshingRank,"title":"Refresh rank"},on:{"click":_vm.refreshRank}},[_c('Icon',{attrs:{"type":"ios-refresh","size":18}})],1)]),_vm._v(" "),(_vm.rankError)?_c('div',{staticClass:"rank-error"},[_c('Icon',{attrs:{"type":"ios-warning"}}),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.rankError))])],1):(_vm.userRank && _vm.userRank.rank !== null && _vm.userRank.rank !== undefined)?_c('div',[_c('div',{staticClass:"stat-value-large"},[_c('span',{staticClass:"hash"},[_vm._v("#")]),_vm._v(_vm._s(_vm.userRank.rank)+"\n          ")]),_vm._v(" "),_c('div',{staticClass:"stat-subtitle"},[(_vm.userRank.total)?_c('span',[_vm._v("out of "+_vm._s(_vm.userRank.total)+" participants")]):_c('span',[_vm._v("Participant")])])]):_c('div',{staticClass:"unranked-state"},[_c('div',{staticClass:"stat-value-large"},[_vm._v("--")]),_vm._v(" "),_c('div',{staticClass:"stat-subtitle"},[_vm._v("Not ranked yet")]),_vm._v(" "),_c('div',{staticClass:"hint-text"},[_vm._v("Solve problems to get ranked")])])]),_vm._v(" "),_c('div',{staticClass:"stat-card score-card"},[_c('span',{staticClass:"stat-label"},[_vm._v("TOTAL SCORE")]),_vm._v(" "),_c('div',{staticClass:"stat-value-large"},[_vm._v("\n          "+_vm._s((_vm.userOverview && _vm.userOverview.total_score) || 0)+"\n        ")]),_vm._v(" "),_c('div',{staticClass:"stat-subtitle"},[_vm._v("\n          USER SCORE / "+_vm._s(_vm.totalPossibleScore)+"\n        ")])]),_vm._v(" "),_c('div',{staticClass:"stat-card attempts-card"},[_c('span',{staticClass:"stat-label"},[_vm._v("TOTAL PROBLEMS ATTEMPTED")]),_vm._v(" "),_c('div',{staticClass:"stat-value-large"},[_vm._v("\n          "+_vm._s(_vm.attemptedCount)+"\n        ")]),_vm._v(" "),_c('div',{staticClass:"stat-subtitle"},[_vm._v("\n          USER ATTEMPTS / "+_vm._s(_vm.problems.length || 0)+"\n        ")])]),_vm._v(" "),(!_vm.isFinished && _vm.contestStatus === _vm.CONTEST_STATUS.UNDERWAY)?_c('button',{staticClass:"submit-contest-btn",attrs:{"disabled":_vm.isSubmitting},on:{"click":_vm.confirmSubmitContest}},[(_vm.isSubmitting)?_c('Icon',{staticClass:"spinning",attrs:{"type":"ios-loading","size":"18"}}):_c('Icon',{attrs:{"type":"md-send","size":"18"}}),_vm._v("\n        "+_vm._s(_vm.isSubmitting ? 'SUBMITTING...' : 'SUBMIT CONTEST')+"\n      ")],1):_vm._e()])]),_vm._v(" "),(_vm.isFinished || (_vm.isAuthenticated && _vm.loadingOverview))?_c('div',{staticClass:"finished-state-overlay"},[(_vm.loadingOverview)?_c('div',{staticClass:"loading-spinner-content"},[_c('Icon',{staticClass:"spinning",attrs:{"type":"ios-loading","size":48}}),_vm._v(" "),_c('p',[_vm._v("Loading your final results...")])],1):_c('div',{staticClass:"finished-content"},[_c('div',{staticClass:"check-circle pulse"},[_c('svg',{attrs:{"width":"48","height":"48","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('polyline',{attrs:{"points":"20 6 9 17 4 12"}})])]),_vm._v(" "),_c('p',[_vm._v("Your performance has been recorded. Final and updated standings will be shown after the contest concludes in\n        the leaderboard.")]),_vm._v(" "),_c('div',{staticClass:"finished-stats"},[_c('div',{staticClass:"f-stat"},[_c('span',{staticClass:"f-label"},[_vm._v("SCORE")]),_vm._v(" "),_c('span',{staticClass:"f-value"},[_vm._v(_vm._s((_vm.userOverview && _vm.userOverview.total_score) || 0))])]),_vm._v(" "),_c('div',{staticClass:"f-stat"},[_c('span',{staticClass:"f-label"},[_vm._v("SOLVED")]),_vm._v(" "),_c('span',{staticClass:"f-value"},[_vm._v(_vm._s(_vm.acCount)+" / "+_vm._s(_vm.problems.length))])])]),_vm._v(" "),_c('p',{staticClass:"practice-hint"},[_vm._v("Practice mode will be available after the contest window closes.")])])]):_vm._e()])}
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-1327c278","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/contest/children/ContestLobby.vue
+var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"contest-lobby-premium"},[(_vm.contest && _vm.contestStatus)?_c('div',{staticClass:"lobby-header-compact"},[_c('div',{staticClass:"header-left"},[_c('h1',{staticClass:"contest-title"},[_vm._v(_vm._s(_vm.contest.title))]),_vm._v(" "),_c('div',{staticClass:"contest-sub-meta"},[_c('span',{staticClass:"meta-tag"},[_vm._v(_vm._s(_vm.contest.contest_type)+" Rule")]),_vm._v(" "),_c('span',{staticClass:"status-indicator",class:_vm.contestStatusInfo.color},[_c('span',{staticClass:"pulse-dot"}),_vm._v("\n          "+_vm._s(_vm.contestStatusInfo.name)+"\n        ")])])]),_vm._v(" "),_c('div',{staticClass:"header-right"},[_c('div',{staticClass:"timer-card"},[_c('span',{staticClass:"timer-label"},[_vm._v("TIME REMAINING")]),_vm._v(" "),_c('span',{staticClass:"timer-value"},[_vm._v(_vm._s(_vm.countdown))])])])]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"lobby-content-wrapper"},[_c('div',{staticClass:"table-section"},[_c('table',{staticClass:"problems-table"},[_vm._m(0),_vm._v(" "),_c('tbody',_vm._l((_vm.problems),function(problem){return _c('tr',{key:problem.id,staticClass:"problem-row",on:{"click":function($event){return _vm.goProblem(problem._id)}}},[_c('td',{staticClass:"col-status"},[_c('div',{staticClass:"status-indicator-cell"},[(problem.my_status === 0)?_c('div',{staticClass:"status-icon success"},[_c('svg',{attrs:{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('polyline',{attrs:{"points":"20 6 9 17 4 12"}})])]):(problem.my_status !== null && problem.my_status !== undefined && problem.my_status !== -10)?_c('div',{staticClass:"status-icon error"},[_c('svg',{attrs:{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('line',{attrs:{"x1":"18","y1":"6","x2":"6","y2":"18"}}),_vm._v(" "),_c('line',{attrs:{"x1":"6","y1":"6","x2":"18","y2":"18"}})])]):_c('div',{staticClass:"status-icon unvisited"},[_c('svg',{attrs:{"width":"16","height":"16","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('circle',{attrs:{"cx":"12","cy":"12","r":"10"}}),_vm._v(" "),_c('path',{attrs:{"d":"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"}}),_vm._v(" "),_c('line',{attrs:{"x1":"12","y1":"17","x2":"12.01","y2":"17"}})])])])]),_vm._v(" "),_c('td',{staticClass:"col-problem"},[_c('div',{staticClass:"problem-name-cell"},[_c('span',{staticClass:"problem-title"},[_vm._v(_vm._s(problem.title))])])]),_vm._v(" "),_c('td',{staticClass:"col-difficulty"},[_c('span',{staticClass:"difficulty-badge",class:_vm.getDifficultyClass(problem)},[_vm._v("\n                "+_vm._s(_vm.getDifficulty(problem))+"\n              ")])]),_vm._v(" "),_c('td',{staticClass:"col-score"},[(!_vm.isACM)?_c('span',{staticClass:"score-value"},[_vm._v(_vm._s(problem.my_score || 0)+" / "+_vm._s(problem.total_score || 100))]):_c('span',{staticClass:"score-value"},[_vm._v("-")])])])}),0)]),_vm._v(" "),(_vm.problems.length === 0)?_c('div',{staticClass:"empty-state"},[_c('Icon',{attrs:{"type":"md-folder-open","size":"48"}}),_vm._v(" "),_c('p',[_vm._v("Scanning for challenges...")])],1):_vm._e()]),_vm._v(" "),_c('div',{staticClass:"stats-sidebar"},[_c('div',{staticClass:"stat-card rank-card"},[_c('div',{staticClass:"rank-header"},[_c('span',{staticClass:"stat-label"},[_vm._v("RANK")]),_vm._v(" "),_c('button',{staticClass:"refresh-btn",class:{ 'spinning': _vm.isRefreshingRank },attrs:{"disabled":_vm.isRefreshingRank,"title":"Refresh rank"},on:{"click":_vm.refreshRank}},[_c('Icon',{attrs:{"type":"ios-refresh","size":18}})],1)]),_vm._v(" "),(_vm.rankError)?_c('div',{staticClass:"rank-error"},[_c('Icon',{attrs:{"type":"ios-warning"}}),_vm._v(" "),_c('span',[_vm._v(_vm._s(_vm.rankError))])],1):(_vm.userRank && _vm.userRank.rank !== null && _vm.userRank.rank !== undefined)?_c('div',[_c('div',{staticClass:"stat-value-large"},[_c('span',{staticClass:"hash"},[_vm._v("#")]),_vm._v(_vm._s(_vm.userRank.rank)+"\n          ")]),_vm._v(" "),_c('div',{staticClass:"stat-subtitle"},[(_vm.userRank.total)?_c('span',[_vm._v("out of "+_vm._s(_vm.userRank.total)+" participants")]):_c('span',[_vm._v("Participant")])])]):_c('div',{staticClass:"unranked-state"},[_c('div',{staticClass:"stat-value-large"},[_vm._v("--")]),_vm._v(" "),_c('div',{staticClass:"stat-subtitle"},[_vm._v("Not ranked yet")]),_vm._v(" "),_c('div',{staticClass:"hint-text"},[_vm._v("Solve problems to get ranked")])])]),_vm._v(" "),_c('div',{staticClass:"stat-card score-card"},[_c('span',{staticClass:"stat-label"},[_vm._v("TOTAL SCORE")]),_vm._v(" "),_c('div',{staticClass:"stat-value-large"},[_vm._v("\n          "+_vm._s((_vm.userOverview && _vm.userOverview.total_score) || 0)+"\n        ")]),_vm._v(" "),_c('div',{staticClass:"stat-subtitle"},[_vm._v("\n          USER SCORE / "+_vm._s(_vm.totalPossibleScore)+"\n        ")])]),_vm._v(" "),_c('div',{staticClass:"stat-card attempts-card"},[_c('span',{staticClass:"stat-label"},[_vm._v("TOTAL PROBLEMS ATTEMPTED")]),_vm._v(" "),_c('div',{staticClass:"stat-value-large"},[_vm._v("\n          "+_vm._s(_vm.attemptedCount)+"\n        ")]),_vm._v(" "),_c('div',{staticClass:"stat-subtitle"},[_vm._v("\n          USER ATTEMPTS / "+_vm._s(_vm.problems.length || 0)+"\n        ")])]),_vm._v(" "),(!_vm.isFinished && _vm.contestStatus === _vm.CONTEST_STATUS.UNDERWAY)?_c('button',{staticClass:"submit-contest-btn",attrs:{"disabled":_vm.isSubmitting},on:{"click":_vm.confirmSubmitContest}},[(_vm.isSubmitting)?_c('Icon',{staticClass:"spinning",attrs:{"type":"ios-loading","size":"18"}}):_c('Icon',{attrs:{"type":"md-send","size":"18"}}),_vm._v("\n        "+_vm._s(_vm.isSubmitting ? 'SUBMITTING...' : 'SUBMIT CONTEST')+"\n      ")],1):_vm._e(),_vm._v(" "),(_vm.contestStatus === _vm.CONTEST_STATUS.ENDED)?_c('button',{staticClass:"submit-contest-btn exit-practice-btn",on:{"click":_vm.exitPracticeMode}},[_c('Icon',{attrs:{"type":"md-exit","size":"18"}}),_vm._v("\n        EXIT PRACTICE MODE\n      ")],1):_vm._e()])]),_vm._v(" "),(_vm.isFinished || (_vm.isAuthenticated && _vm.loadingOverview))?_c('div',{staticClass:"finished-state-overlay"},[(_vm.loadingOverview)?_c('div',{staticClass:"loading-spinner-content"},[_c('Icon',{staticClass:"spinning",attrs:{"type":"ios-loading","size":48}}),_vm._v(" "),_c('p',[_vm._v("Loading your final results...")])],1):_c('div',{staticClass:"finished-content"},[_c('div',{staticClass:"check-circle pulse"},[_c('svg',{attrs:{"width":"48","height":"48","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('polyline',{attrs:{"points":"20 6 9 17 4 12"}})])]),_vm._v(" "),_c('p',[_vm._v("Your performance has been recorded. Final and updated standings will be shown after the contest concludes in\n        the leaderboard.")]),_vm._v(" "),_c('div',{staticClass:"finished-stats"},[_c('div',{staticClass:"f-stat"},[_c('span',{staticClass:"f-label"},[_vm._v("SCORE")]),_vm._v(" "),_c('span',{staticClass:"f-value"},[_vm._v(_vm._s((_vm.userOverview && _vm.userOverview.total_score) || 0))])]),_vm._v(" "),_c('div',{staticClass:"f-stat"},[_c('span',{staticClass:"f-label"},[_vm._v("SOLVED")]),_vm._v(" "),_c('span',{staticClass:"f-value"},[_vm._v(_vm._s(_vm.acCount)+" / "+_vm._s(_vm.problems.length))])])]),_vm._v(" "),_c('p',{staticClass:"practice-hint"},[_vm._v("Practice mode will be available after the contest window closes.")]),_vm._v(" "),_c('div',{staticClass:"exit-actions",staticStyle:{"margin-top":"20px","display":"flex","justify-content":"center"}},[_c('button',{staticClass:"submit-contest-btn",staticStyle:{"background":"#f5a623","max-width":"250px"},on:{"click":_vm.goContestList}},[_c('Icon',{attrs:{"type":"ios-list-box","size":"18"}}),_vm._v("\n          RETURN TO CONTESTS\n        ")],1)])])]):_vm._e()])}
 var staticRenderFns = [function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('thead',[_c('tr',[_c('th',{staticClass:"col-status"},[_vm._v("STATUS")]),_vm._v(" "),_c('th',{staticClass:"col-problem"},[_vm._v("PROBLEM NAME")]),_vm._v(" "),_c('th',{staticClass:"col-difficulty"},[_vm._v("E/M/H")]),_vm._v(" "),_c('th',{staticClass:"col-score"},[_vm._v("SCORE")])])])}]
 var esExports = { render: render, staticRenderFns: staticRenderFns }
 /* harmony default export */ var children_ContestLobby = (esExports);
 // CONCATENATED MODULE: ./src/pages/oj/views/contest/children/ContestLobby.vue
 function injectStyle (ssrContext) {
-  __webpack_require__("rHFy")
+  __webpack_require__("M6BS")
 }
 var normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -581,7 +618,7 @@ var __vue_template_functional__ = false
 /* styles */
 var __vue_styles__ = injectStyle
 /* scopeId */
-var __vue_scopeId__ = "data-v-3ee73c9e"
+var __vue_scopeId__ = "data-v-1327c278"
 /* moduleIdentifier (server only) */
 var __vue_module_identifier__ = null
 var Component = normalizeComponent(
@@ -595,13 +632,6 @@ var Component = normalizeComponent(
 
 /* harmony default export */ var contest_children_ContestLobby = __webpack_exports__["default"] = (Component.exports);
 
-
-/***/ }),
-
-/***/ "rHFy":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
 
 /***/ })
 

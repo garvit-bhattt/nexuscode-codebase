@@ -1,6 +1,6 @@
 webpackJsonp([0],{
 
-/***/ "75PP":
+/***/ "0Rw9":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin
@@ -210,29 +210,23 @@ var markdown_it = __webpack_require__("nLGW");
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 
 
 
 
 
-var md = new markdown_it["a" /* default */]();
+var md = new markdown_it["a" /* default */]({
+  html: false,
+  linkify: true,
+  typographer: true
+});
+
+// Prevent XSS via javascript: links
+md.validateLink = function (url) {
+  var str = url.trim().toLowerCase();
+  return str.indexOf('javascript:') !== 0 && str.indexOf('vbscript:') !== 0 && str.indexOf('data:') !== 0;
+};
 
 /* harmony default export */ var ReplyItem = ({
   name: 'ReplyItem',
@@ -253,7 +247,7 @@ var md = new markdown_it["a" /* default */]();
       default: null
     }
   },
-  computed: extends_default()({}, Object(vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll["mapGetters"])(['user', 'isAuthenticated']), {
+  computed: extends_default()({}, Object(vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll["mapGetters"])(['user', 'isAuthenticated', 'isAdminRole']), {
     isThreadAuthor: function isThreadAuthor() {
       return this.reply.author_id === this.threadAuthorId;
     },
@@ -261,7 +255,7 @@ var md = new markdown_it["a" /* default */]();
       return this.reply.id === this.acceptedReplyId;
     },
     canEditReply: function canEditReply() {
-      return this.user && (this.reply.author_id === this.user.id || this.user.admin_type === 'Super Admin');
+      return this.user && (this.reply.author_id === this.user.id || this.isAdminRole);
     },
     canAcceptReply: function canAcceptReply() {
       return this.user && this.user.id === this.threadAuthorId && !this.acceptedReplyId && !this.reply.parent_reply_id; // Only top-level replies can be accepted
@@ -287,14 +281,14 @@ var md = new markdown_it["a" /* default */]();
     }
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-114c688b","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/discussion/components/ReplyItem.vue
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-46eb6970","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/discussion/components/ReplyItem.vue
 var ReplyItem_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"reply-item",class:{ 'is-accepted': _vm.isAccepted }},[_c('VoteButtons',{attrs:{"upvote-count":_vm.reply.upvote_count || 0,"downvote-count":_vm.reply.downvote_count || 0,"user-vote":_vm.reply.user_vote || 0},on:{"vote":function($event){return _vm.$emit('vote', $event)}}}),_vm._v(" "),_c('div',{staticClass:"reply-main"},[_c('div',{staticClass:"reply-header"},[_c('Avatar',{attrs:{"size":"small"}},[_vm._v(_vm._s(_vm.reply.author_name ? _vm.reply.author_name[0].toUpperCase() : 'U'))]),_vm._v(" "),_c('div',{staticClass:"author-info"},[_c('span',{staticClass:"author-name"},[_vm._v(_vm._s(_vm.reply.author_name))]),_vm._v(" "),(_vm.isThreadAuthor)?_c('Tag',{attrs:{"color":"primary","size":"small"}},[_vm._v("Author")]):_vm._e(),_vm._v(" "),(_vm.isAccepted)?_c('Tag',{attrs:{"color":"success","size":"small"}},[_c('Icon',{attrs:{"type":"md-checkmark-circle"}}),_vm._v(" Accepted\n        ")],1):_vm._e()],1),_vm._v(" "),_c('div',{staticClass:"reply-meta"},[_c('span',{staticClass:"time"},[_vm._v(_vm._s(_vm.formatTime(_vm.reply.created_at)))]),_vm._v(" "),(_vm.reply.is_edited)?_c('span',{staticClass:"edited-badge",attrs:{"title":("Edited " + (_vm.formatTime(_vm.reply.edited_at)))}},[_c('Icon',{attrs:{"type":"md-create"}}),_vm._v(" edited\n        ")],1):_vm._e()])],1),_vm._v(" "),_c('div',{staticClass:"reply-content"},[_c('div',{staticClass:"markdown-content",domProps:{"innerHTML":_vm._s(_vm.renderMarkdown(_vm.reply.content))}})]),_vm._v(" "),_c('div',{staticClass:"reply-actions"},[(_vm.isAuthenticated)?_c('Button',{attrs:{"size":"small","icon":"md-chatbubble"},on:{"click":function($event){return _vm.$emit('reply', _vm.reply.id)}}},[_vm._v("\n        Reply\n      ")]):_vm._e(),_vm._v(" "),(_vm.canAcceptReply)?_c('Button',{attrs:{"size":"small","type":"success","icon":"md-checkmark"},on:{"click":function($event){return _vm.$emit('accept', _vm.reply.id)}}},[_vm._v("\n        Accept Answer\n      ")]):_vm._e(),_vm._v(" "),(_vm.canEditReply)?_c('Dropdown',{attrs:{"trigger":"click"},on:{"on-click":_vm.handleAction}},[_c('Button',{attrs:{"size":"small","icon":"md-more"}}),_vm._v(" "),_c('DropdownMenu',{attrs:{"slot":"list"},slot:"list"},[_c('DropdownItem',{attrs:{"name":"edit"}},[_vm._v("Edit")]),_vm._v(" "),_c('DropdownItem',{staticStyle:{"color":"#ed4014"},attrs:{"name":"delete","divided":""}},[_vm._v("Delete")])],1)],1):_vm._e()],1),_vm._v(" "),(_vm.reply.child_replies && _vm.reply.child_replies.length > 0)?_c('div',{staticClass:"child-replies"},_vm._l((_vm.reply.child_replies),function(childReply){return _c('ReplyItem',{key:childReply.id,attrs:{"reply":childReply,"thread-author-id":_vm.threadAuthorId,"accepted-reply-id":_vm.acceptedReplyId},on:{"vote":function (voteValue) { return _vm.$emit('vote-child', childReply.id, voteValue); },"reply":function($event){return _vm.$emit('reply', $event)},"accept":function($event){return _vm.$emit('accept', $event)},"edit":function($event){return _vm.$emit('edit', $event)},"delete":function($event){return _vm.$emit('delete', $event)}}})}),1):_vm._e(),_vm._v(" "),(_vm.reply.child_replies_count > 0 && (!_vm.reply.child_replies || _vm.reply.child_replies.length === 0))?_c('div',{staticClass:"show-more-replies"},[_c('Button',{attrs:{"size":"small","type":"text"},on:{"click":_vm.loadChildReplies}},[_vm._v("\n        Show "+_vm._s(_vm.reply.child_replies_count)+" "+_vm._s(_vm.reply.child_replies_count === 1 ? 'reply' : 'replies')+"\n      ")])],1):_vm._e()])],1)}
 var ReplyItem_staticRenderFns = []
 var ReplyItem_esExports = { render: ReplyItem_render, staticRenderFns: ReplyItem_staticRenderFns }
 /* harmony default export */ var components_ReplyItem = (ReplyItem_esExports);
 // CONCATENATED MODULE: ./src/pages/oj/views/discussion/components/ReplyItem.vue
 function ReplyItem_injectStyle (ssrContext) {
-  __webpack_require__("75PP")
+  __webpack_require__("0Rw9")
 }
 var ReplyItem_normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -307,7 +301,7 @@ var ReplyItem___vue_template_functional__ = false
 /* styles */
 var ReplyItem___vue_styles__ = ReplyItem_injectStyle
 /* scopeId */
-var ReplyItem___vue_scopeId__ = "data-v-114c688b"
+var ReplyItem___vue_scopeId__ = "data-v-46eb6970"
 /* moduleIdentifier (server only) */
 var ReplyItem___vue_module_identifier__ = null
 var ReplyItem_Component = ReplyItem_normalizeComponent(
@@ -673,7 +667,17 @@ var discussionWebSocket_DiscussionWebSocket = function () {
 
 
 
-var DiscussionThreadDetail_md = new markdown_it["a" /* default */]();
+var DiscussionThreadDetail_md = new markdown_it["a" /* default */]({
+  html: false,
+  linkify: true,
+  typographer: true
+});
+
+// Prevent XSS via javascript: links
+DiscussionThreadDetail_md.validateLink = function (url) {
+  var str = url.trim().toLowerCase();
+  return str.indexOf('javascript:') !== 0 && str.indexOf('vbscript:') !== 0 && str.indexOf('data:') !== 0;
+};
 
 /* harmony default export */ var DiscussionThreadDetail = ({
   name: 'DiscussionThreadDetail',
@@ -710,7 +714,7 @@ var DiscussionThreadDetail_md = new markdown_it["a" /* default */]();
 
   computed: extends_default()({}, Object(vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll["mapGetters"])(['user', 'isAuthenticated']), {
     canEditThread: function canEditThread() {
-      return this.thread && this.user && (this.thread.author_id === this.user.id || this.user.admin_type === 'Super Admin');
+      return this.thread && this.user && (this.thread.author_id === this.user.id || this.isAdminRole);
     }
   }),
   mounted: function mounted() {
@@ -1367,14 +1371,14 @@ var DiscussionThreadDetail_md = new markdown_it["a" /* default */]();
     }
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-e1463388","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/discussion/DiscussionThreadDetail.vue
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-162dbb70","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/discussion/DiscussionThreadDetail.vue
 var DiscussionThreadDetail_render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"discussion-detail-container"},[_c('div',{staticClass:"page-content"},[_c('div',{staticClass:"main-column nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('div',{staticClass:"breadcrumb"},[_c('Button',{attrs:{"icon":"md-arrow-back","type":"text"},on:{"click":function($event){return _vm.$router.push({ name: 'discussion-list' })}}},[_vm._v("Back to\n            Discussions")])],1),_vm._v(" "),(_vm.loading)?_c('div',{staticStyle:{"text-align":"center","padding":"60px"}},[_c('Spin',{attrs:{"size":"large"}}),_vm._v(" "),_c('p',{staticStyle:{"margin-top":"20px","color":"#666"}},[_vm._v("Loading discussion...")])],1):(_vm.thread)?_c('div',{staticClass:"thread-header"},[_c('div',{staticClass:"thread-status-badges"},[(_vm.thread.is_pinned)?_c('Tag',{attrs:{"color":"warning"}},[_c('Icon',{attrs:{"type":"md-pin"}}),_vm._v(" Pinned\n            ")],1):_vm._e(),_vm._v(" "),(_vm.thread.is_locked)?_c('Tag',{attrs:{"color":"error"}},[_c('Icon',{attrs:{"type":"md-lock"}}),_vm._v(" Locked\n            ")],1):_vm._e(),_vm._v(" "),(_vm.thread.accepted_reply_id)?_c('Tag',{attrs:{"color":"success"}},[_c('Icon',{attrs:{"type":"md-checkmark-circle"}}),_vm._v(" Solved\n            ")],1):_vm._e(),_vm._v(" "),_c('Tag',{attrs:{"color":_vm.getTypeColor(_vm.thread.discussion_type)}},[_vm._v(_vm._s(_vm.thread.discussion_type))])],1),_vm._v(" "),_c('h1',{staticClass:"thread-title"},[_vm._v(_vm._s(_vm.thread.title))]),_vm._v(" "),_c('div',{staticClass:"thread-tags"},_vm._l((_vm.thread.tags),function(tag){return _c('Tag',{key:tag.id,staticClass:"tag-item"},[_vm._v(_vm._s(tag.name))])}),1),_vm._v(" "),_c('div',{staticClass:"thread-meta"},[_c('Avatar',{staticClass:"author-avatar"},[_vm._v(_vm._s(_vm.thread.author_name ? _vm.thread.author_name[0].toUpperCase() : 'U')+"\n            ")]),_vm._v(" "),_c('div',{staticClass:"author-info"},[_c('div',{staticClass:"author-name"},[_vm._v(_vm._s(_vm.thread.author_name))]),_vm._v(" "),_c('div',{staticClass:"thread-stats"},[_c('span',[_c('Icon',{attrs:{"type":"md-time"}}),_vm._v(" "+_vm._s(_vm.formatTime(_vm.thread.created_at))+"\n                ")],1),_vm._v(" "),_c('span',[_c('Icon',{attrs:{"type":"md-eye"}}),_vm._v(" "+_vm._s(_vm.thread.view_count)+" views\n                ")],1),_vm._v(" "),_c('span',[_c('Icon',{attrs:{"type":"md-chatbubbles"}}),_vm._v(" "+_vm._s(_vm.thread.reply_count)+" replies\n                ")],1)])]),_vm._v(" "),(_vm.isAuthenticated)?_c('div',{staticClass:"thread-actions"},[_c('Button',{attrs:{"type":_vm.thread.is_bookmarked ? 'primary' : 'default',"icon":"md-bookmark"},on:{"click":_vm.handleBookmark}},[_vm._v("\n                "+_vm._s(_vm.thread.is_bookmarked ? 'Bookmarked' : 'Bookmark')+"\n              ")]),_vm._v(" "),_c('Button',{attrs:{"type":_vm.thread.is_subscribed ? 'primary' : 'default',"icon":"md-notifications"},on:{"click":_vm.handleSubscribe}},[_vm._v("\n                "+_vm._s(_vm.thread.is_subscribed ? 'Subscribed' : 'Subscribe')+"\n              ")]),_vm._v(" "),(_vm.canEditThread)?_c('Dropdown',{on:{"on-click":_vm.handleThreadAction}},[_c('Button',{attrs:{"icon":"md-more"}},[_c('Icon',{attrs:{"type":"ios-arrow-down"}})],1),_vm._v(" "),_c('DropdownMenu',{attrs:{"slot":"list"},slot:"list"},[_c('DropdownItem',{attrs:{"name":"edit"}},[_vm._v("Edit")]),_vm._v(" "),_c('DropdownItem',{staticStyle:{"color":"#ed4014"},attrs:{"name":"delete","divided":""}},[_vm._v("Delete")])],1)],1):_vm._e()],1):_vm._e()],1)]):_vm._e(),_vm._v(" "),(!_vm.loading && _vm.thread)?_c('div',{staticClass:"nexus-divider"}):_vm._e(),_vm._v(" "),(!_vm.loading && _vm.thread)?_c('div',{staticClass:"thread-content"},[_c('div',{staticClass:"content-body"},[_c('div',{staticClass:"markdown-content",domProps:{"innerHTML":_vm._s(_vm.renderMarkdown(_vm.thread.content))}}),_vm._v(" "),(_vm.thread.problem_id)?_c('div',{staticClass:"related-problem"},[_vm._m(0),_vm._v(" "),_c('Button',{attrs:{"type":"primary","ghost":""},on:{"click":function($event){return _vm.gotoProblem(_vm.thread.problem_id)}}},[_c('Icon',{attrs:{"type":"md-link"}}),_vm._v(" Problem: "+_vm._s(_vm.thread.problem_title)+"\n              ")],1)],1):_vm._e(),_vm._v(" "),_c('div',{staticClass:"thread-vote-section"},[_c('span',{staticClass:"vote-label"},[_vm._v("Was this helpful?")]),_vm._v(" "),_c('VoteButtons',{attrs:{"upvote-count":_vm.thread.upvote_count || 0,"downvote-count":_vm.thread.downvote_count || 0,"user-vote":_vm.thread.user_vote || 0,"horizontal":true},on:{"vote":function($event){return _vm.handleVote('thread', _vm.thread.id, $event)}}})],1)])]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"nexus-divider"}),_vm._v(" "),_c('div',{staticClass:"replies-section"},[_c('h3',{staticClass:"replies-title"},[_c('Icon',{attrs:{"type":"md-chatbubbles"}}),_vm._v(" "+_vm._s((_vm.thread && _vm.thread.reply_count) || 0)+" Replies\n          ")],1),_vm._v(" "),(_vm.isAuthenticated && _vm.thread && !_vm.thread.is_locked)?_c('div',{staticClass:"reply-form"},[_c('Form',{attrs:{"model":_vm.replyForm}},[_c('FormItem',[_c('Input',{staticClass:"reply-textarea",attrs:{"type":"textarea","autosize":{ minRows: 4, maxRows: 20 },"placeholder":"Write your reply... (Markdown supported)"},model:{value:(_vm.replyForm.content),callback:function ($$v) {_vm.$set(_vm.replyForm, "content", $$v)},expression:"replyForm.content"}})],1),_vm._v(" "),_c('FormItem',[_c('Button',{attrs:{"type":"primary","loading":_vm.submitting,"icon":"md-send"},on:{"click":function($event){return _vm.handleCreateReply(null)}}},[_vm._v("\n                  Post Reply\n                ")])],1)],1)],1):_vm._e(),_vm._v(" "),(_vm.thread && _vm.thread.is_locked)?_c('Alert',{attrs:{"type":"warning","show-icon":""}},[_vm._v("\n            This discussion is locked. No new replies can be added.\n          ")]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"replies-list"},_vm._l((_vm.replies),function(reply){return _c('ReplyItem',{key:reply.id,attrs:{"reply":reply,"thread-author-id":_vm.thread && _vm.thread.author_id,"accepted-reply-id":_vm.thread && _vm.thread.accepted_reply_id},on:{"vote":function($event){return _vm.handleVote('reply', reply.id, $event)},"reply":_vm.handleReplyToReply,"accept":_vm.handleAcceptReply,"edit":_vm.handleEditReply,"delete":_vm.handleDeleteReply}})}),1),_vm._v(" "),(_vm.hasMoreReplies)?_c('div',{staticClass:"load-more"},[_c('Button',{attrs:{"loading":_vm.loadingReplies,"long":""},on:{"click":_vm.loadMoreReplies}},[_vm._v("Load More Replies")])],1):_vm._e()],1)])]),_vm._v(" "),_c('div',{staticClass:"sidebar-column"},[(_vm.thread)?_c('div',{staticClass:"nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('h3',{staticClass:"sidebar-title"},[_vm._v("Author")]),_vm._v(" "),_c('div',{staticClass:"author-card"},[_c('Avatar',{attrs:{"size":"large"}},[_vm._v(_vm._s(_vm.thread.author_name ? _vm.thread.author_name[0].toUpperCase() : 'U'))]),_vm._v(" "),_c('div',{staticClass:"author-details"},[_c('div',{staticClass:"author-username"},[_vm._v(_vm._s(_vm.thread.author_name))]),_vm._v(" "),_c('div',{staticClass:"reputation-score"},[_c('Icon',{attrs:{"type":"md-star"}}),_vm._v(" "+_vm._s((_vm.thread.author_reputation && _vm.thread.author_reputation.total_points) || 0)+"\n                points\n              ")],1),_vm._v(" "),_c('div',{staticClass:"author-stats"},[_c('div',[_vm._v(_vm._s((_vm.thread.author_reputation && _vm.thread.author_reputation.discussions_created) || 0)+" discussions\n                ")]),_vm._v(" "),_c('div',[_vm._v(_vm._s((_vm.thread.author_reputation && _vm.thread.author_reputation.helpful_answers) || 0)+" helpful answers\n                ")])])])],1)])]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('h3',{staticClass:"sidebar-title"},[_vm._v("Similar Discussions")]),_vm._v(" "),_c('div',{staticClass:"similar-list"},_vm._l((_vm.similarThreads),function(item){return _c('div',{key:item.id,staticClass:"similar-item",on:{"click":function($event){return _vm.goToThread(item.id)}}},[_c('div',{staticClass:"similar-title"},[_vm._v(_vm._s(item.title))]),_vm._v(" "),_c('div',{staticClass:"similar-meta"},[_vm._v(_vm._s(item.reply_count)+" replies")])])}),0)])])])]),_vm._v(" "),_c('Modal',{attrs:{"title":"Edit Discussion","width":"700","footer-hide":true},model:{value:(_vm.showEditModal),callback:function ($$v) {_vm.showEditModal=$$v},expression:"showEditModal"}},[_c('Form',{ref:"editForm",attrs:{"model":_vm.editForm,"label-position":"top"}},[_c('FormItem',{attrs:{"label":"Title"}},[_c('Input',{attrs:{"placeholder":"Enter title","maxlength":256,"show-word-limit":""},model:{value:(_vm.editForm.title),callback:function ($$v) {_vm.$set(_vm.editForm, "title", $$v)},expression:"editForm.title"}})],1),_vm._v(" "),_c('FormItem',{attrs:{"label":"Content"}},[_c('Input',{attrs:{"type":"textarea","rows":8,"placeholder":"Enter content"},model:{value:(_vm.editForm.content),callback:function ($$v) {_vm.$set(_vm.editForm, "content", $$v)},expression:"editForm.content"}})],1),_vm._v(" "),_c('FormItem',{attrs:{"label":"Edit Reason (Optional)"}},[_c('Input',{attrs:{"placeholder":"Why are you editing?"},model:{value:(_vm.editForm.edit_reason),callback:function ($$v) {_vm.$set(_vm.editForm, "edit_reason", $$v)},expression:"editForm.edit_reason"}})],1),_vm._v(" "),_c('FormItem',[_c('Button',{attrs:{"type":"primary","loading":_vm.submitting,"long":""},on:{"click":_vm.handleUpdateThread}},[_vm._v("Save Changes")])],1)],1)],1),_vm._v(" "),_c('Modal',{attrs:{"title":"Reply","width":"600","footer-hide":true},model:{value:(_vm.showReplyModal),callback:function ($$v) {_vm.showReplyModal=$$v},expression:"showReplyModal"}},[_c('Form',{attrs:{"model":_vm.nestedReplyForm}},[_c('FormItem',[_c('Input',{attrs:{"type":"textarea","rows":6,"placeholder":"Write your reply... (Markdown supported)"},model:{value:(_vm.nestedReplyForm.content),callback:function ($$v) {_vm.$set(_vm.nestedReplyForm, "content", $$v)},expression:"nestedReplyForm.content"}})],1),_vm._v(" "),_c('FormItem',[_c('Button',{attrs:{"type":"primary","loading":_vm.submitting,"long":""},on:{"click":_vm.handleCreateNestedReply}},[_vm._v("Post Reply")])],1)],1)],1)],1)}
 var DiscussionThreadDetail_staticRenderFns = [function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"nexus-divider-with-text"},[_c('span',[_vm._v("Related Problem")])])}]
 var DiscussionThreadDetail_esExports = { render: DiscussionThreadDetail_render, staticRenderFns: DiscussionThreadDetail_staticRenderFns }
 /* harmony default export */ var discussion_DiscussionThreadDetail = (DiscussionThreadDetail_esExports);
 // CONCATENATED MODULE: ./src/pages/oj/views/discussion/DiscussionThreadDetail.vue
 function DiscussionThreadDetail_injectStyle (ssrContext) {
-  __webpack_require__("qPMI")
+  __webpack_require__("VoHf")
 }
 var DiscussionThreadDetail_normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -1387,7 +1391,7 @@ var DiscussionThreadDetail___vue_template_functional__ = false
 /* styles */
 var DiscussionThreadDetail___vue_styles__ = DiscussionThreadDetail_injectStyle
 /* scopeId */
-var DiscussionThreadDetail___vue_scopeId__ = "data-v-e1463388"
+var DiscussionThreadDetail___vue_scopeId__ = "data-v-162dbb70"
 /* moduleIdentifier (server only) */
 var DiscussionThreadDetail___vue_module_identifier__ = null
 var DiscussionThreadDetail_Component = DiscussionThreadDetail_normalizeComponent(
@@ -1404,14 +1408,14 @@ var DiscussionThreadDetail_Component = DiscussionThreadDetail_normalizeComponent
 
 /***/ }),
 
-/***/ "RpIT":
+/***/ "VoHf":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin
 
 /***/ }),
 
-/***/ "h94q":
+/***/ "XWJL":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin
@@ -1419,6 +1423,13 @@ var DiscussionThreadDetail_Component = DiscussionThreadDetail_normalizeComponent
 /***/ }),
 
 /***/ "iOGd":
+/***/ (function(module, exports) {
+
+// removed by extract-text-webpack-plugin
+
+/***/ }),
+
+/***/ "lWcJ":
 /***/ (function(module, exports) {
 
 // removed by extract-text-webpack-plugin
@@ -10580,6 +10591,10 @@ var momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default = /*#__PURE
 //
 //
 //
+//
+//
+//
+//
 
 
 
@@ -10620,7 +10635,7 @@ var momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default = /*#__PURE
     };
   },
 
-  computed: extends_default()({}, Object(vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll["mapGetters"])(['user', 'isAuthenticated'])),
+  computed: extends_default()({}, Object(vuex_esmfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll["mapGetters"])(['user', 'isAuthenticated', 'isSuperAdmin'])),
   mounted: function mounted() {
     this.fetchThreads();
     this.fetchTags();
@@ -10912,18 +10927,63 @@ var momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default = /*#__PURE
         announcement: 'orange'
       };
       return colors[type] || 'default';
+    },
+    handleDeleteThread: function handleDeleteThread(id) {
+      var _this5 = this;
+
+      this.$Modal.confirm({
+        title: 'Delete Discussion',
+        content: '<p>Are you sure you want to delete this discussion completely?</p><p>This action <strong>cannot be undone</strong>.</p>',
+        loading: true,
+        onOk: function () {
+          var _ref2 = asyncToGenerator_default()( /*#__PURE__*/regenerator_default.a.mark(function _callee6() {
+            return regenerator_default.a.wrap(function _callee6$(_context6) {
+              while (1) {
+                switch (_context6.prev = _context6.next) {
+                  case 0:
+                    _context6.prev = 0;
+                    _context6.next = 3;
+                    return api["a" /* default */].deleteDiscussionThread(id);
+
+                  case 3:
+                    _this5.$Modal.remove();
+                    _this5.$Message.success('Discussion deleted');
+                    _this5.fetchThreads();
+                    _context6.next = 12;
+                    break;
+
+                  case 8:
+                    _context6.prev = 8;
+                    _context6.t0 = _context6['catch'](0);
+
+                    _this5.$Modal.remove();
+                    _this5.$Message.error('Failed to delete discussion');
+
+                  case 12:
+                  case 'end':
+                    return _context6.stop();
+                }
+              }
+            }, _callee6, _this5, [[0, 8]]);
+          }));
+
+          return function onOk() {
+            return _ref2.apply(this, arguments);
+          };
+        }()
+      });
     }
   }
 });
-// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-2e30b280","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/discussion/DiscussionThreadList.vue
-var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"discussion-container"},[_c('div',{staticClass:"page-content"},[_c('div',{staticClass:"main-column nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('div',{staticClass:"discussion-header"},[_c('h2',{staticClass:"section-title"},[_vm._v("Discussions")]),_vm._v(" "),_c('div',{staticClass:"header-actions"},[_c('Poptip',{attrs:{"placement":"bottom","width":"300"},model:{value:(_vm.showSearchPopup),callback:function ($$v) {_vm.showSearchPopup=$$v},expression:"showSearchPopup"}},[_c('Button',{staticClass:"icon-btn",attrs:{"type":"default","icon":"ios-search","title":"Search"}}),_vm._v(" "),_c('div',{attrs:{"slot":"content"},slot:"content"},[_c('Input',{attrs:{"placeholder":"Search discussions...","autofocus":""},on:{"on-enter":_vm.doSearch},model:{value:(_vm.filters.search),callback:function ($$v) {_vm.$set(_vm.filters, "search", $$v)},expression:"filters.search"}},[_c('Icon',{staticStyle:{"cursor":"pointer"},attrs:{"slot":"suffix","type":"ios-search"},on:{"click":_vm.doSearch},slot:"suffix"})],1)],1)],1),_vm._v(" "),_c('div',{staticClass:"sort-dropdown-wrapper"},[_c('Dropdown',{attrs:{"trigger":"click"},on:{"on-click":_vm.handleSortChange}},[_c('Button',{staticClass:"icon-btn",attrs:{"type":"default","title":"Sort"}},[_c('svg',{attrs:{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#e0e0e0","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('line',{attrs:{"x1":"12","y1":"5","x2":"12","y2":"19"}}),_vm._v(" "),_c('polyline',{attrs:{"points":"19 12 12 19 5 12"}})])]),_vm._v(" "),_c('DropdownMenu',{attrs:{"slot":"list"},slot:"list"},[_c('DropdownItem',{attrs:{"name":"newest","selected":_vm.filters.sort === 'newest'}},[_c('Icon',{attrs:{"type":"md-time"}}),_vm._v(" Newest\n                  ")],1),_vm._v(" "),_c('DropdownItem',{attrs:{"name":"popular","selected":_vm.filters.sort === 'popular'}},[_c('Icon',{attrs:{"type":"md-trending-up"}}),_vm._v(" Most Popular\n                  ")],1),_vm._v(" "),_c('DropdownItem',{attrs:{"name":"hot","selected":_vm.filters.sort === 'hot'}},[_c('Icon',{attrs:{"type":"md-flame"}}),_vm._v(" Hot\n                  ")],1),_vm._v(" "),_c('DropdownItem',{attrs:{"name":"trending","selected":_vm.filters.sort === 'trending'}},[_c('Icon',{attrs:{"type":"md-pulse"}}),_vm._v(" Trending\n                  ")],1)],1)],1)],1),_vm._v(" "),_c('Button',{staticClass:"nexus-btn-primary",attrs:{"type":"primary","icon":"md-add"},on:{"click":function($event){_vm.showCreateModal = true}}},[_vm._v("\n              New Discussion\n            ")])],1)]),_vm._v(" "),(_vm.loading)?_c('div',{staticClass:"loading-container"},[_c('Spin',{attrs:{"size":"large"}})],1):_c('div',{staticClass:"thread-list"},[_vm._l((_vm.threads),function(thread){return _c('div',{key:thread.id,staticClass:"thread-item",on:{"click":function($event){return _vm.goToThread(thread.id)}}},[_c('div',{staticClass:"thread-header"},[_c('div',{staticClass:"thread-status"},[(thread.is_pinned)?_c('Icon',{staticClass:"pinned-icon",attrs:{"type":"md-pin","title":"Pinned"}}):_vm._e(),_vm._v(" "),(thread.is_locked)?_c('Icon',{staticClass:"locked-icon",attrs:{"type":"md-lock","title":"Locked"}}):_vm._e(),_vm._v(" "),(thread.accepted_reply_id)?_c('Icon',{staticClass:"solved-icon",attrs:{"type":"md-checkmark-circle","title":"Solved"}}):_vm._e()],1),_vm._v(" "),_c('div',{staticClass:"thread-main"},[_c('h3',{staticClass:"thread-title"},[_vm._v(_vm._s(thread.title))]),_vm._v(" "),_c('div',{staticClass:"thread-tags"},[_vm._l((thread.tags),function(tag,idx){return _c('span',{key:tag.id,staticClass:"custom-tag",class:'tag-color-' + (idx % 5)},[_vm._v(_vm._s(tag.name))])}),_vm._v(" "),_c('span',{staticClass:"custom-tag",class:'type-' + thread.discussion_type},[_vm._v(_vm._s(thread.discussion_type))])],2),_vm._v(" "),_c('div',{staticClass:"thread-meta"},[_c('span',{staticClass:"author"},[_c('Icon',{attrs:{"type":"md-person"}}),_vm._v("\n                    "+_vm._s(thread.author_name)+"\n                  ")],1),_vm._v(" "),_c('span',{staticClass:"stats"},[_c('Icon',{attrs:{"type":"md-eye"}}),_vm._v("\n                    "+_vm._s(thread.view_count)+" views\n                  ")],1),_vm._v(" "),_c('span',{staticClass:"stats"},[_c('Icon',{attrs:{"type":"md-chatbubbles"}}),_vm._v("\n                    "+_vm._s(thread.reply_count)+" replies\n                  ")],1),_vm._v(" "),_c('span',{staticClass:"time"},[_c('Icon',{attrs:{"type":"md-time"}}),_vm._v("\n                    "+_vm._s(_vm.formatTime(thread.created_at))+"\n                  ")],1)])]),_vm._v(" "),_c('div',{staticClass:"thread-actions"})])])}),_vm._v(" "),(_vm.threads.length === 0 && !_vm.loading)?_c('div',{staticClass:"empty-state"},[_c('Icon',{attrs:{"type":"md-chatbubbles","size":"64","color":"#ccc"}}),_vm._v(" "),_c('p',[_vm._v("No discussions found")]),_vm._v(" "),_c('Button',{attrs:{"type":"primary"},on:{"click":function($event){_vm.showCreateModal = true}}},[_vm._v("Start a Discussion")])],1):_vm._e()],2),_vm._v(" "),(_vm.total > _vm.limit)?_c('div',{staticClass:"pagination-wrapper"},[_c('Button',{staticClass:"next-page-btn",attrs:{"type":"primary","disabled":(_vm.page * _vm.limit) >= _vm.total},on:{"click":_vm.handleNextPage}},[_vm._v("\n            Next Page "),_c('Icon',{attrs:{"type":"md-arrow-round-forward"}})],1)],1):_vm._e()])]),_vm._v(" "),_c('div',{staticClass:"sidebar-column"},[(_vm.user)?_c('div',{staticClass:"nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('h3',{staticClass:"sidebar-title"},[_vm._v("Your Stats")]),_vm._v(" "),_c('div',{staticClass:"reputation-stats"},[_c('div',{staticClass:"stat-item"},[_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.reputation.total_points || 0))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Reputation")])]),_vm._v(" "),_c('div',{staticClass:"stat-item"},[_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.reputation.discussions_created || 0))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Discussions")])]),_vm._v(" "),_c('div',{staticClass:"stat-item"},[_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.reputation.replies_created || 0))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Replies")])]),_vm._v(" "),_c('div',{staticClass:"stat-item"},[_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.reputation.helpful_answers || 0))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Helpful")])])])])]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('h3',{staticClass:"sidebar-title"},[_vm._v("Popular Tags")]),_vm._v(" "),_c('div',{staticClass:"tag-cloud"},_vm._l((_vm.tags),function(tag,index){return _c('span',{key:tag.id,staticClass:"custom-tag clickable",class:'tag-color-' + (index % 5),on:{"click":function($event){return _vm.toggleTag(tag.name)}}},[_vm._v("\n              "+_vm._s(tag.name)+"\n            ")])}),0)])]),_vm._v(" "),_vm._m(0)])]),_vm._v(" "),_c('Modal',{attrs:{"title":"Create New Discussion","width":"700","footer-hide":true},model:{value:(_vm.showCreateModal),callback:function ($$v) {_vm.showCreateModal=$$v},expression:"showCreateModal"}},[_c('Form',{ref:"createForm",attrs:{"model":_vm.createForm,"rules":_vm.createRules,"label-position":"top"}},[_c('FormItem',{attrs:{"label":"Title","prop":"title"}},[_c('Input',{attrs:{"placeholder":"Enter a clear, descriptive title","maxlength":256,"show-word-limit":""},model:{value:(_vm.createForm.title),callback:function ($$v) {_vm.$set(_vm.createForm, "title", $$v)},expression:"createForm.title"}})],1),_vm._v(" "),_c('FormItem',{attrs:{"label":"Type","prop":"discussion_type"}},[_c('RadioGroup',{model:{value:(_vm.createForm.discussion_type),callback:function ($$v) {_vm.$set(_vm.createForm, "discussion_type", $$v)},expression:"createForm.discussion_type"}},[_c('Radio',{attrs:{"label":"general"}},[_vm._v("General")]),_vm._v(" "),_c('Radio',{attrs:{"label":"question"}},[_vm._v("Question")]),_vm._v(" "),_c('Radio',{attrs:{"label":"bug"}},[_vm._v("Bug Report")]),_vm._v(" "),_c('Radio',{attrs:{"label":"tutorial"}},[_vm._v("Tutorial")]),_vm._v(" "),_c('Radio',{attrs:{"label":"announcement"}},[_vm._v("Announcement")])],1)],1),_vm._v(" "),_c('FormItem',{attrs:{"label":"Content","prop":"content"}},[_c('Input',{attrs:{"type":"textarea","rows":8,"placeholder":"Describe your discussion... (Markdown supported)"},model:{value:(_vm.createForm.content),callback:function ($$v) {_vm.$set(_vm.createForm, "content", $$v)},expression:"createForm.content"}})],1),_vm._v(" "),_c('FormItem',{attrs:{"label":"Tags"}},[_c('Select',{staticStyle:{"width":"100%"},attrs:{"multiple":"","placeholder":"Select tags"},model:{value:(_vm.createForm.tags),callback:function ($$v) {_vm.$set(_vm.createForm, "tags", $$v)},expression:"createForm.tags"}},_vm._l((_vm.tags),function(tag){return _c('Option',{key:tag.id,attrs:{"value":tag.id}},[_vm._v(_vm._s(tag.name))])}),1)],1),_vm._v(" "),_c('FormItem',{attrs:{"label":"Related Problem (Optional)"}},[_c('Input',{attrs:{"placeholder":"Enter problem ID"},model:{value:(_vm.createForm.problem_id),callback:function ($$v) {_vm.$set(_vm.createForm, "problem_id", $$v)},expression:"createForm.problem_id"}})],1),_vm._v(" "),_c('FormItem',[_c('Button',{attrs:{"type":"primary","loading":_vm.submitting,"long":""},on:{"click":_vm.handleCreateThread}},[_vm._v("Create Discussion")])],1)],1)],1)],1)}
+// CONCATENATED MODULE: ./node_modules/vue-loader/lib/template-compiler?{"id":"data-v-5c26929b","hasScoped":true,"transformToRequire":{"video":"src","source":"src","img":"src","image":"xlink:href"},"buble":{"transforms":{}}}!./node_modules/vue-loader/lib/selector.js?type=template&index=0!./src/pages/oj/views/discussion/DiscussionThreadList.vue
+var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"discussion-container"},[_c('div',{staticClass:"page-content"},[_c('div',{staticClass:"main-column nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('div',{staticClass:"discussion-header"},[_c('h2',{staticClass:"section-title"},[_vm._v("Discussions")]),_vm._v(" "),_c('div',{staticClass:"header-actions"},[_c('Poptip',{attrs:{"placement":"bottom","width":"300"},model:{value:(_vm.showSearchPopup),callback:function ($$v) {_vm.showSearchPopup=$$v},expression:"showSearchPopup"}},[_c('Button',{staticClass:"icon-btn",attrs:{"type":"default","icon":"ios-search","title":"Search"}}),_vm._v(" "),_c('div',{attrs:{"slot":"content"},slot:"content"},[_c('Input',{attrs:{"placeholder":"Search discussions...","autofocus":""},on:{"on-enter":_vm.doSearch},model:{value:(_vm.filters.search),callback:function ($$v) {_vm.$set(_vm.filters, "search", $$v)},expression:"filters.search"}},[_c('Icon',{staticStyle:{"cursor":"pointer"},attrs:{"slot":"suffix","type":"ios-search"},on:{"click":_vm.doSearch},slot:"suffix"})],1)],1)],1),_vm._v(" "),_c('div',{staticClass:"sort-dropdown-wrapper"},[_c('Dropdown',{attrs:{"trigger":"click"},on:{"on-click":_vm.handleSortChange}},[_c('Button',{staticClass:"icon-btn",attrs:{"type":"default","title":"Sort"}},[_c('svg',{attrs:{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#e0e0e0","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}},[_c('line',{attrs:{"x1":"12","y1":"5","x2":"12","y2":"19"}}),_vm._v(" "),_c('polyline',{attrs:{"points":"19 12 12 19 5 12"}})])]),_vm._v(" "),_c('DropdownMenu',{attrs:{"slot":"list"},slot:"list"},[_c('DropdownItem',{attrs:{"name":"newest","selected":_vm.filters.sort === 'newest'}},[_c('Icon',{attrs:{"type":"md-time"}}),_vm._v(" Newest\n                  ")],1),_vm._v(" "),_c('DropdownItem',{attrs:{"name":"popular","selected":_vm.filters.sort === 'popular'}},[_c('Icon',{attrs:{"type":"md-trending-up"}}),_vm._v(" Most Popular\n                  ")],1),_vm._v(" "),_c('DropdownItem',{attrs:{"name":"hot","selected":_vm.filters.sort === 'hot'}},[_c('Icon',{attrs:{"type":"md-flame"}}),_vm._v(" Hot\n                  ")],1),_vm._v(" "),_c('DropdownItem',{attrs:{"name":"trending","selected":_vm.filters.sort === 'trending'}},[_c('Icon',{attrs:{"type":"md-pulse"}}),_vm._v(" Trending\n                  ")],1)],1)],1)],1),_vm._v(" "),_c('Button',{staticClass:"nexus-btn-primary",attrs:{"type":"primary","icon":"md-add"},on:{"click":function($event){_vm.showCreateModal = true}}},[_vm._v("\n              New Discussion\n            ")])],1)]),_vm._v(" "),(_vm.loading)?_c('div',{staticClass:"loading-container"},[_c('Spin',{attrs:{"size":"large"}})],1):_c('div',{staticClass:"thread-list"},[_vm._l((_vm.threads),function(thread){return _c('div',{key:thread.id,staticClass:"thread-item",on:{"click":function($event){return _vm.goToThread(thread.id)}}},[_c('div',{staticClass:"thread-header"},[_c('div',{staticClass:"thread-status"},[(thread.is_pinned)?_c('Icon',{staticClass:"pinned-icon",attrs:{"type":"md-pin","title":"Pinned"}}):_vm._e(),_vm._v(" "),(thread.is_locked)?_c('Icon',{staticClass:"locked-icon",attrs:{"type":"md-lock","title":"Locked"}}):_vm._e(),_vm._v(" "),(thread.accepted_reply_id)?_c('Icon',{staticClass:"solved-icon",attrs:{"type":"md-checkmark-circle","title":"Solved"}}):_vm._e()],1),_vm._v(" "),_c('div',{staticClass:"thread-main"},[_c('h3',{staticClass:"thread-title"},[_vm._v(_vm._s(thread.title))]),_vm._v(" "),_c('div',{staticClass:"thread-tags"},[_vm._l((thread.tags),function(tag,idx){return _c('span',{key:tag.id,staticClass:"custom-tag",class:'tag-color-' + (idx % 5)},[_vm._v(_vm._s(tag.name))])}),_vm._v(" "),_c('span',{staticClass:"custom-tag",class:'type-' + thread.discussion_type},[_vm._v(_vm._s(thread.discussion_type))])],2),_vm._v(" "),_c('div',{staticClass:"thread-meta"},[_c('span',{staticClass:"author"},[_c('Icon',{attrs:{"type":"md-person"}}),_vm._v("\n                    "+_vm._s(thread.author_name)+"\n                  ")],1),_vm._v(" "),_c('span',{staticClass:"stats"},[_c('Icon',{attrs:{"type":"md-eye"}}),_vm._v("\n                    "+_vm._s(thread.view_count)+" views\n                  ")],1),_vm._v(" "),_c('span',{staticClass:"stats"},[_c('Icon',{attrs:{"type":"md-chatbubbles"}}),_vm._v("\n                    "+_vm._s(thread.reply_count)+" replies\n                  ")],1),_vm._v(" "),_c('span',{staticClass:"time"},[_c('Icon',{attrs:{"type":"md-time"}}),_vm._v("\n                    "+_vm._s(_vm.formatTime(thread.created_at))+"\n                  ")],1)])]),_vm._v(" "),_c('div',{staticClass:"thread-actions"},[(_vm.isSuperAdmin)?_c('span',{staticClass:"delete-icon-btn",attrs:{"title":"Delete Discussion"},on:{"click":function($event){$event.stopPropagation();return _vm.handleDeleteThread(thread.id)}}},[_vm._v("\n                  🗑️\n                ")]):_vm._e()])])])}),_vm._v(" "),(_vm.threads.length === 0 && !_vm.loading)?_c('div',{staticClass:"empty-state"},[_c('Icon',{attrs:{"type":"md-chatbubbles","size":"64","color":"#ccc"}}),_vm._v(" "),_c('p',[_vm._v("No discussions found")]),_vm._v(" "),_c('Button',{attrs:{"type":"primary"},on:{"click":function($event){_vm.showCreateModal = true}}},[_vm._v("Start a Discussion")])],1):_vm._e()],2),_vm._v(" "),(_vm.total > _vm.limit)?_c('div',{staticClass:"pagination-wrapper"},[_c('Button',{staticClass:"next-page-btn",attrs:{"type":"primary","disabled":(_vm.page * _vm.limit) >= _vm.total},on:{"click":_vm.handleNextPage}},[_vm._v("\n            Next Page "),_c('Icon',{attrs:{"type":"md-arrow-round-forward"}})],1)],1):_vm._e()])]),_vm._v(" "),_c('div',{staticClass:"sidebar-column"},[(_vm.user)?_c('div',{staticClass:"nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('h3',{staticClass:"sidebar-title"},[_vm._v("Your Stats")]),_vm._v(" "),_c('div',{staticClass:"reputation-stats"},[_c('div',{staticClass:"stat-item"},[_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.reputation.total_points || 0))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Reputation")])]),_vm._v(" "),_c('div',{staticClass:"stat-item"},[_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.reputation.discussions_created || 0))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Discussions")])]),_vm._v(" "),_c('div',{staticClass:"stat-item"},[_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.reputation.replies_created || 0))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Replies")])]),_vm._v(" "),_c('div',{staticClass:"stat-item"},[_c('div',{staticClass:"stat-value"},[_vm._v(_vm._s(_vm.reputation.helpful_answers || 0))]),_vm._v(" "),_c('div',{staticClass:"stat-label"},[_vm._v("Helpful")])])])])]):_vm._e(),_vm._v(" "),_c('div',{staticClass:"nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('h3',{staticClass:"sidebar-title"},[_vm._v("Popular Tags")]),_vm._v(" "),_c('div',{staticClass:"tag-cloud"},_vm._l((_vm.tags),function(tag,index){return _c('span',{key:tag.id,staticClass:"custom-tag clickable",class:'tag-color-' + (index % 5),on:{"click":function($event){return _vm.toggleTag(tag.name)}}},[_vm._v("\n              "+_vm._s(tag.name)+"\n            ")])}),0)])]),_vm._v(" "),_vm._m(0)])]),_vm._v(" "),_c('Modal',{attrs:{"title":"Create New Discussion","width":"700","footer-hide":true},model:{value:(_vm.showCreateModal),callback:function ($$v) {_vm.showCreateModal=$$v},expression:"showCreateModal"}},[_c('Form',{ref:"createForm",attrs:{"model":_vm.createForm,"rules":_vm.createRules,"label-position":"top"}},[_c('FormItem',{attrs:{"label":"Title","prop":"title"}},[_c('Input',{attrs:{"placeholder":"Enter a clear, descriptive title","maxlength":256,"show-word-limit":""},model:{value:(_vm.createForm.title),callback:function ($$v) {_vm.$set(_vm.createForm, "title", $$v)},expression:"createForm.title"}})],1),_vm._v(" "),_c('FormItem',{attrs:{"label":"Type","prop":"discussion_type"}},[_c('RadioGroup',{model:{value:(_vm.createForm.discussion_type),callback:function ($$v) {_vm.$set(_vm.createForm, "discussion_type", $$v)},expression:"createForm.discussion_type"}},[_c('Radio',{attrs:{"label":"general"}},[_vm._v("General")]),_vm._v(" "),_c('Radio',{attrs:{"label":"question"}},[_vm._v("Question")]),_vm._v(" "),_c('Radio',{attrs:{"label":"bug"}},[_vm._v("Bug Report")]),_vm._v(" "),_c('Radio',{attrs:{"label":"tutorial"}},[_vm._v("Tutorial")]),_vm._v(" "),_c('Radio',{attrs:{"label":"announcement"}},[_vm._v("Announcement")])],1)],1),_vm._v(" "),_c('FormItem',{attrs:{"label":"Content","prop":"content"}},[_c('Input',{attrs:{"type":"textarea","rows":8,"placeholder":"Describe your discussion... (Markdown supported)"},model:{value:(_vm.createForm.content),callback:function ($$v) {_vm.$set(_vm.createForm, "content", $$v)},expression:"createForm.content"}})],1),_vm._v(" "),_c('FormItem',{attrs:{"label":"Tags"}},[_c('Select',{staticStyle:{"width":"100%"},attrs:{"multiple":"","placeholder":"Select tags"},model:{value:(_vm.createForm.tags),callback:function ($$v) {_vm.$set(_vm.createForm, "tags", $$v)},expression:"createForm.tags"}},_vm._l((_vm.tags),function(tag){return _c('Option',{key:tag.id,attrs:{"value":tag.id}},[_vm._v(_vm._s(tag.name))])}),1)],1),_vm._v(" "),_c('FormItem',{attrs:{"label":"Related Problem (Optional)"}},[_c('Input',{attrs:{"placeholder":"Enter problem ID"},model:{value:(_vm.createForm.problem_id),callback:function ($$v) {_vm.$set(_vm.createForm, "problem_id", $$v)},expression:"createForm.problem_id"}})],1),_vm._v(" "),_c('FormItem',[_c('Button',{attrs:{"type":"primary","loading":_vm.submitting,"long":""},on:{"click":_vm.handleCreateThread}},[_vm._v("Create Discussion")])],1)],1)],1)],1)}
 var staticRenderFns = [function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"nexus-glass-card"},[_c('div',{staticClass:"glass-inner-padding"},[_c('h3',{staticClass:"sidebar-title"},[_vm._v("Discussion Tips")]),_vm._v(" "),_c('ul',{staticClass:"tips-list"},[_c('li',[_vm._v("Search before posting")]),_vm._v(" "),_c('li',[_vm._v("Use clear, descriptive titles")]),_vm._v(" "),_c('li',[_vm._v("Add relevant tags")]),_vm._v(" "),_c('li',[_vm._v("Include code examples")]),_vm._v(" "),_c('li',[_vm._v("Mark helpful answers")])])])])}]
 var esExports = { render: render, staticRenderFns: staticRenderFns }
 /* harmony default export */ var discussion_DiscussionThreadList = (esExports);
 // CONCATENATED MODULE: ./src/pages/oj/views/discussion/DiscussionThreadList.vue
 function injectStyle (ssrContext) {
-  __webpack_require__("RpIT")
-  __webpack_require__("h94q")
+  __webpack_require__("XWJL")
+  __webpack_require__("lWcJ")
 }
 var normalizeComponent = __webpack_require__("VU/8")
 /* script */
@@ -10936,7 +10996,7 @@ var __vue_template_functional__ = false
 /* styles */
 var __vue_styles__ = injectStyle
 /* scopeId */
-var __vue_scopeId__ = "data-v-2e30b280"
+var __vue_scopeId__ = "data-v-5c26929b"
 /* moduleIdentifier (server only) */
 var __vue_module_identifier__ = null
 var Component = normalizeComponent(
@@ -10950,13 +11010,6 @@ var Component = normalizeComponent(
 
 /* harmony default export */ var views_discussion_DiscussionThreadList = __webpack_exports__["default"] = (Component.exports);
 
-
-/***/ }),
-
-/***/ "qPMI":
-/***/ (function(module, exports) {
-
-// removed by extract-text-webpack-plugin
 
 /***/ })
 

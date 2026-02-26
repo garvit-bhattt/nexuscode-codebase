@@ -11574,7 +11574,11 @@ __WEBPACK_IMPORTED_MODULE_5_axios___default.a.defaults.withCredentials = true;
     return ajax("contest/start", "post", { data: { contest_id: contestID } });
   },
   contestStop: function contestStop(attemptId) {
-    return ajax("contest/stop", "post", { data: { attempt_id: attemptId } });
+    var payload = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+
+    return ajax("contest/stop", "post", {
+      data: __WEBPACK_IMPORTED_MODULE_1_babel_runtime_helpers_extends___default()({ attempt_id: attemptId }, payload)
+    });
   },
   contestProctor: function contestProctor(attemptId) {
     var payload = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
@@ -26019,7 +26023,8 @@ function keyMirror(obj) {
   CONTEST_RESTORE_STATE: null,
 
   // Nexus Pro features
-  UPDATE_PROBLEM_SETTINGS: null
+  UPDATE_PROBLEM_SETTINGS: null,
+  SET_PROBLEM_NAVIGATION: null
 }));
 // EXTERNAL MODULE: ./src/pages/oj/api.js
 var api = __webpack_require__("8Q2T");
@@ -26202,7 +26207,8 @@ var contest_state = {
     menu: true,
     chart: true,
     realName: false
-  }
+  },
+  userOverview: {}
 };
 
 var contest_getters = {
@@ -26212,13 +26218,22 @@ var contest_getters = {
   },
   contestStatus: function contestStatus(state, getters) {
     if (!getters.contestLoaded) return null;
+
+    // Favor official status if it's clearly ended or not started (use loose equality for string/number flexibility)
+    if (state.contest.status == constants["a" /* CONTEST_STATUS */].ENDED || state.contest.status == constants["a" /* CONTEST_STATUS */].NOT_START) {
+      return state.contest.status + ""; // Ensure string return
+    }
+
+    if (!state.contest.start_time || !state.contest.end_time) {
+      return null;
+    }
+
     var startTime = momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default()(state.contest.start_time);
     var endTime = momentfrom_dll_reference_vendor_b64803bb9c9d73e1de74_dll_default()(state.contest.end_time);
-    var now = state.now;
-
-    if (startTime > now) {
+    var now = state.now; // Restore reactivity to state.now
+    if (startTime.isAfter(now)) {
       return constants["a" /* CONTEST_STATUS */].NOT_START;
-    } else if (endTime < now) {
+    } else if (endTime.isBefore(now)) {
       return constants["a" /* CONTEST_STATUS */].ENDED;
     } else {
       return constants["a" /* CONTEST_STATUS */].UNDERWAY;
@@ -26329,12 +26344,16 @@ var contest_mutations = (_mutations = {}, defineProperty_default()(_mutations, t
   state.contest = { created_by: {} };
   state.contestProblems = [];
   state.access = false;
+  state.started = false;
+  state.fullscreenExitCount = 0;
+  state.attempt = null;
   state.itemVisible = {
     menu: true,
     chart: true,
     realName: false
   };
   state.forceUpdate = false;
+  state.userOverview = {};
 }), defineProperty_default()(_mutations, types.NOW, function (state, payload) {
   state.now = payload.now;
 }), defineProperty_default()(_mutations, types.NOW_ADD_1S, function (state) {
@@ -26382,6 +26401,8 @@ var contest_mutations = (_mutations = {}, defineProperty_default()(_mutations, t
     state.fullscreenExitCount = payload.contestState.fullscreenExitCount || 0;
     state.attempt = payload.contestState.attempt || null;
   }
+}), defineProperty_default()(_mutations, "SET_CONTEST_USER_OVERVIEW", function SET_CONTEST_USER_OVERVIEW(state, overview) {
+  state.userOverview = overview;
 }), _mutations);
 
 var contest_actions = {
@@ -26577,6 +26598,41 @@ var contest_actions = {
         }
       }, _callee, _this, [[7, 15]]);
     }))();
+  },
+  getContestUserOverview: function getContestUserOverview(_ref9, contestID) {
+    var _this2 = this;
+
+    var commit = _ref9.commit,
+        state = _ref9.state;
+    return asyncToGenerator_default()( /*#__PURE__*/regenerator_default.a.mark(function _callee2() {
+      var res;
+      return regenerator_default.a.wrap(function _callee2$(_context2) {
+        while (1) {
+          switch (_context2.prev = _context2.next) {
+            case 0:
+              _context2.prev = 0;
+              _context2.next = 3;
+              return api["a" /* default */].getContestUserOverview(contestID);
+
+            case 3:
+              res = _context2.sent;
+
+              commit("SET_CONTEST_USER_OVERVIEW", res.data.data);
+              return _context2.abrupt("return", res.data.data);
+
+            case 8:
+              _context2.prev = 8;
+              _context2.t0 = _context2["catch"](0);
+
+              console.error("Failed to get contest user overview:", _context2.t0);
+
+            case 11:
+            case "end":
+              return _context2.stop();
+          }
+        }
+      }, _callee2, _this2, [[0, 8]]);
+    }))();
   }
 };
 
@@ -26623,6 +26679,41 @@ var nexus_actions = {
   mutations: nexus_mutations,
   actions: nexus_actions
 });
+// CONCATENATED MODULE: ./src/store/modules/problem.js
+
+
+
+var problem_state = {
+  navigationIds: {
+    prev_id: null,
+    next_id: null
+  }
+};
+
+var problem_getters = {
+  navigationIds: function navigationIds(state) {
+    return state.navigationIds;
+  }
+};
+
+var problem_mutations = defineProperty_default()({}, types.SET_PROBLEM_NAVIGATION, function (state, payload) {
+  state.navigationIds = payload;
+});
+
+var problem_actions = {
+  setProblemNavigation: function setProblemNavigation(_ref, payload) {
+    var commit = _ref.commit;
+
+    commit(types.SET_PROBLEM_NAVIGATION, payload);
+  }
+};
+
+/* harmony default export */ var problem = ({
+  state: problem_state,
+  getters: problem_getters,
+  mutations: problem_mutations,
+  actions: problem_actions
+});
 // CONCATENATED MODULE: ./node_modules/vuex-persistedstate/dist/vuex-persistedstate.es.js
 var r=function(r){return function(r){return!!r&&"object"==typeof r}(r)&&!function(r){var t=Object.prototype.toString.call(r);return"[object RegExp]"===t||"[object Date]"===t||function(r){return r.$$typeof===e}(r)}(r)},e="function"==typeof Symbol&&Symbol.for?Symbol.for("react.element"):60103;function t(r,e){return!1!==e.clone&&e.isMergeableObject(r)?u(Array.isArray(r)?[]:{},r,e):r}function n(r,e,n){return r.concat(e).map(function(r){return t(r,n)})}function o(r){return Object.keys(r).concat(function(r){return Object.getOwnPropertySymbols?Object.getOwnPropertySymbols(r).filter(function(e){return r.propertyIsEnumerable(e)}):[]}(r))}function c(r,e){try{return e in r}catch(r){return!1}}function u(e,i,a){(a=a||{}).arrayMerge=a.arrayMerge||n,a.isMergeableObject=a.isMergeableObject||r,a.cloneUnlessOtherwiseSpecified=t;var f=Array.isArray(i);return f===Array.isArray(e)?f?a.arrayMerge(e,i,a):function(r,e,n){var i={};return n.isMergeableObject(r)&&o(r).forEach(function(e){i[e]=t(r[e],n)}),o(e).forEach(function(o){(function(r,e){return c(r,e)&&!(Object.hasOwnProperty.call(r,e)&&Object.propertyIsEnumerable.call(r,e))})(r,o)||(i[o]=c(r,o)&&n.isMergeableObject(e[o])?function(r,e){if(!e.customMerge)return u;var t=e.customMerge(r);return"function"==typeof t?t:u}(o,n)(r[o],e[o],n):t(e[o],n))}),i}(e,i,a):t(i,a)}u.all=function(r,e){if(!Array.isArray(r))throw new Error("first argument should be an array");return r.reduce(function(r,t){return u(r,t,e)},{})};var i=u;function a(r){var e=(r=r||{}).storage||window&&window.localStorage,t=r.key||"vuex";function n(r,e){var t=e.getItem(r);try{return void 0!==t?JSON.parse(t):void 0}catch(r){}}function o(){return!0}function c(r,e,t){return t.setItem(r,JSON.stringify(e))}function u(r,e){return Array.isArray(e)?e.reduce(function(e,t){return function(r,e,t,n){return!/^(__proto__|constructor|prototype)$/.test(e)&&((e=e.split?e.split("."):e.slice(0)).slice(0,-1).reduce(function(r,e){return r[e]=r[e]||{}},r)[e.pop()]=t),r}(e,t,(n=r,void 0===(n=((o=t).split?o.split("."):o).reduce(function(r,e){return r&&r[e]},n))?void 0:n));var n,o},{}):r}function a(r){return function(e){return r.subscribe(e)}}(r.assertStorage||function(){e.setItem("@@",1),e.removeItem("@@")})(e);var f,s=function(){return(r.getState||n)(t,e)};return r.fetchBeforeUse&&(f=s()),function(n){r.fetchBeforeUse||(f=s()),"object"==typeof f&&null!==f&&(n.replaceState(r.overwrite?f:i(n.state,f,{arrayMerge:r.arrayMerger||function(r,e){return e},clone:!1})),(r.rehydrated||function(){})(n)),(r.subscriber||a)(n)(function(n,i){(r.filter||o)(n)&&(r.setState||c)(t,(r.reducer||u)(i,r.paths),e)})}}/* harmony default export */ var vuex_persistedstate_es = (a);
 //# sourceMappingURL=vuex-persistedstate.es.js.map
@@ -26632,6 +26723,7 @@ var r=function(r){return function(r){return!!r&&"object"==typeof r}(r)&&!functio
 
 
 var _rootMutations;
+
 
 
 
@@ -26714,7 +26806,8 @@ var rootActions = {
   modules: {
     user: user,
     contest: modules_contest,
-    nexus: nexus
+    nexus: nexus,
+    problem: problem
   },
   state: store_rootState,
   getters: store_rootGetters,
@@ -70212,20 +70305,20 @@ __webpack_require__("OcRu");
 
 
 function submissionMemoryFormat(memory) {
-  if (memory === undefined) return '--';
+  if (memory === undefined) return "--";
   // 1048576 = 1024 * 1024
   var t = parseInt(memory) / 1048576;
-  return String(t.toFixed(0)) + 'MB';
+  return String(t.toFixed(0)) + "MB";
 }
 
 function submissionTimeFormat(time) {
-  if (time === undefined) return '--';
-  return time + 'ms';
+  if (time === undefined) return "--";
+  return time + "ms";
 }
 
 function getACRate(acCount, totalCount) {
-  var rate = totalCount === 0 ? 0.00 : (acCount / totalCount * 100).toFixed(2);
-  return String(rate) + '%';
+  var rate = totalCount === 0 ? 0.0 : (acCount / totalCount * 100).toFixed(2);
+  return String(rate) + "%";
 }
 
 // 去掉值为空的项，返回object
@@ -70244,42 +70337,42 @@ function breakLongWords(value) {
   var length = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 16;
 
   var re = void 0;
-  if (escape(value).indexOf('%u') === -1) {
+  if (escape(value).indexOf("%u") === -1) {
     // 没有中文
-    re = new RegExp('(.{' + length + '})', 'g');
+    re = new RegExp("(.{" + length + "})", "g");
   } else {
     // 中文字符
-    re = new RegExp('(.{' + (length / 2 + 1) + '})', 'g');
+    re = new RegExp("(.{" + (length / 2 + 1) + "})", "g");
   }
-  return value.replace(re, '$1\n');
+  return value.replace(re, "$1\n");
 }
 
 function downloadFile(url) {
   return new __WEBPACK_IMPORTED_MODULE_0_babel_runtime_core_js_promise___default.a(function (resolve, reject) {
-    __WEBPACK_IMPORTED_MODULE_2_vue__["default"].prototype.$http.get(url, { responseType: 'blob' }).then(function (resp) {
+    __WEBPACK_IMPORTED_MODULE_2_vue__["default"].prototype.$http.get(url, { responseType: "blob" }).then(function (resp) {
       var headers = resp.headers;
-      if (headers['content-type'].indexOf('json') !== -1) {
+      if (headers["content-type"].indexOf("json") !== -1) {
         var fr = new window.FileReader();
         if (resp.data.error) {
           __WEBPACK_IMPORTED_MODULE_2_vue__["default"].prototype.$error(resp.data.error);
         } else {
-          __WEBPACK_IMPORTED_MODULE_2_vue__["default"].prototype.$error('Invalid file format');
+          __WEBPACK_IMPORTED_MODULE_2_vue__["default"].prototype.$error("Invalid file format");
         }
         fr.onload = function (event) {
           var data = JSON.parse(event.target.result);
           if (data.error) {
             __WEBPACK_IMPORTED_MODULE_2_vue__["default"].prototype.$error(data.data);
           } else {
-            __WEBPACK_IMPORTED_MODULE_2_vue__["default"].prototype.$error('Invalid file format');
+            __WEBPACK_IMPORTED_MODULE_2_vue__["default"].prototype.$error("Invalid file format");
           }
         };
-        var b = new window.Blob([resp.data], { type: 'application/json' });
+        var b = new window.Blob([resp.data], { type: "application/json" });
         fr.readAsText(b);
         return;
       }
-      var link = document.createElement('a');
-      link.href = window.URL.createObjectURL(new window.Blob([resp.data], { type: headers['content-type'] }));
-      link.download = (headers['content-disposition'] || '').split('filename=')[1];
+      var link = document.createElement("a");
+      link.href = window.URL.createObjectURL(new window.Blob([resp.data], { type: headers["content-type"] }));
+      link.download = (headers["content-disposition"] || "").split("filename=")[1];
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -70290,16 +70383,17 @@ function downloadFile(url) {
 
 function getLanguages() {
   return new __WEBPACK_IMPORTED_MODULE_0_babel_runtime_core_js_promise___default.a(function (resolve, reject) {
-    var languages = __WEBPACK_IMPORTED_MODULE_3__utils_storage__["a" /* default */].get(__WEBPACK_IMPORTED_MODULE_4__utils_constants__["h" /* STORAGE_KEY */].languages);
-    if (languages) {
-      resolve(languages);
-    }
     __WEBPACK_IMPORTED_MODULE_5__oj_api__["a" /* default */].getLanguages().then(function (res) {
       var languages = res.data.data.languages;
       __WEBPACK_IMPORTED_MODULE_3__utils_storage__["a" /* default */].set(__WEBPACK_IMPORTED_MODULE_4__utils_constants__["h" /* STORAGE_KEY */].languages, languages);
       resolve(languages);
     }, function (err) {
-      reject(err);
+      var languages = __WEBPACK_IMPORTED_MODULE_3__utils_storage__["a" /* default */].get(__WEBPACK_IMPORTED_MODULE_4__utils_constants__["h" /* STORAGE_KEY */].languages);
+      if (languages) {
+        resolve(languages);
+      } else {
+        reject(err);
+      }
     });
   });
 }
