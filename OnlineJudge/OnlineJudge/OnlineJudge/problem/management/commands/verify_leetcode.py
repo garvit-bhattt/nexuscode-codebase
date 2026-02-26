@@ -16,6 +16,7 @@ class Command(BaseCommand):
         parser.add_argument('--start', type=int, default=1, help='Start problem ID')
         parser.add_argument('--end', type=int, default=371, help='End problem ID')
         parser.add_argument('--engine', type=str, default='INTERNAL', help='Judge engine (INTERNAL or JUDGE0)')
+        parser.add_argument('--lang', type=str, default=None, help='Filter by language (e.g. C++ or Python3)')
 
     def handle(self, *args, **options):
         import time
@@ -24,10 +25,13 @@ class Command(BaseCommand):
         start_id = options['start']
         end_id = options['end']
         engine = options['engine']
+        target_lang = options['lang']
         
         # Override settings for this run
         settings.JUDGE_ENGINE = engine
         self.stdout.write(f"Using Judge Engine: {engine}")
+        if target_lang:
+            self.stdout.write(f"Filtering by Language: {target_lang}")
 
         creator = User.objects.filter(username="root").first()
         if not creator:
@@ -89,6 +93,9 @@ class Command(BaseCommand):
                     continue
                 
                 for lang_name, regex in langs_to_test:
+                    if target_lang and lang_name != target_lang:
+                        continue
+                        
                     match = re.search(regex, content, re.DOTALL)
                     if not match:
                         self.stdout.write(f"No {lang_name} solution found for LC-{pid}, skipping.")
@@ -110,20 +117,45 @@ class Command(BaseCommand):
                         ]
                         for pattern in scrub_patterns:
                             solution_code = re.sub(pattern, "", solution_code, flags=re.MULTILINE)
-                        
-                        if "this auto&&" in solution_code or "[" in solution_code:
-                            orig = solution_code
-                            # y_combinator patch - flexible regex for C++23 recursive lambdas
-                            y_regex = r'auto\s+(\w+)\s*=\s*\[(.*?)\]\s*\(\s*this\s+auto&&\s+\1(.*?)\)\s*(->\s*[\w<>:]+)?\s*\{(.*?)\}\s*;'
-                            y_replacement = r'auto \1 = make_y_combinator([\2](auto& \1\3) \4 {\5});'
-                            solution_code = re.sub(y_regex, y_replacement, solution_code, flags=re.DOTALL)
+                        orig = solution_code
+                        if m_y := re.search(r'this auto&&', solution_code):
+                            # find all y_combinator candidates
+                            # Refined regex: args shouldn't swallow ')'
+                            y_regex = r'auto\s+(\w+)\s*=\s*\[(.*?)\]\s*\(\s*this\s+auto&&\s+\1([^)]*)\)\s*(->\s*[\w<>:\s*]+)?\s*\{'
+                            while True:
+                                m = re.search(y_regex, solution_code, flags=re.DOTALL)
+                                if not m: break
+                                start_idx = m.end() - 1
+                                depth = 0
+                                end_idx = -1
+                                for i in range(start_idx, len(solution_code)):
+                                    if solution_code[i] == '{': depth += 1
+                                    elif solution_code[i] == '}':
+                                        depth -= 1
+                                        if depth == 0:
+                                            end_idx = i
+                                            break
+                                if end_idx == -1: break # shouldn't happen
+                                
+                                name, capture, args, ret = m.groups()
+                                body = solution_code[start_idx + 1:end_idx].strip()
+                                # Handle semicolon if present
+                                semicolon_pos = -1
+                                for j in range(end_idx + 1, len(solution_code)):
+                                    if solution_code[j] == ';': 
+                                        semicolon_pos = j
+                                        break
+                                    if not solution_code[j].isspace(): break
+                                
+                                final_end = semicolon_pos if semicolon_pos != -1 else end_idx
+                                replacement = f'auto {name} = make_y_combinator([{capture}](auto& {name}{args}){ret or ""} {{{body}}});'
+                                solution_code = solution_code[:m.start()] + replacement + solution_code[final_end + 1:]
                             
-                            # Handle -> void missing for recursive lambdas
-                            y_void_regex = r'(make_y_combinator\s*\(\s*\[[^\]]*\]\s*\([^\)]*?\))\s*\{'
-                            solution_code = re.sub(y_void_regex, r'\1 -> void {', solution_code, flags=re.DOTALL)
-
                             # VLA patch
-                            type_regex = r'(?:int|long|long\s+long|double|float|char|bool|ListNode\*|TreeNode\*)'
+                            type_regex = r'(?:unsigned\s+)?(?:int|long|long\s+long|double|float|char|bool|uint64_t|int64_t|ListNode\*|TreeNode\*)'
+                            vla_3d_regex = rf'({type_regex})\s+(\w+)\s*\[([^\]]+)\]\s*\[([^\]]+)\]\s*\[([^\]]+)\]\s*;'
+                            vla_3d_replacement = r'vector<vector<vector<\1>>> \2(\3, vector<vector<\1>>(\4, vector<\1>(\5)));'
+                            solution_code = re.sub(vla_3d_regex, vla_3d_replacement, solution_code)
                             vla_2d_regex = rf'({type_regex})\s+(\w+)\s*\[([^\]]+)\]\s*\[([^\]]+)\]\s*;'
                             vla_2d_replacement = r'vector<vector<\1>> \2(\3, vector<\1>(\4));'
                             solution_code = re.sub(vla_2d_regex, vla_2d_replacement, solution_code)
@@ -131,8 +163,8 @@ class Command(BaseCommand):
                             vla_1d_replacement = r'vector<\1> \2(\3);'
                             solution_code = re.sub(vla_1d_regex, vla_1d_replacement, solution_code)
                             
-                            # VLA pointer arithmetic deref patch: *max_element(f, f + n)
-                            vla_deref_regex = r'\*\s*(max_element|min_element)\s*\(\s*(\w+)\s*,\s*\2\s*\+\s*([^)]+)\)'
+                            # VLA pointer arithmetic deref patch
+                            vla_deref_regex = r'\*\s*(max_element|min_element)\s*\(\s*(\w+)\s*,\s*\2\s*\+\s*([^,)]+)'
                             solution_code = re.sub(vla_deref_regex, r'*\1(\2.begin(), \2.begin() + \3)', solution_code)
 
                             # memset patch (uses _vla_fill from template)
@@ -142,10 +174,13 @@ class Command(BaseCommand):
                                 return f'(void)0;' if val == '0' else f'_vla_fill({var}, {val});'
                             solution_code = re.sub(memset_regex, _verify_replace_memset, solution_code)
                             
-                            # stdlib function pointer arithmetic: sort(f, f + n)
-                            for fn in ['max_element', 'min_element', 'sort', 'fill', 'accumulate', 'reverse']:
-                                vla_ptr_regex = r'(' + fn + r'\s*\(\s*)(\w+)\s*,\s*\2\s*\+\s*([^)]+)\)'
-                                solution_code = re.sub(vla_ptr_regex, r'\1\2.begin(), \2.begin() + \3)', solution_code)
+                            # stdlib function pointer arithmetic (improved for iota/accumulate)
+                            for fn in ['max_element', 'min_element', 'sort', 'fill', 'accumulate', 'reverse', 'iota']:
+                                vla_ptr_regex = r'(' + fn + r'\s*\(\s*)(\w+)\s*,\s*\2\s*\+\s*([^,)]+)'
+                                solution_code = re.sub(vla_ptr_regex, r'\1\2.begin(), \2.begin() + \3', solution_code)
+
+                            if solution_code != orig:
+                                self.stdout.write(f"Patched C++ features in LC-{pid} for compatibility.")
 
                             # priority_queue lambda patch (C++17) - Use robust regex for type and comparator
                             pq_regex = r'priority_queue<([^,>]+),\s*vector<[^,>]+>,\s*decltype\((\w+)\)>\s+(\w+)\s*;'

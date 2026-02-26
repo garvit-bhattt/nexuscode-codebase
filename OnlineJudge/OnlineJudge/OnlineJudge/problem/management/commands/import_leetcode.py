@@ -92,6 +92,32 @@ struct TreeNode {
 };
 #endif
 
+#ifndef NODE_DEFINED
+#define NODE_DEFINED
+struct Node {
+    int val;
+    Node* left;
+    Node* right;
+    Node* next;
+    Node* random;
+    vector<Node*> neighbors;
+    Node() : val(0), left(nullptr), right(nullptr), next(nullptr), random(nullptr) {}
+    Node(int _val) : val(_val), left(nullptr), right(nullptr), next(nullptr), random(nullptr) {}
+    Node(int _val, vector<Node*> _neighbors) : val(_val), left(nullptr), right(nullptr), next(nullptr), random(nullptr), neighbors(_neighbors) {}
+};
+#endif
+
+#ifndef INTERACTIVE_DEFINED
+#define INTERACTIVE_DEFINED
+inline int _global_pick = 0;
+inline int _global_bad_version = 0;
+inline vector<vector<int>> _global_graph;
+
+inline bool isBadVersion(int version) { return version >= _global_bad_version; }
+inline int guess(int n) { if (n == _global_pick) return 0; return n < _global_pick ? 1 : -1; }
+inline bool knows(int a, int b) { if (a >= 0 && (size_t)a < _global_graph.size() && b >= 0 && (size_t)b < _global_graph[a].size()) return _global_graph[a][b]; return false; }
+#endif
+
 #ifndef HELPERS_DEFINED
 #define HELPERS_DEFINED
 
@@ -136,6 +162,153 @@ TreeNode* _buildTree(const string& nodes_str) {
         i++;
     }
     return root;
+}
+
+Node* _buildNodeList(string s) {
+    if (s == "[]" || s == "" || s == "[[]]") return nullptr;
+    vector<vector<int>> adj;
+    if (s.find("[[") == 0) {
+        string content = s.substr(1, s.length() - 2);
+        size_t pos_idx = 0;
+        while ((pos_idx = content.find("[", pos_idx)) != string::npos) {
+            size_t end = content.find("]", pos_idx);
+            string sub = content.substr(pos_idx + 1, end - pos_idx - 1);
+            vector<int> neighbors;
+            stringstream ss(sub);
+            string val;
+            while (getline(ss, val, ',')) {
+                size_t first = val.find_first_not_of(" \t\n\r");
+                size_t last = val.find_last_not_of(" \t\n\r");
+                if (first != string::npos) neighbors.push_back(stoi(val.substr(first, last - first + 1)));
+            }
+            adj.push_back(neighbors);
+            pos_idx = end + 1;
+        }
+    }
+    if (adj.empty()) return nullptr;
+    vector<Node*> nodes;
+    for (int i = 0; i < (int)adj.size(); ++i) nodes.push_back(new Node(i + 1));
+    for (int i = 0; i < (int)adj.size(); ++i) {
+        for (int v : adj[i]) nodes[i]->neighbors.push_back(nodes[v - 1]);
+    }
+    return nodes.empty() ? nullptr : nodes[0];
+}
+
+Node* _buildNodeTree(string s) {
+    if (s == "[]" || s == "" || s == "null") return nullptr;
+    vector<string> parts;
+    string content = s.substr(1, s.length() - 2);
+    stringstream ss(content);
+    string part;
+    while (getline(ss, part, ',')) {
+        size_t first = part.find_first_not_of(" \t\n\r");
+        size_t last = part.find_last_not_of(" \t\n\r");
+        if (first == string::npos) parts.push_back("null");
+        else parts.push_back(part.substr(first, last - first + 1));
+    }
+    if (parts.empty() || parts[0] == "null") return nullptr;
+    Node* root = new Node(stoi(parts[0]));
+    queue<Node*> q;
+    q.push(root);
+    int i = 1;
+    while (!q.empty() && i < (int)parts.size()) {
+        Node* curr = q.front(); q.pop();
+        if (i < (int)parts.size() && parts[i] != "null") {
+            curr->left = new Node(stoi(parts[i]));
+            q.push(curr->left);
+        }
+        i++;
+        if (i < (int)parts.size() && parts[i] != "null") {
+            curr->right = new Node(stoi(parts[i]));
+            q.push(curr->right);
+        }
+        i++;
+    }
+    return root;
+}
+
+string _serializeGraph(Node* head) {
+    if (!head) return "[]";
+    map<Node*, int> node_to_idx;
+    vector<Node*> nodes;
+    queue<Node*> q;
+    q.push(head);
+    node_to_idx[head] = 1;
+    nodes.push_back(head);
+    int head_idx = 0;
+    while(head_idx < (int)nodes.size()){
+        Node* curr = nodes[head_idx++];
+        for(Node* nb : curr->neighbors){
+            if(nb && node_to_idx.find(nb) == node_to_idx.end()){
+                node_to_idx[nb] = nodes.size() + 1;
+                nodes.push_back(nb);
+            }
+        }
+    }
+    sort(nodes.begin(), nodes.end(), [](Node* a, Node* b){ return a->val < b->val; });
+    string res = "";
+    for(int i=0; i<(int)nodes.size(); ++i){
+        res += "[";
+        for(int j=0; j<(int)nodes[i]->neighbors.size(); ++j){
+            res += to_string(nodes[i]->neighbors[j]->val);
+            if(j < (int)nodes[i]->neighbors.size()-1) res += ",";
+        }
+        res += "]";
+        if(i < (int)nodes.size()-1) res += ",";
+    }
+    return "[" + res + "]";
+}
+
+string _serializeRandomList(Node* head) {
+    if (!head) return "[]";
+    map<Node*, int> node_to_idx;
+    vector<Node*> nodes;
+    Node* curr = head;
+    int idx = 0;
+    while (curr) {
+        node_to_idx[curr] = idx++;
+        nodes.push_back(curr);
+        curr = curr->next;
+    }
+    string res = "";
+    for (int i = 0; i < (int)nodes.size(); ++i) {
+        res += "[" + to_string(nodes[i]->val) + ",";
+        if (nodes[i]->random) res += to_string(node_to_idx[nodes[i]->random]);
+        else res += "null";
+        res += "]";
+        if (i < (int)nodes.size() - 1) res += ",";
+    }
+    return "[" + res + "]";
+}
+
+string _serializeNextTree(Node* root) {
+    if (!root) return "[]";
+    string res = "";
+    Node* leftMost = root;
+    while (leftMost) {
+        Node* curr = leftMost;
+        while (curr) {
+            res += to_string(curr->val) + ",";
+            curr = curr->next;
+        }
+        res += "#,";
+        Node* nextLevel = nullptr;
+        curr = leftMost;
+        while (curr && !nextLevel) {
+            if (curr->left) nextLevel = curr->left;
+            else if (curr->right) nextLevel = curr->right;
+            curr = curr->next;
+        }
+        leftMost = nextLevel;
+    }
+    if (res.size() > 0 && res.back() == ',') res.pop_back();
+    return "[" + res + "]";
+}
+
+string _serializeNode(Node* head) {
+    if (!head) return "[]";
+    if (!head->neighbors.empty()) return _serializeGraph(head);
+    return _serializeRandomList(head);
 }
 
 template<typename T>
@@ -225,6 +398,8 @@ template<>
 ListNode* _parseValue<ListNode*>(string s) { return _buildList(s); }
 template<>
 TreeNode* _parseValue<TreeNode*>(string s) { return _buildTree(s); }
+template<>
+Node* _parseValue<Node*>(string s) { return _buildNodeList(s); }
 
 string _serializeListNode(ListNode* head) {
     string res = "[";
@@ -260,6 +435,11 @@ string _serializeTreeNode(TreeNode* root) {
 }
 
 template<typename T>
+struct _is_vector : std::false_type {};
+template<typename... Ts>
+struct _is_vector<std::vector<Ts...>> : std::true_type {};
+
+template<typename T>
 string _serializeArray(const vector<T>& v);
 
 template<typename T>
@@ -270,23 +450,19 @@ string _serializeValue(const T& val) {
     else if constexpr (is_same_v<T, long long>) return to_string(val);
     else if constexpr (is_same_v<T, bool>) return val ? "true" : "false";
     else if constexpr (is_same_v<T, char>) return string(1, val);
+    else if constexpr (is_floating_point_v<T>) {
+        if (val == (long long)val) return to_string((long long)val);
+        stringstream ss;
+        ss << fixed << setprecision(6) << val;
+        string s = ss.str();
+        if (s.find('.') != string::npos) {
+            s.erase(s.find_last_not_of('0') + 1, string::npos);
+            if(s.back() == '.') s.pop_back();
+        }
+        return s;
+    }
+    else if constexpr (_is_vector<T>::value) return _serializeArray(val);
     else return "unsupported_type";
-}
-
-template<>
-string _serializeValue<double>(const double& val) {
-    if (val == (long long)val) return to_string((long long)val);
-    stringstream ss;
-    ss << fixed << setprecision(6) << val;
-    string s = ss.str();
-    s.erase(s.find_last_not_of('0') + 1, string::npos);
-    if(s.back() == '.') s.pop_back();
-    return s;
-}
-
-template<typename T>
-string _serializeValue(const vector<T>& v) {
-    return _serializeArray(v);
 }
 
 template<typename T>
@@ -303,13 +479,7 @@ string _serializeArray(const vector<T>& v) {
 
 template<typename T>
 string _serializeMatrix(const vector<vector<T>>& m) {
-    string res = "[";
-    for (size_t i = 0; i < m.size(); ++i) {
-        res += _serializeArray(m[i]);
-        if (i < m.size() - 1) res += ",";
-    }
-    res += "]";
-    return res;
+    return _serializeArray(m);
 }
 
 template<typename T>
@@ -708,27 +878,70 @@ class Command(BaseCommand):
         cpp_blocks = re.findall(r'```c(?:pp|\+\+)?\s*\n(.*?)\n```', content, re.DOTALL | re.IGNORECASE)
         cpp_code = ""
         for block in cpp_blocks:
-            # Find the "class Solution" block specifically
-            sol_class_match = re.search(r'class\s+Solution\s*\{.*?\};', block, re.DOTALL)
-            class_content = sol_class_match.group(0) if sol_class_match else block
+            # Find any class block (not just Solution)
+            class_match = re.search(r'class\s+(\w+)\s*\{', block, re.DOTALL)
+            actual_class_name = class_match.group(1) if class_match else "Solution"
+            class_content = block
+            if class_match:
+                # Extract from class declaration to closing };
+                start = class_match.start()
+                depth = 0
+                end = start
+                for ci in range(start, len(block)):
+                    if block[ci] == '{': depth += 1
+                    elif block[ci] == '}': 
+                        depth -= 1
+                        if depth == 0:
+                            end = ci + 1
+                            break
+                class_content = block[start:end]
             
-            # More permissive regex for C++ return types (handles nested templates)
-            methods = re.findall(r'([\w<>,:\s\*&]+?)\s+(\w+)\s*\(([^)]*)\)\s*[^{]*\{', class_content)
+            # Split class_content into lines and track public/private sections
+            lines = class_content.split('\n')
+            is_public = True  # LeetCode stubs typically start with public:
+            public_section = ""
+            for cline in lines:
+                stripped = cline.strip()
+                if stripped.startswith("public:"):
+                    is_public = True
+                    public_section += cline + "\n"
+                elif stripped.startswith("private:") or stripped.startswith("protected:"):
+                    is_public = False
+                elif is_public:
+                    public_section += cline + "\n"
+            
+            # Parse methods from public section only
+            methods = re.findall(r'([\w<>,:\s\*&]+?)\s+(\w+)\s*\(([^)]*)\)\s*[^{]*\{', public_section)
             if methods:
                 valid_methods = []
                 for ret, name, args in methods:
                     ret = ret.strip()
                     name = name.strip()
                     if name in ["if", "for", "while", "switch", "return", "vector", "string", "Solution", "ListNode", "TreeNode", "Node"]: continue
+                    if name == actual_class_name: continue  # Skip constructor
                     if "public:" in ret: ret = ret.split("public:")[-1].strip()
                     valid_methods.append({"return_type": ret, "name": name, "args": [arg.strip() for arg in args.split(',') if arg.strip()]})
+                
+                # For Design problems, add constructor as the first method
+                if actual_class_name != "Solution":
+                    # Find constructor args
+                    ctor_match = re.search(rf'{actual_class_name}\s*\(([^)]*)\)', class_content)
+                    ctor_args = []
+                    if ctor_match and ctor_match.group(1).strip():
+                        ctor_args = [arg.strip() for arg in ctor_match.group(1).split(',') if arg.strip()]
+                    valid_methods.insert(0, {"return_type": "void", "name": actual_class_name, "args": ctor_args, "is_constructor": True})
+                
                 if valid_methods:
                     cpp_sign = valid_methods[0]
                     cpp_sign["all_methods"] = valid_methods
+                    cpp_sign["class_name"] = actual_class_name
                     # Generate stub
-                    cpp_code = "class Solution {\npublic:\n"
+                    cpp_code = f"class {actual_class_name} {{\npublic:\n"
                     for m in valid_methods:
-                        cpp_code += f"    {m['return_type']} {m['name']}({', '.join(m['args'])}) {{\n        \n    }}\n"
+                        if m.get("is_constructor"):
+                            cpp_code += f"    {m['name']}({', '.join(m['args'])}) {{\n        \n    }}\n"
+                        else:
+                            cpp_code += f"    {m['return_type']} {m['name']}({', '.join(m['args'])}) {{\n        \n    }}\n"
                     cpp_code += "};"
                     break
 
@@ -1082,32 +1295,6 @@ bool isBadVersion(int version) { return version >= _global_bad; }
             }}
         }}{interactive_fallback_cpp}
 """)
-            elif "ListNode" in arg_type or "TreeNode" in arg_type:
-                node_type = "ListNode" if "ListNode" in arg_type else "TreeNode"
-                parsing_logic.append(f"""
-        // Parse {arg_name}
-        {arg_type} {arg_name};
-        size_t {arg_name}_start = line.find("{arg_name}", search_pos);
-        if ({arg_name}_start == string::npos) {arg_name}_start = search_pos;
-        size_t {arg_name}_v_start = line.find("[", {arg_name}_start);
-        if ({arg_name}_v_start != string::npos && {arg_name}_v_start >= search_pos) {{
-            // Find balanced bracket for the entire node/array
-            int depth = 0;
-            size_t {arg_name}_v_end = string::npos;
-            for (size_t i = {arg_name}_v_start; i < line.length(); ++i) {{
-                if (line[i] == '[') depth++;
-                else if (line[i] == ']') {{
-                    depth--;
-                    if (depth == 0) {{ {arg_name}_v_end = i; break; }}
-                }}
-            }}
-            if ({arg_name}_v_end != string::npos) {{
-                string content = line.substr({arg_name}_v_start, {arg_name}_v_end - {arg_name}_v_start + 1);
-                {arg_name} = _parseValue<{arg_type}>(content);
-                search_pos = {arg_name}_v_end + 1;
-            }}
-        }}
-""")
             elif "string" == arg_type:
                 parsing_logic.append(f"""
         // Parse {arg_name}
@@ -1160,49 +1347,295 @@ bool isBadVersion(int version) { return version >= _global_bad; }
             }}
         }}
 """)
-            elif "TreeNode*" in arg_type and "vector" not in arg_type:
-                parsing_logic.append(f"""
-        // Parse {arg_name}
-        TreeNode* {arg_name} = nullptr;
-        size_t {arg_name}_start = line.find("{arg_name}");
-        if ({arg_name}_start == string::npos) {arg_name}_start = 0; // Fallback
-        size_t {arg_name}_v_start = line.find("[", {arg_name}_start);
-        size_t {arg_name}_v_end = line.find("]", {arg_name}_v_start);
-        if ({arg_name}_v_start != string::npos && {arg_name}_v_end != string::npos) {{
-            string content = line.substr({arg_name}_v_start, {arg_name}_v_end - {arg_name}_v_start + 1);
-            {arg_name} = _buildTree(content);
-        }}""")
             elif "ListNode*" in arg_type and "vector" not in arg_type:
                 parsing_logic.append(f"""
         // Parse {arg_name}
         ListNode* {arg_name} = nullptr;
-        size_t {arg_name}_start = line.find("{arg_name}");
-        if ({arg_name}_start == string::npos) {arg_name}_start = 0; // Fallback
-        size_t {arg_name}_v_start = line.find("[", {arg_name}_start);
-        size_t {arg_name}_v_end = line.find("]", {arg_name}_v_start);
-        if ({arg_name}_v_start != string::npos && {arg_name}_v_end != string::npos) {{
-            string content = line.substr({arg_name}_v_start, {arg_name}_v_end - {arg_name}_v_start + 1);
-            {arg_name} = _buildList(content);
+        size_t {arg_name}_v_start = line.find("[", search_pos);
+        if ({arg_name}_v_start != string::npos) {{
+            int depth = 0;
+            size_t {arg_name}_v_end = string::npos;
+            for (size_t i = {arg_name}_v_start; i < line.length(); ++i) {{
+                if (line[i] == '[') depth++;
+                else if (line[i] == ']') {{
+                    depth--;
+                    if (depth == 0) {{ {arg_name}_v_end = i; break; }}
+                }}
+            }}
+            if ({arg_name}_v_end != string::npos) {{
+                string content = line.substr({arg_name}_v_start, {arg_name}_v_end - {arg_name}_v_start + 1);
+                {arg_name} = _buildList(content);
+                search_pos = {arg_name}_v_end + 1;
+            }} else search_pos = line.length();
+        }} else search_pos = line.length();""")
+                # Always look for 'pos' to link cycles if we find a head
+                parsing_logic.append(f"""
+        // Optional pos parsing for cycle linking
+        int _pos_{arg_name} = -1;
+        size_t _pos_lookup_start = search_pos;
+        size_t _pos_digit = line.find_first_of("-0123456789", _pos_lookup_start);
+        size_t _next_bracket = line.find("[", _pos_lookup_start);
+        if (_pos_digit != string::npos && (_next_bracket == string::npos || _pos_digit < _next_bracket)) {{
+            size_t _val_end = line.find_first_not_of("-0123456789", _pos_digit);
+            _pos_{arg_name} = stoi(line.substr(_pos_digit, _val_end - _pos_digit));
+            search_pos = _val_end;
+        }}
+        if ({arg_name} && _pos_{arg_name} != -1) {{
+            ListNode* curr = {arg_name};
+            ListNode* cycle_node = nullptr;
+            ListNode* tail = nullptr;
+            int idx = 0;
+            while (curr) {{
+                if (idx == _pos_{arg_name}) cycle_node = curr;
+                if (!curr->next) tail = curr;
+                curr = curr->next;
+                idx++;
+            }}
+            if (tail && cycle_node) tail->next = cycle_node;
         }}""")
+            elif "TreeNode*" in arg_type and "vector" not in arg_type:
+                parsing_logic.append(f"""
+        // Parse {arg_name}
+        TreeNode* {arg_name} = nullptr;
+        size_t {arg_name}_v_start = line.find("[", search_pos);
+        if ({arg_name}_v_start != string::npos) {{
+            int depth = 0;
+            size_t {arg_name}_v_end = string::npos;
+            for (size_t i = {arg_name}_v_start; i < line.length(); ++i) {{
+                if (line[i] == '[') depth++;
+                else if (line[i] == ']') {{
+                    depth--;
+                    if (depth == 0) {{ {arg_name}_v_end = i; break; }}
+                }}
+            }}
+            if ({arg_name}_v_end != string::npos) {{
+                string content = line.substr({arg_name}_v_start, {arg_name}_v_end - {arg_name}_v_start + 1);
+                {arg_name} = _buildTree(content);
+                search_pos = {arg_name}_v_end + 1;
+            }} else search_pos = line.length();
+        }} else search_pos = line.length();""")
+            elif "Node*" in arg_type and "vector" not in arg_type:
+                method_name = sign.get("name", "")
+                builder = "_buildNodeList" if method_name != "connect" else "_buildNodeTree"
+                parsing_logic.append(f"""
+        // Parse {arg_name}
+        Node* {arg_name} = nullptr;
+        size_t {arg_name}_v_start = line.find("[", search_pos);
+        if ({arg_name}_v_start != string::npos) {{
+            int depth = 0;
+            size_t {arg_name}_v_end = string::npos;
+            for (size_t i = {arg_name}_v_start; i < line.length(); ++i) {{
+                if (line[i] == '[') depth++;
+                else if (line[i] == ']') {{
+                    depth--;
+                    if (depth == 0) {{ {arg_name}_v_end = i; break; }}
+                }}
+            }}
+            if ({arg_name}_v_end != string::npos) {{
+                string content = line.substr({arg_name}_v_start, {arg_name}_v_end - {arg_name}_v_start + 1);
+                {arg_name} = {builder}(content);
+                search_pos = {arg_name}_v_end + 1;
+            }} else search_pos = line.length();
+        }} else search_pos = line.length();""")
             else:
                 parsing_logic.append(f"        // Unknown type for {arg_name}: {arg_type}")
 
         is_design = sign and "all_methods" in sign and len(sign["all_methods"]) > 1
 
+        interactive_logic_cpp = ""
+        if sign:
+            name_lower = sign.get("name", "").lower()
+            if "celebrity" in name_lower:
+                interactive_logic_cpp = r"""
+        // Parse hidden graph for findCelebrity
+        size_t graph_pos = line.find("graph");
+        if (graph_pos != string::npos) {
+            size_t g_start = line.find("[[", graph_pos);
+            if (g_start != string::npos) {
+                int d = 0; size_t g_end = string::npos;
+                for (size_t i = g_start; i < line.length(); ++i) {
+                    if (line[i] == '[') d++;
+                    else if (line[i] == ']') { d--; if (d == 0) { g_end = i; break; } }
+                }
+                if (g_end != string::npos) {
+                    _global_graph = _parseAsMatrix<int>(line.substr(g_start, g_end - g_start + 1));
+                }
+            }
+        }"""
+            elif "guessnumber" in name_lower:
+                interactive_logic_cpp = r"""
+        // Parse hidden pick for guessNumber
+        size_t pick_pos = line.find("pick");
+        if (pick_pos != string::npos) {
+            size_t val_start = line.find_first_of("0123456789", pick_pos);
+            if (val_start != string::npos) {
+                size_t val_end = line.find_first_not_of("0123456789", val_start);
+                _global_pick = stoi(line.substr(val_start, val_end - val_start));
+            }
+        }"""
+            elif "firstbadversion" in name_lower:
+                interactive_logic_cpp = r"""
+        // Parse hidden bad for firstBadVersion
+        size_t bad_pos = line.find("bad");
+        if (bad_pos != string::npos) {
+            size_t val_start = line.find_first_of("0123456789", bad_pos);
+            if (val_start != string::npos) {
+                size_t val_end = line.find_first_not_of("0123456789", val_start);
+                _global_bad_version = stoi(line.substr(val_start, val_end - val_start));
+            }
+        }"""
+
         if is_design:
-            # Generate special main for Design problems
-            # We need to parse:["Trie", "insert", ...] and [[], ["apple"], ...]
-            # This is complex in C++ and needs a custom parser for the polymorphic arguments
+            # Get class name: prefer explicit class_name, then constructor name from all_methods[0]
+            class_name = sign.get("class_name", "")
+            if not class_name or class_name == "Solution":
+                # Constructor is always first in all_methods for Design problems
+                first_method = sign.get("all_methods", [{}])[0]
+                if first_method.get("is_constructor"):
+                    class_name = first_method.get("name", "Solution")
+                else:
+                    class_name = "Solution"
+            
+            method_dispatches = []
+            for i, m in enumerate(sign.get("all_methods", [])):
+                name = m.get("name", "")
+                args = m.get("args", [])
+                ret = m.get("return_type", "void")
+                
+                # Parse arguments for this method
+                arg_parsers = []
+                arg_call_names = []
+                for j, arg in enumerate(args):
+                    parts = arg.split()
+                    if len(parts) >= 2:
+                        a_type = " ".join(parts[:-1]).strip()
+                    else:
+                        a_type = arg.strip()
+                    # Always use a{j} as variable name for consistency
+                    var_name = f"a{j}"
+                    arg_call_names.append(var_name)
+                    # Use _parseAsArray if it's a vector, or _parseValue
+                    if "vector" in a_type:
+                        inner = a_type[a_type.find("<")+1 : a_type.rfind(">")]
+                        if "vector<" in inner: # nested
+                            p_type = inner[inner.find("<")+1 : inner.rfind(">")]
+                            arg_parsers.append(f"{a_type} {var_name} = _parseAsMatrix<{p_type}>(m_args[{j}]);")
+                        else:
+                            arg_parsers.append(f"{a_type} {var_name} = _parseAsArray<{inner}>(m_args[{j}]);")
+                    elif "*" in a_type:
+                        arg_parsers.append(f"{a_type} {var_name} = _parseValue<{a_type}>(m_args[{j}]);")
+                    else:
+                        arg_parsers.append(f"{a_type} {var_name} = _parseValue<{a_type}>(m_args[{j}]);")
+                
+                dispatch_body = "\n                ".join(arg_parsers)
+                call_args = ", ".join(arg_call_names)
+                
+                if i == 0: # Constructor
+                    method_dispatches.append(f"""
+            if (cmd == "{name}" || (i == 0 && cmd == "{class_name}")) {{
+                vector<string> m_args = _parseAsArray<string>(arg_str);
+                {dispatch_body}
+                obj = new {class_name}({call_args});
+                results.push_back("null");
+            }}""")
+                else: # Regular method
+                    if ret == "void":
+                        method_dispatches.append(f"""
+            else if (cmd == "{name}") {{
+                vector<string> m_args = _parseAsArray<string>(arg_str);
+                {dispatch_body}
+                obj->{name}({call_args});
+                results.push_back("null");
+            }}""")
+                    elif "TreeNode*" in ret:
+                        method_dispatches.append(f"""
+            else if (cmd == "{name}") {{
+                vector<string> m_args = _parseAsArray<string>(arg_str);
+                {dispatch_body}
+                auto res = obj->{name}({call_args});
+                results.push_back(_serializeTreeNode(res));
+            }}""")
+                    elif "ListNode*" in ret:
+                        method_dispatches.append(f"""
+            else if (cmd == "{name}") {{
+                vector<string> m_args = _parseAsArray<string>(arg_str);
+                {dispatch_body}
+                auto res = obj->{name}({call_args});
+                results.push_back(_serializeListNode(res));
+            }}""")
+                    elif "vector<string>" in ret:
+                        method_dispatches.append(f"""
+            else if (cmd == "{name}") {{
+                vector<string> m_args = _parseAsArray<string>(arg_str);
+                {dispatch_body}
+                auto res = obj->{name}({call_args});
+                results.push_back(_serializeArray(res));
+            }}""")
+                    elif "vector<" in ret:
+                        inner = ret[ret.find("<")+1 : ret.rfind(">")]
+                        if "vector<" in inner:
+                           method_dispatches.append(f"""
+            else if (cmd == "{name}") {{
+                vector<string> m_args = _parseAsArray<string>(arg_str);
+                {dispatch_body}
+                auto res = obj->{name}({call_args});
+                results.push_back(_serializeMatrix(res));
+            }}""")
+                        else:
+                           method_dispatches.append(f"""
+            else if (cmd == "{name}") {{
+                vector<string> m_args = _parseAsArray<string>(arg_str);
+                {dispatch_body}
+                auto res = obj->{name}({call_args});
+                results.push_back(_serializeArray(res));
+            }}""")
+                    else:
+                        method_dispatches.append(f"""
+            else if (cmd == "{name}") {{
+                vector<string> m_args = _parseAsArray<string>(arg_str);
+                {dispatch_body}
+                auto res = obj->{name}({call_args});
+                results.push_back(_serializeValue(res));
+            }}""")
+
+            dispatches_str = "\n".join(method_dispatches)
             output_logic = f"""
         // Parse Design problem input
-        // Expected format on one line: ["Trie", "insert", ...] [[], ["apple"], ...]
-        // However, our current simple parser might split them. 
-        // We'll use a more robust logic to extract the command array and args array.
-        size_t first_bracket = line.find("[");
-        if (first_bracket != string::npos) {{
-            // ... [Simplified design wrapper for now, focusing on command loop] ...
-            cout << "[]" << endl; // Placeholder until full design parsing is robust in C++
-        }}"""
+        size_t c_start = line.find("[");
+        if (c_start == string::npos) continue;
+        int d = 0; size_t c_end = string::npos;
+        for (size_t i = c_start; i < line.length(); ++i) {{
+            if (line[i] == '[') d++;
+            else if (line[i] == ']') {{ d--; if (d == 0) {{ c_end = i; break; }} }}
+        }}
+        if (c_end == string::npos) continue;
+        vector<string> commands = _parseAsArray<string>(line.substr(c_start, c_end - c_start + 1));
+
+        size_t a_start = line.find("[", c_end + 1);
+        if (a_start == string::npos) continue;
+        d = 0; size_t a_end = string::npos;
+        for (size_t i = a_start; i < line.length(); ++i) {{
+            if (line[i] == '[') d++;
+            else if (line[i] == ']') {{ d--; if (d == 0) {{ a_end = i; break; }} }}
+        }}
+        if (a_end == string::npos) continue;
+        vector<string> arguments = _parseAsArray<string>(line.substr(a_start, a_end - a_start + 1));
+
+        results.clear();
+        for (size_t i = 0; i < commands.size(); ++i) {{
+            string cmd = commands[i];
+            string arg_str = arguments[i];
+            {dispatches_str}
+            else results.push_back("null");
+        }}
+        string final_res = "[";
+        for(size_t i=0; i<results.size(); ++i) {{
+            final_res += results[i];
+            if(i < results.size()-1) final_res += ",";
+        }}
+        cout << final_res + "]" << endl;
+        if (obj) delete obj;
+        search_pos = line.length();"""
         else:
             # Standard return or in-place
             ret_type = sign["return_type"]
@@ -1236,7 +1669,11 @@ bool isBadVersion(int version) { return version >= _global_bad; }
                 elif "vector" in ret_type:
                     normalization_code += f"std::sort({result_var}.begin(), {result_var}.end());"
 
-            if "TreeNode" in ret_type:
+            if sign.get("name") == "detectCycle":
+                output_logic = f"{normalization_code}\n        if (!{result_var}) cout << \"no cycle\" << endl;\n        else {{\n            ListNode* curr = {arg_names[0] if arg_names else 'nullptr'};\n            int idx = 0;\n            while (curr && curr != {result_var}) {{ curr = curr->next; idx++; }}\n            cout << \"tail connects to node index \" << idx << endl;\n        }}"
+            elif sign.get("name") == "getIntersectionNode":
+                output_logic = f"{normalization_code}\n        if (!{result_var}) cout << \"No intersection\" << endl;\n        else cout << \"Intersected at '\" << {result_var}->val << \"'\" << endl;"
+            elif "TreeNode" in ret_type:
                 output_logic = f"{normalization_code}\n        " + (f"cout << _serializeNodeArray({result_var}) << endl;" if "vector<" in ret_type else f"cout << _serializeTreeNode({result_var}) << endl;")
             elif "ListNode" in ret_type:
                 output_logic = f"{normalization_code}\n        " + (f"cout << _serializeNodeArray({result_var}) << endl;" if "vector<" in ret_type else f"cout << _serializeListNode({result_var}) << endl;")
@@ -1254,9 +1691,36 @@ bool isBadVersion(int version) { return version >= _global_bad; }
     while (getline(cin, line)) {{
         if (line.empty()) continue;
         size_t search_pos = 0;
-        {" ".join(parsing_logic).replace('line.find(', 'line.find(').replace('line.rfind(', 'line.rfind(')}
+        {interactive_logic_cpp}
+        {" ".join(parsing_logic)}
         
-        Solution sol;
+        // Optional auxiliary param parsing (pos, val, etc.)
+        size_t next_comma = line.find(',', search_pos);
+        size_t next_lb = line.find('[', search_pos);
+        if (next_comma != string::npos && (next_lb == string::npos || next_comma < next_lb)) {{
+            size_t next_eq = line.find('=', next_comma);
+            if (next_eq != string::npos) {{
+                size_t val_start = line.find_first_of("-0123456789\\\"", next_eq);
+                if (val_start != string::npos) {{
+                  if (line[val_start] == '\\"') {{
+                      size_t val_end = line.find('"', val_start + 1);
+                      if (val_end != string::npos) search_pos = val_end + 1;
+                  }} else {{
+                      size_t val_end = line.find_first_not_of("-0123456789", val_start);
+                      search_pos = val_end;
+                  }}
+                }}
+            }} else {{
+                // Pos without eq? e.g. [1,2,3]\\n0
+                size_t val_start = line.find_first_not_of(" ,\\n\\r\\t", next_comma + 1);
+                if (val_start != string::npos) {{
+                    size_t val_end = line.find_first_not_of("-0123456789", val_start);
+                    search_pos = val_end;
+                }}
+            }}
+        }}
+
+        {f" {class_name}* obj = nullptr; vector<string> results;" if is_design else "        Solution sol;"}
         {output_logic}
     }}
     return 0;
