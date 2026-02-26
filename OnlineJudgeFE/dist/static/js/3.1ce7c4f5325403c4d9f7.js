@@ -3607,7 +3607,7 @@ else if (typeof process === 'object') {
     _isLinux = (process.platform === 'linux');
     _locale = LANGUAGE_DEFAULT;
     _language = LANGUAGE_DEFAULT;
-    var rawNlsConfig = Object({"NODE_ENV":"production","VERSION":"20260227-605ae","USE_SENTRY":0})['VSCODE_NLS_CONFIG'];
+    var rawNlsConfig = Object({"NODE_ENV":"production","VERSION":"20260227-9f87d","USE_SENTRY":0})['VSCODE_NLS_CONFIG'];
     if (rawNlsConfig) {
         try {
             var nlsConfig = JSON.parse(rawNlsConfig);
