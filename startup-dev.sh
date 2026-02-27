@@ -45,6 +45,7 @@ docker-compose -p v2-oj -f docker-compose.dev.yml down --remove-orphans 2>/dev/n
 
 # Force remove any stuck oj containers
 docker rm -f $(docker ps -a -q --filter "name=v2-oj-") 2>/dev/null || true
+docker rm -f $(docker ps -a -q --filter "name=nexus") 2>/dev/null || true
 docker rm -f $(docker ps -a -q --filter "name=judge0") 2>/dev/null || true
 
 # Prune stopped containers to clear out ID conflicts

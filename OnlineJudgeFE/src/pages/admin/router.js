@@ -13,6 +13,7 @@ import {
   ProblemList,
   User,
   PruneTestCase,
+  BotManagement,
   Dashboard,
   ProblemImportOrExport,
   ClassHealth,
@@ -67,6 +68,11 @@ export default new VueRouter({
           path: "/prune-test-case",
           name: "prune-test-case",
           component: PruneTestCase,
+        },
+        {
+          path: "/bot-management",
+          name: "bot-management",
+          component: BotManagement,
         },
         {
           path: "/problems",

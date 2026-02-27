@@ -13,7 +13,7 @@ from utils.api import APIView, validate_serializer
 from utils.shortcuts import rand_str
 
 from ..decorators import admin_role_required
-from ..models import AdminType, ProblemPermission, User, UserProfile
+from ..models import AdminType, ProblemPermission, User, UserProfile, BotGlobalConfig, BotUserOverride
 from ..models_activity import AdminActivityLog
 from ..serializers import EditUserSerializer, UserAdminSerializer, GenerateUserSerializer
 from ..serializers import ImportUserSeralizer
@@ -878,3 +878,89 @@ class AuditLogsAPI(APIView):
             'entries': entries,  # Changed from 'logs' to 'entries'
             'total': AdminActivityLog.objects.count()
         })
+
+class BotConfigAPI(APIView):
+    def get(self, request):
+        # Allow access if super admin OR if correct bot token is provided
+        bot_token = request.META.get("HTTP_X_BOT_TOKEN")
+        expected_token = os.environ.get("BOT_ENGINE_TOKEN", "nexuscode-bot-secret-123")
+        
+        if not (request.user.is_authenticated and request.user.is_super_admin()):
+            if bot_token != expected_token:
+                return self.error("login-required")
+
+        config = BotGlobalConfig.objects.first()
+        if not config:
+            config = BotGlobalConfig.objects.create()
+        return self.success({
+            "creation_rate_per_sec": config.creation_rate_per_sec,
+            "submission_rate_per_sec": config.submission_rate_per_sec,
+            "is_active": config.is_active
+        })
+
+    @super_admin_required
+    def post(self, request):
+        data = request.data
+        config = BotGlobalConfig.objects.first()
+        if not config:
+            config = BotGlobalConfig.objects.create()
+
+        if "creation_rate_per_sec" in data:
+            config.creation_rate_per_sec = float(data["creation_rate_per_sec"])
+        if "submission_rate_per_sec" in data:
+            config.submission_rate_per_sec = float(data["submission_rate_per_sec"])
+        if "is_active" in data:
+            config.is_active = data["is_active"]
+        config.save()
+
+        return self.success()
+
+
+class BotAccountOverrideAPI(APIView):
+    def get(self, request):
+        # Allow access if super admin OR if correct bot token is provided
+        bot_token = request.META.get("HTTP_X_BOT_TOKEN")
+        expected_token = os.environ.get("BOT_ENGINE_TOKEN", "nexuscode-bot-secret-123")
+        
+        if not (request.user.is_authenticated and request.user.is_super_admin()):
+            if bot_token != expected_token:
+                return self.error("login-required")
+
+        overrides = BotUserOverride.objects.all().select_related("user")
+        data = []
+        for o in overrides:
+            data.append({
+                "id": o.id,
+                "user_id": o.user_id,
+                "username": o.user.username,
+                "creation_rate_multiplier": o.creation_rate_multiplier,
+                "submission_rate_multiplier": o.submission_rate_multiplier,
+                "is_active": o.is_active
+            })
+        return self.success(data)
+
+    @super_admin_required
+    def post(self, request):
+        data = request.data
+        user_id = data.get("user_id")
+        if not user_id:
+            return self.error("user_id is required")
+
+        override, created = BotUserOverride.objects.get_or_create(user_id=user_id)
+        if "creation_rate_multiplier" in data:
+            override.creation_rate_multiplier = float(data["creation_rate_multiplier"])
+        if "submission_rate_multiplier" in data:
+            override.submission_rate_multiplier = float(data["submission_rate_multiplier"])
+        if "is_active" in data:
+            override.is_active = data["is_active"]
+        override.save()
+
+        return self.success()
+
+    @super_admin_required
+    def delete(self, request):
+        override_id = request.GET.get("id")
+        if not override_id:
+            return self.error("id is required")
+        BotUserOverride.objects.filter(id=override_id).delete()
+        return self.success()

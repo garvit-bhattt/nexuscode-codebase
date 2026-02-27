@@ -1,3 +1,4 @@
+import os
 from django.conf import settings
 from django.db import connection
 from django.utils.timezone import now
@@ -47,6 +48,13 @@ class AdminRoleRequiredMiddleware(MiddlewareMixin):
     def process_request(self, request):
         path = request.path_info
         if path.startswith("/admin/") or path.startswith("/api/admin/"):
+            # Allow bot engine token to bypass this middleware for bot-specific endpoints
+            bot_token = request.META.get("HTTP_X_BOT_TOKEN")
+            expected_token = os.environ.get("BOT_ENGINE_TOKEN", "nexuscode-bot-secret-123")
+            
+            if bot_token == expected_token and "/bot/" in path:
+                return None
+
             if not (request.user.is_authenticated and request.user.is_admin_role()):
                 return JSONResponse.response({"error": "login-required", "data": "Please login in first"})
 

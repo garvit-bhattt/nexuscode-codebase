@@ -107,6 +107,9 @@
           <router-link to="/prune-test-case" class="rail-subitem" :class="{ active: isActive('/prune-test-case') }">
             Prune Test Cases
           </router-link>
+          <router-link to="/bot-management" class="rail-subitem" :class="{ active: isActive('/bot-management') }">
+            Bot Management
+          </router-link>
           <a href="http://localhost:9999" target="_blank" class="rail-subitem dozzle-link">
             <i class="el-icon-fa-terminal"></i> Dozzle Logs
             <i class="el-icon-fa-external-link" style="margin-left: 6px; font-size: 10px;"></i>

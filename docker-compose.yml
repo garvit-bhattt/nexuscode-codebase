@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: oj-postgres-v2
+    container_name: nexus-db
     restart: unless-stopped
     env_file: .env
     environment:
@@ -25,7 +25,7 @@ services:
       - -c
       - random_page_cost=1.1
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./OnlineJudge/data/postgres:/var/lib/postgresql/data
     ports:
       - "5433:5432"
     networks:
@@ -48,7 +48,7 @@ services:
 
   pgbouncer:
     image: edoburu/pgbouncer:latest
-    container_name: oj-pgbouncer
+    container_name: nexus-pgbouncer
     restart: unless-stopped
     environment:
       # These are used as fallback; pgbouncer.ini takes priority
@@ -75,7 +75,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: oj-redis-v7
+    container_name: nexus-cache
     restart: unless-stopped
     ports:
       - "6381:6379"
@@ -139,7 +139,7 @@ services:
 
   oj-worker:
     image: oj-backend:latest
-    container_name: oj-worker
+    container_name: nexus-worker
     restart: unless-stopped
     command: python3 manage.py rundramatiq --processes 4 --threads 4
     deploy:
@@ -187,7 +187,7 @@ services:
       context: .
       dockerfile: OnlineJudge/deploy/nginx/Dockerfile
     image: oj-nginx:latest
-    container_name: oj-nginx
+    container_name: nexus-proxy
     restart: unless-stopped
     ulimits:
       nofile:
@@ -211,7 +211,7 @@ services:
 
   certbot:
     image: certbot/certbot
-    container_name: oj-certbot
+    container_name: nexus-certbot
     volumes:
       - ./OnlineJudge/data/certbot/conf:/etc/letsencrypt
       - ./OnlineJudge/data/certbot/www:/var/www/certbot
@@ -224,7 +224,7 @@ services:
       context: .
       dockerfile: JudgeServer/Dockerfile
     image: oj-judge-server:local
-    container_name: oj-judge-server
+    container_name: nexus-judge
     restart: unless-stopped
     env_file: .env
     environment:
@@ -252,7 +252,7 @@ services:
   # --- Judge0 Services (Phase 6) ---
   judge0-db:
     image: postgres:16-alpine
-    container_name: judge0-db
+    container_name: nexus-j0-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: judge0
@@ -265,14 +265,14 @@ services:
 
   judge0-redis:
     image: redis:7-alpine
-    container_name: judge0-redis
+    container_name: nexus-j0-redis
     restart: unless-stopped
     networks:
       - oj-network
 
   judge0:
     image: judge0/judge0:latest
-    container_name: judge0-server
+    container_name: nexus-j0-server
     restart: unless-stopped
     environment:
       JUDGE0_REDIS_URL: redis://judge0-redis:6379/0
@@ -318,14 +318,14 @@ services:
   # --- Dozzle Log Viewer (Monitoring) ---
   dozzle:
     image: amir20/dozzle:latest
-    container_name: oj-dozzle
+    container_name: nexus-monitor
     restart: unless-stopped
     ports:
       - "0.0.0.0:8888:8080"
     environment:
       # Filter to only show OJ containers
       DOZZLE_FILTER: "name=oj-*"
-      # Uncomment below for production authentication:
+      # Uncomment below for production authenticatio`n:
       # DOZZLE_USERNAME: admin
       # DOZZLE_PASSWORD: your-secure-password-here
     volumes:
@@ -338,6 +338,7 @@ networks:
     driver: bridge
 
 volumes:
-  postgres_data:
   redis_data:
+    external: true
+    name: v2-oj_redis_data_dev
   judge0_data:

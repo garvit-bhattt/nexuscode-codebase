@@ -443,6 +443,29 @@ export default {
       responseType: "blob",
     });
   },
+  getBotConfig() {
+    return ajax("admin/bot/config", "get");
+  },
+  updateBotConfig(data) {
+    return ajax("admin/bot/config", "post", {
+      data,
+    });
+  },
+  getBotOverrides() {
+    return ajax("admin/bot/overrides", "get");
+  },
+  updateBotOverride(data) {
+    return ajax("admin/bot/overrides", "post", {
+      data,
+    });
+  },
+  deleteBotOverride(id) {
+    return ajax("admin/bot/overrides", "delete", {
+      params: {
+        id,
+      },
+    });
+  },
 };
 
 /**

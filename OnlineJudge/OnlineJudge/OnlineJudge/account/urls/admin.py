@@ -1,6 +1,8 @@
-from django.urls import re_path
-
-from ..views.admin import UserAdminAPI, GenerateUserAPI, UserMasteryStatsAPI, ClassHealthAPI, IntegrityDashboardAPI, SimilarityCheckAPI, ContestStatsAPI, ContestDetailAPI, ContestStatsBatchAPI, AuditLogsAPI
+from django.urls import include, re_path
+from ..views.admin import (UserAdminAPI, GenerateUserAPI, UserMasteryStatsAPI, ClassHealthAPI, 
+                             IntegrityDashboardAPI, SimilarityCheckAPI, ContestStatsAPI, 
+                             ContestDetailAPI, ContestStatsBatchAPI, AuditLogsAPI,
+                             BotConfigAPI, BotAccountOverrideAPI)
 from ..views.report_card import StudentReportCardAPI, StudentSearchAPI, AcknowledgeAlertAPI
 from ..views.report_card_pdf import export_report_card_pdf
 
@@ -21,4 +23,8 @@ urlpatterns = [
     re_path(r"^report_card/alert/(?P<alert_id>\d+)/acknowledge/?$", AcknowledgeAlertAPI.as_view(), name="acknowledge_alert"),
     re_path(r"^report_card/(?P<username>[\w.@+-]+)/export/?$", export_report_card_pdf, name="report_card_pdf_export"),
     re_path(r"^report_card/(?P<username>[\w.@+-]+)/?$", StudentReportCardAPI.as_view(), name="report_card_api"),
+    
+    # Bot Management endpoints
+    re_path(r"^bot/config/?$", BotConfigAPI.as_view(), name="bot_config_api"),
+    re_path(r"^bot/overrides/?$", BotAccountOverrideAPI.as_view(), name="bot_account_override_api"),
 ]
