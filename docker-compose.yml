@@ -99,7 +99,7 @@ services:
     restart: unless-stopped
     command: daphne -b 0.0.0.0 -p 8000 oj.asgi:application
     deploy:
-      replicas: 1 # Reducing for local development
+      replicas: 8 # Production: 8 replicas for 12-core VPS
       resources:
         limits:
           memory: 512M
@@ -278,7 +278,7 @@ services:
       context: .
       dockerfile: JudgeServer/Dockerfile
     image: oj-judge-server:local
-    container_name: nexus-judge
+    # container_name removed to allow deploy.replicas scaling
     restart: unless-stopped
     env_file: .env
     environment:
@@ -295,6 +295,7 @@ services:
       - ./OnlineJudge/data/judger-run:/judger
       - ./OnlineJudge/data/test_case:/test_case:ro
     deploy:
+      replicas: 6 # Production: 6 replicas for 50K submissions/day
       resources:
         limits:
           cpus: "2.0"
@@ -372,7 +373,7 @@ services:
     networks:
       - oj-network
     deploy:
-      replicas: 2
+      replicas: 0 # Disabled: using JUDGE_ENGINE=INTERNAL instead of Judge0
       resources:
         limits:
           cpus: "2.0"
