@@ -16,7 +16,7 @@ from utils.constants import ContestRuleType
 from options.options import SysOptions
 from utils.api import APIView, validate_serializer, CSRFExemptAPIView
 from utils.captcha import Captcha
-from utils.throttling import throttle, AuthThrottle
+from utils.throttling import throttle, AuthThrottle, is_noid_request
 from utils.shortcuts import rand_str, img2base64, datetime2str
 from ..decorators import login_required
 from ..models_activity import AdminActivityLog
@@ -255,9 +255,11 @@ class UserRegisterAPI(CSRFExemptAPIView):
         if blocked:
             return self.error(msg=blocked["msg"], err=blocked["err"])
 
-        # captcha = Captcha(request)
-        # if not captcha.check(data["captcha"]):
-        #     return self.error("Invalid captcha")
+        # Skip captcha for noid requests
+        if not is_noid_request(request):
+            captcha = Captcha(request)
+            if not captcha.check(data.get("captcha")):
+                return self.error("Invalid captcha")
         if User.objects.filter(username=data["username"]).exists():
             return self.error("Username already exists")
         if User.objects.filter(email=data["email"]).exists():
