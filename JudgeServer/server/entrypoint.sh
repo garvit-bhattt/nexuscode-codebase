@@ -8,7 +8,7 @@ chown compiler:code /judger/run
 chmod 711 /judger/run
 
 chown compiler:spj /judger/spj
-chmod 710 /judger/spj
+chmod 777 /judger/spj
 
 export WORKER_NUM=4;
 
