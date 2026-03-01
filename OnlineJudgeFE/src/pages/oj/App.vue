@@ -1,5 +1,27 @@
 <template>
   <div class="nexus-global-bg">
+    <!-- Global Mobile Warning Overlay -->
+    <div class="mobile-warning-overlay">
+      <div class="mobile-warning-card">
+        <div class="mobile-warning-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <h2 class="mobile-warning-title">Desktop Experience Required</h2>
+        <p class="mobile-warning-text">
+          NexusCode's coding environment, contests, and problem sets are optimized for desktop and tablet screens.
+          Please open this on a larger device for the best experience.
+        </p>
+        <a href="https://nexuscode.codes" class="mobile-warning-btn">
+          ← Back to Home
+        </a>
+      </div>
+    </div>
+
     <component v-if="showNavBar" :is="navBarComponent" v-bind="navBarProps" />
     <div class="content-app"
       :class="{ 'content-app-problem': isProblemRoute, 'content-app-home': isHomeRoute, 'no-navbar': !showNavBar }">
@@ -168,5 +190,75 @@ a {
 
 .fadeInUp-enter-active {
   animation: fadeInUp .5s;
+}
+
+/* Global Mobile Warning */
+.mobile-warning-overlay {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-warning-overlay {
+    display: flex !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #0a0a0a;
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .content-app,
+  nav,
+  .nexus-navbar {
+    display: none !important;
+  }
+}
+
+.mobile-warning-card {
+  text-align: center;
+  max-width: 360px;
+}
+
+.mobile-warning-icon {
+  margin-bottom: 24px;
+  opacity: 0.9;
+}
+
+.mobile-warning-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+}
+
+.mobile-warning-text {
+  font-size: 14px;
+  color: #888;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.mobile-warning-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #ff6b35, #ff8c5a);
+  color: #000;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.mobile-warning-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+  color: #000;
 }
 </style>
