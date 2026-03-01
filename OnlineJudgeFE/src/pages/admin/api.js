@@ -55,10 +55,16 @@ export default {
     });
   },
   // 获取用户列表
-  getUserList(offset, limit, keyword) {
+  getUserList(offset, limit, keyword, sortOrder, userCategory) {
     let params = { paging: true, offset, limit };
     if (keyword) {
       params.keyword = keyword;
+    }
+    if (sortOrder) {
+      params.sort_order = sortOrder;
+    }
+    if (userCategory) {
+      params.user_category = userCategory;
     }
     return ajax("admin/user", "get", {
       params: params,

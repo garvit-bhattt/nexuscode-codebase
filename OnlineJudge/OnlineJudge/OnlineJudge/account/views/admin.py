@@ -20,6 +20,14 @@ from ..serializers import ImportUserSeralizer
 
 
 class UserAdminAPI(APIView):
+    NOID_EMAIL_SUFFIXES = ("@nexuscode.in", "@nexuscode.bot", "@nexuscode.noid", "@example.com")
+
+    def _build_noid_user_filter(self):
+        noid_filter = Q()
+        for suffix in self.NOID_EMAIL_SUFFIXES:
+            noid_filter |= Q(email__iendswith=suffix)
+        return noid_filter
+
     @validate_serializer(ImportUserSeralizer)
     @admin_role_required
     def post(self, request):
@@ -147,13 +155,27 @@ class UserAdminAPI(APIView):
                 return self.error("User does not exist")
             return self.success(UserAdminSerializer(user).data)
 
-        user = User.objects.all().order_by("-create_time")
+        user = User.objects.all()
 
         keyword = request.GET.get("keyword", None)
         if keyword:
             user = user.filter(Q(username__icontains=keyword) |
                                Q(userprofile__real_name__icontains=keyword) |
                                Q(email__icontains=keyword))
+
+        user_category = request.GET.get("user_category", "all")
+        noid_filter = self._build_noid_user_filter()
+        if user_category == "noid":
+            user = user.filter(noid_filter)
+        elif user_category == "real":
+            user = user.exclude(noid_filter)
+
+        sort_order = request.GET.get("sort_order", "desc")
+        if sort_order == "asc":
+            user = user.order_by("id")
+        else:
+            user = user.order_by("-id")
+
         return self.success(self.paginate_data(request, user, UserAdminSerializer))
 
     @admin_role_required

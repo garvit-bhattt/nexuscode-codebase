@@ -13,6 +13,13 @@
               Sort ID: {{ sortOrder === 'asc' ? 'Low to High' : 'High to Low' }}
             </el-button>
           </el-col>
+          <el-col :span="6">
+            <el-select v-model="userCategory" placeholder="User Category" @change="currentChange(1)">
+              <el-option label="Real Users" value="real"></el-option>
+              <el-option label="Noids" value="noid"></el-option>
+              <el-option label="All Users" value="all"></el-option>
+            </el-select>
+          </el-col>
           <el-col :span="selectedUsers.length ? 12 : 12">
             <el-input v-model="keyword" prefix-icon="el-icon-search" placeholder="Keywords"></el-input>
           </el-col>
@@ -269,6 +276,7 @@ export default {
       // 当前页码
       currentPage: 0,
       sortOrder: 'asc', // 'asc' for ID 1 first, 'desc' for highest ID first
+      userCategory: 'real',
       selectedUsers: [],
       formGenerateUser: {
         prefix: '',
@@ -317,7 +325,7 @@ export default {
     // 获取用户列表
     getUserList(page) {
       this.loadingTable = true
-      api.getUserList((page - 1) * this.pageSize, this.pageSize, this.keyword, this.sortOrder).then(res => {
+      api.getUserList((page - 1) * this.pageSize, this.pageSize, this.keyword, this.sortOrder, this.userCategory).then(res => {
         this.loadingTable = false
         this.total = res.data.data.total
         this.userList = res.data.data.results
