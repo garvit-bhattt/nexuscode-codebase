@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 
 const HeroTypography = () => {
   return (
-    <div className="relative min-h-screen w-full flex flex-col justify-between p-8 md:p-16 lg:p-24 pointer-events-none">
+    <div className="relative min-h-screen w-full flex flex-col justify-between p-6 md:p-16 lg:p-24 pointer-events-none overflow-hidden">
       {/* Top Section */}
       {/* <div className="flex w-full justify-between items-start">
         <motion.div
@@ -35,21 +35,21 @@ const HeroTypography = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 0.15, scale: 1 }}
           transition={{ duration: 2, ease: "easeOut" }}
-          className="text-[12vw] md:text-[18vw] font-bold text-white tracking-tighter select-none"
+          className="text-[18vw] md:text-[18vw] font-bold text-white tracking-tighter select-none whitespace-nowrap"
         >
           NEXUSCODE
         </motion.div>
       </div>
 
       {/* Bottom Section */}
-      <div className="flex w-full justify-end items-end">
+      <div className="flex w-full justify-center md:justify-end items-end">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="text-right pointer-events-auto"
+          className="text-center md:text-right pointer-events-auto"
         >
-          <h1 className="text-5xl md:text-8xl font-sans tracking-[0.05em] text-white/90">
+          <h1 className="text-4xl md:text-8xl font-sans tracking-[0.05em] text-white/90">
             NexusCode
           </h1>
           <p className="mt-4 text-xs md:text-sm tracking-[0.3em] uppercase text-nexus-orange font-mono">

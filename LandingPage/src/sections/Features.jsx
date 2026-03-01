@@ -28,9 +28,12 @@ const Features = () => {
   }, []);
 
   return (
-    <section id="features" className="relative pt-32 pb-8 bg-nexus-dark/50">
+    <section
+      id="features"
+      className="relative pt-16 md:pt-32 pb-8 bg-nexus-dark/50"
+    >
       <div className="container relative z-10 mx-auto px-6">
-        <div className="mb-24 max-w-5xl mx-auto text-center">
+        <div className="mb-12 md:mb-24 max-w-5xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -41,7 +44,7 @@ const Features = () => {
               what makes nexuscode unique?
             </div>
 
-            <h2 className="text-6xl md:text-7xl lg:text-7xl font-extrabold text-white mb-8 leading-tight min-h-[280px]">
+            <h2 className="text-3xl md:text-6xl lg:text-7xl font-extrabold text-white mb-8 leading-tight min-h-[160px] md:min-h-[280px]">
               <span ref={typedRef}></span>
             </h2>
           </motion.div>

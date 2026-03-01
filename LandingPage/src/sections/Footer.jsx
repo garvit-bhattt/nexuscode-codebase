@@ -4,7 +4,7 @@ import { Github, Twitter, Linkedin, Mail, Code2 } from "lucide-react";
 
 const Footer = () => {
   return (
-    <footer className="relative bg-black pt-32 pb-16 overflow-hidden">
+    <footer className="relative bg-black pt-16 md:pt-32 pb-12 md:pb-16 overflow-hidden">
       {/* Background Decorative Elements */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
       <div className="absolute bottom-0 left-0 w-full h-[300px] bg-[radial-gradient(circle_at_50%_100%,rgba(255,107,53,0.05)_0%,transparent_70%)] pointer-events-none" />
@@ -56,7 +56,7 @@ const Footer = () => {
           </div>
 
           {/* Right side columns wrapper */}
-          <div className="flex gap-16">
+          <div className="flex flex-wrap gap-12 md:gap-16">
             {/* Explore Column */}
             <div>
               <h4 className="text-white font-bold mb-6">Explore</h4>
@@ -130,7 +130,7 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="flex flex-col md:row justify-between items-center pt-8 border-t border-white/5 text-zinc-600 text-xs font-mono uppercase tracking-[0.2em]">
+        <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 text-zinc-600 text-xs font-mono uppercase tracking-[0.15em] md:tracking-[0.2em] gap-4">
           <p>© 2026 NexusCode Technologies </p>
           <div className="flex gap-8 mt-4 md:mt-0">
             <span>Ver. 4.0.21-Stable</span>

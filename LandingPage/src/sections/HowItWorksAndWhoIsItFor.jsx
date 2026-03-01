@@ -86,7 +86,7 @@ const StepCard = ({ step, index }) => (
   >
     <div className="absolute inset-0 bg-gradient-to-br from-nexus-orange/[0.02] to-transparent pointer-events-none" />
     <div className="absolute -top-4 -right-2 pointer-events-none select-none">
-      <span className="text-[120px] md:text-[180px] font-black leading-none text-white/[0.06]">
+      <span className="text-[80px] md:text-[120px] lg:text-[180px] font-black leading-none text-white/[0.06]">
         {step.number}
       </span>
     </div>
@@ -175,7 +175,7 @@ const AudienceCircle = ({ audience, index, scrollProgress }) => {
       viewport={{ once: true }}
       className="relative group"
     >
-      <div className="relative w-[300px] h-[300px] md:w-[320px] md:h-[320px] lg:w-[380px] lg:h-[380px] flex items-center justify-center">
+      <div className="relative w-[240px] h-[240px] md:w-[320px] md:h-[320px] lg:w-[380px] lg:h-[380px] flex items-center justify-center">
         {/* SVG wavy shape - stays WHITE always */}
         <svg
           viewBox="0 0 200 200"
@@ -235,12 +235,12 @@ const BridgeLine = ({ scrollProgress }) => {
   // Phase 1: 40% to 55% scroll (dashed becomes solid, line to For)
   const phase1Progress = Math.min(
     1,
-    Math.max(0, (scrollProgress - 0.4) / 0.15)
+    Math.max(0, (scrollProgress - 0.4) / 0.15),
   );
   // Phase 2: 55% to 70% scroll (For to split point)
   const phase2Progress = Math.min(
     1,
-    Math.max(0, (scrollProgress - 0.55) / 0.15)
+    Math.max(0, (scrollProgress - 0.55) / 0.15),
   );
   // Phase 3: 70% to 90% scroll (split to 3 circles)
   const phase3Progress = Math.min(1, Math.max(0, (scrollProgress - 0.7) / 0.2));
@@ -354,7 +354,10 @@ const HowItWorksAndWhoIsItFor = () => {
       </div>
 
       {/* ============ HOW IT WORKS SECTION ============ */}
-      <div ref={howItWorksRef} className="relative py-32 overflow-visible">
+      <div
+        ref={howItWorksRef}
+        className="relative py-16 md:py-32 overflow-visible"
+      >
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-nexus-orange/[0.02] rounded-full blur-[150px]" />
           <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-nexus-orange/[0.015] rounded-full blur-[120px]" />
@@ -366,7 +369,7 @@ const HowItWorksAndWhoIsItFor = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="text-center mb-24"
+            className="text-center mb-12 md:mb-24"
           >
             <h2 className="mb-4 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
               How It Works
@@ -411,22 +414,21 @@ const HowItWorksAndWhoIsItFor = () => {
 
             {/* CTA Button - Inside the relative container so SVG can reach it */}
             <motion.div className="mt-24 text-center relative z-20">
-              <motion.button
-                animate={{
+              <a
+                href="https://app.nexuscode.codes"
+                className="inline-block px-10 py-4 text-black font-bold rounded-xl"
+                style={{
                   backgroundColor: buttonActive
                     ? "rgb(255,107,53)"
                     : "rgb(255,255,255)",
                   boxShadow: buttonActive
                     ? "0 0 40px rgba(255,107,53,0.5)"
                     : "0 0 0 rgba(255,107,53,0)",
+                  transition: "background-color 0.5s, box-shadow 0.5s",
                 }}
-                transition={{ duration: 0.5 }}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.98 }}
-                className="px-10 py-4 text-black font-bold rounded-xl"
               >
                 Start Coding Now
-              </motion.button>
+              </a>
             </motion.div>
           </div>
         </div>
@@ -438,7 +440,7 @@ const HowItWorksAndWhoIsItFor = () => {
       </div>
 
       {/* ============ WHO IS IT FOR SECTION ============ */}
-      <div className="relative py-32 overflow-hidden">
+      <div className="relative py-16 md:py-32 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-white/[0.01] rounded-full blur-[150px]" />
         </div>
@@ -449,7 +451,7 @@ const HowItWorksAndWhoIsItFor = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="text-center mb-24"
+            className="text-center mb-12 md:mb-24"
           >
             <h2 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
               Who Is NexusCode{" "}
