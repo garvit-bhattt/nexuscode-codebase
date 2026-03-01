@@ -198,6 +198,11 @@ LOGGING = {
            'handlers': LOGGING_HANDLERS,
            'level': 'INFO',
            'propagate': False,
+       },
+       'nexus.auth': {
+           'handlers': LOGGING_HANDLERS,
+           'level': 'INFO',
+           'propagate': False,
        }
    },
 }
@@ -209,11 +214,13 @@ REST_FRAMEWORK = {
     ),
     'DEFAULT_THROTTLE_CLASSES': (
         'rest_framework.throttling.AnonRateThrottle',
-        'rest_framework.throttling.UserRateThrottle'
+        'utils.throttling.HumanPriorityThrottle',
     ),
     'DEFAULT_THROTTLE_RATES': {
         'anon': '30/minute',
-        'user': '120/minute'
+        'user': '120/minute',
+        'human_submission': '15/minute', 
+        'noid_submission': '10/hour'
     }
 }
 
@@ -302,11 +309,47 @@ if SENTRY_DSN:
 CSRF_TRUSTED_ORIGINS = ["https://app.nexuscode.codes", "https://nexuscode.codes", "http://localhost:8080"]
 ALLOWED_HOSTS = ["nexuscode.codes", "app.nexuscode.codes", "*"]
 
-CSRF_COOKIE_SECURE = production_env
-SESSION_COOKIE_SECURE = production_env
+cookie_secure_override = str(get_env("COOKIE_SECURE_OVERRIDE", "")).strip().lower()
+if cookie_secure_override in ["true", "1", "yes", "on"]:
+    cookie_secure = True
+elif cookie_secure_override in ["false", "0", "no", "off"]:
+    cookie_secure = False
+else:
+    cookie_secure = production_env
+
+CSRF_COOKIE_SECURE = cookie_secure
+SESSION_COOKIE_SECURE = cookie_secure
 CSRF_COOKIE_HTTPONLY = False
 # ----------------------------------
 
 AUTHENTICATION_BACKENDS = (
     'django.contrib.auth.backends.ModelBackend',
 )
+
+# Auth throttle hardening (NAT-safe + noid isolation)
+AUTH_THROTTLE_ENABLED = get_env("AUTH_THROTTLE_ENABLED", "true")
+AUTH_PROGRESSIVE_ENABLED = get_env("AUTH_PROGRESSIVE_ENABLED", "true")
+
+AUTH_LOGIN_IP_CAPACITY = int(get_env("AUTH_LOGIN_IP_CAPACITY", 30))
+AUTH_LOGIN_IP_FILL_RATE = float(get_env("AUTH_LOGIN_IP_FILL_RATE", 10 / 60))
+AUTH_LOGIN_USER_CAPACITY = int(get_env("AUTH_LOGIN_USER_CAPACITY", 8))
+AUTH_LOGIN_USER_FILL_RATE = float(get_env("AUTH_LOGIN_USER_FILL_RATE", 8 / 60))
+AUTH_LOGIN_PAIR_CAPACITY = int(get_env("AUTH_LOGIN_PAIR_CAPACITY", 12))
+AUTH_LOGIN_PAIR_FILL_RATE = float(get_env("AUTH_LOGIN_PAIR_FILL_RATE", 12 / 60))
+
+AUTH_REGISTER_IP_CAPACITY = int(get_env("AUTH_REGISTER_IP_CAPACITY", 5))
+AUTH_REGISTER_IP_FILL_RATE = float(get_env("AUTH_REGISTER_IP_FILL_RATE", 0.1))
+AUTH_REGISTER_PAIR_CAPACITY = int(get_env("AUTH_REGISTER_PAIR_CAPACITY", 6))
+AUTH_REGISTER_PAIR_FILL_RATE = float(get_env("AUTH_REGISTER_PAIR_FILL_RATE", 0.1))
+
+AUTH_FAIL_WINDOW_SECONDS = int(get_env("AUTH_FAIL_WINDOW_SECONDS", 900))
+AUTH_COOLDOWN_THRESHOLD = int(get_env("AUTH_COOLDOWN_THRESHOLD", 5))
+AUTH_COOLDOWN_SECONDS = int(get_env("AUTH_COOLDOWN_SECONDS", 20))
+AUTH_CAPTCHA_THRESHOLD = int(get_env("AUTH_CAPTCHA_THRESHOLD", 7))
+AUTH_TFA_THRESHOLD = int(get_env("AUTH_TFA_THRESHOLD", 10))
+
+NOID_SERVICE_TOKEN = get_env("NOID_SERVICE_TOKEN", get_env("NOID_TOKEN", ""))
+NOID_LOGIN_CAPACITY = int(get_env("NOID_LOGIN_CAPACITY", 5))
+NOID_LOGIN_FILL_RATE = float(get_env("NOID_LOGIN_FILL_RATE", 0.06))
+NOID_REGISTER_CAPACITY = int(get_env("NOID_REGISTER_CAPACITY", 5))
+NOID_REGISTER_FILL_RATE = float(get_env("NOID_REGISTER_FILL_RATE", 0.1))

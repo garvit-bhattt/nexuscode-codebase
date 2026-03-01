@@ -6,7 +6,7 @@ from judge.dispatcher import JudgeDispatcher
 from utils.shortcuts import DRAMATIQ_WORKER_ARGS
 
 
-@dramatiq.actor(**DRAMATIQ_WORKER_ARGS())
+@dramatiq.actor(queue_name="judge", **DRAMATIQ_WORKER_ARGS())
 def judge_task(submission_id, problem_id):
     try:
         submission = Submission.objects.get(id=submission_id)
@@ -18,7 +18,7 @@ def judge_task(submission_id, problem_id):
     JudgeDispatcher(submission_id, problem_id).judge()
 
 
-@dramatiq.actor(**DRAMATIQ_WORKER_ARGS())
+@dramatiq.actor(queue_name="judge0_poll", **DRAMATIQ_WORKER_ARGS())
 def poll_judge0_results_task(submission_id, problem_id, tokens, tc_indices, language_id, iteration=0):
     """
     Background heartbeat to fetch Judge0 results without blocking the judge worker pool.

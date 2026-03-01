@@ -8,6 +8,7 @@ import os
 from django.conf import settings
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
+from django.utils import timezone
 
 import requests
 from django.db import transaction, IntegrityError
@@ -35,14 +36,34 @@ class ChooseJudgeServer:
         self.server = None
     def __enter__(self) -> [JudgeServer, None]:
         with transaction.atomic():
-            servers = JudgeServer.objects.select_for_update().filter(is_disabled=False).order_by("task_number")
-            servers = [s for s in servers if s.status == "normal"]
+            healthy_since = timezone.now() - timezone.timedelta(seconds=6)
+            servers = list(
+                JudgeServer.objects
+                .select_for_update(skip_locked=True)
+                .filter(is_disabled=False, last_heartbeat__gte=healthy_since)
+                .order_by("task_number", "id")
+            )
             for server in servers:
                 if server.task_number <= server.cpu_core * 2:
                     server.task_number = F("task_number") + 1
                     server.save(update_fields=["task_number"])
                     self.server = server
                     return server
+            # Fallback: if all healthy servers exceed the soft cap (e.g. leaked task_number after worker crash),
+            # dispatch to the least loaded healthy server to avoid global pending deadlock.
+            if servers:
+                fallback = servers[0]
+                logger.warning(
+                    "No judge server under soft cap; using fallback server id=%s hostname=%s task_number=%s cpu_core=%s",
+                    fallback.id,
+                    fallback.hostname,
+                    fallback.task_number,
+                    fallback.cpu_core,
+                )
+                fallback.task_number = F("task_number") + 1
+                fallback.save(update_fields=["task_number"])
+                self.server = fallback
+                return fallback
         return None
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self.server:
@@ -50,7 +71,7 @@ class ChooseJudgeServer:
 class DispatcherBase(object):
     def __init__(self):
         self.token = hashlib.sha256(SysOptions.judge_server_token.encode("utf-8")).hexdigest()
-    def _request(self, url, data=None):
+    def _request(self, url, data=None, timeout=15):
         from utils.resilience import CircuitBreaker
         breaker = CircuitBreaker("internal_judge")
         if breaker.is_open():
@@ -60,7 +81,7 @@ class DispatcherBase(object):
         if data:
             kwargs["json"] = data
         try:
-            response = requests.post(url, timeout=15, **kwargs) # Reasonable timeout for internal judge
+            response = requests.post(url, timeout=timeout, **kwargs)
             response.raise_for_status()
             res = response.json()
             breaker.report_success()
@@ -85,7 +106,7 @@ class SPJCompiler(DispatcherBase):
         with ChooseJudgeServer() as server:
             if not server:
                 return "No available judge_server"
-            result = self._request(urljoin(server.service_url, "compile_spj"), data=self.data)
+            result = self._request(urljoin(server.service_url, "compile_spj"), data=self.data, timeout=60)
             if not result:
                 return "Failed to call judge server"
             if result["err"]:
@@ -464,7 +485,8 @@ class JudgeDispatcher(DispatcherBase):
                 Submission.objects.filter(id=self.submission.id).update(result=JudgeStatus.JUDGING)
                 self.submission.result = JudgeStatus.JUDGING # Update local object to send correct status
                 self._send_socket_update()
-                resp = self._request(urljoin(server.service_url, "/judge"), data=data)
+                judge_timeout = max(60, min(300, int(self.problem.time_limit * 3 / 1000 + 30)))
+                resp = self._request(urljoin(server.service_url, "/judge"), data=data, timeout=judge_timeout)
 
         if not resp:
             Submission.objects.filter(id=self.submission.id).update(result=JudgeStatus.SYSTEM_ERROR)

@@ -270,7 +270,7 @@
 
 <style lang="less" scoped>
   .title-input {
-    margin-bottom: 20px;
+    margin-noidtom: 20px;
   }
 
   .visible-box {

@@ -116,7 +116,7 @@ export default {
   align-items: center;
   padding: 8px 10px;
   background: #f5f7fa;
-  border-bottom: 1px solid #dcdfe6;
+  border-noidtom: 1px solid #dcdfe6;
   gap: 4px;
 }
 

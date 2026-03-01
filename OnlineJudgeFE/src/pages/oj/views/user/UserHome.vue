@@ -334,9 +334,13 @@ export default {
       this.problems = ACProblems
     },
     getRecentSubmissions() {
+      const targetUsername = this.username || this.$store.getters.user.username
+      const isOwnProfile = targetUsername === this.$store.getters.user.username
       const params = {
-        myself: 1,
-        username: this.username || this.$store.getters.user.username
+        username: targetUsername
+      }
+      if (isOwnProfile) {
+        params.myself = 1
       }
       api.getSubmissionList(0, 50, params).then(res => {
         this.submissions = res.data.data.results

@@ -33,6 +33,11 @@
             <li>
               <Button type="info" icon="refresh" @click="getSubmissions">{{ $t('m.Refresh') }}</Button>
             </li>
+            <li v-if="pendingRequeueVisible">
+              <Button type="warning" icon="ios-loop-strong" :loading="pendingRequeueLoading" @click="handleRequeuePending">
+                Requeue Pending
+              </Button>
+            </li>
           </ul>
         </div>
         <Table stripe :disabled-hover="true" :columns="columns" :data="submissions" :loading="loadingTable"></Table>
@@ -191,7 +196,8 @@ export default {
       problemID: '',
       routeName: '',
       JUDGE_STATUS: '',
-      rejudge_column: false
+      rejudge_column: false,
+      pendingRequeueLoading: false
     }
   },
   mounted() {
@@ -307,6 +313,25 @@ export default {
     handleNextPage() {
       this.page++
       this.changeRoute()
+    },
+    handleRequeuePending() {
+      this.$Modal.confirm({
+        title: 'Requeue Pending Submissions',
+        content: 'Queue stale pending submissions (older than 2 minutes) for re-judging?',
+        onOk: () => {
+          this.pendingRequeueLoading = true
+          api.requeuePendingSubmissions({
+            limit: 2000,
+            min_age_minutes: 2
+          }).then(res => {
+            const queued = res.data && res.data.data ? res.data.data.queued : 0
+            this.$success(`Queued ${queued} pending submissions`)
+            this.getSubmissions()
+          }).finally(() => {
+            this.pendingRequeueLoading = false
+          })
+        }
+      })
     }
   },
   computed: {
@@ -324,6 +349,9 @@ export default {
       return this.formFilter.result === '' ? this.$i18n.t('m.Status') : this.$i18n.t('m.' + JUDGE_STATUS[this.formFilter.result].name.replace(/ /g, '_'))
     },
     rejudgeColumnVisible() {
+      return !this.contestID && this.user.admin_type === USER_TYPE.SUPER_ADMIN
+    },
+    pendingRequeueVisible() {
       return !this.contestID && this.user.admin_type === USER_TYPE.SUPER_ADMIN
     }
   },

@@ -318,7 +318,7 @@ export default {
 <style scoped lang="less">
 .problem-analytics {
   .lang-item {
-    margin-bottom: 16px;
+    margin-noidtom: 16px;
 
     .lang-name {
       display: inline-block;
@@ -329,7 +329,7 @@ export default {
   }
 
   .el-timeline-item {
-    padding-bottom: 16px;
+    padding-noidtom: 16px;
   }
 }
 

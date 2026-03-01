@@ -8,12 +8,12 @@ from django.http import HttpResponse
 from django.contrib.auth.hashers import make_password
 
 from submission.models import Submission, JudgeStatus
-from problem.models import ProblemTag, ProblemDifficulty
+from problem.models import Problem, ProblemTag, ProblemDifficulty
 from utils.api import APIView, validate_serializer
 from utils.shortcuts import rand_str
 
 from ..decorators import admin_role_required
-from ..models import AdminType, ProblemPermission, User, UserProfile, BotGlobalConfig, BotUserOverride
+from ..models import AdminType, ProblemPermission, User, UserProfile, NoidGlobalConfig, NoidUserOverride
 from ..models_activity import AdminActivityLog
 from ..serializers import EditUserSerializer, UserAdminSerializer, GenerateUserSerializer
 from ..serializers import ImportUserSeralizer
@@ -879,54 +879,82 @@ class AuditLogsAPI(APIView):
             'total': AdminActivityLog.objects.count()
         })
 
-class BotConfigAPI(APIView):
+class NoidConfigAPI(APIView):
+    @staticmethod
+    def _parse_bool(value):
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, (int, float)):
+            return value != 0
+        if isinstance(value, str):
+            lowered = value.strip().lower()
+            if lowered in {"1", "true", "yes", "on"}:
+                return True
+            if lowered in {"0", "false", "no", "off", ""}:
+                return False
+        return bool(value)
+
     def get(self, request):
-        # Allow access if super admin OR if correct bot token is provided
-        bot_token = request.META.get("HTTP_X_BOT_TOKEN")
-        expected_token = os.environ.get("BOT_ENGINE_TOKEN", "nexuscode-bot-secret-123")
+        # Allow access if super admin OR if correct noid token is provided
+        bot_token = request.META.get("HTTP_X_NOID_TOKEN")
+        expected_token = os.environ.get("NOID_TOKEN", "nexuscode-noid-secret-123")
         
-        if not (request.user.is_authenticated and request.user.is_super_admin()):
-            if bot_token != expected_token:
+        if bot_token != expected_token:
+            if not (request.user.is_authenticated and request.user.is_super_admin()):
                 return self.error("login-required")
 
-        config = BotGlobalConfig.objects.first()
+        config = NoidGlobalConfig.objects.first()
         if not config:
-            config = BotGlobalConfig.objects.create()
+            config = NoidGlobalConfig.objects.create()
         return self.success({
-            "creation_rate_per_sec": config.creation_rate_per_sec,
-            "submission_rate_per_sec": config.submission_rate_per_sec,
+            "creation_rate_per_hour": config.creation_rate_per_hour,
+            "submission_rate_per_hour": config.submission_rate_per_hour,
             "is_active": config.is_active
         })
 
     @super_admin_required
     def post(self, request):
         data = request.data
-        config = BotGlobalConfig.objects.first()
+        config = NoidGlobalConfig.objects.first()
         if not config:
-            config = BotGlobalConfig.objects.create()
+            config = NoidGlobalConfig.objects.create()
 
-        if "creation_rate_per_sec" in data:
-            config.creation_rate_per_sec = float(data["creation_rate_per_sec"])
-        if "submission_rate_per_sec" in data:
-            config.submission_rate_per_sec = float(data["submission_rate_per_sec"])
+        if "creation_rate_per_hour" in data:
+            config.creation_rate_per_hour = float(data["creation_rate_per_hour"])
+        if "submission_rate_per_hour" in data:
+            config.submission_rate_per_hour = float(data["submission_rate_per_hour"])
         if "is_active" in data:
-            config.is_active = data["is_active"]
+            config.is_active = self._parse_bool(data["is_active"])
         config.save()
 
         return self.success()
 
 
-class BotAccountOverrideAPI(APIView):
+class NoidAccountOverrideAPI(APIView):
+    @staticmethod
+    def _parse_bool(value):
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, (int, float)):
+            return value != 0
+        if isinstance(value, str):
+            lowered = value.strip().lower()
+            if lowered in {"1", "true", "yes", "on"}:
+                return True
+            if lowered in {"0", "false", "no", "off", ""}:
+                return False
+        return bool(value)
+
     def get(self, request):
-        # Allow access if super admin OR if correct bot token is provided
-        bot_token = request.META.get("HTTP_X_BOT_TOKEN")
-        expected_token = os.environ.get("BOT_ENGINE_TOKEN", "nexuscode-bot-secret-123")
+        # Allow access if super admin OR if correct noid token is provided
+        bot_token = request.META.get("HTTP_X_NOID_TOKEN")
+        expected_token = os.environ.get("NOID_TOKEN", "nexuscode-noid-secret-123")
         
         if not (request.user.is_authenticated and request.user.is_super_admin()):
             if bot_token != expected_token:
                 return self.error("login-required")
 
-        overrides = BotUserOverride.objects.all().select_related("user")
+        overrides = NoidUserOverride.objects.all().select_related("user")
         data = []
         for o in overrides:
             data.append({
@@ -946,21 +974,81 @@ class BotAccountOverrideAPI(APIView):
         if not user_id:
             return self.error("user_id is required")
 
-        override, created = BotUserOverride.objects.get_or_create(user_id=user_id)
+        override, created = NoidUserOverride.objects.get_or_create(user_id=user_id)
         if "creation_rate_multiplier" in data:
             override.creation_rate_multiplier = float(data["creation_rate_multiplier"])
         if "submission_rate_multiplier" in data:
             override.submission_rate_multiplier = float(data["submission_rate_multiplier"])
         if "is_active" in data:
-            override.is_active = data["is_active"]
+            override.is_active = self._parse_bool(data["is_active"])
         override.save()
 
         return self.success()
 
     @super_admin_required
     def delete(self, request):
-        override_id = request.GET.get("id")
-        if not override_id:
+        id = request.GET.get("id")
+        if not id:
             return self.error("id is required")
-        BotUserOverride.objects.filter(id=override_id).delete()
+        NoidUserOverride.objects.filter(id=id).delete()
         return self.success()
+
+
+class NoidListAPI(APIView):
+    def get(self, request):
+        bot_token = request.META.get("HTTP_X_NOID_TOKEN")
+        expected_token = os.environ.get("NOID_TOKEN", "nexuscode-noid-secret-123")
+        
+        if bot_token != expected_token:
+            if not (request.user.is_authenticated and request.user.is_super_admin()):
+                return self.error("login-required")
+
+        from account.models import User
+        # Filter for users that are noids
+        # My generator uses usernames like firstnamelastname001xyz or similar
+        # and email @nexuscode.in, @nexuscode.bot, @nexuscode.noid, @example.com (some generated noids used this)
+        noids = User.objects.filter(
+            Q(email__icontains="@nexuscode.in") | 
+            Q(email__icontains="@nexuscode.bot") | 
+            Q(email__icontains="@nexuscode.noid") |
+            Q(email__icontains="@example.com") # Catch legacy generated noids
+        ).select_related("userprofile").order_by("-create_time")
+        
+        def noid_serializer(noid):
+            return {
+                "id": noid.id,
+                "username": noid.username,
+                "real_name": noid.userprofile.real_name or noid.username,
+                "mood": noid.userprofile.mood if hasattr(noid, 'userprofile') else "",
+                "email": noid.email,
+                "create_time": noid.create_time.isoformat() if noid.create_time else None,
+                "last_login": noid.last_login.isoformat() if noid.last_login else None
+            }
+
+        data = self.paginate_data(request, noids)
+        data["results"] = [noid_serializer(n) for n in data["results"]]
+        return self.success(data)
+
+
+class NoidProblemIdMapAPI(APIView):
+    def get(self, request):
+        bot_token = request.META.get("HTTP_X_NOID_TOKEN")
+        expected_token = os.environ.get("NOID_TOKEN", "nexuscode-noid-secret-123")
+
+        if bot_token != expected_token:
+            if not (request.user.is_authenticated and request.user.is_super_admin()):
+                return self.error("login-required")
+
+        rows = Problem.objects.filter(visible=True, contest_id__isnull=True).values("id", "_id")
+        by_id = {}
+        by_display_id = {}
+        for item in rows:
+            numeric = str(item["id"])
+            display = str(item["_id"]) if item.get("_id") else ""
+            by_id[numeric] = display
+            if display:
+                by_display_id[display] = numeric
+        return self.success({
+            "by_id": by_id,
+            "by_display_id": by_display_id
+        })

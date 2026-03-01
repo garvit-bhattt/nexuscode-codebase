@@ -110,7 +110,7 @@ export default {
       font-size: 24px;
       font-weight: bold;
       color: #303133;
-      margin-bottom: 4px;
+      margin-noidtom: 4px;
     }
 
     .stat-label {
@@ -126,7 +126,7 @@ export default {
   div:first-child {
     font-size: 13px;
     color: #909399;
-    margin-bottom: 8px;
+    margin-noidtom: 8px;
   }
 
   div:last-child {

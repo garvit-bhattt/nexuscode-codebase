@@ -45,5 +45,6 @@ class Compiler(object):
                         raise CompileError(error)
             raise CompileError("Compiler runtime error, info: %s" % json.dumps(result))
         else:
-            os.remove(compiler_out)
+            if os.path.exists(compiler_out):
+                os.remove(compiler_out)
             return exe_path

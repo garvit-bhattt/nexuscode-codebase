@@ -25,14 +25,14 @@
         </el-row>
 
         <el-row :gutter="20" style="margin-top: 30px;">
-          <!-- Bottlenecks Chart -->
+          <!-- Noidtlenecks Chart -->
           <el-col :span="12">
             <el-card class="chart-card glass-panel">
               <div slot="header">
-                <span>Top Learning Bottlenecks</span>
+                <span>Top Learning Noidtlenecks</span>
               </div>
               <div class="chart-container">
-                <ECharts :options="bottleneckOptions" class="bottleneck-chart" auto-resize />
+                <ECharts :options="noidtleneckOptions" class="noidtleneck-chart" auto-resize />
               </div>
             </el-card>
           </el-col>
@@ -89,7 +89,7 @@ export default {
         overall_success_rate: 0,
         active_students: 0,
         at_risk_count: 0,
-        bottlenecks: [],
+        noidtlenecks: [],
         at_risk_students: []
       },
       showUserDialog: false,
@@ -98,7 +98,7 @@ export default {
     }
   },
   computed: {
-    bottleneckOptions() {
+    noidtleneckOptions() {
       return {
         backgroundColor: 'transparent',
         tooltip: {
@@ -108,7 +108,7 @@ export default {
         grid: {
           left: '3%',
           right: '4%',
-          bottom: '3%',
+          noidtom: '3%',
           top: '5%',
           containLabel: true
         },
@@ -120,14 +120,14 @@ export default {
         },
         yAxis: {
           type: 'category',
-          data: this.stats.bottlenecks.map(b => b.title.substring(0, 15) + (b.title.length > 15 ? '...' : '')),
+          data: this.stats.noidtlenecks.map(b => b.title.substring(0, 15) + (b.title.length > 15 ? '...' : '')),
           axisLabel: { color: '#ffffff' }
         },
         series: [
           {
             name: 'Success Rate (%)',
             type: 'bar',
-            data: this.stats.bottlenecks.map(b => b.ac_rate),
+            data: this.stats.noidtlenecks.map(b => b.ac_rate),
             itemStyle: {
               color: {
                 type: 'linear',
@@ -205,18 +205,18 @@ export default {
     }
 
     &.success-pulse {
-      border-bottom: 3px solid #10b981 !important;
+      border-noidtom: 3px solid #10b981 !important;
     }
 
     &.warning-pulse {
-      border-bottom: 3px solid #ef4444 !important;
+      border-noidtom: 3px solid #ef4444 !important;
     }
   }
 
   .chart-container {
     height: 300px;
 
-    .bottleneck-chart {
+    .noidtleneck-chart {
       width: 100%;
       height: 100%;
     }

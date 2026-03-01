@@ -15,7 +15,7 @@
 
       <div v-else-if="detailData">
         <!-- Summary Statistics Cards -->
-        <el-row :gutter="20" style="margin-bottom: 30px">
+        <el-row :gutter="20" style="margin-noidtom: 30px">
           <el-col :span="8">
             <el-card shadow="hover">
               <div class="stat-card">
@@ -45,7 +45,7 @@
           </el-col>
         </el-row>
 
-        <el-row :gutter="20" style="margin-bottom: 30px">
+        <el-row :gutter="20" style="margin-noidtom: 30px">
           <el-col :span="8">
             <el-card shadow="hover">
               <div class="stat-card">
@@ -86,7 +86,7 @@
         </el-row>
 
         <!-- Problem Statistics Table -->
-        <el-card shadow="hover" style="margin-bottom: 30px">
+        <el-card shadow="hover" style="margin-noidtom: 30px">
           <div slot="header">
             <strong>Problem Statistics</strong>
           </div>
@@ -138,7 +138,7 @@
             <el-table-column type="expand">
               <template slot-scope="props">
                 <div style="padding: 20px">
-                  <h4 style="margin-bottom: 15px">Problem-by-Problem Breakdown for {{
+                  <h4 style="margin-noidtom: 15px">Problem-by-Problem Breakdown for {{
                     props.row.username }}</h4>
                   <el-table :data="props.row.problems" border size="small">
                     <el-table-column prop="problem_id" label="Problem" width="120"></el-table-column>
@@ -281,7 +281,7 @@ export default {
 
 .stat-card i {
   font-size: 36px;
-  margin-bottom: 10px;
+  margin-noidtom: 10px;
 }
 
 .stat-value {
@@ -294,7 +294,7 @@ export default {
 .stat-sublabel {
   font-size: 14px;
   color: #606266;
-  margin-bottom: 5px;
+  margin-noidtom: 5px;
 }
 
 .stat-label {

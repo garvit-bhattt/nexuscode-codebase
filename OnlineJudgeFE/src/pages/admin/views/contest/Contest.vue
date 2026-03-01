@@ -51,7 +51,7 @@
           <el-col :span="24">
             <el-form-item :label="$t('m.Allowed_IP_Ranges')">
               <div v-for="(range, index) in contest.allowed_ip_ranges" :key="index">
-                <el-row :gutter="20" style="margin-bottom: 15px">
+                <el-row :gutter="20" style="margin-noidtom: 15px">
                   <el-col :span="8">
                     <el-input v-model="range.value" :placeholder="$t('m.CIDR_Network')"></el-input>
                   </el-col>

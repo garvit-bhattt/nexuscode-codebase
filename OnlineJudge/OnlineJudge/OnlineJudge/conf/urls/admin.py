@@ -1,7 +1,7 @@
 from django.urls import re_path
 
 from ..views import SMTPAPI, JudgeServerAPI, WebsiteConfigAPI, TestCasePruneAPI, SMTPTestAPI
-from ..views import ReleaseNotesAPI, DashboardInfoAPI
+from ..views import ReleaseNotesAPI, DashboardInfoAPI, QueueHealthAPI
 from ..views_audit import AuditLogAPI
 
 urlpatterns = [
@@ -13,5 +13,6 @@ urlpatterns = [
     re_path(r"^versions/?$", ReleaseNotesAPI.as_view(), name="get_release_notes_api"),
     re_path(r"^dashboard_info", DashboardInfoAPI.as_view(), name="dashboard_info_api"),
     re_path(r"^audit_logs/?$", AuditLogAPI.as_view(), name="audit_logs_api"),
+    re_path(r"^queue_health/?$", QueueHealthAPI.as_view(), name="queue_health_api"),
 ]
 

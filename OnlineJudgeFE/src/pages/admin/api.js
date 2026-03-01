@@ -404,6 +404,9 @@ export default {
   getDashboardInfo() {
     return ajax("admin/dashboard_info", "get");
   },
+  getQueueHealth() {
+    return ajax("admin/queue_health", "get");
+  },
   getSessions() {
     return ajax("sessions", "get");
   },
@@ -443,26 +446,34 @@ export default {
       responseType: "blob",
     });
   },
-  getBotConfig() {
-    return ajax("admin/bot/config", "get");
+  getNoidConfig() {
+    return ajax("admin/noid/config", "get");
   },
-  updateBotConfig(data) {
-    return ajax("admin/bot/config", "post", {
+  updateNoidConfig(data) {
+    return ajax("admin/noid/config", "post", {
       data,
     });
   },
-  getBotOverrides() {
-    return ajax("admin/bot/overrides", "get");
+  getNoidOverrides() {
+    return ajax("admin/noid/overrides", "get");
   },
-  updateBotOverride(data) {
-    return ajax("admin/bot/overrides", "post", {
+  updateNoidOverride(data) {
+    return ajax("admin/noid/overrides", "post", {
       data,
     });
   },
-  deleteBotOverride(id) {
-    return ajax("admin/bot/overrides", "delete", {
+  deleteNoidOverride(id) {
+    return ajax("admin/noid/overrides", "delete", {
       params: {
         id,
+      },
+    });
+  },
+  getNoidList(offset, limit) {
+    return ajax("admin/noid/list", "get", {
+      params: {
+        offset,
+        limit,
       },
     });
   },

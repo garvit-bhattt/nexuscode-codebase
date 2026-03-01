@@ -8,10 +8,11 @@ import time
 from datetime import datetime, timedelta
 
 import pytz
+import redis
 import requests
 from django.conf import settings
 from django.utils import timezone
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.db.models.functions import TruncDate
 from requests.exceptions import RequestException
 
@@ -275,5 +276,76 @@ class DashboardInfoAPI(APIView):
             "env": {
                 "FORCE_HTTPS": get_env("FORCE_HTTPS", default=False),
                 "STATIC_CDN_HOST": get_env("STATIC_CDN_HOST", default="")
+            }
+        })
+
+
+class QueueHealthAPI(APIView):
+    """Returns Dramatiq queue depths and submission pipeline health for the admin dashboard."""
+
+    @super_admin_required
+    def get(self, request):
+        redis_url = getattr(settings, 'REDIS_URL', 'redis://redis:6379')
+        r = None
+        queue_data = {}
+        try:
+            r = redis.Redis.from_url(f"{redis_url}/4", decode_responses=True)
+            for queue_name in ['default', 'judge', 'judge0_poll']:
+                dramatiq_key = f"dramatiq:{queue_name}"
+                queue_len = r.llen(dramatiq_key)
+                queue_data[queue_name] = {
+                    "pending": queue_len,
+                }
+        except Exception as e:
+            queue_data["error"] = str(e)
+        finally:
+            if r:
+                try:
+                    r.close()
+                except Exception:
+                    pass
+
+        # Submission pipeline stats
+        pending_submissions = Submission.objects.filter(result=6).count()  # 6 = Judging/Pending
+        waiting_submissions = Submission.objects.filter(result=7).count()  # 7 = Queued
+
+        # Oldest pending submission age
+        oldest_pending = Submission.objects.filter(
+            Q(result=6) | Q(result=7)
+        ).order_by('create_time').values_list('create_time', flat=True).first()
+
+        oldest_age_seconds = None
+        if oldest_pending:
+            oldest_age_seconds = int((timezone.now() - oldest_pending).total_seconds())
+
+        # SLO assessment
+        slo_status = "healthy"
+        slo_warnings = []
+        total_queue_depth = sum(q.get("pending", 0) for q in queue_data.values() if isinstance(q, dict))
+        if total_queue_depth > 50:
+            slo_status = "critical"
+            slo_warnings.append(f"Total queue depth is {total_queue_depth} (threshold: 50)")
+        elif total_queue_depth > 20:
+            slo_status = "warning"
+            slo_warnings.append(f"Total queue depth is {total_queue_depth} (threshold: 20)")
+
+        if oldest_age_seconds and oldest_age_seconds > 300:
+            slo_status = "critical"
+            slo_warnings.append(f"Oldest pending submission is {oldest_age_seconds}s old (threshold: 300s)")
+        elif oldest_age_seconds and oldest_age_seconds > 120:
+            if slo_status != "critical":
+                slo_status = "warning"
+            slo_warnings.append(f"Oldest pending submission is {oldest_age_seconds}s old (threshold: 120s)")
+
+        return self.success({
+            "queues": queue_data,
+            "submissions": {
+                "pending": pending_submissions,
+                "waiting": waiting_submissions,
+                "oldest_age_seconds": oldest_age_seconds,
+            },
+            "slo": {
+                "status": slo_status,
+                "warnings": slo_warnings,
             }
         })

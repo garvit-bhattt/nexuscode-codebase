@@ -139,7 +139,7 @@
           <el-row>
             <el-col :span="24">
               <el-select v-model="selectedTemplateLanguage" filterable :placeholder="$t('m.Select_Template_Language')"
-                style="width: 100%; margin-bottom: 10px;">
+                style="width: 100%; margin-noidtom: 10px;">
                 <el-option v-for="(v, k) in template" :key="k" :label="k" :value="k">
                 </el-option>
               </el-select>
@@ -193,7 +193,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item :label="$t('m.TestCase')" :error="error.testcase">
-              <el-radio-group v-model="testCaseMode" size="small" style="margin-bottom: 10px;">
+              <el-radio-group v-model="testCaseMode" size="small" style="margin-noidtom: 10px;">
                 <el-radio-button label="native">Native Worksheet</el-radio-button>
                 <el-radio-button label="zip">Zip Upload</el-radio-button>
               </el-radio-group>
@@ -698,7 +698,7 @@ export default {
     height: 24px;
     line-height: 22px;
     padding-top: 0;
-    padding-bottom: 0;
+    padding-noidtom: 0;
   }
 
   .tags {
@@ -708,7 +708,7 @@ export default {
   }
 
   .accordion {
-    margin-bottom: 10px;
+    margin-noidtom: 10px;
   }
 
   .add-samples {
@@ -731,7 +731,7 @@ export default {
   }
 
   .add-sample-btn {
-    margin-bottom: 10px;
+    margin-noidtom: 10px;
   }
 
 }

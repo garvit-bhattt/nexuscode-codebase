@@ -16,7 +16,7 @@ from utils.constants import ContestRuleType
 from options.options import SysOptions
 from utils.api import APIView, validate_serializer, CSRFExemptAPIView
 from utils.captcha import Captcha
-from utils.throttling import throttle
+from utils.throttling import throttle, AuthThrottle
 from utils.shortcuts import rand_str, img2base64, datetime2str
 from ..decorators import login_required
 from ..models_activity import AdminActivityLog
@@ -158,22 +158,35 @@ class CheckTFARequiredAPI(APIView):
         return self.success({"result": result})
 
 
-class UserLoginAPI(APIView):
-    @throttle(capacity=5, fill_rate=0.1)  # 5 requests burst, 1 request per 10s fill
+class UserLoginAPI(CSRFExemptAPIView):
     @validate_serializer(UserLoginSerializer)
     def post(self, request):
         """
         User login api
         """
         data = request.data
+        username = str(data.get("username", "")).strip().lower()
+        candidate_user = User.objects.filter(username=username).first() if username else None
+
+        auth_throttle = AuthThrottle(request, action="login", username=username, user=candidate_user)
+        blocked = auth_throttle.enforce()
+        if blocked:
+            return self.error(msg=blocked["msg"], err=blocked["err"])
+
+        progressive = auth_throttle.check_progressive_controls(captcha_value=data.get("captcha"), user=candidate_user)
+        if progressive:
+            return self.error(msg=progressive["msg"], err=progressive["err"])
+
         user = auth.authenticate(username=data["username"], password=data["password"])
         # None is returned if username or password is wrong
         if user:
             if user.is_disabled:
                 AdminActivityLog.log(request, 'LOGIN_FAILED', 'User', user.id, user.username, {'reason': 'Account disabled'})
+                auth_throttle.on_login_failed()
                 return self.error("Your account has been disabled")
             if not user.two_factor_auth:
                 auth.login(request, user)
+                auth_throttle.on_login_success()
                 AdminActivityLog.log(request, 'LOGIN', 'User', user.id, user.username)
                 return self.success("Succeeded")
 
@@ -183,13 +196,16 @@ class UserLoginAPI(APIView):
 
             if OtpAuth(user.tfa_token).valid_totp(data["tfa_code"]):
                 auth.login(request, user)
+                auth_throttle.on_login_success()
                 AdminActivityLog.log(request, 'LOGIN', 'User', user.id, user.username, {'tfa': True})
                 return self.success("Succeeded")
             else:
                 AdminActivityLog.log(request, 'LOGIN_FAILED', 'User', user.id, user.username, {'reason': 'Invalid TFA code'})
+                auth_throttle.on_login_failed()
                 return self.error("Invalid two factor verification code")
         else:
             AdminActivityLog.log(request, 'LOGIN_FAILED', '', '', data.get('username', 'Unknown'), {'reason': 'Invalid credentials'})
+            auth_throttle.on_login_failed()
             return self.error("Invalid username or password")
 
 
@@ -220,7 +236,8 @@ class UsernameOrEmailCheck(APIView):
         return self.success(result)
 
 
-class UserRegisterAPI(APIView):
+class UserRegisterAPI(CSRFExemptAPIView):
+    @throttle(capacity=5, fill_rate=0.1)
     @validate_serializer(UserRegisterSerializer)
     def post(self, request):
         """
@@ -232,6 +249,12 @@ class UserRegisterAPI(APIView):
         data = request.data
         data["username"] = data["username"].lower()
         data["email"] = data["email"].lower()
+
+        auth_throttle = AuthThrottle(request, action="register", username=data["username"])
+        blocked = auth_throttle.enforce()
+        if blocked:
+            return self.error(msg=blocked["msg"], err=blocked["err"])
+
         # captcha = Captcha(request)
         # if not captcha.check(data["captcha"]):
         #     return self.error("Invalid captcha")

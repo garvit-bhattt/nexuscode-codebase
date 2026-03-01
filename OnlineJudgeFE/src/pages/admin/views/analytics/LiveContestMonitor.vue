@@ -2,7 +2,7 @@
   <div class="view">
     <Panel :title="`Live Contest: ${contestTitle}`">
       <!-- Contest Header with Progress -->
-      <el-row :gutter="20" style="margin-bottom: 20px">
+      <el-row :gutter="20" style="margin-noidtom: 20px">
         <el-col :span="8">
           <el-card shadow="hover">
             <div class="stat-card">
@@ -35,7 +35,7 @@
       </el-row>
 
       <!-- Quick Actions -->
-      <el-card shadow="hover" style="margin-bottom: 20px">
+      <el-card shadow="hover" style="margin-noidtom: 20px">
         <div slot="header"><strong>Quick Actions</strong></div>
         <el-button type="primary" icon="el-icon-view" @click="viewLeaderboard">View Live Leaderboard</el-button>
         <el-button type="warning" icon="el-icon-bell" @click="showAnnouncementDialog = true">Broadcast
@@ -350,7 +350,7 @@ export default {
           calculable: true,
           orient: 'horizontal',
           left: 'center',
-          bottom: '5%'
+          noidtom: '5%'
         },
         series: [{
           name: 'Submissions',
@@ -654,7 +654,7 @@ export default {
     },
     broadcastAnnouncement() {
       if (!this.announcement.title || !this.announcement.content) {
-        this.$message.error('Please fill in both title and content')
+        this.$message.error('Please fill in noidh title and content')
         return
       }
       api.createContestAnnouncement({
@@ -807,6 +807,6 @@ export default {
 .stat-label {
   font-size: 14px;
   color: #909399;
-  margin-bottom: 10px;
+  margin-noidtom: 10px;
 }
 </style>

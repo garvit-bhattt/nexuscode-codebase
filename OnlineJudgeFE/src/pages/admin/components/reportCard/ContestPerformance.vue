@@ -10,7 +10,7 @@
     <!-- Content -->
     <div v-else>
       <!-- Performance Summary Cards -->
-      <el-row :gutter="20" style="margin-bottom: 20px">
+      <el-row :gutter="20" style="margin-noidtom: 20px">
         <el-col :span="8">
           <el-card class="stat-card best">
             <div class="stat-icon">🏆</div>
@@ -172,7 +172,7 @@ export default {
         grid: {
           left: '3%',
           right: '4%',
-          bottom: '3%',
+          noidtom: '3%',
           containLabel: true
         },
         xAxis: {
@@ -265,14 +265,14 @@ export default {
 
     .stat-icon {
       font-size: 36px;
-      margin-bottom: 8px;
+      margin-noidtom: 8px;
     }
 
     .stat-value {
       font-size: 32px;
       font-weight: bold;
       color: #303133;
-      margin-bottom: 4px;
+      margin-noidtom: 4px;
     }
 
     .stat-label {

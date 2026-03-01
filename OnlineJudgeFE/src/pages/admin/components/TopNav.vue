@@ -11,7 +11,7 @@
   .breadcrumb {
     margin: 10px;
     margin-right: 25px;
-    margin-bottom: 20px;
+    margin-noidtom: 20px;
     padding: 15px;
     background-color: #fff;
   }

@@ -2,7 +2,8 @@ from django.urls import include, re_path
 from ..views.admin import (UserAdminAPI, GenerateUserAPI, UserMasteryStatsAPI, ClassHealthAPI, 
                              IntegrityDashboardAPI, SimilarityCheckAPI, ContestStatsAPI, 
                              ContestDetailAPI, ContestStatsBatchAPI, AuditLogsAPI,
-                             BotConfigAPI, BotAccountOverrideAPI)
+                             NoidConfigAPI, NoidAccountOverrideAPI, NoidListAPI, NoidProblemIdMapAPI
+)
 from ..views.report_card import StudentReportCardAPI, StudentSearchAPI, AcknowledgeAlertAPI
 from ..views.report_card_pdf import export_report_card_pdf
 
@@ -24,7 +25,9 @@ urlpatterns = [
     re_path(r"^report_card/(?P<username>[\w.@+-]+)/export/?$", export_report_card_pdf, name="report_card_pdf_export"),
     re_path(r"^report_card/(?P<username>[\w.@+-]+)/?$", StudentReportCardAPI.as_view(), name="report_card_api"),
     
-    # Bot Management endpoints
-    re_path(r"^bot/config/?$", BotConfigAPI.as_view(), name="bot_config_api"),
-    re_path(r"^bot/overrides/?$", BotAccountOverrideAPI.as_view(), name="bot_account_override_api"),
+    # Noid Management endpoints
+    re_path(r"^noid/config/?$", NoidConfigAPI.as_view(), name="noid_config_api"),
+    re_path(r"^noid/overrides/?$", NoidAccountOverrideAPI.as_view(), name="noid_account_override_api"),
+    re_path(r"^noid/list/?$", NoidListAPI.as_view(), name="noid_list_api"),
+    re_path(r"^noid/problem-id-map/?$", NoidProblemIdMapAPI.as_view(), name="noid_problem_id_map_api"),
 ]

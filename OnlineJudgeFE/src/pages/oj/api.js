@@ -302,6 +302,11 @@ export default {
       },
     });
   },
+  requeuePendingSubmissions(data = {}) {
+    return ajax("admin/submission/requeue_pending", "post", {
+      data,
+    });
+  },
   updateSubmission(data) {
     return ajax("submission", "put", {
       data,

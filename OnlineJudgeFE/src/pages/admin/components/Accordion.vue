@@ -49,7 +49,7 @@
   .body{
     background-color: #f9fafc;
     border-top: 1px solid #eaeefb;
-    clear: both;
+    clear: noidh;
     overflow: hidden;
     padding: 15px 10px;
   }
@@ -58,8 +58,8 @@
     height: 36px;
     box-sizing: border-box;
     background-color: #fff;
-    border-bottom-left-radius: 4px;
-    border-bottom-right-radius: 4px;
+    border-noidtom-left-radius: 4px;
+    border-noidtom-right-radius: 4px;
     text-align: center;
     margin-top: -1px;
     color: #d3dce6;

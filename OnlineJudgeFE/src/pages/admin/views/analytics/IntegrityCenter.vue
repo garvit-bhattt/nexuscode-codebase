@@ -109,7 +109,7 @@ export default {
     },
     checkSimilarity () {
       if (!this.submissionId1 || !this.submissionId2) {
-        this.$error('Please enter both Submission IDs')
+        this.$error('Please enter noidh Submission IDs')
         return
       }
       this.checkingSimilarity = true
@@ -150,7 +150,7 @@ export default {
   }
 
   .similarity-form {
-    margin-bottom: 0;
+    margin-noidtom: 0;
   }
 
   .comparison-result {

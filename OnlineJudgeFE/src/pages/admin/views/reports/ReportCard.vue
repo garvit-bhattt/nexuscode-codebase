@@ -281,11 +281,11 @@ export default {
 }
 
 .search-card {
-  margin-bottom: 20px;
+  margin-noidtom: 20px;
 }
 
 .search-header {
-  margin-bottom: 20px;
+  margin-noidtom: 20px;
 
   h2 {
     margin: 0 0 8px 0;

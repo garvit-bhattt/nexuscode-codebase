@@ -142,7 +142,7 @@ export default {
   }
 
   .el-timeline-item {
-    padding-bottom: 20px;
+    padding-noidtom: 20px;
   }
 
   h4 {

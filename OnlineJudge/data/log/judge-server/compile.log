@@ -1,1 +1,2 @@
 FATAL [2025-12-06 00:32:07] [/app/src/child.c:174]Error: System errno: No such file or directory; Internal errno: EXECVE_FAILED
+FATAL [2026-02-28 23:42:14] [/app/src/child.c:101]Error: System errno: No such file or directory; Internal errno: DUP2_FAILED

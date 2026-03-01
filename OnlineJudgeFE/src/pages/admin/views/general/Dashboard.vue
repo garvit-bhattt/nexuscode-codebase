@@ -20,7 +20,57 @@
       </el-col>
     </el-row>
 
-    <!-- Row 2: Main Growth Trend -->
+    <!-- Row 2: System Health (Queue SLO + Noid Telemetry) -->
+    <el-row :gutter="20" class="row-margin" v-if="isSuperAdmin">
+      <el-col :md="12">
+        <panel>
+          <span slot="title">
+            <i class="el-icon-fa-heartbeat"></i> Queue Health
+            <el-tag :type="sloTagType" size="mini" style="margin-left: 8px">{{ queueHealth.slo.status || 'unknown' }}</el-tag>
+          </span>
+          <div v-loading="loadingQueueHealth">
+            <div class="health-grid">
+              <div class="health-item" v-for="(info, name) in queueHealth.queues" :key="name">
+                <div class="health-label">{{ name }}</div>
+                <div class="health-value" :class="{ 'health-warn': info.pending > 20, 'health-crit': info.pending > 50 }">
+                  {{ info.pending }}
+                </div>
+                <div class="health-sub">pending</div>
+              </div>
+              <div class="health-item">
+                <div class="health-label">Submissions</div>
+                <div class="health-value">{{ queueHealth.submissions.pending + queueHealth.submissions.waiting }}</div>
+                <div class="health-sub">judging + queued</div>
+              </div>
+              <div class="health-item" v-if="queueHealth.submissions.oldest_age_seconds !== null">
+                <div class="health-label">Oldest Pending</div>
+                <div class="health-value" :class="{ 'health-warn': queueHealth.submissions.oldest_age_seconds > 120, 'health-crit': queueHealth.submissions.oldest_age_seconds > 300 }">
+                  {{ formatDuration(queueHealth.submissions.oldest_age_seconds) }}
+                </div>
+                <div class="health-sub">age</div>
+              </div>
+            </div>
+            <div v-if="queueHealth.slo.warnings && queueHealth.slo.warnings.length > 0" class="slo-warnings">
+              <div v-for="(warn, idx) in queueHealth.slo.warnings" :key="idx" class="slo-warning-item">
+                <i class="el-icon-warning"></i> {{ warn }}
+              </div>
+            </div>
+          </div>
+        </panel>
+      </el-col>
+      <el-col :md="12">
+        <panel>
+          <span slot="title">
+            <i class="el-icon-fa-bar-chart"></i> Noid Language Ratio
+          </span>
+          <div class="chart-container">
+            <ECharts :options="noidRatioChartOptions" style="width: 100%; height: 240px;" :autoresize="true"></ECharts>
+          </div>
+        </panel>
+      </el-col>
+    </el-row>
+
+    <!-- Row 3: Main Growth Trend -->
     <el-row :gutter="20" class="row-margin">
       <el-col :span="24">
         <panel :title="'Submission and User Growth (Last 14 Days)'">
@@ -31,7 +81,7 @@
       </el-col>
     </el-row>
 
-    <!-- Row 3: Distribution Analytics -->
+    <!-- Row 4: Distribution Analytics -->
     <el-row :gutter="20" class="row-margin">
       <el-col :md="12">
         <panel :title="'Submission Outcomes'">
@@ -49,7 +99,7 @@
       </el-col>
     </el-row>
 
-    <!-- Row 4: Profile & Activity -->
+    <!-- Row 5: Profile & Activity -->
     <el-row :gutter="20">
       <el-col :md="8">
         <el-card class="admin-info shadow-card">
@@ -166,6 +216,40 @@ export default {
       loadingLogs: true,
       pollInterval: null,
       activityFilter: 'all',
+      // Queue Health
+      loadingQueueHealth: false,
+      queueHealth: {
+        queues: {},
+        submissions: { pending: 0, waiting: 0, oldest_age_seconds: null },
+        slo: { status: 'unknown', warnings: [] }
+      },
+      queueHealthPollInterval: null,
+      // Noid Ratio Chart
+      noidRatioChartOptions: {
+        tooltip: {
+          trigger: 'item',
+          formatter: '{a} <br/>{b} : {c} ({d}%)'
+        },
+        series: [
+          {
+            name: 'Language',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            center: ['50%', '50%'],
+            avoidLabelOverlap: false,
+            itemStyle: {
+              borderRadius: 8,
+              borderColor: '#fff',
+              borderWidth: 2
+            },
+            label: {
+              show: true,
+              formatter: '{b}: {d}%'
+            },
+            data: []
+          }
+        ]
+      },
       chartOptions: {
         tooltip: {
           trigger: 'axis'
@@ -177,7 +261,7 @@ export default {
         grid: {
           left: '3%',
           right: '4%',
-          bottom: '3%',
+          noidtom: '3%',
           containLabel: true
         },
         xAxis: {
@@ -302,16 +386,35 @@ export default {
       this.pollInterval = setInterval(() => {
         this.fetchAuditLogs()
       }, 30000)
+
+      // Queue health polling
+      this.fetchQueueHealth()
+      this.queueHealthPollInterval = setInterval(() => {
+        this.fetchQueueHealth()
+      }, 15000) // every 15 seconds
     }
   },
   beforeDestroy() {
     if (this.pollInterval) {
       clearInterval(this.pollInterval)
     }
+    if (this.queueHealthPollInterval) {
+      clearInterval(this.queueHealthPollInterval)
+    }
   },
   methods: {
     updateChartData() {
       if (!this.infoData.submission_stats || !this.infoData.user_stats) return
+
+      // Update noid language ratio from Language Distribution data
+      if (this.infoData.language_stats) {
+        const noidColors = { 'Python3': '#3776AB', 'C++': '#00599C', 'Java': '#ED8B00', 'C': '#A8B9CC' }
+        this.noidRatioChartOptions.series[0].data = this.infoData.language_stats.map(s => ({
+          name: s.language,
+          value: s.count,
+          itemStyle: { color: noidColors[s.language] || '#909399' }
+        }))
+      }
 
       // Update Main Line Chart
       this.chartOptions.xAxis.data = this.infoData.submission_stats.map(s => {
@@ -413,6 +516,23 @@ export default {
       if (diff < 3600) return Math.floor(diff / 60) + ' min ago'
       if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago'
       return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    },
+    fetchQueueHealth() {
+      this.loadingQueueHealth = true
+      api.getQueueHealth().then(resp => {
+        this.loadingQueueHealth = false
+        if (resp.data.data) {
+          this.queueHealth = resp.data.data
+        }
+      }).catch(() => {
+        this.loadingQueueHealth = false
+      })
+    },
+    formatDuration(seconds) {
+      if (seconds === null || seconds === undefined) return '-'
+      if (seconds < 60) return seconds + 's'
+      if (seconds < 3600) return Math.floor(seconds / 60) + 'm ' + (seconds % 60) + 's'
+      return Math.floor(seconds / 3600) + 'h ' + Math.floor((seconds % 3600) / 60) + 'm'
     }
   },
   computed: {
@@ -446,6 +566,13 @@ export default {
       } else {
         return this.auditLogs.filter(log => !this.isLoginAction(log.action))
       }
+    },
+    sloTagType() {
+      const status = this.queueHealth.slo ? this.queueHealth.slo.status : 'unknown'
+      if (status === 'healthy') return 'success'
+      if (status === 'warning') return 'warning'
+      if (status === 'critical') return 'danger'
+      return 'info'
     }
   }
 }
@@ -456,7 +583,7 @@ export default {
   padding: 10px;
 
   .row-margin {
-    margin-bottom: 25px;
+    margin-noidtom: 25px;
   }
 
   .shadow-card {
@@ -470,7 +597,7 @@ export default {
   }
 
   .admin-info {
-    margin-bottom: 20px;
+    margin-noidtom: 20px;
 
     .profile-header {
       display: flex;
@@ -503,14 +630,14 @@ export default {
       font-size: 14px;
       font-weight: 600;
       color: #909399;
-      margin-bottom: 12px;
+      margin-noidtom: 12px;
       text-transform: uppercase;
       letter-spacing: 1px;
     }
 
     .compact-form {
       .el-form-item {
-        margin-bottom: 2px;
+        margin-noidtom: 2px;
 
         /deep/ .el-form-item__label {
           color: #909399;
@@ -530,10 +657,10 @@ export default {
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
-      border-bottom: 1px solid #f0f2f5;
+      border-noidtom: 1px solid #f0f2f5;
 
       &:last-child {
-        border-bottom: none;
+        border-noidtom: none;
       }
 
       span {
@@ -561,7 +688,7 @@ export default {
   .activity-item {
     display: flex;
     padding: 15px 0;
-    border-bottom: 1px solid #f0f2f5;
+    border-noidtom: 1px solid #f0f2f5;
     transition: background 0.2s ease;
 
     &:hover {
@@ -569,7 +696,7 @@ export default {
     }
 
     &:last-child {
-      border-bottom: none;
+      border-noidtom: none;
     }
   }
 
@@ -599,7 +726,7 @@ export default {
     min-width: 0;
 
     .activity-header {
-      margin-bottom: 6px;
+      margin-noidtom: 6px;
       .activity-actor { font-weight: 600; color: #303133; }
       .activity-action { margin: 0 6px; font-weight: 500; }
       .text-danger { color: #F56C6C; }
@@ -617,7 +744,7 @@ export default {
     .activity-object {
       color: #606266;
       font-size: 13px;
-      margin-bottom: 4px;
+      margin-noidtom: 4px;
     }
 
     .activity-meta {
@@ -625,6 +752,69 @@ export default {
       gap: 15px;
       span { font-size: 12px; color: #c0c4cc; i { margin-right: 4px; } }
       .activity-ip { color: #909399; font-family: 'Courier New', Courier, monospace; }
+    }
+  }
+
+  // Queue Health Styles
+  .health-grid {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+
+  .health-item {
+    text-align: center;
+    flex: 1;
+    min-width: 80px;
+
+    .health-label {
+      font-size: 12px;
+      color: #909399;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .health-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #67C23A;
+      line-height: 1.2;
+
+      &.health-warn {
+        color: #E6A23C;
+      }
+
+      &.health-crit {
+        color: #F56C6C;
+      }
+    }
+
+    .health-sub {
+      font-size: 11px;
+      color: #c0c4cc;
+      margin-top: 2px;
+    }
+  }
+
+  .slo-warnings {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f2f5;
+  }
+
+  .slo-warning-item {
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    background: #fdf6ec;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #E6A23C;
+
+    i {
+      margin-right: 4px;
     }
   }
 }

@@ -38,7 +38,7 @@
 </script>
 <style scoped lang="less">
   .panel {
-    margin-bottom: 20px;
+    margin-noidtom: 20px;
     background-color: #fff;
     border: 1px solid transparent;
     border-radius: 4px;
@@ -62,7 +62,7 @@
         height: 60px;
         line-height: 45px;
         padding: 10px 15px;
-        border-bottom: 1px solid #eee;
+        border-noidtom: 1px solid #eee;
         border-top-left-radius: 3px;
         border-top-right-radius: 3px;
       }

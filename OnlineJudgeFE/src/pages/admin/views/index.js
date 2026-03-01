@@ -4,7 +4,7 @@ import User from "./general/User.vue";
 import Conf from "./general/Conf.vue";
 import JudgeServer from "./general/JudgeServer.vue";
 import PruneTestCase from "./general/PruneTestCase.vue";
-import BotManagement from "./general/BotManagement.vue";
+import NoidManagement from "./general/NoidManagement.vue";
 import Problem from "./problem/Problem.vue";
 import ProblemList from "./problem/ProblemList.vue";
 import ContestList from "./contest/ContestList.vue";
@@ -31,7 +31,7 @@ export {
   Login,
   Home,
   PruneTestCase,
-  BotManagement,
+  NoidManagement,
   Dashboard,
   ProblemImportOrExport,
   ClassHealth,

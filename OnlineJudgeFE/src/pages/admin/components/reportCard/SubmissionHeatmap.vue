@@ -22,7 +22,7 @@
     <!-- Content -->
     <div v-else>
       <!-- Activity Summary -->
-      <el-row :gutter="20" style="margin-bottom: 20px">
+      <el-row :gutter="20" style="margin-noidtom: 20px">
         <el-col :span="6">
         <el-card class="stat-mini">
           <div class="stat-value">{{ totalSubmissions }}</div>
@@ -266,7 +266,7 @@ export default {
         grid: {
           left: '3%',
           right: '4%',
-          bottom: '3%',
+          noidtom: '3%',
           containLabel: true
         },
         xAxis: {
@@ -315,7 +315,7 @@ export default {
         grid: {
           left: '3%',
           right: '4%',
-          bottom: '3%',
+          noidtom: '3%',
           containLabel: true
         },
         xAxis: {
@@ -378,7 +378,7 @@ export default {
       font-size: 24px;
       font-weight: bold;
       color: #409EFF;
-      margin-bottom: 6px;
+      margin-noidtom: 6px;
     }
 
     .stat-label {
@@ -404,14 +404,14 @@ export default {
     .month-name {
       font-size: 12px;
       color: #909399;
-      margin-bottom: 8px;
+      margin-noidtom: 8px;
     }
 
     .month-value {
       font-size: 20px;
       font-weight: bold;
       color: #303133;
-      margin-bottom: 8px;
+      margin-noidtom: 8px;
     }
 
     .month-bar {

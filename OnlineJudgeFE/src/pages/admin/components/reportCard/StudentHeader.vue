@@ -21,7 +21,7 @@
           icon="el-icon-download"
           @click="exportPDF"
           :loading="exporting"
-          style="width: 100%; margin-bottom: 16px"
+          style="width: 100%; margin-noidtom: 16px"
         >
           Export PDF
         </el-button>
@@ -92,7 +92,7 @@ export default {
 
 <style scoped lang="less">
 .student-header-card {
-  margin-bottom: 20px;
+  margin-noidtom: 20px;
 }
 
 .student-avatar {

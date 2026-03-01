@@ -4,7 +4,7 @@
             <el-tabs v-model="activeTab">
                 <!-- Contest Insights Tab -->
                 <el-tab-pane label="Contest Insights" name="insights">
-                    <div style="margin-bottom: 20px">
+                    <div style="margin-noidtom: 20px">
                         <el-select v-model="selectedContestId" filterable placeholder="Select a Contest"
                             style="width: 400px" @change="loadContestAnalytics">
                             <el-option v-for="contest in contests" :key="contest.id" :label="contest.title"
@@ -48,7 +48,7 @@
                                 </div>
                                 <div v-if="previousContests.length > 0" style="max-height: 600px; overflow-y: auto">
                                     <el-card v-for="contest in previousContests" :key="contest.id"
-                                        style="margin-bottom: 10px; cursor: pointer" shadow="never"
+                                        style="margin-noidtom: 10px; cursor: pointer" shadow="never"
                                         @click.native="viewContestDetail(contest.id)" class="clickable-card">
                                         <div style="font-weight: bold">{{ contest.title }}</div>
                                         <div style="font-size: 12px; color: #909399; margin-top: 5px">
@@ -88,7 +88,7 @@
                                 </div>
                                 <div v-if="runningContests.length > 0">
                                     <el-card v-for="contest in runningContests" :key="contest.id"
-                                        style="margin-bottom: 10px; cursor: pointer" shadow="never"
+                                        style="margin-noidtom: 10px; cursor: pointer" shadow="never"
                                         @click.native="goLiveMonitor(contest.id)" class="clickable-card running-card">
                                         <div style="font-weight: bold">{{ contest.title }}</div>
                                         <div style="font-size: 12px; color: #909399; margin-top: 5px">
@@ -111,7 +111,7 @@
                                 </div>
                                 <div v-if="futureContests.length > 0">
                                     <el-card v-for="contest in futureContests" :key="contest.id"
-                                        style="margin-bottom: 10px; cursor: pointer" shadow="never"
+                                        style="margin-noidtom: 10px; cursor: pointer" shadow="never"
                                         @click.native="viewContestDetail(contest.id)" class="clickable-card">
                                         <div style="font-weight: bold">{{ contest.title }}</div>
                                         <div style="font-size: 12px; color: #909399; margin-top: 5px">
@@ -227,7 +227,7 @@ export default {
             let option = {
                 tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
                 legend: { data: ['Passed', 'Failed'] },
-                grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                grid: { left: '3%', right: '4%', noidtom: '3%', containLabel: true },
                 xAxis: { type: 'category', data: categories },
                 yAxis: { type: 'value' },
                 series: [

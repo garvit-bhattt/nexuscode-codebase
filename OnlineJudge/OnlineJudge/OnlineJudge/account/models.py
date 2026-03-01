@@ -157,17 +157,17 @@ class UserProfile(models.Model):
         db_table = "user_profile"
 
 
-class BotGlobalConfig(models.Model):
-    creation_rate_per_sec = models.FloatField(default=0.0)
-    submission_rate_per_sec = models.FloatField(default=0.0)
+class NoidGlobalConfig(models.Model):
+    creation_rate_per_hour = models.FloatField(default=0.0)
+    submission_rate_per_hour = models.FloatField(default=0.0)
     is_active = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = "bot_global_config"
+        db_table = "noid_global_config"
 
 
-class BotUserOverride(models.Model):
+class NoidUserOverride(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     creation_rate_multiplier = models.FloatField(default=1.0)
     submission_rate_multiplier = models.FloatField(default=1.0)
@@ -175,4 +175,4 @@ class BotUserOverride(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = "bot_user_override"
+        db_table = "noid_user_override"

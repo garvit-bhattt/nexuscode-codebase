@@ -11,12 +11,16 @@ services:
       - oj-network
 
   # PostgreSQL Database
-  db:
+  postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: onlinejudge
       POSTGRES_USER: onlinejudge
       POSTGRES_PASSWORD: onlinejudge
+    command:
+      - postgres
+      - -c
+      - max_connections=300
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -29,6 +33,25 @@ services:
       timeout: 5s
       retries: 5
 
+  # Connection Pooler
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    environment:
+      DATABASE_URL: postgres://onlinejudge:onlinejudge@postgres:5432/onlinejudge
+    volumes:
+      - ./OnlineJudge/deploy/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./OnlineJudge/deploy/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - oj-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 6432 -U onlinejudge"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
   # Backend Django Development Server
   backend:
     build:
@@ -38,7 +61,7 @@ services:
     environment:
       - DEBUG=True
       - ALLOWED_HOSTS=*
-      - DATABASE_URL=postgres://onlinejudge:onlinejudge@db:5432/onlinejudge
+      - DATABASE_URL=postgres://onlinejudge:onlinejudge@pgbouncer:6432/onlinejudge
       - REDIS_URL=redis://redis:6379/0
       - REDIS_HOST=redis
       - REDIS_PORT=6379
@@ -54,7 +77,7 @@ services:
       - ./OnlineJudge/data:/app/data
       - /app/node_modules
     depends_on:
-      db:
+      pgbouncer:
         condition: service_healthy
       redis:
         condition: service_started
@@ -119,7 +142,7 @@ services:
     command: python manage.py rundramatiq
     environment:
       - DEBUG=True
-      - DATABASE_URL=postgres://onlinejudge:onlinejudge@db:5432/onlinejudge
+      - DATABASE_URL=postgres://onlinejudge:onlinejudge@pgbouncer:6432/onlinejudge
       - REDIS_URL=redis://redis:6379/0
       - REDIS_HOST=redis
       - REDIS_PORT=6379
@@ -132,7 +155,7 @@ services:
       - ./OnlineJudge/data:/app/data
     depends_on:
       - redis
-      - db
+      - pgbouncer
     networks:
       - oj-network
 
@@ -215,6 +238,24 @@ services:
       DOZZLE_FILTER: "name=v2-oj-*"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - oj-network
+
+  # Noid (Bot) Engine
+  noids:
+    build:
+      context: ./noids
+      dockerfile: Dockerfile
+    command: npm run dev
+    environment:
+      - API_BASE_URL=http://backend:8000/api
+      - ADMIN_API_BASE=http://backend:8000/api/admin/noid
+      - NOID_TOKEN=nexuscode-noid-secret-123
+    volumes:
+      - ./noids:/app
+      - /app/node_modules
+    depends_on:
+      - backend
     networks:
       - oj-network
 

@@ -13,7 +13,7 @@ from ..models import Submission
 from ..serializers import (CreateSubmissionSerializer, ShareSubmissionSerializer,
                            SubmissionModelSerializer, SubmissionSafeModelSerializer,
                            SubmissionListSerializer)
-class SubmissionAPI(APIView):
+class SubmissionAPI(CSRFExemptAPIView):
     @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
     @check_contest_permission(check_type="problems")
     def check_contest_permission(self, request):
@@ -74,7 +74,7 @@ class SubmissionAPI(APIView):
                                                language=data["language"],
                                                code=data["code"],
                                                problem_id=problem.id,
-                                               ip=request.session["ip"],
+                                               ip=request.session.get("ip", request.META.get("REMOTE_ADDR", "127.0.0.1")),
                                                contest_id=data.get("contest_id"))
         # use this for debug
         # JudgeDispatcher(submission.id, problem.id).judge()
@@ -135,7 +135,11 @@ class SubmissionListAPI(APIView):
             except Problem.DoesNotExist:
                 return self.error("Problem doesn't exist")
             submissions = submissions.filter(problem=problem)
-        if (myself and myself == "1") or not SysOptions.submission_list_show_all:
+        # Super admin viewing another user's dashboard/profile should prioritize explicit username
+        # even if stale clients still send myself=1.
+        if username and request.user.is_authenticated and request.user.is_super_admin():
+            submissions = submissions.filter(username__icontains=username)
+        elif (myself and myself == "1") or not SysOptions.submission_list_show_all:
             submissions = submissions.filter(user_id=request.user.id)
         elif username:
             submissions = submissions.filter(username__icontains=username)

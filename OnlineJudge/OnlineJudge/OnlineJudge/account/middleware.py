@@ -1,4 +1,5 @@
 import os
+from importlib import import_module
 from django.conf import settings
 from django.db import connection
 from django.utils.timezone import now
@@ -27,6 +28,9 @@ class SessionRecordMiddleware(MiddlewareMixin):
         request.ip = request.META.get(settings.IP_HEADER, request.META.get("REMOTE_ADDR"))
         if request.user.is_authenticated:
             session = request.session
+            session_engine = import_module(settings.SESSION_ENGINE)
+            session_store = session_engine.SessionStore
+            max_sessions = max(1, int(os.environ.get("MAX_ACTIVE_USER_SESSIONS", "2")))
             
             # Throttle last_activity updates to once per 60 seconds
             last_activity = session.get("last_activity")
@@ -36,11 +40,40 @@ class SessionRecordMiddleware(MiddlewareMixin):
                 session["user_agent"] = request.META.get("HTTP_USER_AGENT", "")[:500]
                 session["ip"] = request.ip
                 session["last_activity"] = current_time
-                
-                # Check if session key needs to be added to user's session list
-                user_sessions = request.user.session_keys
-                if session.session_key and session.session_key not in user_sessions:
-                    user_sessions.append(session.session_key)
+
+                # Check if session key needs to be added to user's session list,
+                # prune stale sessions, and enforce max active sessions.
+                user_sessions = list(request.user.session_keys or [])
+                active_sessions = []
+                sessions_changed = False
+
+                for key in user_sessions:
+                    stored_session = session_store(key)
+                    if stored_session._session:
+                        active_sessions.append(key)
+                    else:
+                        sessions_changed = True
+
+                if session.session_key:
+                    if session.session_key in active_sessions:
+                        active_sessions.remove(session.session_key)
+                    active_sessions.append(session.session_key)
+
+                if len(active_sessions) > max_sessions:
+                    stale_keys = active_sessions[:-max_sessions]
+                    active_sessions = active_sessions[-max_sessions:]
+                    for key in stale_keys:
+                        try:
+                            session_store(key).delete()
+                        except Exception:
+                            pass
+                    sessions_changed = True
+
+                if active_sessions != user_sessions:
+                    request.user.session_keys = active_sessions
+                    request.user.save(update_fields=["session_keys"])
+                elif sessions_changed:
+                    request.user.session_keys = active_sessions
                     request.user.save(update_fields=["session_keys"])
 
 
@@ -48,11 +81,11 @@ class AdminRoleRequiredMiddleware(MiddlewareMixin):
     def process_request(self, request):
         path = request.path_info
         if path.startswith("/admin/") or path.startswith("/api/admin/"):
-            # Allow bot engine token to bypass this middleware for bot-specific endpoints
-            bot_token = request.META.get("HTTP_X_BOT_TOKEN")
-            expected_token = os.environ.get("BOT_ENGINE_TOKEN", "nexuscode-bot-secret-123")
+            # Allow noid engine token to bypass this middleware for noid-specific endpoints
+            bot_token = request.META.get("HTTP_X_NOID_TOKEN")
+            expected_token = os.environ.get("NOID_TOKEN", "nexuscode-noid-secret-123")
             
-            if bot_token == expected_token and "/bot/" in path:
+            if bot_token == expected_token and "/noid/" in path:
                 return None
 
             if not (request.user.is_authenticated and request.user.is_admin_role()):
