@@ -39,7 +39,7 @@
         </FormItem>
       </div>
 
-      <FormItem prop="captcha" v-if="false">
+      <FormItem prop="captcha">
         <div class="oj-captcha-flex">
           <Input v-model="formRegister.captcha" placeholder="Captcha" size="large" @on-enter="handleRegister"
             class="dark-input captcha-input">
