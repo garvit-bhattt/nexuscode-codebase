@@ -1,6 +1,21 @@
 ```html
 <template>
   <div>
+    <!-- Mobile Device Warning -->
+    <div class="mobile-warning-overlay">
+      <div class="mobile-warning-content">
+        <div class="mobile-warning-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <h2 class="mobile-warning-title">Desktop Experience Required</h2>
+        <p class="mobile-warning-text">NexusCode's coding environment is optimized for larger screens. Please switch to a <strong>desktop</strong> or <strong>tablet</strong> for the best experience.</p>
+        <a href="/" class="mobile-warning-btn">← Back to Problems</a>
+      </div>
+    </div>
     <div v-if="!isFinished" class="nexus-problem-container">
       <!-- Left Panel: Problem Discovery (50%) -->
       <div class="problem-intel nexus-panel">
@@ -3285,6 +3300,78 @@ export default {
   100% {
     transform: scale(1);
     opacity: 1;
+  }
+}
+
+/* Mobile Warning Overlay */
+.mobile-warning-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0a0a0f;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.mobile-warning-content {
+  text-align: center;
+  max-width: 360px;
+}
+
+.mobile-warning-icon {
+  color: #f97316;
+  margin-bottom: 1.5rem;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.mobile-warning-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.75rem;
+}
+
+.mobile-warning-text {
+  font-size: 0.95rem;
+  color: #9ca3af;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+.mobile-warning-text strong {
+  color: #f97316;
+}
+
+.mobile-warning-btn {
+  display: inline-block;
+  padding: 0.75rem 2rem;
+  background: linear-gradient(135deg, #f97316, #ef4444);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.mobile-warning-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.4);
+}
+
+@media (max-width: 768px) {
+  .mobile-warning-overlay {
+    display: flex;
+  }
+  .nexus-problem-container,
+  .finished-lockout-overlay {
+    display: none !important;
   }
 }
 </style>
