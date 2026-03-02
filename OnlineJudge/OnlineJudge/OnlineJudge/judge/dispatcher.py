@@ -469,12 +469,12 @@ class JudgeDispatcher(DispatcherBase):
             "output": True,
             "spj_version": self.problem.spj_version,
             "spj_config": spj_config.get("config"),
-            "spj_compile_config": spj_config.get("compile"),
             "spj_src": self.problem.spj_code,
             "io_mode": self.problem.io_mode
         }
 
-        if settings.JUDGE_ENGINE == "JUDGE0":
+        logger.info(f"DEBUG | [LEVEL 3] FORCED ENGINE: JUDGE0 | FOR SUBMISSION: {self.submission.id}")
+        if True: # HARD OVERRIDE: Skip settings.JUDGE_ENGINE check
             resp = Judge0Dispatcher(self.submission, self.problem, code=code).judge()
         else:
             with ChooseJudgeServer() as server:
