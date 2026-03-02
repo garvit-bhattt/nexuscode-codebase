@@ -63,6 +63,7 @@ class SubmissionAPI(CSRFExemptAPIView):
         if data.get("captcha"):
             if not Captcha(request).check(data["captcha"]):
                 return self.error("Invalid captcha")
+        print(f"📥 RECEIVING SUBMISSION | Problem: {data.get('problem_id')} | Language: {data.get('language')} | User: {request.user.id}")
         try:
             problem = Problem.objects.get(id=data["problem_id"], contest_id=data.get("contest_id"), visible=True)
         except Problem.DoesNotExist:
@@ -78,6 +79,7 @@ class SubmissionAPI(CSRFExemptAPIView):
                                                contest_id=data.get("contest_id"))
         # use this for debug
         # JudgeDispatcher(submission.id, problem.id).judge()
+        print(f"🏗️  INITIALIZING DISPATCHER | Submission: {submission.id} | Problem: {problem.id}")
         judge_task.send(submission.id, problem.id)
         if hide_id:
             return self.success()

@@ -191,7 +191,7 @@ LOGGING = {
        },
        'judge': {
            'handlers': LOGGING_HANDLERS,
-           'level': 'INFO',
+           'level': 'DEBUG',
            'propagate': False,
        },
        'nexus': {

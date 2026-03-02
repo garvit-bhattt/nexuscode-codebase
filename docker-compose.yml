@@ -108,6 +108,7 @@ services:
     env_file: .env
     environment:
       OJ_ENV: production
+      PYTHONUNBUFFERED: "1"
       COOKIE_SECURE_OVERRIDE: "false"
       POSTGRES_HOST: pgbouncer # Optimized pooled connection
       POSTGRES_PORT: "6432" # PgBouncer port
@@ -158,6 +159,7 @@ services:
     env_file: .env
     environment:
       OJ_ENV: production
+      PYTHONUNBUFFERED: "1"
       POSTGRES_HOST: pgbouncer # Optimized pooled connection
       POSTGRES_PORT: "6432" # PgBouncer port
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
@@ -204,6 +206,7 @@ services:
     env_file: .env
     environment:
       OJ_ENV: production
+      PYTHONUNBUFFERED: "1"
       POSTGRES_HOST: pgbouncer
       POSTGRES_PORT: "6432"
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}

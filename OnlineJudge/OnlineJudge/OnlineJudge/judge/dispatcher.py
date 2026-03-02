@@ -393,6 +393,7 @@ class UniversalNormalizer:
 
 class JudgeDispatcher(DispatcherBase):
     def __init__(self, submission_id, problem_id):
+        print(f"🏗️  INITIALIZING DISPATCHER | Submission: {submission_id} | Problem: {problem_id}")
         super().__init__()
         self.submission = Submission.objects.get(id=submission_id)
         self.contest_id = self.submission.contest_id

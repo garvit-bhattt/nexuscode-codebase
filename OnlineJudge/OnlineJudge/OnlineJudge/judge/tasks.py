@@ -15,6 +15,7 @@ def judge_task(submission_id, problem_id):
             return
     except (Submission.DoesNotExist, User.DoesNotExist):
         return
+    print(f"👷 WORKER | Received judge_task | Submission: {submission_id}")
     JudgeDispatcher(submission_id, problem_id).judge()
 
 
