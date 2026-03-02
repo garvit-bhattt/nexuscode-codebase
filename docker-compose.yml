@@ -119,7 +119,7 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
       JUDGE_SERVER_SERVICE_URL: ${JUDGE_SERVER_SERVICE_URL:-http://judge-server:8080}
-      JUDGE_ENGINE: ${JUDGE_ENGINE:-JUDGE0}
+      JUDGE_ENGINE: ${JUDGE_ENGINE:-INTERNAL}
       JUDGE0_URL: ${JUDGE0_URL:-http://judge0-server:2358}
       NOID_SERVICE_TOKEN: ${NOID_SERVICE_TOKEN:-nexuscode-noid-secret-123}
       NOID_LOGIN_CAPACITY: "20"
@@ -168,7 +168,7 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
       JUDGE_SERVER_SERVICE_URL: ${JUDGE_SERVER_SERVICE_URL:-http://judge-server:8080}
-      JUDGE_ENGINE: ${JUDGE_ENGINE:-JUDGE0}
+      JUDGE_ENGINE: ${JUDGE_ENGINE:-INTERNAL}
       JUDGE0_URL: ${JUDGE0_URL:-http://judge0-server:2358}
     volumes:
       - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
@@ -214,7 +214,7 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
       JUDGE_SERVER_SERVICE_URL: ${JUDGE_SERVER_SERVICE_URL:-http://judge-server:8080}
-      JUDGE_ENGINE: ${JUDGE_ENGINE:-JUDGE0}
+      JUDGE_ENGINE: ${JUDGE_ENGINE:-INTERNAL}
       JUDGE0_URL: ${JUDGE0_URL:-http://judge0-server:2358}
     volumes:
       - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
