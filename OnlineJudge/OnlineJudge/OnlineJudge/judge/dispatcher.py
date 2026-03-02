@@ -474,9 +474,8 @@ class JudgeDispatcher(DispatcherBase):
             "io_mode": self.problem.io_mode
         }
 
-        print(f"!!! FORCED ENGINE: JUDGE0 !!! FOR SUBMISSION: {self.submission.id}")
-        logger.info(f"DEBUG | [LEVEL 3] FORCED ENGINE: JUDGE0 | FOR SUBMISSION: {self.submission.id}")
-        if True: # HARD OVERRIDE: Skip settings.JUDGE_ENGINE check
+        logger.info(f"DEBUG | [LEVEL 3] SUBMISSION: {self.submission.id} | Engine: {settings.JUDGE_ENGINE}")
+        if settings.JUDGE_ENGINE == "JUDGE0":
             resp = Judge0Dispatcher(self.submission, self.problem, code=code).judge()
         else:
             with ChooseJudgeServer() as server:

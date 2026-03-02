@@ -288,7 +288,7 @@ SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # Judge Configuration
-JUDGE_ENGINE = "JUDGE0" # Forced to JUDGE0 to resolve persistence issues
+JUDGE_ENGINE = "INTERNAL" # Switched to INTERNAL due to Judge0 cgroup issues on VPS
 JUDGE0_URL = get_env("JUDGE0_URL", "http://judge0:2358")
 
 # SENTRY_DSN
