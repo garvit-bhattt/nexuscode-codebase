@@ -5,7 +5,7 @@ class CircuitBreaker:
     """
     A simple Redis-backed Circuit Breaker to prevent cascading failures.
     """
-    def __init__(self, name, failure_threshold=5, recovery_timeout=60):
+    def __init__(self, name, failure_threshold=25, recovery_timeout=30):
         self.name = f"circuit_breaker:{name}"
         self.failure_threshold = failure_threshold
         self.recovery_timeout = recovery_timeout

@@ -510,7 +510,13 @@ class JudgeDispatcher(DispatcherBase):
 
     def update_submission_result(self, resp):
         if resp.get("err"):
-            self.submission.result = JudgeStatus.COMPILE_ERROR
+            # If it's a known Compile Error string, set status accordingly
+            if resp["err"] in ["Compile Error", "CompileError"]:
+                self.submission.result = JudgeStatus.COMPILE_ERROR
+            else:
+                # Connection errors, circuit breaker trips, etc.
+                self.submission.result = JudgeStatus.SYSTEM_ERROR
+                
             self.submission.info = resp["data"]
             self.submission.save()
             self._send_socket_update()
