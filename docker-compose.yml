@@ -120,7 +120,7 @@ services:
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
       JUDGE_SERVER_SERVICE_URL: ${JUDGE_SERVER_SERVICE_URL:-http://judge-server:8080}
       JUDGE_ENGINE: ${JUDGE_ENGINE:-INTERNAL}
-      JUDGE0_URL: ${JUDGE0_URL:-http://judge0-server:2358}
+      JUDGE0_URL: ${JUDGE0_URL:-http://judge0:2358}
       NOID_SERVICE_TOKEN: ${NOID_SERVICE_TOKEN:-nexuscode-noid-secret-123}
       NOID_LOGIN_CAPACITY: "20"
       NOID_LOGIN_FILL_RATE: "1.0"
@@ -150,6 +150,7 @@ services:
     restart: unless-stopped
     command: sh -c "python3 manage.py rundramatiq --processes ${OJ_WORKER_PROCESSES:-6} --threads ${OJ_WORKER_THREADS:-6} --queues default judge"
     deploy:
+      replicas: 4
       resources:
         limits:
           memory: 2G
