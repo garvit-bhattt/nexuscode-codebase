@@ -154,7 +154,7 @@ class APIView(View):
             return self.error(**ret)
         except Exception as e:
             logger.exception(e)
-            return self.server_error()
+            return self.error(err="server-error", msg=str(e))
 
 
 class CSRFExemptAPIView(APIView):
