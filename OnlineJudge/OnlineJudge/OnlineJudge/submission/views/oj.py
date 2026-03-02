@@ -60,27 +60,45 @@ class SubmissionAPI(CSRFExemptAPIView):
         if data.get("captcha"):
             if not Captcha(request).check(data["captcha"]):
                 return self.error("Invalid captcha")
-        if data.get("captcha"):
-            if not Captcha(request).check(data["captcha"]):
-                return self.error("Invalid captcha")
+        
         print(f"📥 RECEIVING SUBMISSION | Problem: {data.get('problem_id')} | Language: {data.get('language')} | User: {request.user.id}")
+        
         try:
+            print("🔍 TRACE: Fetching Problem")
             problem = Problem.objects.get(id=data["problem_id"], contest_id=data.get("contest_id"), visible=True)
+            print(f"✅ TRACE: Problem Found: {problem.title}")
         except Problem.DoesNotExist:
+            print(f"❌ TRACE: Problem {data.get('problem_id')} Not Found")
             return self.error("Problem not exist")
+        except Exception as e:
+            print(f"🔥 TRACE: Problem Fetch Crash: {str(e)}")
+            raise
+
         if data["language"] not in problem.languages:
             return self.error(f"{data['language']} is not allowed in the problem")
-        submission = Submission.objects.create(user_id=request.user.id,
-                                               username=request.user.username,
-                                               language=data["language"],
-                                               code=data["code"],
-                                               problem_id=problem.id,
-                                               ip=request.session.get("ip", request.META.get("REMOTE_ADDR", "127.0.0.1")),
-                                               contest_id=data.get("contest_id"))
-        # use this for debug
-        # JudgeDispatcher(submission.id, problem.id).judge()
-        print(f"🏗️  INITIALIZING DISPATCHER | Submission: {submission.id} | Problem: {problem.id}")
-        judge_task.send(submission.id, problem.id)
+        
+        try:
+            print("💾 TRACE: Creating Submission Record")
+            submission = Submission.objects.create(user_id=request.user.id,
+                                                   username=request.user.username,
+                                                   language=data["language"],
+                                                   code=data["code"],
+                                                   problem_id=problem.id,
+                                                   ip=request.session.get("ip", request.META.get("REMOTE_ADDR", "127.0.0.1")),
+                                                   contest_id=data.get("contest_id"))
+            print(f"✅ TRACE: Submission Created: {submission.id}")
+        except Exception as e:
+            print(f"🔥 TRACE: Submission Create Crash: {str(e)}")
+            raise
+
+        try:
+            print(f"🏗️  INITIALIZING DISPATCHER | Submission: {submission.id} | Problem: {problem.id}")
+            # judge_task.send uses Redis. If Redis is full/slow, this might hang or crash.
+            judge_task.send(submission.id, problem.id)
+            print("🚀 TRACE: Task Sent to Queue")
+        except Exception as e:
+            print(f"🔥 TRACE: Task Send Crash: {str(e)}")
+            raise
         if hide_id:
             return self.success()
         else:
