@@ -43,6 +43,7 @@ def poll_judge0_results_task(submission_id, problem_id, tokens, tc_indices, lang
     queries = "&".join([f"tokens={t}" for t in tokens])
     poll_url = urljoin(settings.JUDGE0_URL, f"submissions/batch?{queries}&base64_encoded=true&fields=token,stdout,stderr,status,memory,time,compile_output")
     
+    print(f"📡 POLL | Checking results for {submission_id} | iteration {iteration} | tokens {len(tokens)}")
     try:
         resp = requests.get(poll_url, timeout=10)
         poll_resp = resp.json()
@@ -100,6 +101,7 @@ def poll_judge0_results_task(submission_id, problem_id, tokens, tc_indices, lang
         JudgeDispatcher(submission_id, problem_id).update_submission_result({"err": None, "data": results})
         
     except Exception as e:
+        print(f"⚠️  POLL ERROR | {submission_id} | {e}")
         logger.error(f"⚠️  POLLING EXCEPTION | {e}")
         # Retry once more or fail
         poll_judge0_results_task.send_with_options(
