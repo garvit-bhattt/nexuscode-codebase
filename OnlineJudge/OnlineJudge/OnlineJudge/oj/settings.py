@@ -288,8 +288,8 @@ SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # Judge Configuration
-JUDGE_ENGINE = get_env("JUDGE_ENGINE", "INTERNAL")
-JUDGE0_URL = get_env("JUDGE0_URL", "http://judge0:2358")
+JUDGE_ENGINE = "JUDGE0" # Forced to JUDGE0 to resolve persistence issues
+JUDGE0_URL = get_env("JUDGE0_URL", "http://judge0-server:2358")
 
 # SENTRY_DSN
 SENTRY_DSN = get_env("SENTRY_DSN", "")
