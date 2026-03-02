@@ -36,29 +36,31 @@ class ChooseJudgeServer:
         self.server = None
     def __enter__(self) -> [JudgeServer, None]:
         with transaction.atomic():
-            healthy_since = timezone.now() - timezone.timedelta(seconds=6)
+            # Increased threshold to 30s as standard heartbeat is ~10s
+            healthy_since = timezone.now() - timezone.timedelta(seconds=30)
             servers = list(
                 JudgeServer.objects
                 .select_for_update(skip_locked=True)
                 .filter(is_disabled=False, last_heartbeat__gte=healthy_since)
                 .order_by("task_number", "id")
             )
+            if not servers:
+                logger.warning(f"❌ No healthy judge servers found after {healthy_since}")
+                return None
+                
             for server in servers:
                 if server.task_number <= server.cpu_core * 2:
                     server.task_number = F("task_number") + 1
                     server.save(update_fields=["task_number"])
                     self.server = server
                     return server
-            # Fallback: if all healthy servers exceed the soft cap (e.g. leaked task_number after worker crash),
-            # dispatch to the least loaded healthy server to avoid global pending deadlock.
+            
+            # Fallback: if all healthy servers exceed the soft cap
             if servers:
                 fallback = servers[0]
                 logger.warning(
-                    "No judge server under soft cap; using fallback server id=%s hostname=%s task_number=%s cpu_core=%s",
-                    fallback.id,
-                    fallback.hostname,
-                    fallback.task_number,
-                    fallback.cpu_core,
+                    "⚠️ All servers at soft cap; using least loaded fallback id=%s",
+                    fallback.id
                 )
                 fallback.task_number = F("task_number") + 1
                 fallback.save(update_fields=["task_number"])
