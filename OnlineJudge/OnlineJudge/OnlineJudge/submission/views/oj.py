@@ -1,3 +1,4 @@
+import logging
 import ipaddress
 from account.decorators import login_required, check_contest_permission
 from contest.models import ContestStatus, ContestRuleType
@@ -13,6 +14,10 @@ from ..models import Submission
 from ..serializers import (CreateSubmissionSerializer, ShareSubmissionSerializer,
                            SubmissionModelSerializer, SubmissionSafeModelSerializer,
                            SubmissionListSerializer)
+
+logger = logging.getLogger(__name__)
+
+
 class SubmissionAPI(CSRFExemptAPIView):
     @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
     @check_contest_permission(check_type="problems")
