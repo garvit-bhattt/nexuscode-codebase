@@ -55,7 +55,7 @@ class SubmissionAPI(CSRFExemptAPIView):
             if error:
                 return error
             contest = self.contest
-        if not contest.problem_details_permission(request.user):
+            if not contest.problem_details_permission(request.user):
                 hide_id = True
         if data.get("captcha"):
             if not Captcha(request).check(data["captcha"]):
