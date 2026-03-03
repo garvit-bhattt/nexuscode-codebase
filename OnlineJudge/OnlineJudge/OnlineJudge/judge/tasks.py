@@ -1,4 +1,5 @@
 import dramatiq
+import logging
 
 from account.models import User
 from submission.models import Submission
