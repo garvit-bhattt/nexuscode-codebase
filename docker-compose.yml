@@ -286,7 +286,7 @@ services:
     env_file: .env
     environment:
       BACKEND_URL: ${JUDGE_SERVER_BACKEND_URL:-http://oj-backend:8000/api/judge_server_heartbeat/}
-      SERVICE_URL: ${JUDGE_SERVER_SERVICE_URL:-http://oj-judge-server:8080}
+      SERVICE_URL: ${JUDGE_SERVER_SERVICE_URL:-http://judge-server:8080}
       TOKEN: ${JUDGE_SERVER_TOKEN:-SecureJudgeToken$2024}
     depends_on:
       - oj-backend
