@@ -399,6 +399,7 @@ services:
       - NOID_MAX_SUBMISSIONS_PER_HOUR=0
       - NOID_LOGIN_MIN_GAP_MS=3000
       - NOID_AUTH_MIN_GAP_MS=1500
+      - NOID_LOAD_EXISTING=true
     volumes:
       - ./noids:/app
       - /app/node_modules
