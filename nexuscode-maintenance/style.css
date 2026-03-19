@@ -11,22 +11,20 @@
 }
 
 :root {
-  /* NexusCode Brand */
-  --nx-bg: #030712;
-  --nx-surface: rgba(13, 17, 23, 0.6);
-  --nx-surface-solid: #0d1117;
-  --nx-orange: #ff6b35;
-  --nx-coral: #ff7f50;
-  --nx-yellow: #feca57;
-  --nx-purple: #814ac8;
-  --nx-green: #4ade80;
-  --nx-blue: #60a5fa;
+  /* NexusCode Brand - Royal Nebula */
+  --nx-bg: #050510;
+  --nx-surface: rgba(18, 18, 30, 0.5);
+  --nx-surface-solid: #12121e;
+  --nx-pink: #f472b6;
+  --nx-magenta: #d946ef;
+  --nx-indigo: #6366f1;
+  --nx-royal: #4338ca;
   --nx-text: #ffffff;
-  --nx-text-secondary: #9ca3af;
-  --nx-text-muted: #6b7280;
-  --nx-border: rgba(255, 255, 255, 0.08);
-  --nx-border-hover: rgba(255, 255, 255, 0.15);
-  --nx-radius: 16px;
+  --nx-text-secondary: #94a3b8;
+  --nx-text-muted: #64748b;
+  --nx-border: rgba(255, 255, 255, 0.05);
+  --nx-border-hover: rgba(255, 255, 255, 0.12);
+  --nx-radius: 32px;
   --nx-radius-sm: 8px;
   --nx-radius-full: 9999px;
   --nx-font: 'Inter', system-ui, -apple-system, sans-serif;

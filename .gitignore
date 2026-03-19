@@ -1,5 +1,44 @@
-OnlineJudge/data/postgres/
+# Python
 *.pyc
 __pycache__/
-.env
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+
+# Node
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.npm/
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Environment
+.env
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Data
+data/
+db.sqlite3
+recovery.sql
+local_oj_dump*.sql*
+local_judge0_dump*.sql*
+
+# Backups
+backup_*/
+OnlineJudge/OnlineJudgeFE/build/vendor-manifest.json
+OnlineJudge/OnlineJudgeFE/static/js/
+OnlineJudge/OnlineJudgeFE/static/css/loader.css
+OnlineJudge/OnlineJudgeFE/static/robots.txt
+OnlineJudge/OnlineJudgeFE/yarn.lock
