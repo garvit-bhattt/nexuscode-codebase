@@ -5,14 +5,16 @@
     <div class="mobile-warning-overlay">
       <div class="mobile-warning-content">
         <div class="mobile-warning-icon">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
             <line x1="8" y1="21" x2="16" y2="21"></line>
             <line x1="12" y1="17" x2="12" y2="21"></line>
           </svg>
         </div>
         <h2 class="mobile-warning-title">Desktop Experience Required</h2>
-        <p class="mobile-warning-text">NexusCode's coding environment is optimized for larger screens. Please switch to a <strong>desktop</strong> or <strong>tablet</strong> for the best experience.</p>
+        <p class="mobile-warning-text">NexusCode's coding environment is optimized for larger screens. Please switch to
+          a <strong>desktop</strong> or <strong>tablet</strong> for the best experience.</p>
         <a href="/" class="mobile-warning-btn">← Back to Problems</a>
       </div>
     </div>
@@ -1496,10 +1498,10 @@ export default {
         fontSize: 14,
         fontFamily: "'JetBrains Mono', monospace",
         theme: {
-          background: '#080D17',
-          foreground: '#e2e8f0',
-          cursor: '#3b82f6',
-          selection: 'rgba(59, 130, 246, 0.3)'
+          background: '#0c0806', // Solar Dark Bg
+          foreground: '#fff7ed',
+          cursor: '#f97316',
+          selection: 'rgba(249, 115, 22, 0.3)'
         },
         convertEol: true,
         scrollback: 5000,
@@ -1772,7 +1774,7 @@ export default {
     .problem-title {
       font-size: 28px;
       font-weight: 800;
-      color: #f8fafc;
+      color: var(--nexus-text-primary);
       margin: 0;
     }
 
@@ -1826,9 +1828,9 @@ export default {
           font-size: 14px;
 
           &.warning {
-            background: rgba(239, 68, 68, 0.1);
-            border-color: rgba(239, 68, 68, 0.2);
-            color: #ef4444;
+            background: rgba(244, 63, 94, 0.1);
+            border-color: rgba(244, 63, 94, 0.2);
+            color: #f43f5e;
             animation: timer-pulse 2s infinite;
           }
 
@@ -1878,17 +1880,17 @@ export default {
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    background: rgba(255, 107, 53, 0.1);
-    border: 1px solid rgba(255, 107, 53, 0.3);
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.3);
     border-radius: 8px;
-    color: #ff6b35;
+    color: #3b82f6;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
 
     &:hover {
-      background: rgba(255, 107, 53, 0.2);
-      border-color: rgba(255, 107, 53, 0.5);
+      background: rgba(59, 130, 246, 0.2);
+      border-color: rgba(59, 130, 246, 0.5);
       transform: translateX(-2px);
     }
 
@@ -1907,7 +1909,7 @@ export default {
   }
 
   .breadcrumb-current {
-    color: #ff6b35;
+    color: #3b82f6;
     font-weight: 600;
   }
 
@@ -1944,7 +1946,7 @@ export default {
       }
 
       &.active {
-        color: #fff;
+        color: var(--nexus-text-primary);
 
         &::after {
           width: 100%;
@@ -2141,13 +2143,13 @@ export default {
   font-size: 14px;
 
   &.primary {
-    background: linear-gradient(135deg, #f0932b, #eb4d4b);
+    background: var(--nexus-gradient);
     color: #fff;
-    box-shadow: 0 4px 12px rgba(235, 77, 75, 0.3);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 
     &:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(235, 77, 75, 0.5);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
     }
 
     &:active {
@@ -2483,46 +2485,46 @@ export default {
     animation: badgePulse 0.6s ease-out;
 
     &.verdict-accepted {
-      background: linear-gradient(135deg, #4ade80, #22c55e);
-      color: #fff;
-      box-shadow: 0 4px 20px rgba(74, 222, 128, 0.4);
-    }
-
-    &.verdict-wa {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      color: #fff;
-      box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
-    }
-
-    &.verdict-tle {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #fff;
-      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
-    }
-
-    &.verdict-mle {
-      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
-      color: #fff;
-      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
-    }
-
-    &.verdict-re,
-    &.verdict-runtime {
       background: linear-gradient(135deg, #f97316, #ea580c);
       color: #fff;
       box-shadow: 0 4px 20px rgba(249, 115, 22, 0.4);
     }
 
-    &.verdict-ce {
-      background: linear-gradient(135deg, #ec4899, #db2777);
+    &.verdict-wa {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
       color: #fff;
-      box-shadow: 0 4px 20px rgba(236, 72, 153, 0.4);
+      box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    &.verdict-tle {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(251, 191, 36, 0.4);
+    }
+
+    &.verdict-mle {
+      background: linear-gradient(135deg, #fb923c, #ea580c);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(251, 146, 60, 0.4);
+    }
+
+    &.verdict-re,
+    &.verdict-runtime {
+      background: linear-gradient(135deg, #f97316, #d9480f);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(249, 115, 22, 0.4);
+    }
+
+    &.verdict-ce {
+      background: linear-gradient(135deg, #78716c, #57534e);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(120, 113, 108, 0.4);
     }
 
     &.verdict-default {
-      background: linear-gradient(135deg, #64748b, #475569);
+      background: linear-gradient(135deg, #44403c, #292524);
       color: #fff;
-      box-shadow: 0 4px 20px rgba(100, 116, 139, 0.4);
+      box-shadow: 0 4px 20px rgba(68, 64, 60, 0.4);
     }
   }
 
@@ -3327,8 +3329,15 @@ export default {
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
 .mobile-warning-title {
@@ -3369,6 +3378,7 @@ export default {
   .mobile-warning-overlay {
     display: flex;
   }
+
   .nexus-problem-container,
   .finished-lockout-overlay {
     display: none !important;

@@ -233,19 +233,19 @@ export default {
           render: (h, params) => {
             let status = params.row.my_status
             let icon = ''
-            let color = ''
+            let color = 'var(--nexus-primary)' // Default Cyan
             if (status === 0) {
               icon = 'checkmark-circled'
-              color = '#f97316' // Flame Orange
+              color = 'var(--nexus-primary)'
             } else if (status > 0) {
               icon = 'minus-circled'
-              color = '#fbbf24' // Yellow
+              color = 'var(--nexus-warning)'
             } else {
-              return h('div', '') // No status
+              return h('div', '')
             }
             return h('Icon', {
               props: { type: icon, size: 20 },
-              style: { color: color, textShadow: `0 0 12px ${color}` }
+              style: { color: color, textShadow: `0 0 12px ${color}44` }
             })
           }
         },
@@ -260,11 +260,11 @@ export default {
             }, [
               h('span', {
                 class: 'id-num',
-                style: { marginRight: '12px', color: '#94a3b8', fontFamily: 'monospace' }
+                style: { marginRight: '12px', color: 'var(--nexus-text-muted)', fontFamily: 'monospace' }
               }, params.row._id + '.'),
               h('span', {
                 class: 'title-txt',
-                style: { fontWeight: '600', color: '#f8fafc', fontSize: '15px', fontFamily: '"Inter", sans-serif' }
+                style: { fontWeight: '600', color: 'var(--nexus-text-primary)', fontSize: '15px', fontFamily: '"Inter", sans-serif' }
               }, params.row.title)
             ])
           }
@@ -274,7 +274,7 @@ export default {
           width: 120,
           render: (h, params) => {
             return h('span', {
-              style: { color: '#cbd5e1', fontSize: '14px' }
+              style: { color: 'var(--nexus-text-secondary)', fontSize: '14px' }
             }, this.getACRate(params.row.accepted_number, params.row.submission_number))
           }
         },
@@ -293,11 +293,17 @@ export default {
               text = 'H'
             }
 
-            // Neon colors from theme
+            // Status colors from theme
             const colorMap = {
-              low: '#4ADE80',  // Nexus Green
-              mid: '#F59E0B',  // Nexus Orange
-              high: '#F87171'  // Nexus Red
+              low: 'var(--nexus-primary)',
+              mid: 'var(--nexus-warning)',
+              high: 'var(--nexus-danger)'
+            }
+
+            const bgMap = {
+              low: 'rgba(0, 242, 255, 0.15)',
+              mid: 'rgba(255, 204, 0, 0.15)',
+              high: 'rgba(255, 62, 62, 0.15)'
             }
 
             return h('div', {
@@ -318,10 +324,11 @@ export default {
                   alignItems: 'center',
                   color: colorMap[className],
                   fontWeight: '700',
-                  background: `rgba(${className === 'low' ? '74, 222, 128' : className === 'mid' ? '245, 158, 11' : '248, 113, 113'}, 0.15)`,
+                  background: bgMap[className],
                   fontSize: '14px',
-                  border: `1px solid ${colorMap[className]}66`,
-                  boxShadow: `0 0 10px ${colorMap[className]}33`
+                  border: `1px solid ${colorMap[className]}`,
+                  opacity: '0.9',
+                  boxShadow: `0 0 10px ${bgMap[className]}`
                 }
               }, text)
             ])
@@ -489,9 +496,9 @@ export default {
       this.$router.push({ name: 'problem-details', params: { problemID: problemID } })
     },
     getDifficultyColor(difficulty) {
-      if (difficulty === 'Low') return 'green'
-      if (difficulty === 'Mid') return 'orange'
-      if (difficulty === 'High') return 'red'
+      if (difficulty === 'Low') return 'var(--nexus-primary)'
+      if (difficulty === 'Mid') return 'var(--nexus-warning)'
+      if (difficulty === 'High') return 'var(--nexus-danger)'
       return 'default'
     },
     initCalendar() {
@@ -797,17 +804,17 @@ export default {
       white-space: nowrap;
 
       &:hover {
-        background: rgba(249, 115, 22, 0.1);
+        background: rgba(0, 242, 255, 0.1);
         color: #fff;
-        border-color: rgba(249, 115, 22, 0.3);
+        border-color: rgba(0, 242, 255, 0.3);
       }
 
       &.active {
-        background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
-        color: #fff;
+        background: var(--nexus-primary);
+        color: #000;
         border-color: transparent;
         font-weight: 600;
-        box-shadow: 0 0 15px rgba(249, 115, 22, 0.4);
+        box-shadow: 0 0 15px rgba(0, 242, 255, 0.4);
       }
     }
   }
@@ -839,10 +846,10 @@ export default {
       color: #94a3b8;
 
       &:hover {
-        background: rgba(249, 115, 22, 0.05);
-        border-color: rgba(249, 115, 22, 0.4);
-        color: #f97316;
-        box-shadow: 0 0 15px rgba(249, 115, 22, 0.1);
+        background: rgba(0, 242, 255, 0.05);
+        border-color: @nexus-primary;
+        color: @nexus-primary;
+        box-shadow: 0 0 15px rgba(0, 242, 255, 0.1);
       }
 
       .sort-label {
@@ -873,15 +880,15 @@ export default {
         font-family: 'Inter', sans-serif;
 
         &:hover {
-          border-color: #f97316;
-          background: rgba(249, 115, 22, 0.05);
+          border-color: @nexus-primary;
+          background: rgba(0, 242, 255, 0.05);
           color: #fff;
-          box-shadow: 0 0 15px rgba(249, 115, 22, 0.1);
+          box-shadow: 0 0 15px rgba(0, 242, 255, 0.1);
         }
 
         .limit-val {
           font-weight: 700;
-          color: #f97316;
+          color: @nexus-primary;
           font-family: monospace;
           font-size: 13px;
         }
@@ -908,17 +915,17 @@ export default {
 .nexus-grid-header {
   display: grid;
   grid-template-columns: 80px 1fr 120px 120px;
-  background: rgba(15, 23, 42, 0.6);
+  background: #111;
   backdrop-filter: blur(4px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 12px 16px;
+  border-bottom: 1px solid @nexus-border;
+  padding: 16px;
 
   div {
-    color: #94a3b8;
+    color: @nexus-text-secondary;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.1em;
   }
 }
 
@@ -933,9 +940,9 @@ export default {
   background: transparent;
 
   &:hover {
-    background: rgba(249, 115, 22, 0.1);
+    background: @nexus-surface-hover;
     transform: translateX(4px);
-    border-left: 2px solid #f97316;
+    border-left: 2px solid @nexus-primary;
   }
 }
 
@@ -949,12 +956,12 @@ export default {
 /* Status Icons */
 .status-icon {
   &.success {
-    color: #f97316 !important;
-    text-shadow: 0 0 12px rgba(249, 115, 22, 0.4);
+    color: @nexus-primary !important;
+    text-shadow: 0 0 12px rgba(0, 242, 255, 0.4);
   }
 
   &.warning {
-    color: #fbbf24 !important;
+    color: @nexus-warning !important;
   }
 }
 
@@ -1077,11 +1084,11 @@ export default {
     .streak-count {
       font-size: 12px;
       font-weight: 700;
-      color: #f97316;
-      background: rgba(245, 158, 11, 0.1);
+      color: @nexus-primary;
+      background: rgba(0, 242, 255, 0.1);
       padding: 4px 10px;
       border-radius: 12px;
-      border: 1px solid rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(0, 242, 255, 0.2);
     }
   }
 }
@@ -1107,8 +1114,8 @@ export default {
     height: auto;
 
     &:hover:not(:disabled) {
-      color: #f97316;
-      background: rgba(249, 115, 22, 0.1);
+      color: @nexus-primary;
+      background: rgba(0, 242, 255, 0.1);
     }
 
     &:disabled {
@@ -1140,10 +1147,10 @@ export default {
     }
 
     &.active {
-      background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(249, 115, 22, 0.5);
-      border: 1px solid rgba(249, 115, 22, 0.5);
+      background: @nexus-primary;
+      color: #000;
+      box-shadow: 0 0 12px rgba(0, 242, 255, 0.5);
+      border: 1px solid @nexus-primary;
     }
   }
 }
@@ -1175,9 +1182,9 @@ export default {
 
   &:hover {
     background: rgba(255, 255, 255, 0.05);
-    border-color: #f97316;
+    border-color: @nexus-primary;
     transform: translateY(-4px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(249, 115, 22, 0.2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 242, 255, 0.2);
   }
 
   .card-header {
@@ -1229,7 +1236,7 @@ export default {
 
     &:hover {
       background: rgba(249, 115, 22, 0.1) !important;
-      color: #f97316 !important;
+      color: @nexus-primary !important;
     }
 
     &.active {
@@ -1268,8 +1275,8 @@ export default {
 }
 </style>
 
-<style scoped>
-/* Trending Tags (Discussion Style) */
+<style scoped lang="less">
+@import '../../../../styles/theme.less';
 .trend-tag {
   display: inline-block;
   height: auto !important;
@@ -1380,7 +1387,7 @@ export default {
         font-family: 'Inter', sans-serif;
 
         &.highlight {
-          color: #f97316;
+          color: @nexus-primary;
           text-shadow: 0 0 20px rgba(249, 115, 22, 0.3);
         }
       }
@@ -1406,9 +1413,10 @@ export default {
 
       .progress-fill {
         height: 100%;
-        background: linear-gradient(90deg, #f97316, #fbbf24);
+        background: var(--nexus-primary);
         border-radius: 4px;
         transition: width 0.6s ease-out;
+        box-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
       }
     }
 
@@ -1464,7 +1472,7 @@ export default {
       font-size: 13px;
 
       strong {
-        color: #f97316;
+        color: @nexus-primary;
         font-family: monospace;
         font-size: 15px;
       }
@@ -1490,8 +1498,8 @@ export default {
       transition: all 0.2s;
 
       &:hover:not(:disabled) {
-        border-color: #f97316;
-        color: #f97316;
+        border-color: @nexus-primary;
+        color: @nexus-primary;
         background: rgba(249, 115, 22, 0.05);
       }
 
@@ -1524,10 +1532,10 @@ export default {
         }
 
         &.active {
-          background: rgba(249, 115, 22, 0.1);
-          border-color: #f97316;
-          color: #f97316;
-          box-shadow: 0 0 15px rgba(249, 115, 22, 0.2);
+          background: rgba(0, 242, 255, 0.1);
+          border-color: @nexus-primary;
+          color: @nexus-primary;
+          box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
         }
 
         &.dots {

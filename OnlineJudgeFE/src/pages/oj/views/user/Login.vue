@@ -178,7 +178,7 @@ export default {
 
         &:hover {
           text-shadow: 0 0 10px rgba(74, 222, 128, 0.4);
-          color: lighten(@nexus-primary, 10%);
+          color: @nexus-primary;
         }
       }
     }

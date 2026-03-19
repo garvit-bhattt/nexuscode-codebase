@@ -21,9 +21,7 @@
             <div class="xp-bar-container">
               <div class="xp-bar-fill" :style="{ width: xpPercent + '%' }"></div>
               <!-- Segment lines for 'digital' look -->
-              <div class="xp-segments">
-                <span v-for="n in 10" :key="n"></span>
-              </div>
+              <div class="xp-segments" style="display: none;"></div>
             </div>
             <div class="xp-label">XP PROGRESS</div>
           </div>
@@ -514,16 +512,14 @@ export default {
 // ------------------------------------
 @import '../../../../styles/theme.less';
 
-// Map local legacy vars to new theme vars for easy replacement
-@neon-blue: @nexus-info;
-@neon-green: @nexus-primary;
-@neon-purple: @nexus-secondary;
-@glass-bg: rgba(13, 17, 23, 0.4); // slightly transparent version of surface
-@border-color: @nexus-border;
-
-// Explicit definitions to ensure availability (fallback if import fails)
-@nexus-danger: #F87171;
-@nexus-warning: #F59E0B;
+// Map local legacy vars to new theme vars for a clean, professional look
+@neon-blue: var(--nexus-primary);
+@neon-green: var(--nexus-primary);
+@neon-purple: var(--nexus-border);
+@glass-bg: var(--nexus-surface);
+@border-color: var(--nexus-border);
+@nexus-danger: var(--nexus-danger);
+@nexus-warning: var(--nexus-warning);
 
 .dashboard-container {
   width: 100%;
@@ -554,8 +550,8 @@ export default {
     top: 100px;
     background: @glass-bg;
     backdrop-filter: blur(20px);
-    border: 1px solid @neon-purple;
-    box-shadow: 0 0 30px fade(@neon-purple, 15%), inset 0 0 20px fade(@neon-purple, 5%);
+    border: 1px solid @border-color;
+    box-shadow: @nexus-shadow;
     border-radius: 20px;
     padding: 30px;
     min-height: 600px;
@@ -587,15 +583,7 @@ but focusing on layout structure primarily */
       }
 
       .avatar-glow {
-        position: absolute;
-        top: -10px;
-        left: -10px;
-        right: -10px;
-        bottom: -10px;
-        border-radius: 50%;
-        border: 2px solid @neon-blue;
-        box-shadow: 0 0 20px @neon-blue;
-        animation: pulse 4s infinite;
+        display: none; /* Removed for Onyx Stealth */
       }
     }
 
@@ -614,7 +602,6 @@ but focusing on layout structure primarily */
       color: @neon-blue;
       font-size: 12px;
       text-transform: uppercase;
-      box-shadow: 0 0 10px fade(@neon-blue, 20%);
     }
   }
 
@@ -623,8 +610,8 @@ but focusing on layout structure primarily */
 
     .xp-bar-container {
       height: 24px;
-      background: fade(#000, 50%);
-      border: 1px solid fade(@nexus-text-primary, 20%);
+      background: #000;
+      border: 1px solid #333;
       border-radius: 4px;
       position: relative;
       overflow: hidden;
@@ -633,7 +620,6 @@ but focusing on layout structure primarily */
       .xp-bar-fill {
         height: 100%;
         background: @neon-green;
-        box-shadow: 0 0 10px @neon-green;
         transition: width 1s ease;
       }
 
@@ -658,7 +644,7 @@ but focusing on layout structure primarily */
 
     .xp-label {
       font-size: 10px;
-      color: fade(@nexus-text-primary, 50%);
+      color: @nexus-text-muted;
       letter-spacing: 2px;
     }
   }
@@ -695,7 +681,6 @@ but focusing on layout structure primarily */
         background: @nexus-hover;
         border-left-color: @neon-blue;
         color: @nexus-text-primary;
-        box-shadow: 5px 0 15px -5px fade(@neon-blue, 30%);
       }
 
       &.clickable:hover {
@@ -743,8 +728,7 @@ but focusing on layout structure primarily */
   // margin-top: -20px;
 
   &:hover {
-    box-shadow: 0 10px 30px fade(#000, 50%);
-    border-color: fade(@nexus-text-primary, 30%);
+    border-color: @neon-blue;
   }
 
   .card-header {
@@ -753,7 +737,7 @@ but focusing on layout structure primarily */
     letter-spacing: 1px;
     font-weight: 600;
     color: @nexus-text-secondary;
-    background: fade(@nexus-text-primary, 2%);
+    background: transparent;
     border-bottom: 1px solid @border-color;
 
     .dots {
@@ -773,24 +757,23 @@ but focusing on layout structure primarily */
 
     /* ... settings styles ... */
     :deep(.ivu-form-item-label) {
-      color: fade(@nexus-text-primary, 70%);
+      color: @nexus-text-secondary;
     }
 
     :deep(.ivu-input) {
-      background: fade(#000, 30%);
-      border: 1px solid fade(@nexus-text-primary, 10%);
+      background: #000;
+      border: 1px solid @border-color;
       color: @nexus-text-primary;
 
       &:focus {
         border-color: @neon-blue;
-        box-shadow: 0 0 10px fade(@neon-blue, 20%);
       }
     }
 
     :deep(.ivu-btn-primary) {
-      background: fade(@neon-blue, 20%);
+      background: @neon-blue;
       border: 1px solid @neon-blue;
-      color: @neon-blue;
+      color: #000;
 
       &:hover {
         background: @neon-blue;
@@ -799,7 +782,7 @@ but focusing on layout structure primarily */
     }
 
     :deep(.ivu-btn-ghost) {
-      border-color: fade(@nexus-text-primary, 30%);
+      border-color: @nexus-border;
       color: @nexus-text-primary;
     }
   }
@@ -824,7 +807,6 @@ but focusing on layout structure primarily */
       position: relative;
       width: 180px;
       height: 180px;
-      filter: drop-shadow(0 0 15px @neon-blue);
 
       svg {
         width: 100%;
@@ -834,7 +816,7 @@ but focusing on layout structure primarily */
 
       .circle-bg {
         fill: none;
-        stroke: fade(@nexus-text-primary, 10%);
+        stroke: @border-color;
         stroke-width: 2;
       }
 
@@ -856,8 +838,7 @@ but focusing on layout structure primarily */
           display: block;
           font-size: 32px;
           font-weight: 700;
-          color: @nexus-text-primary;
-          text-shadow: 0 0 10px @neon-blue;
+          color: var(--nexus-text-primary);
         }
 
         .ratio {
@@ -905,7 +886,6 @@ but focusing on layout structure primarily */
 
         &.highlight {
           color: @nexus-warning;
-          text-shadow: 0 0 10px fade(@nexus-warning, 40%);
         }
 
         &.text-sm {
@@ -949,7 +929,7 @@ but focusing on layout structure primarily */
 
     .log-item {
       padding: 12px 16px;
-      border-bottom: 1px solid fade(@nexus-text-primary, 5%);
+      border-bottom: 1px solid @nexus-border;
       display: flex;
       align-items: center;
       gap: 15px;
@@ -972,7 +952,7 @@ but focusing on layout structure primarily */
 
       .log-content {
         flex: 1;
-        color: fade(@nexus-text-primary, 80%);
+        color: @nexus-text-secondary;
       }
 
       .log-status {
@@ -984,13 +964,11 @@ but focusing on layout structure primarily */
         &.status-accepted {
           border: 1px solid @neon-green;
           color: @neon-green;
-          background: fade(@neon-green, 10%);
         }
 
         &.status-error {
           border: 1px solid @nexus-danger;
           color: @nexus-danger;
-          background: fade(@nexus-danger, 10%);
         }
       }
     }
@@ -998,7 +976,7 @@ but focusing on layout structure primarily */
     .empty-logs {
       padding: 20px;
       text-align: center;
-      color: fade(@nexus-text-primary, 30%);
+      color: @nexus-text-muted;
     }
   }
 }
@@ -1031,17 +1009,14 @@ but focusing on layout structure primarily */
   }
 
   &.easy .num {
-    text-shadow: 0 0 10px fade(@neon-green, 40%);
     color: @neon-green;
   }
 
   &.mid .num {
-    text-shadow: 0 0 10px fade(@nexus-warning, 40%);
     color: @nexus-warning;
   }
 
   &.hard .num {
-    text-shadow: 0 0 10px fade(@nexus-danger, 40%);
     color: @nexus-danger;
   }
 }

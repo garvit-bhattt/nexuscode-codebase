@@ -1228,58 +1228,9 @@ export default {
   /* For absolute positioning of particles/aurora */
   overflow: hidden;
 
-  /* Aurora Background */
+  /* Aurora Background - Minimal/Hidden for Stealth */
   .aurora-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    overflow: hidden;
-    /* Subtle overall opacity */
-  }
-
-  .aurora-blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    /* Heavy blur for soft look */
-    opacity: 0.7;
-  }
-
-  /* Blob 1: Purple (Primary) */
-  .blob-1 {
-    top: -10%;
-    left: -10%;
-    width: 50vw;
-    height: 50vw;
-    background: var(--blob-1);
-    animation: drift 25s infinite alternate ease-in-out;
-    opacity: 0.25;
-  }
-
-  /* Blob 2: Pink (Secondary) */
-  .blob-2 {
-    bottom: -10%;
-    right: -10%;
-    width: 60vw;
-    height: 60vw;
-    background: var(--blob-2);
-    animation: drift 30s infinite alternate-reverse ease-in-out;
-    opacity: 0.2;
-  }
-
-  /* Blob 3: Accent (Blue/Green Mix) */
-  .blob-3 {
-    top: 40%;
-    left: 40%;
-    width: 40vw;
-    height: 40vw;
-    background: var(--blob-3);
-    animation: pulse-spin 20s infinite linear;
-    opacity: 0.12;
-    mix-blend-mode: screen;
+    display: none;
   }
 
   /* New Animations */
@@ -1326,7 +1277,7 @@ export default {
   .syntax-particle {
     position: absolute;
     /* Darker, more visible color */
-    color: fade(@code-kwd, 60%);
+    color: @nexus-text-muted;
     font-family: 'Fira Code', monospace;
     font-weight: bold;
     user-select: none;
@@ -1416,7 +1367,7 @@ export default {
     color: @nexus-text-primary;
     letter-spacing: 2px;
     margin-bottom: 20px;
-    text-shadow: 0 0 10px fade(@nexus-purple, 40%);
+    text-shadow: 0 0 10px rgba(0, 242, 255, 0.4);
     /* Sharpened Shadow */
     cursor: pointer;
     user-select: none;

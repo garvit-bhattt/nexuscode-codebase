@@ -3,7 +3,9 @@
     <div class="nav-bar-wrapper">
       <div id="header">
         <div class="glass-nav">
-          <div class="logo" @click="handleRoute('/')"><span>NEXUSCODE</span></div>
+          <div class="nav-brand cursor-pointer" @click="handleRoute('/')">
+            <span class="nav-name">NEXUSCODE</span>
+          </div>
 
           <div class="problem-controls">
             <Tooltip content="Previous Problem" placement="bottom">
@@ -213,41 +215,59 @@ export default {
 </script>
 
 <style lang="less" scoped>
+@import '../../../styles/theme.less';
 #header {
   display: contents;
 
   .glass-nav {
     position: fixed;
+    top: 16px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 9999;
     width: calc(100% - 32px);
-    background: rgba(2, 4, 8, 0.8);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-radius: 100px;
+    max-width: 1200px;
+    background: rgba(3, 7, 18, 0.7);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 9999px;
     padding: 8px 32px;
-    transition: all 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex !important;
     align-items: center;
     justify-content: space-between;
     height: 70px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+
+    &:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
   }
 
-  .logo {
+  .nav-brand {
     display: flex;
     align-items: center;
-    cursor: pointer;
-    font-family: 'Playfair Display', serif;
-    font-size: 24px;
-    font-weight: 700;
-    color: white;
+    gap: 10px;
+    flex-shrink: 0;
+    margin-right: 40px;
+  }
 
-    span {
-      text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
-    }
+  .nav-logo {
+    width: 32px;
+    height: 32px;
+    color: var(--nexus-warning);
+    transition: color 0.3s ease;
+  }
+
+  .nav-name {
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
   .problem-controls {
@@ -294,8 +314,8 @@ export default {
       align-items: center;
       font-size: 14px;
       font-weight: 600;
-      color: #ff9500;
-      background: rgba(255, 149, 0, 0.1);
+      color: @nexus-warning;
+      background: rgba(245, 158, 11, 0.1);
       padding: 4px 10px;
       border-radius: 12px;
       cursor: help;
@@ -321,7 +341,7 @@ export default {
       }
 
       .nav-avatar {
-        background-color: #2d8cf0;
+        background-color: @nexus-primary;
       }
 
       .username {

@@ -82,7 +82,7 @@
               <!-- SCORE Column -->
               <td class="col-score">
                 <span v-if="!isACM" class="score-value">{{ problem.my_score || 0 }} / {{ problem.total_score || 100
-                  }}</span>
+                }}</span>
                 <span v-else class="score-value">-</span>
               </td>
             </tr>
@@ -601,7 +601,7 @@ export default {
         align-items: center;
 
         .meta-tag {
-          background: fade(@nexus-red, 10%);
+          background: #000;
           color: @nexus-red;
           padding: 4px 12px;
           border-radius: 6px;
@@ -651,10 +651,10 @@ export default {
     .header-right {
       .timer-card {
         text-align: center;
-        background: fade(@nexus-red, 5%);
+        background: #000;
         padding: 15px 24px;
         border-radius: 12px;
-        border: 1px solid fade(@nexus-red, 20%);
+        border: 1px solid @nexus-red;
         position: relative;
         overflow: hidden;
         animation: glow 2s ease-in-out infinite alternate;
@@ -672,7 +672,7 @@ export default {
           font-size: 28px;
           font-weight: 700;
           color: @nexus-red;
-          text-shadow: 0 0 20px fade(@nexus-red, 40%);
+          text-shadow: 0 0 20px rgba(255, 62, 62, 0.4);
         }
       }
     }
@@ -699,10 +699,10 @@ export default {
         border-collapse: collapse;
 
         thead {
-          background: fade(@nexus-red, 5%);
+          background: rgba(255, 62, 62, 0.05);
 
           tr {
-            border-bottom: 2px solid fade(@nexus-red, 20%);
+            border-bottom: 2px solid rgba(255, 62, 62, 0.2);
 
             th {
               padding: 18px 24px;
@@ -764,9 +764,9 @@ export default {
             }
 
             &:hover {
-              background: fade(@nexus-red, 5%);
+              background: rgba(255, 62, 62, 0.05);
               transform: translateX(8px) scale(1.01);
-              box-shadow: 0 4px 12px rgba(247, 113, 113, 0.2);
+              box-shadow: 0 4px 12px rgba(255, 62, 62, 0.2);
 
               td {
                 border-left-color: @nexus-red;
@@ -801,15 +801,15 @@ export default {
                   }
 
                   &.success {
-                    background: fade(@nexus-red, 10%);
+                    background: rgba(255, 62, 62, 0.1);
                     color: @nexus-red;
-                    border: 1px solid fade(@nexus-red, 20%);
+                    border: 1px solid rgba(255, 62, 62, 0.2);
                   }
 
                   &.error {
-                    background: fade(@nexus-danger, 10%);
+                    background: rgba(255, 62, 62, 0.1);
                     color: @nexus-danger;
-                    border: 1px solid fade(@nexus-danger, 20%);
+                    border: 1px solid rgba(255, 62, 62, 0.2);
                   }
 
                   &.unvisited {
@@ -851,17 +851,17 @@ export default {
 
                 &.diff-easy {
                   color: @nexus-red;
-                  background: fade(@nexus-red, 10%);
+                  background: rgba(255, 62, 62, 0.1);
                 }
 
                 &.diff-medium {
                   color: @nexus-warning;
-                  background: fade(@nexus-warning, 10%);
+                  background: rgba(255, 204, 0, 0.1);
                 }
 
                 &.diff-hard {
                   color: @nexus-danger;
-                  background: fade(@nexus-danger, 10%);
+                  background: rgba(255, 62, 62, 0.1);
                 }
               }
 
@@ -920,7 +920,7 @@ export default {
         }
 
         &:hover {
-          border-color: fade(@nexus-red, 20%);
+          border-color: rgba(255, 62, 62, 0.2);
           background: rgba(255, 255, 255, 0.05);
           transform: translateY(-5px) scale(1.02);
           box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
@@ -959,7 +959,7 @@ export default {
         }
 
         &.rank-card {
-          background: linear-gradient(135deg, fade(@nexus-red, 10%) 0%, fade(@nexus-accent, 5%) 100%);
+          background: linear-gradient(135deg, rgba(255, 62, 62, 0.1) 0%, rgba(0, 242, 255, 0.05) 100%);
           position: relative;
 
           .rank-header {
@@ -970,8 +970,8 @@ export default {
           }
 
           .refresh-btn {
-            background: fade(@nexus-red, 10%);
-            border: 1px solid fade(@nexus-red, 20%);
+            background: rgba(255, 62, 62, 0.1);
+            border: 1px solid rgba(255, 62, 62, 0.2);
             border-radius: 8px;
             padding: 6px;
             cursor: pointer;
@@ -982,7 +982,7 @@ export default {
             justify-content: center;
 
             &:hover:not(:disabled) {
-              background: fade(@nexus-red, 20%);
+              background: rgba(255, 62, 62, 0.2);
               transform: scale(1.1);
             }
 
@@ -1003,7 +1003,7 @@ export default {
             color: @nexus-danger;
             font-size: 13px;
             padding: 10px;
-            background: fade(@nexus-danger, 10%);
+            background: rgba(255, 62, 62, 0.1);
             border-radius: 8px;
             margin-top: 10px;
           }
@@ -1039,7 +1039,7 @@ export default {
         &.score-card {
           .stat-value-large {
             color: @nexus-accent;
-            text-shadow: 0 0 20px fade(@nexus-accent, 30%);
+            text-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
             animation: pulse 2s ease-in-out infinite;
           }
         }
@@ -1075,11 +1075,11 @@ export default {
 
 @keyframes glow {
   0% {
-    box-shadow: 0 0 5px fade(@nexus-red, 20%);
+    box-shadow: 0 0 5px rgba(255, 62, 62, 0.2);
   }
 
   100% {
-    box-shadow: 0 0 20px fade(@nexus-red, 40%), 0 0 30px fade(@nexus-red, 20%);
+    box-shadow: 0 0 20px rgba(255, 62, 62, 0.4), 0 0 30px rgba(255, 62, 62, 0.2);
   }
 }
 

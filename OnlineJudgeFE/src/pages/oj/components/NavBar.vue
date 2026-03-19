@@ -2,7 +2,9 @@
   <div class="nav-bar-wrapper">
     <div id="header">
       <div class="glass-nav">
-        <div class="logo cursor-pointer" @click="goToLanding"><span>NEXUSCODE</span></div>
+        <div class="nav-brand cursor-pointer" @click="goToLanding">
+          <span class="nav-name">NEXUSCODE</span>
+        </div>
 
         <div class="nav-links">
           <Menu mode="horizontal" :active-name="activeMenu" @on-select="handleRoute" class="custom-menu">
@@ -276,7 +278,7 @@ export default {
 
   .circuit-line {
     position: absolute;
-    background: linear-gradient(90deg, transparent, rgba(74, 222, 128, 0.2), transparent);
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.2), transparent);
   }
 
   .circuit-node {
@@ -367,7 +369,7 @@ export default {
       left: 0;
       right: 0;
       height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(74, 222, 128, 0.3), transparent);
+      background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.3), transparent);
     }
 
     .close-btn {
@@ -423,43 +425,53 @@ export default {
 
   .glass-nav {
     position: fixed;
+    top: 16px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 9999;
     width: calc(100% - 32px);
-    background: rgba(2, 4, 8, 0.8);
-    /* Deep Space Black */
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-radius: 100px;
+    max-width: 1200px; /* Wider than maintenance to fit menus */
+    background: rgba(3, 7, 18, 0.7);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 9999px;
     padding: 8px 32px;
-    transition: all 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex !important;
     align-items: center;
     justify-content: space-between;
     height: 70px;
-    /* Slightly taller for elegance */
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+
+    &:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
   }
 
-  .logo {
+  .nav-brand {
     display: flex;
     align-items: center;
+    gap: 10px;
     flex-shrink: 0;
     margin-right: 40px;
-    font-family: 'Playfair Display', serif;
-    /* Legendary Header Font */
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: white;
+  }
 
-    span {
-      color: white;
-      text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
-      /* background: linear-gradient(135deg, @nexus-primary 0%, @nexus-secondary 100%); */
-    }
+  .nav-logo {
+    width: 32px;
+    height: 32px;
+    color: var(--nexus-warning);
+    transition: color 0.3s ease;
+  }
+
+  .nav-name {
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
   .nav-links {
@@ -573,17 +585,17 @@ export default {
 
 .custom-menu .ivu-menu-item:hover,
 .custom-menu .ivu-menu-submenu-title:hover {
-  color: @nexus-green !important;
-  /* Neon Green Hover */
+  color: @nexus-primary !important;
+  /* Sapphire Blue Hover */
   border-bottom: none !important;
   background: transparent !important;
-  text-shadow: 0 0 10px rgba(74, 222, 128, 0.4);
+  text-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
 }
 
 .custom-menu .ivu-menu-item-active,
 .custom-menu .ivu-menu-item-selected {
   color: white !important;
-  border-bottom: 2px solid @nexus-green !important;
+  border-bottom: 2px solid @nexus-primary !important;
   background: transparent !important;
 }
 </style>

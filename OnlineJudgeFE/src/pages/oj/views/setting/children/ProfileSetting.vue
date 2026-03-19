@@ -302,17 +302,17 @@ export default {
 
   /* Upload area */
   .ivu-upload-drag {
-    background: fade(@nexus-surface, 60%) !important;
-    border: 1px dashed fade(@nexus-primary, 30%) !important;
+    background: @nexus-surface !important;
+    border: 1px dashed @nexus-border !important;
     border-radius: @nexus-radius !important;
 
     &:hover {
       border-color: @nexus-primary !important;
-      background: fade(@nexus-primary, 5%) !important;
+      background: @nexus-surface-hover !important;
     }
 
     p {
-      color: fade(@nexus-text-primary, 70%) !important;
+      color: @nexus-text-secondary !important;
     }
 
     .ivu-icon {
@@ -322,23 +322,22 @@ export default {
 
   /* Form inputs */
   .ivu-input {
-    background: fade(@nexus-surface, 80%) !important;
+    background: #000 !important;
     border: 1px solid @nexus-border !important;
     color: @nexus-text-primary !important;
     font-family: 'Consolas', monospace;
 
     &:focus {
       border-color: @nexus-primary !important;
-      box-shadow: 0 0 5px fade(@nexus-primary, 20%) !important;
     }
 
     &::placeholder {
-      color: fade(@nexus-text-primary, 30%) !important;
+      color: @nexus-text-disabled !important;
     }
   }
 
   .ivu-select-selection {
-    background: fade(@nexus-surface, 80%) !important;
+    background: #000 !important;
     border: 1px solid @nexus-border !important;
     color: @nexus-text-primary !important;
   }
@@ -353,19 +352,19 @@ export default {
 
     &:hover,
     &.ivu-select-item-selected {
-      background: fade(@nexus-primary, 10%) !important;
-      color: @nexus-primary !important;
+      background: @nexus-primary !important;
+      color: #000 !important;
     }
   }
 
   /* Form labels */
   .ivu-form-item-label {
-    color: fade(@nexus-text-primary, 70%) !important;
+    color: @nexus-text-secondary !important;
   }
 
   /* Buttons */
   .ivu-btn-primary {
-    background: fade(@nexus-primary, 10%) !important;
+    background: @nexus-primary !important;
     border: 1px solid @nexus-primary !important;
     color: @nexus-primary !important;
     font-family: 'Orbitron', monospace;
@@ -373,18 +372,17 @@ export default {
     &:hover {
       background: @nexus-primary !important;
       color: #000 !important;
-      box-shadow: 0 0 10px fade(@nexus-primary, 40%);
     }
   }
 
   .ivu-btn-ghost {
     background: transparent !important;
-    border: 1px solid fade(@nexus-text-primary, 20%) !important;
+    border: 1px solid @nexus-border !important;
     color: @nexus-text-primary !important;
 
     &:hover {
       border-color: @nexus-text-primary !important;
-      background: fade(@nexus-text-primary, 10%) !important;
+      background: @nexus-surface-hover !important;
     }
   }
 }
