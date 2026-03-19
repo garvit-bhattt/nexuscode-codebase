@@ -97,12 +97,17 @@ export default {
       ].includes(name)
     },
 
+    isProblemSolvingRoute() {
+      const name = this.$route.name
+      return name === 'problem-details' || name === 'contest-problem-details'
+    },
+
     isHomeRoute() {
       return this.$route.name === 'home'
     },
     navBarComponent() {
-      if (this.isCompactLayout) return 'ProblemNavBar'
-      // Removed ContestNavBar - using default NavBar for all routes
+      if (this.isProblemSolvingRoute) return 'ProblemNavBar'
+      // Use standard NavBar for lists and everything else
       return 'NavBar'
     },
     showNavBar() {
