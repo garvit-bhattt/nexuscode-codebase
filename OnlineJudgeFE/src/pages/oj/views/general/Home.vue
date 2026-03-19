@@ -45,7 +45,7 @@
 
         <h1 class="nexus-hero-title" @click="triggerFall">
           <span v-for="(char, index) in titleChars" :key="index" ref="heroTitleChars" class="hero-char">{{ char
-          }}</span>
+            }}</span>
         </h1>
         <div class="typewriter-container">
           <span class="code-symbol">> </span>
@@ -1254,9 +1254,9 @@ export default {
     left: -10%;
     width: 50vw;
     height: 50vw;
-    background: @nexus-purple;
+    background: var(--blob-1);
     animation: drift 25s infinite alternate ease-in-out;
-    opacity: 0.4;
+    opacity: 0.25;
   }
 
   /* Blob 2: Pink (Secondary) */
@@ -1265,9 +1265,9 @@ export default {
     right: -10%;
     width: 60vw;
     height: 60vw;
-    background: @nexus-pink;
+    background: var(--blob-2);
     animation: drift 30s infinite alternate-reverse ease-in-out;
-    opacity: 0.3;
+    opacity: 0.2;
   }
 
   /* Blob 3: Accent (Blue/Green Mix) */
@@ -1276,9 +1276,9 @@ export default {
     left: 40%;
     width: 40vw;
     height: 40vw;
-    background: mix(@nexus-green, @nexus-purple, 30%);
+    background: var(--blob-3);
     animation: pulse-spin 20s infinite linear;
-    opacity: 0.2;
+    opacity: 0.12;
     mix-blend-mode: screen;
   }
 

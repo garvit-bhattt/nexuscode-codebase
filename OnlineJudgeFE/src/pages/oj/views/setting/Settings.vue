@@ -16,6 +16,9 @@
         <div :class="['nav-item', { active: isRoute('security-setting') }]" @click="goRoute('/setting/security')">
           <Icon type="ios-locked-outline"></Icon> Security
         </div>
+        <div :class="['nav-item', { active: isRoute('appearance-setting') }]" @click="goRoute('/setting/appearance')">
+          <Icon type="ios-color-palette-outline"></Icon> Appearance
+        </div>
         <div class="nav-item" v-if="isAdminRole" @click="goToAdmin">
           <Icon type="ios-settings-strong"></Icon> Admin Panel
         </div>

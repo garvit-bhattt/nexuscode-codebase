@@ -61,6 +61,17 @@
               </svg>
               <span>SECURITY</span>
             </div>
+            <div class="nav-item clickable" :class="{ active: currentView === 'appearance' }" @click="goToAppearance">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="13.5" cy="6.5" r="2.5" />
+                <circle cx="19" cy="13.5" r="2.5" />
+                <circle cx="8" cy="5.5" r="2.5" />
+                <circle cx="5" cy="11.5" r="2.5" />
+                <circle cx="7.5" cy="18" r="2.5" />
+                <circle cx="15" cy="19" r="2.5" />
+              </svg>
+              <span>APPEARANCE</span>
+            </div>
             <div class="nav-item clickable" v-if="isAdminRole" @click="goToAdmin">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
@@ -168,7 +179,7 @@
                   <span class="log-subject">{{ submission.problem_title || submission.problem }}</span>
                 </div>
                 <div class="log-status" :class="getStatusClass(submission.result)">{{ getStatusText(submission.result)
-                }}</div>
+                  }}</div>
               </div>
               <div v-if="submissions.length === 0" class="empty-logs">NO DATA FOUND</div>
             </div>
@@ -203,6 +214,15 @@
           </div>
         </div>
 
+        <div v-if="currentView === 'appearance'" class="settings-view">
+          <div class="nexus-card settings-card">
+            <div class="card-header">APPEARANCE</div>
+            <div class="settings-content">
+              <AppearanceSetting></AppearanceSetting>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -220,9 +240,10 @@
       <div v-else>
         <div class="submission-meta" v-if="currentSubmission.statistic_info">
           <div class="meta-item"><strong>Language:</strong> {{ currentSubmission.language }}</div>
-          <div class="meta-item"><strong>Time:</strong> {{ currentSubmission.algorithm_time !== undefined ? currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}ms</div>
+          <div class="meta-item"><strong>Time:</strong> {{ currentSubmission.algorithm_time !== undefined ?
+            currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}ms</div>
           <div class="meta-item"><strong>Memory:</strong> {{ formatMemory(currentSubmission.statistic_info.memory_cost)
-          }}</div>
+            }}</div>
         </div>
         <div class="code-container">
           <pre><code>{{ currentSubmission.code || 'Code not available' }}</code></pre>
@@ -243,6 +264,7 @@ import { CalendarHeatmap } from 'vue-calendar-heatmap'
 import ProfileSetting from '../setting/children/ProfileSetting.vue'
 import AccountSetting from '../setting/children/AccountSetting.vue'
 import SecuritySetting from '../setting/children/SecuritySetting.vue'
+import AppearanceSetting from '../setting/children/AppearanceSetting.vue'
 
 // Import CSS for heatmap if not auto-injected, usually it is.
 // If specific style needed: import 'vue-calendar-heatmap/dist/vue-calendar-heatmap.css'
@@ -252,11 +274,12 @@ export default {
     CalendarHeatmap,
     ProfileSetting,
     AccountSetting,
-    SecuritySetting
+    SecuritySetting,
+    AppearanceSetting
   },
   data() {
     return {
-      currentView: 'dashboard', // dashboard, profile, account, security
+      currentView: 'dashboard', // dashboard, profile, account, security, appearance
       username: '',
       profile: {},
       problems: [],
@@ -303,6 +326,9 @@ export default {
     },
     goToSecurity() {
       this.currentView = 'security'
+    },
+    goToAppearance() {
+      this.currentView = 'appearance'
     },
 
     getHeatmapData() {

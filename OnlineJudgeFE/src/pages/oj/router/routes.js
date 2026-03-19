@@ -168,6 +168,12 @@ export default [
         meta: { requiresAuth: true, title: "Security Settings" },
         component: Setting.SecuritySetting,
       },
+      {
+        name: "appearance-setting",
+        path: "appearance",
+        meta: { requiresAuth: true, title: "Appearance Settings" },
+        component: Setting.AppearanceSetting,
+      },
     ],
   },
   {

@@ -1,5 +1,14 @@
 <template>
-  <div class="nexus-global-bg">
+  <div id="app" class="nexus-global-bg">
+    <!-- Animated Background -->
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="orb orb-4"></div>
+    </div>
+    <div class="noise-overlay" aria-hidden="true"></div>
     <!-- Global Mobile Warning Overlay -->
     <div class="mobile-warning-overlay">
       <div class="mobile-warning-card">
@@ -57,6 +66,9 @@ export default {
   },
   mounted() {
     this.getWebsiteConfig()
+    // Apply persisted theme on app load
+    const savedTheme = this.$store.getters.theme || 'solar-forge'
+    document.documentElement.setAttribute('data-theme', savedTheme)
   },
   methods: {
     ...mapActions(['getWebsiteConfig', 'changeDomTitle'])
@@ -150,11 +162,8 @@ a {
 .nexus-global-bg {
   min-height: 100vh;
   background-color: var(--nexus-bg);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
-  background-attachment: fixed;
+  position: relative;
+  overflow: hidden;
 }
 
 .content-app {
@@ -164,6 +173,8 @@ a {
   width: 100%;
   margin: 0;
   min-height: calc(100vh - 150px);
+  position: relative;
+  z-index: 2;
 
   &.content-app-problem {
     padding-top: 80px;
