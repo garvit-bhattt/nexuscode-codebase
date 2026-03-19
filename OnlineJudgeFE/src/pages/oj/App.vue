@@ -187,7 +187,7 @@ a {
   z-index: 2;
 
   &.content-app-compact {
-    padding-top: 40px;
+    padding-top: 55px;
     margin-top: 0;
   }
 

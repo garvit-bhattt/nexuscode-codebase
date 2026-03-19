@@ -743,7 +743,7 @@ export default {
 .problem-list-container {
   width: 100%;
   min-height: 100vh;
-  padding: 0 40px;
+  padding: 10px 40px;
   background: transparent !important;
   /* Nexus Void */
   color: #f8fafc;
