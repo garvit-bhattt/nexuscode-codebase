@@ -743,7 +743,7 @@ export default {
 .problem-list-container {
   width: 100%;
   min-height: 100vh;
-  padding: 40px;
+  padding: 20px 40px;
   background: transparent !important;
   /* Nexus Void */
   color: #f8fafc;
@@ -773,7 +773,7 @@ export default {
 }
 
 .glass-inner-padding {
-  padding: 24px;
+  padding: 16px 24px;
 }
 
 /* ==================== TOPIC PILLS ==================== */

@@ -33,7 +33,7 @@
 
     <component v-if="showNavBar" :is="navBarComponent" v-bind="navBarProps" />
     <div class="content-app"
-      :class="{ 'content-app-problem': isProblemRoute, 'content-app-home': isHomeRoute, 'no-navbar': !showNavBar }">
+      :class="{ 'content-app-compact': isCompactLayout, 'content-app-home': isHomeRoute, 'no-navbar': !showNavBar }">
 
       <transition name="fadeInUp" mode="out-in">
         <router-view></router-view>
@@ -82,16 +82,26 @@ export default {
       'contestRuleType'
     ]),
 
-    isProblemRoute() {
+    isCompactLayout() {
       const name = this.$route.name
-      return name === 'problem-details' || name === 'contest-problem-details'
+      return [
+        'problem-details',
+        'contest-problem-details',
+        'problem-list',
+        'contest-list',
+        'submission-list',
+        'acm-rank',
+        'oi-rank',
+        'user-home',
+        'discussion-list'
+      ].includes(name)
     },
 
     isHomeRoute() {
       return this.$route.name === 'home'
     },
     navBarComponent() {
-      if (this.isProblemRoute) return 'ProblemNavBar'
+      if (this.isCompactLayout) return 'ProblemNavBar'
       // Removed ContestNavBar - using default NavBar for all routes
       return 'NavBar'
     },
@@ -176,9 +186,8 @@ a {
   position: relative;
   z-index: 2;
 
-  &.content-app-problem {
+  &.content-app-compact {
     padding-top: 80px;
-    /* Reduced from 100px */
     margin-top: 0;
   }
 
