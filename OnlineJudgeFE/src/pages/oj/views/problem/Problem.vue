@@ -2625,7 +2625,7 @@ export default {
   span {
     display: inline-block;
     padding: 0 16px;
-    background: rgba(15, 23, 42, 0.95);
+    background: #0a0a0a;
     color: rgba(255, 255, 255, 0.4);
     font-size: 12px;
     font-weight: 600;
@@ -2728,7 +2728,7 @@ export default {
   gap: 10px;
   font-weight: 700;
   font-size: 14px;
-  background: rgba(8, 13, 23, 0.8) !important;
+  background: rgba(10, 10, 10, 0.8) !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(12px);
   animation: slideDown 0.3s ease-out;
@@ -2840,7 +2840,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 10px 16px;
-  background: rgba(15, 23, 42, 0.4);
+  background: rgba(10, 10, 10, 0.4);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -3039,7 +3039,7 @@ export default {
   flex-direction: column;
   position: relative;
   height: 100%;
-  background: #080D17;
+  background: #0a0a0a;
   padding-bottom: 12px;
   overflow-y: auto;
   scroll-behavior: smooth;
@@ -3129,7 +3129,7 @@ export default {
   }
 
   &.output {
-    background: rgba(13, 17, 23, 0.6);
+    background: rgba(10, 10, 10, 0.6);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.03);
     border-left: 3px solid #10b981;
