@@ -799,7 +799,7 @@ export default {
       return iconMap[language] || 'ios-code'
     },
 
-    ...mapActions(['changeDomTitle', 'updateProblemRunning', 'updateProblemSubmitting']),
+    ...mapActions(['changeDomTitle', 'updateProblemRunning', 'updateProblemSubmitting', 'changeModalStatus']),
     updateThemeFromGlobal() {
       if (document.body.classList.contains('dark-mode')) {
         this.theme = 'nexus-dark'
@@ -850,7 +850,7 @@ export default {
       if (!msg) { return }
       if (!this.$store.getters.isAuthenticated) {
         this.$Message.warning('Please login to post a discussion message')
-        this.$store.dispatch('changeModalStatus', { mode: 'login', visible: true })
+        this.changeModalStatus({ mode: 'login', visible: true })
         return
       }
       const payload = { problem_id: this.problemID, message: msg }
@@ -1157,6 +1157,10 @@ export default {
       this.refreshStatus = setTimeout(checkStatus, 2000)
     },
     submitCode() {
+      if (!this.isAuthenticated) {
+        this.changeModalStatus({ mode: 'login', visible: true })
+        return
+      }
       if (this.code.trim() === '') {
         this.$error(this.$i18n.t('m.Code_can_not_be_empty'))
         return
@@ -1328,6 +1332,10 @@ export default {
       return (JUDGE_STATUS[result] && JUDGE_STATUS[result].name) || 'Unknown'
     },
     runCode(inputOverride = null) {
+      if (!this.isAuthenticated) {
+        this.changeModalStatus({ mode: 'login', visible: true })
+        return
+      }
       if (this.code.trim() === '') {
         this.$error('Please write some code first!')
         return
