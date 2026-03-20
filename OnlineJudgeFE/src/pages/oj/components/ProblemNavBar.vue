@@ -87,25 +87,16 @@
         </div>
       </div>
     </div>
-    <Modal v-model="modalVisible" :width="400">
-      <div slot="header" class="modal-title">{{ $t('m.Welcome_to') }} {{ website.website_name_shortcut }}</div>
-      <component :is="modalStatus.mode" v-if="modalVisible"></component>
-      <div slot="footer" style="display: none"></div>
-    </Modal>
   </div>
 </template>
 
 <script>
 import { mapGetters, mapActions } from 'vuex'
 import api from '@oj/api'
-import login from '@oj/views/user/Login'
-import register from '@oj/views/user/Register'
 import NotificationBell from './NotificationBell.vue'
 
 export default {
   components: {
-    login,
-    register,
     NotificationBell
   },
   data() {

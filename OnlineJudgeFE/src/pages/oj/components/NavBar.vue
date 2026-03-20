@@ -55,58 +55,22 @@
           </template>
           <template v-else>
             <div class="auth-buttons">
-              <Button type="primary" class="login-btn" @click="handleBtnClick('login')">{{ $t('m.Login') }}
-              </Button>
-              <Button v-if="website.allow_register" type="ghost" class="register-btn"
-                @click="handleBtnClick('register')">{{
-                  $t('m.Register') }}</Button>
+              <Button type="primary" class="login-btn" @click="handleBtnClick('login')">{{ $t('m.Login') }}</Button>
             </div>
           </template>
         </div>
       </div>
     </div>
-
-    <!-- Custom Auth Overlay -->
-    <transition name="fade">
-      <div v-if="modalVisible" class="auth-overlay" @click.self="closeModal">
-        <!-- Circuit Background Aesthetics -->
-        <div class="circuit-bg">
-          <div class="circuit-line c1"></div>
-          <div class="circuit-line c2"></div>
-          <div class="circuit-line c3"></div>
-          <div class="circuit-line c4"></div>
-          <div class="circuit-node n1"></div>
-          <div class="circuit-node n2"></div>
-          <div class="circuit-node n3"></div>
-          <div class="circuit-node n4"></div>
-        </div>
-
-        <div class="auth-card-wrapper">
-          <div class="auth-card">
-            <!-- Close Button -->
-            <div class="close-btn" @click="closeModal">
-              <Icon type="close-round"></Icon>
-            </div>
-            <!-- Dynamic Form Component -->
-            <component :is="modalStatus.mode"></component>
-          </div>
-        </div>
-      </div>
-    </transition>
   </div>
 </template>
 
 <script>
 import { mapGetters, mapActions } from 'vuex'
-import login from '@oj/views/user/Login'
-import register from '@oj/views/user/Register'
 import NotificationBell from './NotificationBell.vue'
 import api from '@oj/api'
 
 export default {
   components: {
-    login,
-    register,
     NotificationBell,
     TrophyIcon: () => import('@oj/components/TrophyIcon.vue'),
     FlameIcon: () => import('@oj/components/FlameIcon.vue'),
@@ -238,165 +202,6 @@ export default {
 
 <style lang="less" scoped>
 @import '../../../styles/theme.less';
-
-.auth-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 10000;
-  background: rgba(2, 4, 8, 0.75);
-  backdrop-filter: blur(12px) saturate(180%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  animation: overlayFadeIn 0.4s ease-out;
-}
-
-@keyframes overlayFadeIn {
-  from {
-    opacity: 0;
-    backdrop-filter: blur(0px);
-  }
-
-  to {
-    opacity: 1;
-    backdrop-filter: blur(12px) saturate(180%);
-  }
-}
-
-.circuit-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-
-  .circuit-line {
-    position: absolute;
-    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.2), transparent);
-  }
-
-  .circuit-node {
-    position: absolute;
-    width: 4px;
-    height: 4px;
-    background: @nexus-primary;
-    border-radius: 50%;
-    box-shadow: 0 0 15px @nexus-primary;
-    opacity: 0.6;
-  }
-
-  // Top Right
-  .c1 {
-    top: 20%;
-    right: 0;
-    width: 300px;
-    height: 1px;
-  }
-
-  .n1 {
-    top: 20%;
-    right: 300px;
-  }
-
-  // Bottom Left
-  .c2 {
-    bottom: 20%;
-    left: 0;
-    width: 300px;
-    height: 1px;
-  }
-
-  .n2 {
-    bottom: 20%;
-    left: 300px;
-  }
-
-  // Top Left
-  .c3 {
-    top: 30%;
-    left: 0;
-    width: 200px;
-    height: 1px;
-  }
-
-  .n3 {
-    top: 30%;
-    left: 200px;
-  }
-
-  // Bottom Right
-  .c4 {
-    bottom: 30%;
-    right: 0;
-    width: 200px;
-    height: 1px;
-  }
-
-  .n4 {
-    bottom: 30%;
-    right: 200px;
-  }
-}
-
-.auth-card-wrapper {
-  position: relative;
-  z-index: 10;
-
-  .auth-card {
-    width: 440px;
-    background: rgba(9, 9, 11, 0.8);
-    backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 32px;
-    padding: 32px;
-    box-shadow:
-      0 30px 60px rgba(0, 0, 0, 0.6),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-    position: relative;
-    overflow: hidden;
-    animation: cardEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.3), transparent);
-    }
-
-    .close-btn {
-      position: absolute;
-      top: 24px;
-      right: 24px;
-      color: rgba(255, 255, 255, 0.3);
-      cursor: pointer;
-      font-size: 24px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.03);
-
-      &:hover {
-        color: white;
-        background: rgba(255, 255, 255, 0.1);
-        transform: rotate(90deg);
-      }
-    }
-  }
-}
 
 @keyframes cardEntrance {
   from {

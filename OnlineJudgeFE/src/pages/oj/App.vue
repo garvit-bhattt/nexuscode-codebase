@@ -35,6 +35,34 @@
     <ProblemListDrawer />
 
     <component v-if="showNavBar" :is="navBarComponent" v-bind="navBarProps" />
+
+    <!-- Global Premium Auth Overlay -->
+    <transition name="fade">
+      <div v-if="modalVisible" class="auth-overlay" @click.self="closeModal">
+        <!-- Circuit Background Aesthetics -->
+        <div class="circuit-bg">
+          <div class="circuit-line c1"></div>
+          <div class="circuit-line c2"></div>
+          <div class="circuit-line c3"></div>
+          <div class="circuit-line c4"></div>
+          <div class="circuit-node n1"></div>
+          <div class="circuit-node n2"></div>
+          <div class="circuit-node n3"></div>
+          <div class="circuit-node n4"></div>
+        </div>
+
+        <div class="auth-card-wrapper">
+          <div class="auth-card">
+            <!-- Close Button -->
+            <div class="close-btn" @click="closeModal">
+              <Icon type="close-round"></Icon>
+            </div>
+            <!-- Dynamic Form Component -->
+            <component :is="modalStatus.mode"></component>
+          </div>
+        </div>
+      </div>
+    </transition>
     <div class="content-app"
       :class="{ 'content-app-compact': isCompactLayout, 'content-app-home': isHomeRoute, 'no-navbar': !showNavBar }">
 
@@ -49,12 +77,16 @@
 import { mapActions, mapState, mapGetters } from 'vuex'
 import NavBar from '@oj/components/NavBar.vue'
 import ProblemNavBar from '@oj/components/ProblemNavBar.vue'
+import login from '@oj/views/user/Login'
+import register from '@oj/views/user/Register'
 
 export default {
   name: 'app',
   components: {
     NavBar,
     ProblemNavBar,
+    login,
+    register,
     ProblemListDrawer: () => import('@oj/components/ProblemListDrawer.vue')
   },
   data() {
@@ -75,7 +107,10 @@ export default {
     document.documentElement.setAttribute('data-theme', savedTheme)
   },
   methods: {
-    ...mapActions(['getWebsiteConfig', 'changeDomTitle'])
+    ...mapActions(['getWebsiteConfig', 'changeDomTitle', 'changeModalStatus']),
+    closeModal() {
+      this.changeModalStatus({ visible: false })
+    }
   },
   computed: {
     ...mapState(['website']),
@@ -83,8 +118,17 @@ export default {
       'contest',
       'OIContestRealTimePermission',
       'isContestAdmin',
-      'contestRuleType'
+      'contestRuleType',
+      'modalStatus'
     ]),
+    modalVisible: {
+      get() {
+        return this.modalStatus.visible
+      },
+      set(value) {
+        this.changeModalStatus({ visible: value })
+      }
+    },
 
     isCompactLayout() {
       const name = this.$route.name
@@ -290,4 +334,119 @@ a {
   box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
   color: #000;
 }
+
+/* Custom Auth Overlay */
+.auth-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(3, 7, 18, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.circuit-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.15;
+
+  .circuit-line {
+    position: absolute;
+    background: @nexus-primary;
+    box-shadow: 0 0 15px @nexus-primary;
+  }
+
+  .circuit-node {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 10px white;
+  }
+
+  // Circuit animation patterns (from NavBar.vue)
+  .c1 { top: 20%; right: 0; width: 300px; height: 1px; }
+  .n1 { top: 20%; right: 300px; }
+  .c2 { bottom: 20%; left: 0; width: 300px; height: 1px; }
+  .n2 { bottom: 20%; left: 300px; }
+  .c3 { top: 30%; left: 0; width: 200px; height: 1px; }
+  .n3 { top: 30%; left: 200px; }
+  .c4 { bottom: 30%; right: 0; width: 200px; height: 1px; }
+  .n4 { bottom: 30%; right: 200px; }
+}
+
+.auth-card-wrapper {
+  position: relative;
+  z-index: 10;
+
+  .auth-card {
+    width: 440px;
+    background: rgba(9, 9, 11, 0.8);
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 32px;
+    padding: 32px;
+    box-shadow:
+      0 30px 60px rgba(0, 0, 0, 0.6),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    position: relative;
+    overflow: hidden;
+    animation: cardEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.3), transparent);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      color: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      font-size: 24px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.03);
+
+      &:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.1);
+        transform: rotate(90deg);
+      }
+    }
+  }
+}
+
+@keyframes cardEntrance {
+  from { opacity: 0; transform: scale(0.9) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.fade-enter-active, .fade-leave-active { transition: opacity 0.3s; }
+.fade-enter, .fade-leave-to { opacity: 0; }
 </style>
