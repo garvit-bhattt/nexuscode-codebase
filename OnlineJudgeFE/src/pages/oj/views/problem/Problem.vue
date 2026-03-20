@@ -1749,10 +1749,10 @@ export default {
 
 .nexus-problem-container {
   display: flex;
-  height: calc(100vh - 80px);
-  /* Account for taller glass nav */
+  height: calc(100vh - 58px);
+  /* 100vh - (navbar: 50px + top padding: 8px) */
   width: 100%;
-  padding: 16px;
+  padding: 8px 16px 16px;
   gap: 16px;
   background: transparent;
   box-sizing: border-box;
