@@ -2839,52 +2839,65 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 16px;
+  padding: 10px 16px;
   background: rgba(15, 23, 42, 0.4);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 
   .terminal-tabs {
     display: flex;
-    gap: 8px;
+    gap: 12px;
 
     .term-tab {
       background: transparent;
-      border: none;
-      color: #64748b;
+      border: 1px solid transparent;
+      color: #94a3b8;
       padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 6px;
-      border-radius: 8px;
-      transition: all 0.3s;
+      gap: 8px;
+      border-radius: 10px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       position: relative;
 
       i {
-        font-size: 15px;
+        font-size: 16px;
+        opacity: 0.7;
       }
 
       &:hover {
         color: #fff;
-        background: rgba(255, 255, 255, 0.03);
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.08);
       }
 
       &.active {
-        color: #3b82f6;
-        background: rgba(59, 130, 246, 0.08);
+        color: #fff;
+        background: rgba(59, 130, 246, 0.12);
+        border-color: rgba(59, 130, 246, 0.2);
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
+
+        i {
+          color: #60a5fa;
+          opacity: 1;
+        }
 
         &::after {
           content: '';
           position: absolute;
-          bottom: -8px;
-          left: 15%;
-          width: 70%;
+          bottom: -11px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 40px;
           height: 2px;
           background: #3b82f6;
-          box-shadow: 0 0 10px #3b82f6;
+          box-shadow: 0 0 12px #3b82f6;
+          border-radius: 2px;
         }
       }
     }
