@@ -17,9 +17,9 @@
                 </svg>
               </button>
             </Tooltip>
-          </div>
 
-          <div class="problem-controls">
+            <div class="nav-divider"></div>
+
             <Tooltip content="Previous Problem" placement="bottom">
               <button class="control-btn" @click="goPrevious">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -257,24 +257,41 @@ export default {
     display: flex;
     align-items: center;
     margin-right: auto;
-    padding-left: 8px;
+    padding-left: 12px;
+    gap: 4px;
 
-    .problem-list-btn {
-      background: none;
-      border: none;
+    .nav-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 0 8px;
+    }
+
+    .problem-list-btn, .control-btn {
+      background: none !important;
+      border: none !important;
       color: #94a3b8;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
       transition: all 0.2s;
+      box-shadow: none !important;
 
       &:hover {
         color: white;
-        background: rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.08) !important;
+      }
+
+      svg {
+        transition: transform 0.2s;
+      }
+
+      &.shuffle:hover svg {
+        transform: rotate(180deg);
       }
     }
   }
@@ -304,39 +321,7 @@ export default {
     background-clip: text;
   }
 
-  .problem-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
 
-    .control-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #94a3b8;
-      cursor: pointer;
-      transition: all 0.2s;
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: white;
-        transform: translateY(-1px);
-      }
-
-      svg {
-        transition: transform 0.2s;
-      }
-
-      &.shuffle:hover svg {
-        transform: rotate(180deg);
-      }
-    }
-  }
 
   .user-section {
     display: flex;
