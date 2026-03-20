@@ -349,7 +349,7 @@ export default {
 }
 
 .problem-list-drawer-content {
-  width: 480px;
+  width: 580px;
   max-width: 90vw;
   height: 100%;
   background: #1a1a1a;

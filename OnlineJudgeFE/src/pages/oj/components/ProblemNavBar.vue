@@ -10,7 +10,7 @@
           <div class="nav-left-actions">
             <Tooltip content="Problem List" placement="bottom">
               <button class="problem-list-btn" @click="toggleDrawer">
-                <Icon type="ios-list" size="24" color="white" />
+                <Icon type="md-apps" size="24" color="white" />
               </button>
             </Tooltip>
           </div>
