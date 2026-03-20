@@ -773,7 +773,7 @@ export default {
 }
 
 .glass-inner-padding {
-  padding: 8px 24px;
+  padding: 24px;
 }
 
 /* ==================== TOPIC PILLS ==================== */
