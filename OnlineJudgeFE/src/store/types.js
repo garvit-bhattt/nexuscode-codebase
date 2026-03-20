@@ -37,4 +37,5 @@ export default keyMirror({
   UPDATE_PROBLEM_SETTINGS: null,
   SET_PROBLEM_NAVIGATION: null,
   CHANGE_NEXUS_THEME: null,
+  TOGGLE_PROBLEM_LIST_DRAWER: null,
 });
