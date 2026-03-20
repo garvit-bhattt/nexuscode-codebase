@@ -1,11 +1,11 @@
-function keyMirror(obj) {
+function keyMirror (obj) {
   if (obj instanceof Object) {
-    var _obj = Object.assign({}, obj);
-    var _keyArray = Object.keys(obj);
+    var _obj = Object.assign({}, obj)
+    var _keyArray = Object.keys(obj)
     _keyArray.forEach((key) => {
-      _obj[key] = key;
-    });
-    return _obj;
+      _obj[key] = key
+    })
+    return _obj
   }
 }
 
@@ -38,4 +38,10 @@ export default keyMirror({
   SET_PROBLEM_NAVIGATION: null,
   CHANGE_NEXUS_THEME: null,
   TOGGLE_PROBLEM_LIST_DRAWER: null,
-});
+
+  // Execution Triggers
+  TRIGGER_RUN_CODE: null,
+  TRIGGER_SUBMIT_CODE: null,
+  UPDATE_PROBLEM_RUNNING: null,
+  UPDATE_PROBLEM_SUBMITTING: null
+})

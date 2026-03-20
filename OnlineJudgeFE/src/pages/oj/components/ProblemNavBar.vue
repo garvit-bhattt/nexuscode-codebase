@@ -50,6 +50,23 @@
             </Tooltip>
           </div>
 
+          <div class="nav-center-actions" v-if="isProblemPage">
+            <button class="action-btn run-btn" :disabled="problemRunning" @click="handleRun">
+              <Icon v-if="problemRunning" type="load-c" class="ivu-load-loop"></Icon>
+              <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 3L19 12L5 21V3Z" fill="currentColor" />
+              </svg>
+              <span>Run</span>
+            </button>
+            <button class="action-btn submit-btn" :disabled="problemSubmitting" @click="handleSubmit">
+              <Icon v-if="problemSubmitting" type="load-c" class="ivu-load-loop"></Icon>
+              <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L4.5 20.29L5.21 21L12 18L18.79 21L19.5 20.29L12 2Z" fill="currentColor" />
+              </svg>
+              <span>Submit</span>
+            </button>
+          </div>
+
           <div class="user-section">
             <template v-if="isAuthenticated">
               <NotificationBell v-if="!isContestMode" />
@@ -105,7 +122,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['getProfile', 'changeModalStatus', 'toggleProblemListDrawer']),
+    ...mapActions(['getProfile', 'changeModalStatus', 'toggleProblemListDrawer', 'triggerRunCode', 'triggerSubmitCode']),
     calculateStreak() {
       api.getSubmissionList(0, 500, { myself: 1, result: 0 }).then(res => {
         const submissions = res.data.data.results
@@ -200,10 +217,16 @@ export default {
     },
     toggleDrawer() {
       this.toggleProblemListDrawer(true)
+    },
+    handleRun() {
+      this.triggerRunCode()
+    },
+    handleSubmit() {
+      this.triggerSubmitCode()
     }
   },
   computed: {
-    ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'profile', 'navigationIds']),
+    ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'profile', 'navigationIds', 'problemRunning', 'problemSubmitting']),
     modalVisible: {
       get() {
         return this.modalStatus.visible
@@ -217,6 +240,9 @@ export default {
     },
     contestID() {
       return this.$route.params.contestID
+    },
+    isProblemPage() {
+      return this.$route.name === 'problem-details' || this.$route.name === 'contest-problem-details'
     }
   },
   watch: {
@@ -319,6 +345,68 @@ export default {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+  }
+
+  .nav-center-actions {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid transparent;
+
+      svg, .ivu-icon {
+        font-size: 16px;
+      }
+
+      &.run-btn {
+        background: rgba(255, 255, 255, 0.05);
+        color: #94a3b8;
+        border-color: rgba(255, 255, 255, 0.1);
+
+        &:hover:not(:disabled) {
+          background: rgba(255, 255, 255, 0.1);
+          color: white;
+          border-color: rgba(255, 255, 255, 0.2);
+        }
+      }
+
+      &.submit-btn {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ade80;
+        border-color: rgba(34, 197, 94, 0.2);
+
+        &:hover:not(:disabled) {
+          background: rgba(34, 197, 94, 0.25);
+          color: #86efac;
+          border-color: rgba(34, 197, 94, 0.3);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
+        }
+
+        &:active:not(:disabled) {
+          transform: translateY(0);
+        }
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
   }
 
 

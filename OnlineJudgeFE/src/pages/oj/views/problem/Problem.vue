@@ -321,16 +321,6 @@
                 @click="resetTerminal" title="Clear Terminal">
                 <Icon type="ios-trash-outline" />
               </button>
-              <button class="nexus-btn secondary" @click="runCode()" :disabled="runningCode">
-                <Icon v-if="runningCode" type="load-c" class="ivu-load-loop"></Icon>
-                <Icon v-else type="ios-play"></Icon>
-                <span>Run</span>
-              </button>
-              <button class="nexus-btn primary" @click="submitCode" :disabled="submitting">
-                <Icon v-if="submitting" type="load-c" class="ivu-load-loop"></Icon>
-                <Icon v-else type="ios-rocket"></Icon>
-                <span>Submit</span>
-              </button>
             </div>
           </div>
 
@@ -809,7 +799,7 @@ export default {
       return iconMap[language] || 'ios-code'
     },
 
-    ...mapActions(['changeDomTitle']),
+    ...mapActions(['changeDomTitle', 'updateProblemRunning', 'updateProblemSubmitting']),
     updateThemeFromGlobal() {
       if (document.body.classList.contains('dark-mode')) {
         this.theme = 'nexus-dark'
@@ -1622,12 +1612,26 @@ export default {
     },
     activePanel(newVal) {
       this.handleTabClick(newVal)
+    },
+    runTrigger() {
+      this.runCode()
+    },
+    submitTrigger() {
+      this.submitCode()
+    },
+    runningCode(newVal) {
+      this.updateProblemRunning(newVal)
+    },
+    submitting(newVal) {
+      this.updateProblemSubmitting(newVal)
     }
   },
   computed: {
     ...mapState({
       now: state => state.contest.now,
-      contest: state => state.contest.contest
+      contest: state => state.contest.contest,
+      runTrigger: state => state.problem.runTrigger,
+      submitTrigger: state => state.problem.submitTrigger
     }),
     ...mapGetters(['problemSubmitDisabled', 'contestRuleType', 'OIContestRealTimePermission', 'contestStatus', 'isAuthenticated']),
     isFinished() {
