@@ -31,6 +31,9 @@
       </div>
     </div>
 
+    <!-- Global Components -->
+    <ProblemListDrawer />
+
     <component v-if="showNavBar" :is="navBarComponent" v-bind="navBarProps" />
     <div class="content-app"
       :class="{ 'content-app-compact': isCompactLayout, 'content-app-home': isHomeRoute, 'no-navbar': !showNavBar }">
@@ -51,7 +54,8 @@ export default {
   name: 'app',
   components: {
     NavBar,
-    ProblemNavBar
+    ProblemNavBar,
+    ProblemListDrawer: () => import('@oj/components/ProblemListDrawer.vue')
   },
   data() {
     return {
@@ -192,7 +196,7 @@ a {
   z-index: 2;
 
   &.content-app-compact {
-    padding-top: 100px;
+    padding-top: 60px;
     margin-top: 0;
   }
 

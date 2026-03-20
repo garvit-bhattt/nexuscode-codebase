@@ -4,7 +4,14 @@
       <div id="header">
         <div class="glass-nav">
           <div class="nav-brand cursor-pointer" @click="handleRoute('/')">
-            <span class="nav-name">NEXUSCODE</span>
+            <span class="nav-name">N</span>
+          </div>
+
+          <div class="nav-left-actions">
+            <button class="problem-list-btn" @click="toggleDrawer">
+              <Icon type="md-list" size="18" />
+              <span>Problem List</span>
+            </button>
           </div>
 
           <div class="problem-controls">
@@ -93,7 +100,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['getProfile', 'changeModalStatus']),
+    ...mapActions(['getProfile', 'changeModalStatus', 'toggleProblemListDrawer']),
     calculateStreak() {
       api.getSubmissionList(0, 500, { myself: 1, result: 0 }).then(res => {
         const submissions = res.data.data.results
@@ -185,6 +192,9 @@ export default {
           this.$router.push({ name: 'problem-details', params: { problemID: randomId } })
         }
       })
+    },
+    toggleDrawer() {
+      this.toggleProblemListDrawer(true)
     }
   },
   computed: {
@@ -221,27 +231,48 @@ export default {
 
   .glass-nav {
     position: fixed;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
+    top: 0;
+    left: 0;
+    width: 100%;
     z-index: 9999;
-    width: calc(100% - 32px);
-    max-width: 1200px;
-    background: rgba(3, 7, 18, 0.7);
+    background: rgba(3, 7, 18, 0.85);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 9999px;
-    padding: 8px 32px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0 24px;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex !important;
     align-items: center;
     justify-content: space-between;
-    height: 70px;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    height: 50px; /* Thinner height */
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  }
 
-    &:hover {
-      border-color: rgba(255, 255, 255, 0.12);
+  .nav-left-actions {
+    display: flex;
+    align-items: center;
+    margin-right: auto;
+    padding-left: 20px;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+
+    .problem-list-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: all 0.2s;
+
+      &:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.05);
+      }
     }
   }
 
@@ -250,7 +281,6 @@ export default {
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
-    margin-right: 40px;
   }
 
   .nav-logo {
@@ -262,8 +292,8 @@ export default {
 
   .nav-name {
     font-weight: 800;
-    font-size: 1rem;
-    letter-spacing: 0.08em;
+    font-size: 1.4rem;
+    letter-spacing: 0;
     background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
