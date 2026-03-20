@@ -10,7 +10,11 @@
           <div class="nav-left-actions">
             <Tooltip content="Problem List" placement="bottom">
               <button class="problem-list-btn" @click="toggleDrawer">
-                <Icon type="md-apps" size="24" color="white" />
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="3" y1="6" x2="15" y2="6"></line>
+                  <line x1="3" y1="12" x2="21" y2="12"></line>
+                  <line x1="3" y1="18" x2="11" y2="18"></line>
+                </svg>
               </button>
             </Tooltip>
           </div>
