@@ -352,11 +352,13 @@ export default {
   width: 580px;
   max-width: 90vw;
   height: 100%;
-  background: #1a1a1a;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 10, 0.8) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid var(--nexus-border);
   display: flex;
   flex-direction: column;
-  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+  box-shadow: 20px 0 50px rgba(0, 0, 0, 0.5);
 }
 
 .drawer-header {
