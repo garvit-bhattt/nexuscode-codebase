@@ -100,10 +100,10 @@ export const m = {
   Java_specifications_answer_part_2: 'class. Do not use public classes: even',
   Java_specifications_answer_part_3: 'must be non public to avoid compile error.Use buffered I/O to avoid time limit exceeded due to excesive flushing.',
   About_presentation_error: 'About presentation error?',
-  About_presentation_error_answer_part_1: 'There is no presentation error in this oj.The judger will trim the blacks and wraps in your ouput\'s',
+  About_presentation_error_answer_part_1: 'There is no presentation error in this nexuscode.The judger will trim the blacks and wraps in your ouput\'s',
   last: 'last',
   About_presentation_error_answer_part_2: 'line.  if it\'s still different with the correct output, the result will be',
-  How_to_report_bugs: 'How to report bugs about this oj?',
+  How_to_report_bugs: 'How to report bugs about this nexuscode?',
   How_to_report_bugs_answer_part_1: 'Codebase is open source, you can open an issue in',
   How_to_report_bugs_answer_part_2: 'The details(like env, version..) about a bug is required, which will help us a lot to solve the bug. Certainly, we are very pleased to merge your pull requests.',
   // Cancel.vue
@@ -187,7 +187,7 @@ export const m = {
   No_Account: 'No account? Register now!',
   Forget_Password: 'Forget Password',
   UserLogin: 'Login',
-  Welcome_back: 'Welcome back to OJ',
+  Welcome_back: 'Welcome back to NexusCode',
   // OIRank.vue
   OI_Ranklist: 'OI Ranklist',
   // OIContestRank.vue

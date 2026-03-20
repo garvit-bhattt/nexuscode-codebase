@@ -87,7 +87,7 @@ export default {
     ProblemNavBar,
     login,
     register,
-    ProblemListDrawer: () => import('@oj/components/ProblemListDrawer.vue')
+    ProblemListDrawer: () => import('@nexuscode/components/ProblemListDrawer.vue')
   },
   data() {
     return {

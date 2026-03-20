@@ -31,7 +31,7 @@
         <Alert v-if="TFAOpened" type="success" class="notice" showIcon>You have enabled two-factor authentication.
         </Alert>
         <FormItem v-if="!TFAOpened">
-          <div class="oj-relative">
+          <div class="nexuscode-relative">
             <img :src="qrcodeSrc" id="qr-img">
             <Spin size="large" fix v-if="loadingQRcode"></Spin>
           </div>
@@ -181,7 +181,7 @@ export default {
   display: inline-block;
 }
 
-.oj-relative {
+.nexuscode-relative {
   width: 150px;
 
   #qr-img {

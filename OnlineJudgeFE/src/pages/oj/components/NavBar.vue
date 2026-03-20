@@ -9,7 +9,7 @@
         <div class="nav-links">
           <Menu mode="horizontal" :active-name="activeMenu" @on-select="handleRoute" class="custom-menu">
             <Menu-item name="/problem">
-              <FlameIcon :size="20" style="vertical-align: middle; margin-right: 4px;" /> {{ $t('m.NavProblems') }}
+              <FlameIcon :size="20" style="vertical-align: middle; margin-right: 4px;" /> Problems
             </Menu-item>
             <Menu-item name="/contest">
               <TrophyIcon :size="22" style="vertical-align: middle; margin-right: 4px;" /> {{ $t('m.Contests') }}
@@ -72,9 +72,9 @@ import api from '@oj/api'
 export default {
   components: {
     NotificationBell,
-    TrophyIcon: () => import('@oj/components/TrophyIcon.vue'),
-    FlameIcon: () => import('@oj/components/FlameIcon.vue'),
-    DiscussionIcon: () => import('@oj/components/DiscussionIcon.vue')
+    TrophyIcon: () => import('@nexuscode/components/TrophyIcon.vue'),
+    FlameIcon: () => import('@nexuscode/components/FlameIcon.vue'),
+    DiscussionIcon: () => import('@nexuscode/components/DiscussionIcon.vue')
   },
   data() {
     return {

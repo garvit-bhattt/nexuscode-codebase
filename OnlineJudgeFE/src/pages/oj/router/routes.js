@@ -32,7 +32,7 @@ export default [
     meta: { title: "Discussions" },
     component: () =>
       import(
-        /* webpackChunkName: 'discussion' */ "@oj/views/discussion/DiscussionThreadList.vue"
+        /* webpackChunkName: 'discussion' */ "@nexuscode/views/discussion/DiscussionThreadList.vue"
       ),
   },
   {
@@ -41,7 +41,7 @@ export default [
     meta: { title: "Discussion" },
     component: () =>
       import(
-        /* webpackChunkName: 'discussion' */ "@oj/views/discussion/DiscussionThreadDetail.vue"
+        /* webpackChunkName: 'discussion' */ "@nexuscode/views/discussion/DiscussionThreadDetail.vue"
       ),
   },
   {

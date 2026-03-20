@@ -9,13 +9,13 @@
           </Input>
         </Form-item>
         <Form-item prop="captcha" style="margin-bottom:10px">
-          <div class="oj-captcha">
-            <div class="oj-captcha-code">
+          <div class="nexuscode-captcha">
+            <div class="nexuscode-captcha-code">
               <Input v-model="formResetPassword.captcha" :placeholder="$t('m.RCaptcha')" size="large">
               <Icon type="ios-lightbulb-outline" slot="prepend"></Icon>
               </Input>
             </div>
-            <div class="oj-captcha-img">
+            <div class="nexuscode-captcha-img">
               <Tooltip content="Click to refresh" placement="top">
                 <img :src="captchaSrc" @click="getCaptchaSrc"/>
               </Tooltip>

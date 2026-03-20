@@ -18,10 +18,10 @@ const languages = [
 ]
 const messages = {}
 
-// combine admin and oj
+// combine admin and nexuscode
 for (let lang of languages) {
   let locale = lang.value
-  let m = require(`./oj/${locale}`).m
+  let m = require(`./nexuscode/${locale}`).m
   Object.assign(m, require(`./admin/${locale}`).m)
   let ui = Object.assign(lang.iv, lang.el)
   messages[locale] = Object.assign({m: m}, ui)

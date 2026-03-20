@@ -2,7 +2,7 @@
   <div class="icon-rail expanded">
     <!-- Logo -->
     <div class="rail-logo">
-      <img src="../../../assets/logo.svg" alt="OJ Admin" />
+      <img src="../../../assets/logo.svg" alt="NexusCode Admin" />
     </div>
 
     <!-- Navigation Items -->

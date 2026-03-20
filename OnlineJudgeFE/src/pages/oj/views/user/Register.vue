@@ -40,7 +40,7 @@
       </div>
 
       <FormItem prop="captcha">
-        <div class="oj-captcha-flex">
+        <div class="nexuscode-captcha-flex">
           <Input v-model="formRegister.captcha" placeholder="Captcha" size="large" @on-enter="handleRegister"
             class="dark-input captcha-input">
           </Input>
@@ -287,7 +287,7 @@ export default {
       }
     }
 
-    .oj-captcha-flex {
+    .nexuscode-captcha-flex {
       display: flex;
       gap: 12px;
       align-items: center;
