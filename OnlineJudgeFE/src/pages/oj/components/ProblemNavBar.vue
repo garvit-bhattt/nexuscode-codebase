@@ -8,10 +8,11 @@
           </div>
 
           <div class="nav-left-actions">
-            <button class="problem-list-btn" @click="toggleDrawer">
-              <Icon type="md-list" size="18" />
-              <span>Problem List</span>
-            </button>
+            <Tooltip content="Problem List" placement="bottom">
+              <button class="problem-list-btn" @click="toggleDrawer">
+                <Icon type="md-list" size="20" />
+              </button>
+            </Tooltip>
           </div>
 
           <div class="problem-controls">
@@ -252,26 +253,24 @@ export default {
     display: flex;
     align-items: center;
     margin-right: auto;
-    padding-left: 20px;
-    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    padding-left: 8px;
 
     .problem-list-btn {
       background: none;
       border: none;
       color: #94a3b8;
-      font-size: 14px;
-      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
       border-radius: 8px;
       transition: all 0.2s;
 
       &:hover {
         color: white;
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.08);
       }
     }
   }
