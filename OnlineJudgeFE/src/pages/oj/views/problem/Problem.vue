@@ -1606,7 +1606,18 @@ export default {
       },
       deep: true
     },
-    '$route'() {
+    '$route'(to) {
+      this.$Loading.start()
+      this.problemID = to.params.problemID
+      this.contestID = to.params.contestID
+      const problemCode = storage.get(buildProblemCodeKey(this.problemID, this.contestID))
+      if (problemCode) {
+        this.language = problemCode.language
+        this.code = problemCode.code
+        this.theme = problemCode.theme
+      } else {
+        this.code = '' // Reset to force fresh template load in init()
+      }
       this.init()
     },
     activePanel(newVal) {
