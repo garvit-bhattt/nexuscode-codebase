@@ -2912,7 +2912,7 @@ export default {
 .terminal-content {
   flex: 1;
   position: relative;
-  background: #080D17;
+  background: #0a0a0a;
 }
 
 .terminal-body {

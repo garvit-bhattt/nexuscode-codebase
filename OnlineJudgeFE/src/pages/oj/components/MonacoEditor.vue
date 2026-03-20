@@ -108,23 +108,23 @@ export default {
           { token: 'operator', foreground: 'ff007f' }
         ],
         colors: {
-          'editor.background': '#080D17', // Deep Space Black/Blue
+          'editor.background': '#0a0a0a', // Onyx Stealth Black
           'editor.foreground': '#e2e8f0',
           'editorLineNumber.foreground': '#1e293b',
           'editorLineNumber.activeForeground': '#00f5ff',
           'editor.selectionBackground': '#1e293b',
           'editor.inactiveSelectionBackground': '#1e293b',
-          'editor.lineHighlightBackground': '#080D17', // No highlight to keep it clean
+          'editor.lineHighlightBackground': '#0a0a0a', // No highlight to keep it clean
           'editorBracketMatch.background': '#00f5ff44',
           'editorBracketMatch.border': '#00f5ff',
           // Minimap & Gutter
-          'minimap.background': '#080D17',
-          'minimapSlider.background': '#080D17',
+          'minimap.background': '#0a0a0a',
+          'minimapSlider.background': '#0a0a0a',
           'minimapSlider.hoverBackground': '#1e293b44',
           'minimapSlider.activeBackground': '#1e293b66',
-          'editorGutter.background': '#080D17',
-          'editor.background': '#080D17',
-          'editorWidget.background': '#080D17'
+          'editorGutter.background': '#0a0a0a',
+          'editor.background': '#0a0a0a',
+          'editorWidget.background': '#0a0a0a'
         }
       })
 
@@ -205,7 +205,7 @@ export default {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #080D17;
+  background-color: #0a0a0a;
   /* Force base background */
 }
 </style>
