@@ -25,7 +25,7 @@
                     />
                   </svg>
                 </div>
-                <span class="stats-text">{{ profile.accepted_number || 355 }}/{{ total || 381 }} Solved</span>
+                <span class="stats-text">{{ profile.accepted_number || 0 }}/{{ total || 0 }} Solved</span>
               </div>
               <div class="close-icon" @click="close">
                 <Icon type="close-round" size="20"></Icon>
@@ -349,14 +349,14 @@ export default {
 }
 
 .problem-list-drawer-content {
-  width: 500px;
+  width: 480px;
+  max-width: 90vw;
   height: 100%;
-  background: var(--nexus-surface-solid);
-  backdrop-filter: blur(var(--nexus-blur));
-  border-right: 1px solid var(--nexus-border);
+  background: #1a1a1a;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
-  box-shadow: var(--nexus-shadow-lg);
+  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
 }
 
 .drawer-header {
