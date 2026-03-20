@@ -179,6 +179,7 @@ export default {
 </script>
 
 <style lang="less">
+@import '../../styles/theme.less';
 * {
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
