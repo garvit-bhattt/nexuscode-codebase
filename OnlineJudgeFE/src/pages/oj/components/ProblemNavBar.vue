@@ -284,6 +284,7 @@ export default {
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
+    cursor: pointer;
   }
 
   .nav-logo {
