@@ -264,49 +264,9 @@
                           @click="submissionTabMyself = true; fetchSubmissions(true)">my submissions</button>
                       </div>
 
-                      <!-- Latest Submission Card (My Submissions Only) -->
-                      <div v-if="submissionTabMyself && mySubmissions.length > 0" class="latest-submission-card" @click="showSolution(mySubmissions[0])">
-                        <div class="card-header">
-                          <div class="verdict-badge" :class="getVerdictClass(mySubmissions[0].result)">
-                            {{ getResultName(mySubmissions[0].result) }}
-                          </div>
-                          <div class="submission-meta">
-                            <span class="submission-time">{{ formatSubmissionTime(mySubmissions[0].create_time) }}</span>
-                          </div>
-                        </div>
-                        <div class="card-metrics">
-                          <div class="metric-item">
-                            <svg class="metric-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
-                              <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                            <span>{{ getTimeDisplay(mySubmissions[0]) }}</span>
-                          </div>
-                          <div class="metric-item">
-                            <svg class="metric-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
-                              <path
-                                d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                            <span>{{ getMemoryDisplay(mySubmissions[0]) }}</span>
-                          </div>
-                          <div class="metric-item">
-                            <div class="language-badge">
-                              <Icon :type="getLanguageIcon(mySubmissions[0].language)"></Icon>
-                              <span>{{ mySubmissions[0].language }}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <!-- Old Submissions Separator -->
-                      <div v-if="submissionTabMyself && mySubmissions.length > 1" class="submissions-separator">
-                        <span>old submissions</span>
-                      </div>
-
-                      <!-- Older Submissions List -->
+                      <!-- My Submissions List -->
                       <div v-if="submissionTabMyself && mySubmissions.length > 0" class="older-submissions">
-                        <div v-for="(submission, index) in mySubmissions.slice(1)" :key="submission.id"
+                        <div v-for="(submission, index) in mySubmissions" :key="submission.id"
                           class="submission-row" @click="showSolution(submission)">
                           <div class="row-verdict">
                             <Tag :color="JUDGE_STATUS[submission.result].color">{{ JUDGE_STATUS[submission.result].name }}
