@@ -1120,6 +1120,7 @@ export default {
     },
     showSolution(row) {
       this.selectedSubmission = row
+      this.submissionId = row.id // Sync ID for performance analysis
       this.showSubmissionDetail = true
       this.submissionCode = ''
       this.submissionModalLoading = true
