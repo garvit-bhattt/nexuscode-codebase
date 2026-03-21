@@ -549,7 +549,6 @@ export default {
       performanceData: null,
       commandPaletteVisible: false,
       syncTimeout: null,
-      leftPanelWidth: 50,
       isResizing: false,
 
       // ...
@@ -1741,7 +1740,6 @@ export default {
       window.removeEventListener('mouseup', this.stopResizing)
       document.body.style.cursor = ''
       document.body.style.userSelect = ''
-      localStorage.setItem('workspace_split_ratio', this.leftPanelWidth)
     },
     scrambleLog(index, finalMessage) {
       const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*'
@@ -1811,7 +1809,18 @@ export default {
       runTrigger: state => state.problem.runTrigger,
       submitTrigger: state => state.problem.submitTrigger
     }),
-    ...mapGetters(['problemSubmitDisabled', 'contestRuleType', 'OIContestRealTimePermission', 'contestStatus', 'isAuthenticated']),
+    ...mapGetters(['problemSettings', 'website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'isSuperAdmin', 'profile', 'contestStatus']),
+    leftPanelWidth: {
+      get() {
+        return this.problemSettings.panePercent
+      },
+      set(val) {
+        this.updateProblemSettings({ panePercent: val })
+      }
+    },
+    activeMenu() {
+      return this.$route.name
+    },
     isFinished() {
       return !!(this.userOverview && this.userOverview.finished_at);
     },
