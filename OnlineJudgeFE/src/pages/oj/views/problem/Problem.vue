@@ -251,12 +251,8 @@
                           </div>
                         </div>
 
-                        <!-- Submission Actions -->
-                        <div class="submission-actions">
-                          <button class="nexus-btn secondary" @click="onEditCodeFromSubmission">
-                            <Icon type="ios-compose-outline" /> Edit Code
-                          </button>
-                        </div>
+                        <!-- Submission Actions Removed per user request -->
+
                       </div>
                     </div>
 
