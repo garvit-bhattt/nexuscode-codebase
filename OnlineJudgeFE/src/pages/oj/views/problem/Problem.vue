@@ -24,7 +24,8 @@
         <div class="panel-header">
           <div class="title-wrapper">
             <h1 class="problem-title">{{ problem.title }}</h1>
-            <div class="sync-node" :class="{ syncing: syncing }" v-tooltip="'Draft saved to local encrypted vault'"></div>
+            <div class="sync-node" :class="{ syncing: syncing }" v-tooltip="'Draft saved to local encrypted vault'">
+            </div>
           </div>
           <div class="header-actions">
             <Button type="primary" class="nexus-mode-btn" @click="launchNexusMode" ghost>
@@ -193,19 +194,23 @@
                 <div class="submission-panel-wrapper">
                   <!-- Detailed View (LeetCode Style) -->
                   <transition name="fade-fast">
-                    <div v-if="showSubmissionDetail && selectedSubmission" class="submission-detail-view nexus-scrollbar">
+                    <div v-if="showSubmissionDetail && selectedSubmission"
+                      class="submission-detail-view nexus-scrollbar">
                       <div class="detail-content">
                         <!-- Verdict Card -->
                         <div class="verdict-banner" :class="getVerdictClass(selectedSubmission.result)">
-                          <button class="back-btn-banner" @click="showSubmissionDetail = false" title="Back to Submissions">
+                          <button class="back-btn-banner" @click="showSubmissionDetail = false"
+                            title="Back to Submissions">
                             <Icon type="ios-arrow-back" />
                           </button>
                           <div class="verdict-icon">
-                            <Icon :type="selectedSubmission.result === 0 ? 'ios-checkmark-circle' : 'ios-close-circle'" />
+                            <Icon
+                              :type="selectedSubmission.result === 0 ? 'ios-checkmark-circle' : 'ios-close-circle'" />
                           </div>
                           <div class="verdict-info">
                             <h2 class="verdict-title">{{ getResultName(selectedSubmission.result) }}</h2>
-                            <p class="submission-timestamp">Submitted on {{ formatSubmissionTime(selectedSubmission.create_time) }}</p>
+                            <p class="submission-timestamp">Submitted on {{
+                              formatSubmissionTime(selectedSubmission.create_time) }}</p>
                           </div>
                         </div>
 
@@ -216,7 +221,8 @@
                             <div class="metric-value">{{ getTimeDisplay(selectedSubmission) }}</div>
                             <!-- Integrated Chart -->
                             <div class="performance-chart-mini" v-if="performanceData">
-                              <PerformanceChart title="Runtime" :percentile="performanceData.runtime_beats || 0" :is-mini="true" />
+                              <PerformanceChart title="Runtime" :percentile="performanceData.runtime_beats || 0"
+                                :is-mini="true" />
                             </div>
                             <div class="metric-beats" v-if="performanceData && performanceData.runtime_beats">
                               Beats <span>{{ performanceData.runtime_beats.toFixed(1) }}%</span> of users
@@ -227,7 +233,8 @@
                             <div class="metric-value">{{ getMemoryDisplay(selectedSubmission) }}</div>
                             <!-- Integrated Chart -->
                             <div class="performance-chart-mini" v-if="performanceData">
-                              <PerformanceChart title="Memory" :percentile="performanceData.memory_beats || 0" :is-mini="true" />
+                              <PerformanceChart title="Memory" :percentile="performanceData.memory_beats || 0"
+                                :is-mini="true" />
                             </div>
                             <div class="metric-beats" v-if="performanceData && performanceData.memory_beats">
                               Beats <span>{{ performanceData.memory_beats.toFixed(1) }}%</span> of users
@@ -239,7 +246,8 @@
                         <div class="code-preview-section">
                           <div class="preview-header">
                             <span class="lang-tag">{{ selectedSubmission.language }}</span>
-                            <button class="copy-tiny-btn" v-clipboard:copy="submissionCode" v-clipboard:success="onCopy">
+                            <button class="copy-tiny-btn" v-clipboard:copy="submissionCode"
+                              v-clipboard:success="onCopy">
                               <Icon type="ios-copy-outline" /> Copy
                             </button>
                           </div>
@@ -264,16 +272,17 @@
 
                       <!-- My Submissions List -->
                       <div v-if="submissionTabMyself && mySubmissions.length > 0" class="older-submissions">
-                        <div v-for="(submission, index) in mySubmissions" :key="submission.id"
-                          class="submission-row" @click="showSolution(submission)">
+                        <div v-for="(submission, index) in mySubmissions" :key="submission.id" class="submission-row"
+                          @click="showSolution(submission)">
                           <div class="row-verdict">
-                            <Tag :color="JUDGE_STATUS[submission.result].color">{{ JUDGE_STATUS[submission.result].name }}
+                            <Tag :color="JUDGE_STATUS[submission.result].color">{{ JUDGE_STATUS[submission.result].name
+                              }}
                             </Tag>
                           </div>
                           <div class="row-details">
                             <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
                             <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
-                              }}</span>
+                            }}</span>
                             <span class="row-language">{{ submission.language }}</span>
                           </div>
                         </div>
@@ -303,7 +312,7 @@
       </div>
 
       <!-- Right Panel: Code Hub -->
-      <div class="code-hub" :style="{ width: (100 - leftPanelWidth) + '%' }">
+      <div class="code-hub">
         <!-- Editor Panel -->
         <div class="editor-sub-panel nexus-panel">
           <div class="hub-header">
@@ -1965,11 +1974,14 @@ export default {
     transition: opacity 0.3s;
   }
 
-  &:hover, &.dragging {
+  &:hover,
+  &.dragging {
     background: rgba(38, 227, 255, 0.05);
+
     &::after {
       opacity: 0.15;
     }
+
     .resizer-nub {
       height: 48px;
       background: #26e3ff;
@@ -1988,7 +2000,8 @@ export default {
 
 /* Left Panel: Discovery (50%) */
 .problem-intel {
-  flex: none;
+  flex: 0 0 auto;
+  flex-shrink: 0;
   height: 100%;
   padding-right: 12px;
 
@@ -2230,7 +2243,7 @@ export default {
 
 /* Right Panel: Hub (50%) */
 .code-hub {
-  flex: none;
+  flex: 1;
   display: flex;
   flex-direction: column;
   padding-left: 12px;
@@ -2333,6 +2346,7 @@ export default {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -2985,13 +2999,29 @@ export default {
 
     &.verdict-ac {
       border-left: 4px solid #10b981;
-      .verdict-icon { color: #10b981; }
-      .verdict-title { color: #10b981; }
+
+      .verdict-icon {
+        color: #10b981;
+      }
+
+      .verdict-title {
+        color: #10b981;
+      }
     }
-    &.verdict-wa, &.verdict-re, &.verdict-tle, &.verdict-mle {
+
+    &.verdict-wa,
+    &.verdict-re,
+    &.verdict-tle,
+    &.verdict-mle {
       border-left: 4px solid #ef4444;
-      .verdict-icon { color: #ef4444; }
-      .verdict-title { color: #ef4444; }
+
+      .verdict-icon {
+        color: #ef4444;
+      }
+
+      .verdict-title {
+        color: #ef4444;
+      }
     }
 
     .verdict-icon {
@@ -3134,7 +3164,10 @@ export default {
         align-items: center;
         gap: 6px;
         transition: color 0.2s;
-        &:hover { color: #fff; }
+
+        &:hover {
+          color: #fff;
+        }
       }
     }
 
@@ -3178,6 +3211,7 @@ export default {
         color: #000;
         border: none;
         box-shadow: 0 4px 15px rgba(34, 211, 238, 0.2);
+
         &:hover {
           transform: translateY(-2px);
           filter: brightness(1.1);
@@ -3189,6 +3223,7 @@ export default {
         background: rgba(255, 255, 255, 0.03);
         color: #fff;
         border: 1px solid rgba(255, 255, 255, 0.1);
+
         &:hover {
           background: rgba(255, 255, 255, 0.07);
           border-color: rgba(255, 255, 255, 0.2);
@@ -3686,9 +3721,20 @@ export default {
 }
 
 @keyframes pulse-sync {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.4); opacity: 0.5; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.4);
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .terminal-slide-enter-active,
@@ -3939,10 +3985,14 @@ export default {
     display: none !important;
   }
 }
-.fade-fast-enter-active, .fade-fast-leave-active {
+
+.fade-fast-enter-active,
+.fade-fast-leave-active {
   transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.fade-fast-enter, .fade-fast-leave-to {
+
+.fade-fast-enter,
+.fade-fast-leave-to {
   opacity: 0;
 }
 </style>
