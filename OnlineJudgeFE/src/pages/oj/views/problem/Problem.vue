@@ -2940,7 +2940,7 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 0 0 32px 0;
+  padding: 16px 32px 32px 32px;
   gap: 32px;
   overflow-y: auto;
 
@@ -2948,10 +2948,10 @@ export default {
     display: flex;
     align-items: center;
     gap: 20px;
-    padding: 32px 32px 32px 16px; 
-    border-radius: 0;
+    padding: 24px 24px 24px 16px; 
+    border-radius: 16px;
     background: rgba(255, 255, 255, 0.03);
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     position: relative;
 
@@ -3015,7 +3015,6 @@ export default {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 24px;
-    padding: 0 32px;
 
     .metric-card {
       padding: 28px;
@@ -3092,7 +3091,6 @@ export default {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    margin: 0 32px;
 
     .preview-header {
       padding: 14px 20px;
