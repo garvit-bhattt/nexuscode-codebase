@@ -1117,7 +1117,7 @@ export default {
       this.showSubmissionDetail = true
       this.submissionCode = ''
       this.submissionModalLoading = true
-      
+
       // Auto-switch left panel to submissions if not already there
       if (this.activePanel !== 'submissions') {
         this.activePanel = 'submissions'
@@ -1196,10 +1196,10 @@ export default {
               this.$store.dispatch('triggerCelebration')
               this.fetchPerformanceAnalysis()
             }
-            
+
             // Auto-switch to detailed result view
             this.showSolution(this.result)
-            
+
             this.$Message[isAccepted ? 'success' : 'warning']({
               content: `${isAccepted ? '✅' : '❌'} ${finalStatus.name}`,
               duration: 3
@@ -1690,13 +1690,13 @@ export default {
       this.code = val
       this.syncing = true
       if (this.syncTimeout) clearTimeout(this.syncTimeout)
-      
+
       storage.set(buildProblemCodeKey(this.$route.params.problemID, this.$route.params.contestID), {
         code: this.code,
         language: this.language,
         theme: this.theme
       })
-      
+
       this.syncTimeout = setTimeout(() => {
         this.syncing = false
       }, 400)
@@ -1712,10 +1712,10 @@ export default {
       if (!this.isResizing) return
       const container = this.$el.querySelector('.nexus-problem-container')
       if (!container) return
-      
+
       const containerRect = container.getBoundingClientRect()
       const newWidth = ((e.clientX - containerRect.left) / containerRect.width) * 100
-      
+
       if (newWidth > 20 && newWidth < 80) {
         this.leftPanelWidth = newWidth
         // Force Monaco to layout
@@ -1744,9 +1744,9 @@ export default {
           if (iterations >= maxIterations) return finalMessage[i]
           return chars[Math.floor(Math.random() * chars.length)]
         }).join('')
-        
+
         this.$set(this.logs[index], 'message', scrambled)
-        
+
         if (iterations >= maxIterations) {
           clearInterval(interval)
         }
@@ -2940,7 +2940,8 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  margin: -24px -24px 0 -24px;
+  margin: -24px;
+  // margin: -24px -24px 0 -24px;
   padding: 12px 24px 32px 24px;
   gap: 24px;
   overflow-y: auto;
@@ -2949,7 +2950,7 @@ export default {
     display: flex;
     align-items: center;
     gap: 20px;
-    padding: 24px 24px 24px 16px; 
+    padding: 24px 24px 24px 16px;
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.05);
@@ -3015,12 +3016,16 @@ export default {
   .metrics-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px;
+    gap: 0;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    overflow: hidden;
 
     .metric-card {
       padding: 28px;
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 16px;
+      background: transparent;
+      border-radius: 0;
       border: none;
       display: flex;
       flex-direction: column;
@@ -3028,8 +3033,12 @@ export default {
       transition: all 0.3s;
       min-height: 240px;
 
+      &.runtime {
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
       &:hover {
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.02);
       }
 
       label {
@@ -3056,7 +3065,7 @@ export default {
         margin-top: auto;
         padding-top: 12px;
         border-top: 1px solid rgba(255, 255, 255, 0.05);
-        
+
         span {
           color: var(--nexus-primary);
           font-weight: 700;
@@ -3077,7 +3086,7 @@ export default {
           padding: 0 !important;
           margin: 0 !important;
         }
-        
+
         &:hover {
           opacity: 1;
         }
@@ -3165,8 +3174,8 @@ export default {
         color: #000;
         border: none;
         box-shadow: 0 4px 15px rgba(34, 211, 238, 0.2);
-        &:hover { 
-          transform: translateY(-2px); 
+        &:hover {
+          transform: translateY(-2px);
           filter: brightness(1.1);
           box-shadow: 0 6px 20px rgba(34, 211, 238, 0.3);
         }
@@ -3176,7 +3185,7 @@ export default {
         background: rgba(255, 255, 255, 0.03);
         color: #fff;
         border: 1px solid rgba(255, 255, 255, 0.1);
-        &:hover { 
+        &:hover {
           background: rgba(255, 255, 255, 0.07);
           border-color: rgba(255, 255, 255, 0.2);
           transform: translateY(-2px);
