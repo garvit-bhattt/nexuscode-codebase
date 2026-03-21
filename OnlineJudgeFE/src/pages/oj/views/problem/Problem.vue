@@ -2940,10 +2940,9 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  margin: -24px;
-  // margin: -24px -24px 0 -24px;
-  padding: 12px 24px 32px 24px;
-  gap: 24px;
+  margin: -24px -24px 0 -24px;
+  padding: 24px 24px 48px 24px;
+  gap: 32px;
   overflow-y: auto;
 
   .verdict-banner {
@@ -3016,16 +3015,17 @@ export default {
   .metrics-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.03);
     overflow: hidden;
 
     .metric-card {
-      padding: 28px;
-      background: transparent;
-      border-radius: 0;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
       border: none;
       display: flex;
       flex-direction: column;
@@ -3033,12 +3033,9 @@ export default {
       transition: all 0.3s;
       min-height: 240px;
 
-      &.runtime {
-        border-right: 1px solid rgba(255, 255, 255, 0.05);
-      }
-
       &:hover {
-        background: rgba(255, 255, 255, 0.02);
+        background: rgba(255, 255, 255, 0.06);
+        transform: translateY(-2px);
       }
 
       label {
