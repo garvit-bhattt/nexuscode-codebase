@@ -194,15 +194,12 @@
                   <!-- Detailed View (LeetCode Style) -->
                   <transition name="fade-fast">
                     <div v-if="showSubmissionDetail && selectedSubmission" class="submission-detail-view nexus-scrollbar">
-                      <div class="detail-header">
-                        <button class="back-btn" @click="showSubmissionDetail = false">
-                          <Icon type="ios-arrow-back" /> <span>Back to Submissions</span>
-                        </button>
-                      </div>
-
                       <div class="detail-content">
                         <!-- Verdict Card -->
                         <div class="verdict-banner" :class="getVerdictClass(selectedSubmission.result)">
+                          <button class="back-btn-banner" @click="showSubmissionDetail = false" title="Back to Submissions">
+                            <Icon type="ios-arrow-back" />
+                          </button>
                           <div class="verdict-icon">
                             <Icon :type="selectedSubmission.result === 0 ? 'ios-checkmark-circle' : 'ios-close-circle'" />
                           </div>
@@ -2947,35 +2944,41 @@ export default {
   gap: 32px;
   overflow-y: auto;
 
-  .detail-header {
-    margin-bottom: 0;
-    .back-btn {
+  .verdict-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 24px 24px 16px; // Reduced left padding to balance with arrow
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    position: relative;
+
+    .back-btn-banner {
       background: transparent;
       border: none;
       color: var(--nexus-text-secondary);
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      transition: color 0.2s;
-      padding: 0;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      transition: all 0.2s;
+      margin-right: -4px;
+      margin-left: 4px;
+
+      i {
+        font-size: 24px;
+      }
 
       &:hover {
+        background: rgba(255, 255, 255, 0.05);
         color: var(--nexus-primary);
       }
     }
-  }
-
-  .verdict-banner {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 24px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 
     &.verdict-ac {
       border-left: 4px solid #10b981;
