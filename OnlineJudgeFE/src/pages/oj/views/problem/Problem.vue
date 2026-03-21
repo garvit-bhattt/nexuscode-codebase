@@ -2940,8 +2940,9 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 16px 32px 32px 32px;
-  gap: 32px;
+  margin: -24px -24px 0 -24px;
+  padding: 12px 24px 32px 24px;
+  gap: 24px;
   overflow-y: auto;
 
   .verdict-banner {
