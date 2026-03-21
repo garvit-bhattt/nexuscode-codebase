@@ -190,74 +190,142 @@
 
               <!-- Submissions Panel with Inner Tabs -->
               <template v-if="activePanel === 'submissions' || activePanel === 'my-submissions'">
-                <div class="submission-list-view">
-                  <div class="inner-tabs">
-                    <button class="inner-tab" :class="{ active: !submissionTabMyself }"
-                      @click="submissionTabMyself = false; fetchSubmissions(false)">all submissions</button>
-                    <button class="inner-tab" :class="{ active: submissionTabMyself }"
-                      @click="submissionTabMyself = true; fetchSubmissions(true)">my submissions</button>
-                  </div>
+                <div class="submission-panel-wrapper">
+                  <!-- Detailed View (LeetCode Style) -->
+                  <transition name="fade-fast">
+                    <div v-if="showSubmissionDetail && selectedSubmission" class="submission-detail-view nexus-scrollbar">
+                      <div class="detail-header">
+                        <button class="back-btn" @click="showSubmissionDetail = false">
+                          <Icon type="ios-arrow-back" /> <span>Back to Submissions</span>
+                        </button>
+                      </div>
 
-                  <!-- Latest Submission Card (My Submissions Only) -->
-                  <div v-if="submissionTabMyself && mySubmissions.length > 0" class="latest-submission-card">
-                    <div class="card-header">
-                      <div class="verdict-badge" :class="getVerdictClass(mySubmissions[0].result)">
-                        {{ getResultName(mySubmissions[0].result) }}
-                      </div>
-                      <div class="submission-meta">
-                        <span class="submission-time">{{ formatSubmissionTime(mySubmissions[0].create_time) }}</span>
-                      </div>
-                    </div>
-                    <div class="card-metrics">
-                      <div class="metric-item">
-                        <svg class="metric-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
-                          <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                        <span>{{ getTimeDisplay(mySubmissions[0]) }}</span>
-                      </div>
-                      <div class="metric-item">
-                        <svg class="metric-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
-                          <path
-                            d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                        <span>{{ getMemoryDisplay(mySubmissions[0]) }}</span>
-                      </div>
-                      <div class="metric-item">
-                        <div class="language-badge">
-                          <Icon :type="getLanguageIcon(mySubmissions[0].language)"></Icon>
-                          <span>{{ mySubmissions[0].language }}</span>
+                      <div class="detail-content">
+                        <!-- Verdict Card -->
+                        <div class="verdict-banner" :class="getVerdictClass(selectedSubmission.result)">
+                          <div class="verdict-icon">
+                            <Icon :type="selectedSubmission.result === 0 ? 'ios-checkmark-circle' : 'ios-close-circle'" />
+                          </div>
+                          <div class="verdict-info">
+                            <h2 class="verdict-title">{{ getResultName(selectedSubmission.result) }}</h2>
+                            <p class="submission-timestamp">Submitted on {{ formatSubmissionTime(selectedSubmission.create_time) }}</p>
+                          </div>
+                        </div>
+
+                        <!-- Metrics Cards -->
+                        <div class="metrics-grid" v-if="selectedSubmission.result === 0">
+                          <div class="metric-card runtime">
+                            <label>Runtime</label>
+                            <div class="metric-value">{{ getTimeDisplay(selectedSubmission) }}</div>
+                            <div class="metric-beats" v-if="performanceData && performanceData.runtime_beats">
+                              Beats <span>{{ performanceData.runtime_beats.toFixed(1) }}%</span> of users
+                            </div>
+                          </div>
+                          <div class="metric-card memory">
+                            <label>Memory</label>
+                            <div class="metric-value">{{ getMemoryDisplay(selectedSubmission) }}</div>
+                            <div class="metric-beats" v-if="performanceData && performanceData.memory_beats">
+                              Beats <span>{{ performanceData.memory_beats.toFixed(1) }}%</span> of users
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Code Preview Section -->
+                        <div class="code-preview-section">
+                          <div class="preview-header">
+                            <span class="lang-tag">{{ selectedSubmission.language }}</span>
+                            <button class="copy-tiny-btn" v-clipboard:copy="submissionCode" v-clipboard:success="onCopy">
+                              <Icon type="ios-copy-outline" /> Copy
+                            </button>
+                          </div>
+                          <div class="code-wrapper">
+                            <pre class="nexus-code-block"><code>{{ submissionCode }}</code></pre>
+                          </div>
+                        </div>
+
+                        <!-- Submission Actions -->
+                        <div class="submission-actions">
+                          <button class="nexus-btn secondary" @click="onEditCodeFromSubmission">
+                            <Icon type="ios-compose-outline" /> Edit Code
+                          </button>
+                          <button class="nexus-btn primary" v-if="problem.next_id" @click="handleNextProblem">
+                            <span>Next Challenge</span> <Icon type="ios-arrow-forward" />
+                          </button>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  <!-- Old Submissions Separator -->
-                  <div v-if="submissionTabMyself && mySubmissions.length > 1" class="submissions-separator">
-                    <span>old submissions</span>
-                  </div>
+                    <!-- List View -->
+                    <div v-else class="submission-list-view">
+                      <div class="inner-tabs">
+                        <button class="inner-tab" :class="{ active: !submissionTabMyself }"
+                          @click="submissionTabMyself = false; fetchSubmissions(false)">all submissions</button>
+                        <button class="inner-tab" :class="{ active: submissionTabMyself }"
+                          @click="submissionTabMyself = true; fetchSubmissions(true)">my submissions</button>
+                      </div>
 
-                  <!-- Older Submissions List -->
-                  <div v-if="submissionTabMyself && mySubmissions.length > 0" class="older-submissions">
-                    <div v-for="(submission, index) in mySubmissions.slice(1)" :key="submission.id"
-                      class="submission-row" @click="showSolution(submission)">
-                      <div class="row-verdict">
-                        <Tag :color="JUDGE_STATUS[submission.result].color">{{ JUDGE_STATUS[submission.result].name }}
-                        </Tag>
+                      <!-- Latest Submission Card (My Submissions Only) -->
+                      <div v-if="submissionTabMyself && mySubmissions.length > 0" class="latest-submission-card" @click="showSolution(mySubmissions[0])">
+                        <div class="card-header">
+                          <div class="verdict-badge" :class="getVerdictClass(mySubmissions[0].result)">
+                            {{ getResultName(mySubmissions[0].result) }}
+                          </div>
+                          <div class="submission-meta">
+                            <span class="submission-time">{{ formatSubmissionTime(mySubmissions[0].create_time) }}</span>
+                          </div>
+                        </div>
+                        <div class="card-metrics">
+                          <div class="metric-item">
+                            <svg class="metric-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                              <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span>{{ getTimeDisplay(mySubmissions[0]) }}</span>
+                          </div>
+                          <div class="metric-item">
+                            <svg class="metric-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                              <path
+                                d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span>{{ getMemoryDisplay(mySubmissions[0]) }}</span>
+                          </div>
+                          <div class="metric-item">
+                            <div class="language-badge">
+                              <Icon :type="getLanguageIcon(mySubmissions[0].language)"></Icon>
+                              <span>{{ mySubmissions[0].language }}</span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <div class="row-details">
-                        <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
-                        <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
-                          }}</span>
-                        <span class="row-language">{{ submission.language }}</span>
+
+                      <!-- Old Submissions Separator -->
+                      <div v-if="submissionTabMyself && mySubmissions.length > 1" class="submissions-separator">
+                        <span>old submissions</span>
                       </div>
+
+                      <!-- Older Submissions List -->
+                      <div v-if="submissionTabMyself && mySubmissions.length > 0" class="older-submissions">
+                        <div v-for="(submission, index) in mySubmissions.slice(1)" :key="submission.id"
+                          class="submission-row" @click="showSolution(submission)">
+                          <div class="row-verdict">
+                            <Tag :color="JUDGE_STATUS[submission.result].color">{{ JUDGE_STATUS[submission.result].name }}
+                            </Tag>
+                          </div>
+                          <div class="row-details">
+                            <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
+                            <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
+                              }}</span>
+                            <span class="row-language">{{ submission.language }}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- All Submissions Table -->
+                      <Table v-if="!submissionTabMyself" :columns="allSubmissionColumns" :data="allSubmissions"
+                        disabled-hover size="small" class="nexus-table" @on-row-click="showSolution"></Table>
                     </div>
-                  </div>
-
-                  <!-- All Submissions Table (when not on My Submissions) -->
-                  <Table v-if="!submissionTabMyself" :columns="allSubmissionColumns" :data="allSubmissions"
-                    disabled-hover size="small" class="nexus-table" @on-row-click="showSolution"></Table>
+                  </transition>
                 </div>
               </template>
 
@@ -646,6 +714,9 @@ export default {
         prev_id: null,
         next_id: null
       },
+      selectedSubmission: null,
+      showSubmissionDetail: false,
+      submissionCodeVisible: false, // For the old modal (fallback)
       pie: pie,
       largePie: largePie,
       // echarts 无法获取隐藏dom的大小，需手动指定
@@ -1091,13 +1162,24 @@ export default {
       })
     },
     showSolution(row) {
+      this.selectedSubmission = row
+      this.showSubmissionDetail = true
       this.submissionCode = ''
-      this.codeModalVisible = true
       this.submissionModalLoading = true
+      
+      // Auto-switch left panel to submissions if not already there
+      if (this.activePanel !== 'submissions') {
+        this.activePanel = 'submissions'
+      }
+
       api.getSubmission(row.id).then(res => {
         this.submissionModalLoading = false
         if (res.data.data && res.data.data.code) {
           this.submissionCode = res.data.data.code
+          // Fetch performance data if accepted
+          if (row.result === 0) {
+            this.fetchPerformanceAnalysis()
+          }
         } else {
           this.submissionCode = '// Code not available or access denied.'
         }
@@ -1105,6 +1187,25 @@ export default {
         this.submissionModalLoading = false
         this.submissionCode = '// Error fetching code. You may not have permission.'
       })
+    },
+    onEditCodeFromSubmission() {
+      if (this.submissionCode) {
+        this.code = this.submissionCode
+        this.showSubmissionDetail = false
+        // Smooth scroll to top
+        this.$nextTick(() => {
+          const leftPanel = document.querySelector('.problem-content-panel .panel-content')
+          if (leftPanel) {
+            leftPanel.scrollTo({ top: 0, behavior: 'smooth' })
+          }
+        })
+        this.$Message.info('Code restored to editor')
+      }
+    },
+    handleNextProblem() {
+      if (this.problem.next_id) {
+        this.$router.push({ name: 'problem-details', params: { problemID: this.problem.next_id } })
+      }
     },
     checkSubmissionStatus() {
       // 使用setTimeout避免一些问题
@@ -1138,12 +1239,16 @@ export default {
             this.fetchSubmissions(true) // Update "My Submissions"
             this.fetchSubmissions(false) // Update "All Submissions"
 
-            // Show toast notification instead of modal
+            // Show toast notification and auto-switch to detail
             const isAccepted = this.result.result === 0
             if (isAccepted) {
               this.$store.dispatch('triggerCelebration')
               this.fetchPerformanceAnalysis()
             }
+            
+            // Auto-switch to detailed result view
+            this.showSolution(this.result)
+            
             this.$Message[isAccepted ? 'success' : 'warning']({
               content: `${isAccepted ? '✅' : '❌'} ${finalStatus.name}`,
               duration: 3
@@ -2890,6 +2995,228 @@ export default {
   }
 }
 
+/* LeetCode Style Submission Detail */
+.submission-detail-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  gap: 24px;
+  overflow-y: auto;
+
+  .detail-header {
+    margin-bottom: 8px;
+    .back-btn {
+      background: transparent;
+      border: none;
+      color: var(--nexus-text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      transition: color 0.2s;
+      padding: 0;
+
+      &:hover {
+        color: var(--nexus-primary);
+      }
+    }
+  }
+
+  .verdict-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+
+    &.verdict-ac {
+      border-left: 4px solid #10b981;
+      .verdict-icon { color: #10b981; }
+      .verdict-title { color: #10b981; }
+    }
+    &.verdict-wa, &.verdict-re, &.verdict-tle, &.verdict-mle {
+      border-left: 4px solid #ef4444;
+      .verdict-icon { color: #ef4444; }
+      .verdict-title { color: #ef4444; }
+    }
+
+    .verdict-icon {
+      font-size: 48px;
+      display: flex;
+      align-items: center;
+    }
+
+    .verdict-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+
+    .submission-timestamp {
+      color: var(--nexus-text-secondary);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+
+    .metric-card {
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.3s;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      label {
+        color: var(--nexus-text-secondary);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 600;
+      }
+
+      .metric-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #fff;
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      .metric-beats {
+        font-size: 14px;
+        color: var(--nexus-text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        
+        span {
+          color: var(--nexus-primary);
+          font-weight: 700;
+          font-size: 16px;
+        }
+      }
+    }
+  }
+
+  .code-preview-section {
+    background: #050505;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    .preview-header {
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .lang-tag {
+        font-family: 'JetBrains Mono', monospace;
+        background: rgba(16, 185, 129, 0.1);
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        color: #10b981;
+        font-weight: 600;
+      }
+
+      .copy-tiny-btn {
+        background: transparent;
+        border: none;
+        color: var(--nexus-text-secondary);
+        cursor: pointer;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 0.2s;
+        &:hover { color: #fff; }
+      }
+    }
+
+    .code-wrapper {
+      padding: 24px;
+      max-height: 500px;
+      overflow-y: auto;
+
+      .nexus-code-block {
+        margin: 0;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        line-height: 1.7;
+        color: #d1d5db;
+        white-space: pre;
+      }
+    }
+  }
+
+  .submission-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    padding-bottom: 24px;
+
+    .nexus-btn {
+      flex: 1;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+      &.primary {
+        background: var(--nexus-primary);
+        color: #000;
+        border: none;
+        box-shadow: 0 4px 15px rgba(34, 211, 238, 0.2);
+        &:hover { 
+          transform: translateY(-2px); 
+          filter: brightness(1.1);
+          box-shadow: 0 6px 20px rgba(34, 211, 238, 0.3);
+        }
+      }
+
+      &.secondary {
+        background: rgba(255, 255, 255, 0.03);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        &:hover { 
+          background: rgba(255, 255, 255, 0.07);
+          border-color: rgba(255, 255, 255, 0.2);
+          transform: translateY(-2px);
+        }
+      }
+    }
+  }
+}
+
 @keyframes rowFadeIn {
   from {
     opacity: 0;
@@ -3629,5 +3956,11 @@ export default {
   .finished-lockout-overlay {
     display: none !important;
   }
+}
+.fade-fast-enter-active, .fade-fast-leave-active {
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.fade-fast-enter, .fade-fast-leave-to {
+  opacity: 0;
 }
 </style>
