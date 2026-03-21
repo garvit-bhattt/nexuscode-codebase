@@ -43,9 +43,6 @@
         </div>
 
         <div class="user-section">
-          <div class="nav-icon-btn" v-if="isProblemPage" @click="resetWorkspace" title="Reset Workspace Layout">
-            <Icon type="ios-refresh" :size="20" />
-          </div>
           <template v-if="isAuthenticated">
             <NotificationBell />
             <div class="streak-badge" title="Current Streak">
@@ -93,7 +90,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['getProfile', 'changeModalStatus', 'updateProblemSettings', 'resetLayout']),
+    ...mapActions(['getProfile', 'changeModalStatus']),
     closeModal() {
       this.changeModalStatus({ visible: false })
     },
@@ -143,10 +140,6 @@ export default {
         this.streak = streak
       })
     },
-    resetWorkspace() {
-      this.$store.dispatch('resetLayout')
-      this.$Message.success('Workspace layout restored')
-    },
     goToLanding() {
       window.location.href = 'https://nexuscode.codes/'
     },
@@ -187,11 +180,6 @@ export default {
     },
     contestLocked() {
       return this.$store.state.contest && this.$store.state.contest.started && this.contestStatus === '0'
-    },
-    isProblemPage() {
-      // Simplest possible check: Is there a problem or nexuscode in the path?
-      const path = this.$route.path
-      return path.includes('/problem') || path.includes('/nexuscode')
     },
     modalVisible: {
       get() {
@@ -313,23 +301,7 @@ export default {
     flex-shrink: 0;
     gap: 12px;
 
-    .nav-icon-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      cursor: pointer;
-      color: rgba(255, 255, 255, 0.7);
-      transition: all 0.2s;
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: #fff;
-      }
-    }
-
+    gap: 12px;
 
     .streak-badge {
       display: flex;

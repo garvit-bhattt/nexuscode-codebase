@@ -33,6 +33,12 @@
               Launch Nexus Mode
             </Button>
 
+            <Tooltip content="Reset Workspace Layout" placement="bottom">
+              <button class="icon-nav-btn layout-reset-btn" @click="resetLayout">
+                <Icon type="ios-refresh" />
+              </button>
+            </Tooltip>
+
             <template v-if="isContestMode">
               <div class="contest-mini-controls">
                 <Tooltip content="Back to Lobby">
@@ -2064,6 +2070,31 @@ export default {
 
           i {
             font-size: 18px;
+          }
+        }
+
+        .layout-reset-btn {
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          color: #94a3b8;
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+          &:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: rotate(180deg);
+          }
+
+          &:active {
+            transform: rotate(360deg) scale(0.9);
           }
         }
 
