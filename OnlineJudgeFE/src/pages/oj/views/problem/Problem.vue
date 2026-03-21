@@ -1488,7 +1488,7 @@ export default {
         this.term.reset()
         this.term.write('\x1b[1;34m$ \x1b[0m')
       }
-      this.scrollToBottomTestcase()
+      // this.scrollToBottomTestcase()
 
       // v2.9.2 Logic: Correctly resolve input from multiple sources
       // Priority: 1. inputOverride (for manual calls), 2. customInput (textarea), 3. terminalInputBuffer (unsent typing)
@@ -1593,7 +1593,7 @@ export default {
         this.logs.push({ type: 'timestamp', message: new Date().toLocaleString() })
         this.scrollToBottom()
         this.$nextTick(() => {
-          this.scrollToBottomTestcase()
+          // this.scrollToBottomTestcase()
         })
       }, err => {
         this.runningCode = false
@@ -1605,7 +1605,7 @@ export default {
         this.writeToTerminal(`[Network Error] Failed to reach judge server: ${errMsg}`, 'error', sanitizedInput)
 
         this.scrollToBottom()
-        this.scrollToBottomTestcase()
+        // this.scrollToBottomTestcase()
       })
     },
     scrollToBottomTestcase() {
@@ -1702,7 +1702,7 @@ export default {
         this.term.scrollToBottom()
       }
 
-      this.scrollToBottomTestcase()
+      // this.scrollToBottomTestcase()
     },
     resetTerminal() {
       // Clear Xterm

@@ -11,6 +11,7 @@ from utils.cache import cache
 from utils.captcha import Captcha
 from utils.throttling import TokenBucket, throttle
 from ..models import Submission
+from problem.utils import parse_problem_template
 from ..serializers import (CreateSubmissionSerializer, ShareSubmissionSerializer,
                            SubmissionModelSerializer, SubmissionSafeModelSerializer,
                            SubmissionListSerializer)
@@ -241,6 +242,12 @@ class CodeRunAPI(CSRFExemptAPIView):
             
             if language not in problem.languages:
                 return self.error(f"{language} is not allowed for this problem")
+
+            # Apply problem template (prepend/append) if exists
+            # This ensures that LeetCode-style problems get their imports and test runners
+            if language in problem.template:
+                template = parse_problem_template(problem.template[language])
+                code = f"{template['prepend']}\n{code}\n{template['append']}"
 
             # Route to appropriate engine
             if settings.JUDGE_ENGINE == "JUDGE0":
