@@ -168,7 +168,7 @@
                   </div>
                 </div>
 
-                <div class="nexus-tags-container">
+                <div v-if="problem.tags && problem.tags.length" class="nexus-tags-container">
                   <div class="section-heading">Tags</div>
                   <div class="tags-list">
                     <span v-for="(tag, index) in problem.tags" :key="tag" class="nexus-chip"
