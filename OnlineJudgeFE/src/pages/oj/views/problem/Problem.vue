@@ -2267,6 +2267,7 @@ export default {
   .performance-analysis-section {
     margin-top: 24px;
     padding: 24px;
+    padding-bottom: 60px;
     background: rgba(255, 255, 255, 0.02);
     border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.05);
@@ -3094,12 +3095,16 @@ export default {
   flex: 1;
   position: relative;
   background: #0a0a0a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .terminal-body {
-  height: 100%;
+  flex: 1;
   padding: 16px;
-  overflow-y: auto;
+  overflow-y: auto !important;
+  min-height: 0;
   font-family: 'JetBrains Mono', 'Consolas', monospace;
   font-size: 13px;
   line-height: 1.6;
