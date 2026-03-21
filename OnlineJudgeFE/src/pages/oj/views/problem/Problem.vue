@@ -267,34 +267,40 @@
 
                     <!-- List View -->
                     <div v-else class="submission-list-view">
-                      <div class="inner-tabs">
-                        <button class="inner-tab" :class="{ active: !submissionTabMyself }"
-                          @click="submissionTabMyself = false; fetchSubmissions(false)">all submissions</button>
-                        <button class="inner-tab" :class="{ active: submissionTabMyself }"
-                          @click="submissionTabMyself = true; fetchSubmissions(true)">my submissions</button>
+                      <div v-if="submissionsLoading" class="nexus-submissions-loading">
+                        <Spin size="large"></Spin>
+                        <p>Loading submissions...</p>
                       </div>
+                      <template v-else>
+                        <div class="inner-tabs">
+                          <button class="inner-tab" :class="{ active: !submissionTabMyself }"
+                            @click="submissionTabMyself = false; fetchSubmissions(false)">all submissions</button>
+                          <button class="inner-tab" :class="{ active: submissionTabMyself }"
+                            @click="submissionTabMyself = true; fetchSubmissions(true)">my submissions</button>
+                        </div>
 
-                      <!-- My Submissions List -->
-                      <div v-if="submissionTabMyself && mySubmissions.length > 0" class="older-submissions">
-                        <div v-for="(submission, index) in mySubmissions" :key="submission.id" class="submission-row"
-                          @click="showSolution(submission)">
-                          <div class="row-verdict">
-                            <Tag :color="JUDGE_STATUS[submission.result].color">{{ JUDGE_STATUS[submission.result].name
-                              }}
-                            </Tag>
-                          </div>
-                          <div class="row-details">
-                            <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
-                            <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
-                            }}</span>
-                            <span class="row-language">{{ submission.language }}</span>
+                        <!-- My Submissions List -->
+                        <div v-if="submissionTabMyself && mySubmissions.length > 0" class="older-submissions">
+                          <div v-for="(submission, index) in mySubmissions" :key="submission.id" class="submission-row"
+                            @click="showSolution(submission)">
+                            <div class="row-verdict">
+                              <Tag :color="JUDGE_STATUS[submission.result].color">{{ JUDGE_STATUS[submission.result].name
+                                }}
+                              </Tag>
+                            </div>
+                            <div class="row-details">
+                              <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
+                              <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
+                              }}</span>
+                              <span class="row-language">{{ submission.language }}</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <!-- All Submissions Table -->
-                      <Table v-if="!submissionTabMyself" :columns="allSubmissionColumns" :data="allSubmissions"
-                        disabled-hover size="small" class="nexus-table" @on-row-click="showSolution"></Table>
+                        <!-- All Submissions Table -->
+                        <Table v-if="!submissionTabMyself" :columns="allSubmissionColumns" :data="allSubmissions"
+                          disabled-hover size="small" class="nexus-table" @on-row-click="showSolution"></Table>
+                      </template>
                     </div>
                   </transition>
                 </div>
@@ -715,6 +721,7 @@ export default {
       terminalInputBuffer: '',
       terminalHistory: [], // Hybrid History (v3.0)
       isTermInitialized: false,
+      submissionsLoading: false,
       userOverview: null
     }
   },
@@ -1127,6 +1134,7 @@ export default {
       })
     },
     fetchSubmissions(myself) {
+      this.submissionsLoading = true
       let params = {
         problem_id: this.problemID,
         myself: myself ? '1' : '0',
@@ -1138,11 +1146,14 @@ export default {
       }
       let func = this.isContestMode ? 'getContestSubmissionList' : 'getSubmissionList'
       api[func](0, 20, params).then(res => {
+        this.submissionsLoading = false
         if (myself) {
           this.mySubmissions = res.data.data.results
         } else {
           this.allSubmissions = res.data.data.results
         }
+      }).catch(() => {
+        this.submissionsLoading = false
       })
     },
     showSolution(row) {
@@ -2340,6 +2351,20 @@ export default {
     align-items: center;
     gap: 8px;
     font-weight: 600;
+    font-size: 14px;
+  }
+}
+
+.nexus-submissions-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+  color: #94a3b8;
+
+  p {
+    margin-top: 16px;
     font-size: 14px;
   }
 }
