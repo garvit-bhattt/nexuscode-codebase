@@ -567,6 +567,7 @@ export default {
         {
           title: 'Status',
           align: 'center',
+          width: 150,
           render: (h, params) => {
             return h('Tag', {
               props: {
@@ -613,6 +614,7 @@ export default {
         {
           title: 'Status',
           align: 'center',
+          width: 150,
           render: (h, params) => {
             return h('Tag', {
               props: {
