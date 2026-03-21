@@ -778,6 +778,7 @@ export default {
     window.removeEventListener('mouseup', this.stopResizing)
   },
   methods: {
+    ...mapActions(['updateProblemSettings', 'resetLayout']),
     enablePracticeMode() {
       if (this.contestID) {
         localStorage.setItem(`practice_mode_${this.contestID}`, 'true')
@@ -1726,12 +1727,6 @@ export default {
 
       if (newWidth > 20 && newWidth < 80) {
         this.leftPanelWidth = newWidth
-        // Force Monaco to layout
-        this.$nextTick(() => {
-          if (this.$refs.monacoEditor && this.$refs.monacoEditor.editor) {
-            this.$refs.monacoEditor.editor.layout()
-          }
-        })
       }
     },
     stopResizing() {
@@ -1800,6 +1795,14 @@ export default {
     },
     submitting(newVal) {
       this.updateProblemSubmitting(newVal)
+    },
+    leftPanelWidth() {
+      // Force Monaco to layout when width changes
+      this.$nextTick(() => {
+        if (this.$refs.monacoEditor && this.$refs.monacoEditor.editor) {
+          this.$refs.monacoEditor.editor.layout()
+        }
+      })
     }
   },
   computed: {
@@ -1809,7 +1812,7 @@ export default {
       runTrigger: state => state.problem.runTrigger,
       submitTrigger: state => state.problem.submitTrigger
     }),
-    ...mapGetters(['problemSettings', 'website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'isSuperAdmin', 'profile', 'contestStatus']),
+    ...mapGetters(['problemSettings', 'website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'isSuperAdmin', 'profile', 'contestStatus', 'problemSubmitDisabled', 'contestRuleType', 'OIContestRealTimePermission']),
     leftPanelWidth: {
       get() {
         return this.problemSettings.panePercent
