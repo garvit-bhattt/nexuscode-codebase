@@ -43,11 +43,9 @@
         </div>
 
         <div class="user-section">
-          <Tooltip content="Reset Workspace Layout" v-if="isProblemPage" placement="bottom">
-            <div class="nav-icon-btn" @click="resetWorkspace">
-              <Icon type="md-refresh" :size="20" />
-            </div>
-          </Tooltip>
+          <div class="nav-icon-btn" v-if="isProblemPage" @click="resetWorkspace" title="Reset Workspace Layout">
+            <Icon type="ios-refresh" :size="20" />
+          </div>
           <template v-if="isAuthenticated">
             <NotificationBell />
             <div class="streak-badge" title="Current Streak">
@@ -191,11 +189,10 @@ export default {
       return this.$store.state.contest && this.$store.state.contest.started && this.contestStatus === '0'
     },
     isProblemPage() {
-      // Robust path checking to cover all problem and contest-problem scenarios
-      return this.$route.path.indexOf('/problem/') !== -1 ||
-        this.$route.path.indexOf('/nexuscode/') !== -1 ||
-        this.$route.name === 'problem-details' ||
-        this.$route.name === 'contest-problem-details'
+      // Simplest possible check: Is there a problemID in the URL?
+      return this.$route.params.problemID || 
+             this.$route.path.includes('/problem/') || 
+             this.$route.path.includes('/nexuscode/')
     },
     modalVisible: {
       get() {
