@@ -220,12 +220,20 @@
                             <div class="metric-beats" v-if="performanceData && performanceData.runtime_beats">
                               Beats <span>{{ performanceData.runtime_beats.toFixed(1) }}%</span> of users
                             </div>
+                            <!-- Integrated Chart -->
+                            <div class="performance-chart-mini" v-if="performanceData">
+                              <PerformanceChart title="Runtime" :percentile="performanceData.runtime_beats || 0" />
+                            </div>
                           </div>
                           <div class="metric-card memory">
                             <label>Memory</label>
                             <div class="metric-value">{{ getMemoryDisplay(selectedSubmission) }}</div>
                             <div class="metric-beats" v-if="performanceData && performanceData.memory_beats">
                               Beats <span>{{ performanceData.memory_beats.toFixed(1) }}%</span> of users
+                            </div>
+                            <!-- Integrated Chart -->
+                            <div class="performance-chart-mini" v-if="performanceData">
+                              <PerformanceChart title="Memory" :percentile="performanceData.memory_beats || 0" />
                             </div>
                           </div>
                         </div>
@@ -417,15 +425,7 @@
                     <span v-else class="log-content">{{ log.message }}</span>
                   </div>
 
-                  <!-- Phase 18: Performance Analytics Charts -->
-                  <transition name="fade">
-                    <div v-if="performanceData" class="performance-analysis-section">
-                      <div class="analysis-grid">
-                        <PerformanceChart title="Runtime" :percentile="performanceData.runtime_beats || 0" />
-                        <PerformanceChart title="Memory" :percentile="performanceData.memory_beats || 0" />
-                      </div>
-                    </div>
-                  </transition>
+                  <!-- Phase 18: Performance Analytics Charts (Moved) -->
                 </div>
               </div>
             </transition>
@@ -2329,20 +2329,9 @@ export default {
     }
   }
 
+  /* Performance Analytics Charts Layer (Moved to Left Panel) */
   .performance-analysis-section {
-    margin-top: 24px;
-    padding: 24px;
-    padding-bottom: 60px;
-    background: rgba(255, 255, 255, 0.02);
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    animation: nexusSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-
-    .analysis-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
+    display: none;
   }
 }
 
@@ -3066,11 +3055,24 @@ export default {
         display: flex;
         align-items: center;
         gap: 6px;
+        margin-bottom: 8px;
         
         span {
           color: var(--nexus-primary);
           font-weight: 700;
           font-size: 16px;
+        }
+      }
+
+      .performance-chart-mini {
+        width: 100%;
+        height: 80px;
+        margin-top: 4px;
+        opacity: 0.9;
+        transition: opacity 0.3s;
+        
+        &:hover {
+          opacity: 1;
         }
       }
     }
