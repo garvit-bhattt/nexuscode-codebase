@@ -3015,16 +3015,19 @@ export default {
   .metrics-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    padding: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.03);
+    gap: 3px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    // margin: 1px;
+    // padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.03);
+    // background: rgba(255, 255, 255, 0.03);
     overflow: hidden;
 
     .metric-card {
       padding: 24px;
-      background: rgba(255, 255, 255, 0.03);
+      // background: rgba(255, 255, 255, 0.03);
       border-radius: 12px;
       border: none;
       display: flex;
@@ -3034,8 +3037,8 @@ export default {
       min-height: 240px;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.06);
-        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.03);
+        transform: translateY(-5px);
       }
 
       label {
@@ -3092,17 +3095,17 @@ export default {
   }
 
   .code-preview-section {
-    background: #050505;
+    // background: #050505;
     border-radius: 16px;
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     overflow: hidden;
     display: flex;
     flex-direction: column;
 
     .preview-header {
       padding: 14px 20px;
-      background: rgba(255, 255, 255, 0.03);
-      border-bottom: none;
+      // background: rgba(255, 255, 255, 0.03);
+      // border-bottom: 1px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -3114,12 +3117,14 @@ export default {
         border-radius: 6px;
         font-size: 12px;
         color: #10b981;
-        font-weight: 600;
+        font-weight: 800;
       }
 
       .copy-tiny-btn {
         background: transparent;
-        border: none;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        padding: 4px 12px;
         color: var(--nexus-text-secondary);
         cursor: pointer;
         font-size: 12px;
