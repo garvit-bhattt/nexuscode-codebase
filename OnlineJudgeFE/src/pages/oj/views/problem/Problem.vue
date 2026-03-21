@@ -354,12 +354,12 @@
             <div class="terminal-tabs">
               <button class="term-tab" :class="{ 'active': terminalTab === 'console' }"
                 @click="terminalTab = 'console'">
-                <Icon type="ios-terminal" />
+                <i class="ivu-icon ivu-icon-ios-monitor"></i>
                 <span>Console</span>
               </button>
               <button class="term-tab" :class="{ 'active': terminalTab === 'testcase' }"
                 @click="terminalTab = 'testcase'">
-                <Icon type="ios-flask" />
+                <i class="ivu-icon ivu-icon-ios-flask"></i>
                 <span>Testcase</span>
               </button>
             </div>
