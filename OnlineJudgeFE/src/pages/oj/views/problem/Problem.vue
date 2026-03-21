@@ -18,6 +18,10 @@
         <a href="/" class="mobile-warning-btn">← Back to Problems</a>
       </div>
     </div>
+    <WorkspaceSettingsModal
+      v-model="settingsModalVisible"
+      @on-action="handleSettingsAction"
+    />
     <div v-if="!isFinished" class="nexus-problem-container">
       <!-- Left Panel: Problem Discovery -->
       <div class="problem-intel nexus-panel" :style="{ width: leftPanelWidth + '%' }">
@@ -32,12 +36,6 @@
               <Icon type="md-rocket" />
               Launch Nexus Mode
             </Button>
-
-            <Tooltip content="Reset Workspace Layout" placement="bottom">
-              <button class="icon-nav-btn layout-reset-btn" @click="resetLayout">
-                <Icon type="ios-refresh" />
-              </button>
-            </Tooltip>
 
             <template v-if="isContestMode">
               <div class="contest-mini-controls">
@@ -542,6 +540,7 @@ export default {
     ProblemDiscussion,
     SubmissionAnalysis,
     NexusLanguageSelector,
+    WorkspaceSettingsModal: () => import('@oj/components/WorkspaceSettingsModal.vue'),
     PerformanceChart
   },
   mixins: [FormMixin],
@@ -784,7 +783,25 @@ export default {
     window.removeEventListener('mouseup', this.stopResizing)
   },
   methods: {
-    ...mapActions(['updateProblemSettings', 'resetLayout']),
+    handleSettingsAction(action) {
+      if (action === 'reset-layout') {
+        this.resetLayout()
+        this.$Message.success('Workspace layout restored')
+      } else if (action === 'toggle-fullscreen') {
+        this.toggleFullscreen()
+      }
+    },
+    toggleFullscreen() {
+      const elem = document.querySelector('.nexus-problem-container')
+      if (!document.fullscreenElement) {
+        elem.requestFullscreen().catch(err => {
+          this.$Message.error(`Error attempting to enable full-screen mode: ${err.message}`)
+        })
+      } else {
+        document.exitFullscreen()
+      }
+    },
+    ...mapActions(['updateProblemSettings', 'resetLayout', 'toggleWorkspaceSettings']),
     enablePracticeMode() {
       if (this.contestID) {
         localStorage.setItem(`practice_mode_${this.contestID}`, 'true')
@@ -1818,13 +1835,21 @@ export default {
       runTrigger: state => state.problem.runTrigger,
       submitTrigger: state => state.problem.submitTrigger
     }),
-    ...mapGetters(['problemSettings', 'website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'isSuperAdmin', 'profile', 'contestStatus', 'problemSubmitDisabled', 'contestRuleType', 'OIContestRealTimePermission']),
+    ...mapGetters(['problemSettings', 'workspaceSettingsVisible', 'website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'isSuperAdmin', 'profile', 'contestStatus', 'problemSubmitDisabled', 'contestRuleType', 'OIContestRealTimePermission']),
     leftPanelWidth: {
       get() {
         return this.problemSettings.panePercent
       },
       set(val) {
         this.updateProblemSettings({ panePercent: val })
+      }
+    },
+    settingsModalVisible: {
+      get() {
+        return this.workspaceSettingsVisible
+      },
+      set(val) {
+        this.toggleWorkspaceSettings(val)
       }
     },
     activeMenu() {
@@ -2073,31 +2098,6 @@ export default {
           }
         }
 
-        .layout-reset-btn {
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          color: #94a3b8;
-          width: 36px;
-          height: 36px;
-          border-radius: 10px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-          &:hover {
-            background: rgba(59, 130, 246, 0.1);
-            color: #3b82f6;
-            border-color: rgba(59, 130, 246, 0.3);
-            transform: rotate(180deg);
-          }
-
-          &:active {
-            transform: rotate(360deg) scale(0.9);
-          }
-        }
-
         .contest-mini-timer {
           display: flex;
           align-items: center;
@@ -2287,6 +2287,7 @@ export default {
 /* Right Panel: Hub (50%) */
 .code-hub {
   flex: 1;
+  min-width: 0; /* Crucial: allows shrinking below min-content width to prevent viewport overflow */
   display: flex;
   flex-direction: column;
   // padding-left: 12px;

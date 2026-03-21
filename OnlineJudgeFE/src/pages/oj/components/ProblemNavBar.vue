@@ -68,8 +68,8 @@
           </div>
 
           <div class="user-section">
-            <Tooltip content="Reset Workspace Layout" placement="bottom">
-              <div class="nav-icon-btn" @click="resetLayout">
+            <Tooltip content="Workspace Settings" placement="bottom">
+              <div class="nav-icon-btn" @click="toggleWorkspaceSettings(true)">
                 <Icon type="ios-gear" :size="20" />
               </div>
             </Tooltip>
@@ -118,7 +118,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['getProfile', 'changeModalStatus', 'toggleProblemListDrawer', 'triggerRunCode', 'triggerSubmitCode', 'resetLayout']),
+    ...mapActions(['getProfile', 'changeModalStatus', 'toggleProblemListDrawer', 'triggerRunCode', 'triggerSubmitCode', 'resetLayout', 'toggleWorkspaceSettings']),
     calculateStreak() {
       api.getSubmissionList(0, 500, { myself: 1, result: 0 }).then(res => {
         const submissions = res.data.data.results
