@@ -2943,12 +2943,12 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 32px;
+  padding: 8px 32px 32px 32px;
   gap: 32px;
   overflow-y: auto;
 
   .detail-header {
-    margin-bottom: -8px;
+    margin-bottom: 0;
     .back-btn {
       background: transparent;
       border: none;
