@@ -66,10 +66,12 @@
     <div class="content-app"
       :class="{ 'content-app-compact': isCompactLayout, 'content-app-home': isHomeRoute, 'no-navbar': !showNavBar }">
 
-      <transition name="fadeInUp" mode="out-in">
+    <transition name="fadeInUp" mode="out-in">
         <router-view></router-view>
       </transition>
     </div>
+    <ConfettiOverlay ref="confetti" />
+    <CommandPalette />
   </div>
 </template>
 
@@ -79,6 +81,7 @@ import NavBar from '@oj/components/NavBar.vue'
 import ProblemNavBar from '@oj/components/ProblemNavBar.vue'
 import login from '@oj/views/user/Login'
 import register from '@oj/views/user/Register'
+import ConfettiOverlay from './components/ConfettiOverlay.vue'
 
 export default {
   name: 'app',
@@ -87,7 +90,9 @@ export default {
     ProblemNavBar,
     login,
     register,
-    ProblemListDrawer: () => import('@nexuscode/components/ProblemListDrawer.vue')
+    ConfettiOverlay,
+    ProblemListDrawer: () => import('@oj/components/ProblemListDrawer.vue'),
+    CommandPalette: () => import('./components/CommandPalette.vue')
   },
   data() {
     return {
@@ -110,6 +115,18 @@ export default {
     ...mapActions(['getWebsiteConfig', 'changeDomTitle', 'changeModalStatus']),
     closeModal() {
       this.changeModalStatus({ visible: false })
+    },
+    celebrate() {
+      if (this.$refs.confetti) {
+        this.$refs.confetti.fire()
+      }
+    }
+  },
+  watch: {
+    celebrationTrigger(newVal) {
+      if (newVal > 0) {
+        this.celebrate()
+      }
     }
   },
   computed: {
@@ -128,6 +145,9 @@ export default {
       set(value) {
         this.changeModalStatus({ visible: value })
       }
+    },
+    celebrationTrigger() {
+      return this.$store.state.celebrationTrigger
     },
 
     isCompactLayout() {

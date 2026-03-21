@@ -220,7 +220,7 @@ export default {
   mixins: [ProblemMixin],
   components: {
     Pagination,
-    SortIcon: () => import('@nexuscode/components/SortIcon.vue')
+    SortIcon: () => import('@oj/components/SortIcon.vue')
   },
   data() {
     return {

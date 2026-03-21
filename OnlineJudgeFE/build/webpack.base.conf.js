@@ -26,20 +26,19 @@ function getEntries () {
 
 // get all entries
 const entries = getEntries()
-console.log("All entries: ")
+console.log('All entries: ')
 Object.keys(entries).forEach(entry => {
   console.log(entry)
   entries[entry].forEach(ele => {
-    console.log("- %s", ele)
+    console.log('- %s', ele)
   })
   console.log()
 })
 
 // prepare vendor asserts
-const globOptions = {cwd: resolve('static/js')};
-let vendorAssets = glob.sync('vendor.dll.*.js', globOptions);
+const globOptions = {cwd: resolve('static/js')}
+let vendorAssets = glob.sync('vendor.dll.*.js', globOptions)
 vendorAssets = vendorAssets.map(file => 'static/js/' + file)
-
 
 module.exports = {
   entry: entries,
@@ -57,6 +56,7 @@ module.exports = {
       'vue$': 'vue/dist/vue.esm.js',
       '@': resolve('src'),
       '@oj': resolve('src/pages/oj'),
+      '@nexuscode': resolve('src/pages/oj'),
       '@admin': resolve('src/pages/admin'),
       '~': resolve('src/components')
     }
@@ -118,6 +118,6 @@ module.exports = {
       assets: [vendorAssets[0]],
       files: ['index.html', 'admin/index.html'],
       append: false
-    }),
+    })
   ]
 }

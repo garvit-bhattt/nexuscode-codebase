@@ -19,10 +19,13 @@
       </div>
     </div>
     <div v-if="!isFinished" class="nexus-problem-container">
-      <!-- Left Panel: Problem Discovery (50%) -->
-      <div class="problem-intel nexus-panel">
+      <!-- Left Panel: Problem Discovery -->
+      <div class="problem-intel nexus-panel" :style="{ width: leftPanelWidth + '%' }">
         <div class="panel-header">
-          <h1 class="problem-title">{{ problem.title }}</h1>
+          <div class="title-wrapper">
+            <h1 class="problem-title">{{ problem.title }}</h1>
+            <div class="sync-node" :class="{ syncing: syncing }" v-tooltip="'Draft saved to local encrypted vault'"></div>
+          </div>
           <div class="header-actions">
             <Button type="primary" class="nexus-mode-btn" @click="launchNexusMode" ghost>
               <Icon type="md-rocket" />
@@ -268,8 +271,13 @@
         </div>
       </div>
 
-      <!-- Right Panel: Code Hub (50%) -->
-      <div class="code-hub">
+      <!-- Draggable Resizer (v3.1) -->
+      <div class="nexus-resizer" :class="{ dragging: isResizing }" @mousedown="startResizing">
+        <div class="resizer-nub"></div>
+      </div>
+
+      <!-- Right Panel: Code Hub -->
+      <div class="code-hub" :style="{ width: (100 - leftPanelWidth) + '%' }">
         <!-- Editor Panel -->
         <div class="editor-sub-panel nexus-panel">
           <div class="hub-header">
@@ -380,6 +388,16 @@
                     </div>
                     <span v-else class="log-content">{{ log.message }}</span>
                   </div>
+
+                  <!-- Phase 18: Performance Analytics Charts -->
+                  <transition name="fade">
+                    <div v-if="performanceData" class="performance-analysis-section">
+                      <div class="analysis-grid">
+                        <PerformanceChart title="Runtime" :percentile="performanceData.runtime_beats || 0" />
+                        <PerformanceChart title="Memory" :percentile="performanceData.memory_beats || 0" />
+                      </div>
+                    </div>
+                  </transition>
                 </div>
               </div>
             </transition>
@@ -462,7 +480,7 @@
 <script>
 // Rebuild trigger 2025-12-07
 import { mapGetters, mapActions, mapState } from 'vuex'
-import { types } from '../../../../store'
+import { types } from '@/store'
 import moment from 'moment'
 import MonacoEditor from '@oj/components/MonacoEditor.vue'
 import NexusLanguageSelector from '@oj/components/NexusLanguageSelector.vue'
@@ -478,6 +496,7 @@ import SubmissionAnalysis from './SubmissionAnalysis.vue'
 import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
 import 'xterm/css/xterm.css'
+import PerformanceChart from '@oj/components/PerformanceChart.vue'
 
 // 只显示这些状态的图形占用
 const filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8']
@@ -489,7 +508,8 @@ export default {
     FlameIcon,
     ProblemDiscussion,
     SubmissionAnalysis,
-    NexusLanguageSelector
+    NexusLanguageSelector,
+    PerformanceChart
   },
   mixins: [FormMixin],
   data() {
@@ -498,6 +518,12 @@ export default {
       statusVisible: false,
       captchaRequired: false,
       graphVisible: false,
+      syncing: false,
+      performanceData: null,
+      commandPaletteVisible: false,
+      syncTimeout: null,
+      leftPanelWidth: 50,
+      isResizing: false,
 
       // ...
       mySubmissionCount: 0,
@@ -691,6 +717,12 @@ export default {
     this.init()
     window.addEventListener('beforeunload', this.handleBeforeUnload)
 
+    // Load persistent split ratio
+    const savedWidth = localStorage.getItem('workspace_split_ratio')
+    if (savedWidth) {
+      this.leftPanelWidth = parseFloat(savedWidth)
+    }
+
     // Initialize Xterm.js
     this.$nextTick(() => {
       this.initTerminal()
@@ -713,6 +745,8 @@ export default {
       this.term.dispose()
     }
     window.removeEventListener('beforeunload', this.handleBeforeUnload)
+    window.removeEventListener('mousemove', this.doResize)
+    window.removeEventListener('mouseup', this.stopResizing)
   },
   methods: {
     enablePracticeMode() {
@@ -814,6 +848,11 @@ export default {
         return message;
       }
     },
+    fetchPerformanceAnalysis() {
+      api.getSubmissionAnalysis(this.submissionId).then(res => {
+        this.performanceData = res.data.data
+      }).catch(() => { })
+    },
     handleViewOverview() {
       if (this.contestID) {
         this.$router.push({ name: 'contest-lobby', params: { contestID: this.contestID } })
@@ -866,6 +905,7 @@ export default {
       this.$router.push(this.submissionRoute)
     },
     init() {
+      this.performanceData = null // Reset on init
       this.$Loading.start()
       this.contestID = this.$route.params.contestID
       this.problemID = this.$route.params.problemID
@@ -1083,7 +1123,9 @@ export default {
 
             const finalStatus = JUDGE_STATUS[this.result.result]
             const msgType = this.result.result === 0 ? 'success' : 'error'
-            this.logs.push({ type: msgType, message: `Result: ${finalStatus.name}` })
+            const logIndex = this.logs.length
+            this.logs.push({ type: msgType, message: 'Result: ' })
+            this.scrambleLog(logIndex, `Result: ${finalStatus.name}`)
 
             // Update Realtime Metrics
             this.mySubmissionCount++
@@ -1098,6 +1140,10 @@ export default {
 
             // Show toast notification instead of modal
             const isAccepted = this.result.result === 0
+            if (isAccepted) {
+              this.$store.dispatch('triggerCelebration')
+              this.fetchPerformanceAnalysis()
+            }
             this.$Message[isAccepted ? 'success' : 'warning']({
               content: `${isAccepted ? '✅' : '❌'} ${finalStatus.name}`,
               duration: 3
@@ -1586,11 +1632,70 @@ export default {
     },
     onCodeChange(val) {
       this.code = val
+      this.syncing = true
+      if (this.syncTimeout) clearTimeout(this.syncTimeout)
+      
       storage.set(buildProblemCodeKey(this.$route.params.problemID, this.$route.params.contestID), {
         code: this.code,
         language: this.language,
         theme: this.theme
       })
+      
+      this.syncTimeout = setTimeout(() => {
+        this.syncing = false
+      }, 400)
+    },
+    startResizing() {
+      this.isResizing = true
+      window.addEventListener('mousemove', this.doResize)
+      window.addEventListener('mouseup', this.stopResizing)
+      document.body.style.cursor = 'col-resize'
+      document.body.style.userSelect = 'none'
+    },
+    doResize(e) {
+      if (!this.isResizing) return
+      const container = this.$el.querySelector('.nexus-problem-container')
+      if (!container) return
+      
+      const containerRect = container.getBoundingClientRect()
+      const newWidth = ((e.clientX - containerRect.left) / containerRect.width) * 100
+      
+      if (newWidth > 20 && newWidth < 80) {
+        this.leftPanelWidth = newWidth
+        // Force Monaco to layout
+        this.$nextTick(() => {
+          if (this.$refs.monacoEditor && this.$refs.monacoEditor.editor) {
+            this.$refs.monacoEditor.editor.layout()
+          }
+        })
+      }
+    },
+    stopResizing() {
+      this.isResizing = false
+      window.removeEventListener('mousemove', this.doResize)
+      window.removeEventListener('mouseup', this.stopResizing)
+      document.body.style.cursor = ''
+      document.body.style.userSelect = ''
+      localStorage.setItem('workspace_split_ratio', this.leftPanelWidth)
+    },
+    scrambleLog(index, finalMessage) {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*'
+      let iterations = 0
+      const maxIterations = 10
+      const interval = setInterval(() => {
+        const scrambled = finalMessage.split('').map((char, i) => {
+          if (i < 8) return char // Keep "Result: " prefix
+          if (iterations >= maxIterations) return finalMessage[i]
+          return chars[Math.floor(Math.random() * chars.length)]
+        }).join('')
+        
+        this.$set(this.logs[index], 'message', scrambled)
+        
+        if (iterations >= maxIterations) {
+          clearInterval(interval)
+        }
+        iterations++
+      }, 60)
     }
   },
   watch: {
@@ -1779,12 +1884,55 @@ export default {
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nexus-resizer {
+  width: 4px;
+  height: 100%;
+  cursor: col-resize;
+  position: relative;
+  transition: all 0.3s;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.02);
+  flex-shrink: 0;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #26e3ff;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  &:hover, &.dragging {
+    background: rgba(38, 227, 255, 0.05);
+    &::after {
+      opacity: 0.15;
+    }
+    .resizer-nub {
+      height: 48px;
+      background: #26e3ff;
+      box-shadow: 0 0 10px #26e3ff;
+    }
+  }
+
+  .resizer-nub {
+    width: 2px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    transition: all 0.3s;
+  }
 }
 
 /* Left Panel: Discovery (50%) */
 .problem-intel {
-  flex: 1;
-  max-width: 50%;
+  flex: none;
   height: 100%;
 
   .panel-header {
@@ -2025,8 +2173,7 @@ export default {
 
 /* Right Panel: Hub (50%) */
 .code-hub {
-  flex: 1;
-  max-width: 50%;
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -2115,6 +2262,32 @@ export default {
       margin-right: 10px;
       font-weight: bold;
     }
+  }
+
+  .performance-analysis-section {
+    margin-top: 24px;
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    animation: nexusSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+  }
+}
+
+@keyframes nexusSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -3170,6 +3343,37 @@ export default {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sync-node {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  opacity: 0.3;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+  position: relative;
+  top: 2px;
+}
+
+.sync-node.syncing {
+  opacity: 1 !important;
+  background: #26e3ff !important;
+  box-shadow: 0 0 12px rgba(38, 227, 255, 0.6);
+  animation: pulse-sync 0.4s infinite cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes pulse-sync {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 .terminal-slide-enter-active,

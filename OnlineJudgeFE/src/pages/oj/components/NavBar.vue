@@ -72,9 +72,9 @@ import api from '@oj/api'
 export default {
   components: {
     NotificationBell,
-    TrophyIcon: () => import('@nexuscode/components/TrophyIcon.vue'),
-    FlameIcon: () => import('@nexuscode/components/FlameIcon.vue'),
-    DiscussionIcon: () => import('@nexuscode/components/DiscussionIcon.vue')
+    TrophyIcon: () => import('@oj/components/TrophyIcon.vue'),
+    FlameIcon: () => import('@oj/components/FlameIcon.vue'),
+    DiscussionIcon: () => import('@oj/components/DiscussionIcon.vue')
   },
   data() {
     return {

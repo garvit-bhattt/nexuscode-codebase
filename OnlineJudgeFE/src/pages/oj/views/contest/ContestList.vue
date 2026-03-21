@@ -164,7 +164,7 @@ export default {
   name: 'ContestList',
   components: {
     Pagination,
-    TrophyIcon: () => import('@nexuscode/components/TrophyIcon.vue')
+    TrophyIcon: () => import('@oj/components/TrophyIcon.vue')
   },
   data() {
     return {

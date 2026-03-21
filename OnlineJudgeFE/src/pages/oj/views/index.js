@@ -10,11 +10,11 @@ import Announcements from "./general/Announcements.vue";
 // Grouping Components in the Same Chunk
 const SubmissionList = () =>
   import(
-    /* webpackChunkName: "submission" */ "@nexuscode/views/submission/SubmissionList.vue"
+    /* webpackChunkName: "submission" */ "@oj/views/submission/SubmissionList.vue"
   );
 const SubmissionDetails = () =>
   import(
-    /* webpackChunkName: "submission" */ "@nexuscode/views/submission/SubmissionDetails.vue"
+    /* webpackChunkName: "submission" */ "@oj/views/submission/SubmissionDetails.vue"
   );
 
 const ACMRank = () =>
@@ -24,7 +24,7 @@ const OIRank = () =>
 
 const ApplyResetPassword = () =>
   import(
-    /* webpackChunkName: "password" */ "@nexuscode/views/user/ApplyResetPassword.vue"
+    /* webpackChunkName: "password" */ "@oj/views/user/ApplyResetPassword.vue"
   );
 const ResetPassword = () =>
   import(/* webpackChunkName: "password" */ "@oj/views/user/ResetPassword.vue");
@@ -36,11 +36,11 @@ const NexusCode = () =>
 
 const DiscussionThreadList = () =>
   import(
-    /* webpackChunkName: "discussion" */ "@nexuscode/views/discussion/DiscussionThreadList.vue"
+    /* webpackChunkName: "discussion" */ "@oj/views/discussion/DiscussionThreadList.vue"
   );
 const DiscussionThreadDetail = () =>
   import(
-    /* webpackChunkName: "discussion" */ "@nexuscode/views/discussion/DiscussionThreadDetail.vue"
+    /* webpackChunkName: "discussion" */ "@oj/views/discussion/DiscussionThreadDetail.vue"
   );
 
 export {
