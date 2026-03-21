@@ -1990,6 +1990,7 @@ export default {
 .problem-intel {
   flex: none;
   height: 100%;
+  padding-right: 12px;
 
   .panel-header {
     padding: 24px 24px 16px;
@@ -2232,6 +2233,7 @@ export default {
   flex: none;
   display: flex;
   flex-direction: column;
+  padding-left: 12px;
   gap: 16px;
   /* VISIBLE GAP between Editor and Terminal */
 
