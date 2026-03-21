@@ -70,7 +70,7 @@
           <div class="user-section">
             <Tooltip content="Reset Workspace Layout" placement="bottom">
               <div class="nav-icon-btn" @click="resetLayout">
-                <Icon type="ios-refresh" :size="20" />
+                <Icon type="ios-gear" :size="20" />
               </div>
             </Tooltip>
             <template v-if="isAuthenticated">
