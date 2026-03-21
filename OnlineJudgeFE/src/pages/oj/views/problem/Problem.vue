@@ -2940,8 +2940,8 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 8px 32px 32px 32px;
-  gap: 32px;
+  padding: 16px 32px 32px 32px;
+  gap: 28px;
   overflow-y: auto;
 
   .verdict-banner {
@@ -2950,8 +2950,8 @@ export default {
     gap: 20px;
     padding: 24px 24px 24px 16px; // Reduced left padding to balance with arrow
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.03);
+    border: none;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     position: relative;
 
@@ -3018,9 +3018,9 @@ export default {
 
     .metric-card {
       padding: 28px;
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(255, 255, 255, 0.03);
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: none;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -3028,8 +3028,7 @@ export default {
       min-height: 240px;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.04);
-        border-color: rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
       }
 
       label {
@@ -3088,15 +3087,15 @@ export default {
   .code-preview-section {
     background: #050505;
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: none;
     overflow: hidden;
     display: flex;
     flex-direction: column;
 
     .preview-header {
       padding: 14px 20px;
-      background: rgba(255, 255, 255, 0.02);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: none;
       display: flex;
       justify-content: space-between;
       align-items: center;
