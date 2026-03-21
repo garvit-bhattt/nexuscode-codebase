@@ -3099,6 +3099,7 @@ export default {
 .terminal-body {
   height: 100%;
   padding: 16px;
+  overflow-y: auto;
   font-family: 'JetBrains Mono', 'Consolas', monospace;
   font-size: 13px;
   line-height: 1.6;
