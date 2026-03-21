@@ -68,6 +68,11 @@
           </div>
 
           <div class="user-section">
+            <Tooltip content="Reset Workspace Layout" placement="bottom">
+              <div class="nav-icon-btn" @click="resetLayout">
+                <Icon type="ios-refresh" :size="20" />
+              </div>
+            </Tooltip>
             <template v-if="isAuthenticated">
               <NotificationBell v-if="!isContestMode" />
               <div v-if="!isContestMode" class="streak-badge" title="Current Streak">
@@ -113,7 +118,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['getProfile', 'changeModalStatus', 'toggleProblemListDrawer', 'triggerRunCode', 'triggerSubmitCode']),
+    ...mapActions(['getProfile', 'changeModalStatus', 'toggleProblemListDrawer', 'triggerRunCode', 'triggerSubmitCode', 'resetLayout']),
     calculateStreak() {
       api.getSubmissionList(0, 500, { myself: 1, result: 0 }).then(res => {
         const submissions = res.data.data.results
@@ -453,6 +458,29 @@ export default {
       .login-btn {
         border-radius: 20px;
         padding: 6px 18px;
+      }
+    }
+
+    .nav-icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #94a3b8;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+      &:hover {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+        border-color: rgba(59, 130, 246, 0.3);
+        transform: rotate(180deg);
+      }
+
+      &:active {
+        transform: rotate(360deg) scale(0.9);
       }
     }
   }
