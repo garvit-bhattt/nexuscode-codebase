@@ -189,10 +189,9 @@ export default {
       return this.$store.state.contest && this.$store.state.contest.started && this.contestStatus === '0'
     },
     isProblemPage() {
-      // Simplest possible check: Is there a problemID in the URL?
-      return this.$route.params.problemID || 
-             this.$route.path.includes('/problem/') || 
-             this.$route.path.includes('/nexuscode/')
+      // Simplest possible check: Is there a problem or nexuscode in the path?
+      const path = this.$route.path
+      return path.includes('/problem') || path.includes('/nexuscode')
     },
     modalVisible: {
       get() {
