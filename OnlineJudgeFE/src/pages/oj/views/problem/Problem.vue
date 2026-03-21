@@ -256,9 +256,6 @@
                           <button class="nexus-btn secondary" @click="onEditCodeFromSubmission">
                             <Icon type="ios-compose-outline" /> Edit Code
                           </button>
-                          <button class="nexus-btn primary" v-if="problem.next_id" @click="handleNextProblem">
-                            <span>Next Challenge</span> <Icon type="ios-arrow-forward" />
-                          </button>
                         </div>
                       </div>
                     </div>
