@@ -217,23 +217,23 @@
                           <div class="metric-card runtime">
                             <label>Runtime</label>
                             <div class="metric-value">{{ getTimeDisplay(selectedSubmission) }}</div>
-                            <div class="metric-beats" v-if="performanceData && performanceData.runtime_beats">
-                              Beats <span>{{ performanceData.runtime_beats.toFixed(1) }}%</span> of users
-                            </div>
                             <!-- Integrated Chart -->
                             <div class="performance-chart-mini" v-if="performanceData">
-                              <PerformanceChart title="Runtime" :percentile="performanceData.runtime_beats || 0" />
+                              <PerformanceChart title="Runtime" :percentile="performanceData.runtime_beats || 0" :is-mini="true" />
+                            </div>
+                            <div class="metric-beats" v-if="performanceData && performanceData.runtime_beats">
+                              Beats <span>{{ performanceData.runtime_beats.toFixed(1) }}%</span> of users
                             </div>
                           </div>
                           <div class="metric-card memory">
                             <label>Memory</label>
                             <div class="metric-value">{{ getMemoryDisplay(selectedSubmission) }}</div>
-                            <div class="metric-beats" v-if="performanceData && performanceData.memory_beats">
-                              Beats <span>{{ performanceData.memory_beats.toFixed(1) }}%</span> of users
-                            </div>
                             <!-- Integrated Chart -->
                             <div class="performance-chart-mini" v-if="performanceData">
-                              <PerformanceChart title="Memory" :percentile="performanceData.memory_beats || 0" />
+                              <PerformanceChart title="Memory" :percentile="performanceData.memory_beats || 0" :is-mini="true" />
+                            </div>
+                            <div class="metric-beats" v-if="performanceData && performanceData.memory_beats">
+                              Beats <span>{{ performanceData.memory_beats.toFixed(1) }}%</span> of users
                             </div>
                           </div>
                         </div>
@@ -2949,12 +2949,12 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 24px;
-  gap: 24px;
+  padding: 32px;
+  gap: 32px;
   overflow-y: auto;
 
   .detail-header {
-    margin-bottom: 8px;
+    margin-bottom: -8px;
     .back-btn {
       background: transparent;
       border: none;
@@ -3017,17 +3017,18 @@ export default {
   .metrics-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    gap: 24px;
 
     .metric-card {
-      padding: 24px;
+      padding: 28px;
       background: rgba(255, 255, 255, 0.02);
       border-radius: 16px;
       border: 1px solid rgba(255, 255, 255, 0.05);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
       transition: all 0.3s;
+      min-height: 240px;
 
       &:hover {
         background: rgba(255, 255, 255, 0.04);
@@ -3043,33 +3044,42 @@ export default {
       }
 
       .metric-value {
-        font-size: 28px;
+        font-size: 32px;
         font-weight: 700;
         color: #fff;
         font-family: 'JetBrains Mono', monospace;
       }
 
       .metric-beats {
-        font-size: 14px;
+        font-size: 13px;
         color: var(--nexus-text-secondary);
         display: flex;
         align-items: center;
         gap: 6px;
-        margin-bottom: 8px;
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
         
         span {
           color: var(--nexus-primary);
           font-weight: 700;
-          font-size: 16px;
+          font-size: 15px;
         }
       }
 
       .performance-chart-mini {
         width: 100%;
-        height: 80px;
-        margin-top: 4px;
+        height: 100px;
+        margin: 8px 0;
         opacity: 0.9;
         transition: opacity 0.3s;
+
+        /deep/ .performance-chart-container {
+          background: transparent !important;
+          border: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
         
         &:hover {
           opacity: 1;

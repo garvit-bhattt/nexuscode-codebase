@@ -1,6 +1,6 @@
 <template>
   <div class="performance-chart-container">
-    <div class="chart-header">
+    <div class="chart-header" v-if="!isMini">
       <div class="perf-metric">
         <span class="label">{{ title }}</span>
         <div class="value-row">
@@ -41,7 +41,7 @@
       </svg>
       
       <!-- Axis Labels -->
-      <div class="axis-labels">
+      <div class="axis-labels" v-if="!isMini">
         <span>Slower</span>
         <span>Faster</span>
       </div>
@@ -60,6 +60,10 @@ export default {
     percentile: {
       type: Number,
       required: true
+    },
+    isMini: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
