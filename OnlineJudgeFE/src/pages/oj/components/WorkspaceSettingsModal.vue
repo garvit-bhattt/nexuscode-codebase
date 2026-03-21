@@ -79,13 +79,13 @@ export default {
         {
           name: 'Reset Workspace Layout',
           description: 'Restore panels to default 50/50 split',
-          icon: 'ios-grid-outline',
+          icon: 'ios-grid-view',
           action: 'reset-layout'
         },
         {
           name: 'Toggle Fullscreen',
           description: 'Expand editor to fill browser window',
-          icon: 'ios-expand',
+          icon: 'ios-monitor',
           action: 'toggle-fullscreen',
           shortcut: 'F11'
         }
