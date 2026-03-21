@@ -2940,16 +2940,16 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 16px 32px 32px 32px;
-  gap: 28px;
+  padding: 0 0 32px 0;
+  gap: 32px;
   overflow-y: auto;
 
   .verdict-banner {
     display: flex;
     align-items: center;
     gap: 20px;
-    padding: 24px 24px 24px 16px; // Reduced left padding to balance with arrow
-    border-radius: 16px;
+    padding: 32px 32px 32px 16px; 
+    border-radius: 0;
     background: rgba(255, 255, 255, 0.03);
     border: none;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
@@ -3015,6 +3015,7 @@ export default {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 24px;
+    padding: 0 32px;
 
     .metric-card {
       padding: 28px;
@@ -3091,6 +3092,7 @@ export default {
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    margin: 0 32px;
 
     .preview-header {
       padding: 14px 20px;
