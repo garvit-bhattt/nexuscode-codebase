@@ -620,10 +620,7 @@ export default {
   margin-top: -64px; // Align with navbar
   font-family: 'Inter', 'JetBrains Mono', monospace;
   color: var(--nexus-text-primary);
-  background-color: #0d1117;
-  background-image:
-    radial-gradient(circle at 20% 30%, rgba(0, 242, 255, 0.03) 0%, transparent 40%),
-    radial-gradient(circle at 80% 70%, rgba(189, 147, 249, 0.03) 0%, transparent 40%);
+  background-color: #020202; // Global Onyx Stealth Background
   min-height: 100vh;
 }
 
