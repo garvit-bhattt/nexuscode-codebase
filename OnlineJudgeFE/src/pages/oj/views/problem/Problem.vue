@@ -1874,11 +1874,15 @@ export default {
       if (!container) return
 
       const containerRect = container.getBoundingClientRect()
-      const newWidth = ((e.clientX - containerRect.left) / containerRect.width) * 100
+      // Use requestAnimationFrame for smoother updates if needed, but Vue's reactivity 
+      // with nextTick in the watcher is usually fine.
+      let newWidth = ((e.clientX - containerRect.left) / containerRect.width) * 100
 
-      if (newWidth > 20 && newWidth < 80) {
-        this.leftPanelWidth = newWidth
-      }
+      // Clamp values between 25% and 75% for better UX
+      if (newWidth < 25) newWidth = 25
+      if (newWidth > 75) newWidth = 75
+
+      this.leftPanelWidth = newWidth
     },
     stopResizing() {
       this.isResizing = false
@@ -2126,48 +2130,72 @@ export default {
 }
 
 .nexus-resizer {
-  width: 4px;
+  width: 10px;
+  margin: 0 -3px; /* Allow overlap for better hit area */
   height: 100%;
   cursor: col-resize;
   position: relative;
-  transition: all 0.3s;
-  z-index: 10;
+  transition: background 0.2s, width 0.2s;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.02);
+  background: transparent;
   flex-shrink: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.05);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
 
   &::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: #26e3ff;
+    background: linear-gradient(to right, transparent, rgba(59, 130, 246, 0.1), transparent);
     opacity: 0;
     transition: opacity 0.3s;
+    pointer-events: none;
   }
 
   &:hover,
   &.dragging {
-    background: rgba(38, 227, 255, 0.05);
+    background: rgba(59, 130, 246, 0.03);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+
+    &::before {
+      width: 3px;
+      background: #3b82f6;
+      box-shadow: 0 0 15px #3b82f6, 0 0 30px rgba(59, 130, 246, 0.3);
+    }
 
     &::after {
-      opacity: 0.15;
+      opacity: 1;
     }
 
     .resizer-nub {
-      height: 48px;
-      background: #26e3ff;
-      box-shadow: 0 0 10px #26e3ff;
+      height: 60px;
+      background: white;
+      box-shadow: 0 0 10px white;
+      opacity: 1;
     }
   }
 
   .resizer-nub {
-    width: 2px;
-    height: 24px;
-    background: rgba(255, 255, 255, 0.1);
+    width: 3px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.2);
     border-radius: 4px;
-    transition: all 0.3s;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 2;
+    opacity: 0.6;
   }
 }
 
