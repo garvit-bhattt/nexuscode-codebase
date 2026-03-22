@@ -779,7 +779,7 @@ but focusing on layout structure primarily */
 
   &:hover {
     border-color: rgba(255, 255, 255, 0.15);
-    background: rgba(13, 17, 23, 0.6);
+    // background: rgba(13, 17, 23, 0.6);
     transform: translateY(-2px);
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7), @nexus-inset;
   }
