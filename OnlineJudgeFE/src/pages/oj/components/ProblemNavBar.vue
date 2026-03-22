@@ -124,7 +124,7 @@
               </div>
               <div class="setting-item">
                 <div class="item-icon">
-                  <Icon type="ios-paper-plane" />
+                  <Icon type="ios-paperplane" />
                 </div>
                 <div class="item-info">
                   <span class="item-name">Submit Code</span>
@@ -134,7 +134,7 @@
               </div>
               <div class="setting-item">
                 <div class="item-icon">
-                  <Icon type="md-code-working" />
+                  <Icon type="code-working" />
                 </div>
                 <div class="item-info">
                   <span class="item-name">Format Code</span>
@@ -144,7 +144,7 @@
               </div>
               <div class="setting-item">
                 <div class="item-icon">
-                  <Icon type="md-menu" />
+                  <Icon type="navicon" />
                 </div>
                 <div class="item-info">
                   <span class="item-name">Command Palette</span>
