@@ -28,8 +28,6 @@
         <div class="panel-header">
           <div class="title-wrapper">
             <h1 class="problem-title">{{ problem.title }}</h1>
-            <div class="sync-node" :class="{ syncing: syncing }" v-tooltip="'Draft saved to local encrypted vault'">
-            </div>
           </div>
           <div class="header-actions">
             <Button type="primary" class="nexus-mode-btn" @click="launchNexusMode" ghost>
@@ -332,6 +330,12 @@
               </NexusLanguageSelector>
             </div>
             <div class="hub-controls">
+              <div class="auto-save-indicator" :class="{ syncing: syncing }">
+                <Icon type="md-checkmark-circle-outline" v-if="!syncing" />
+                <Icon type="ios-loading" class="ivu-load-loop" v-else />
+                <span v-if="!syncing">Saved</span>
+                <span v-else>Saving...</span>
+              </div>
               <button class="icon-btn nexus-reset-btn" @click="onResetToTemplate" title="Reset Code">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path
@@ -3864,40 +3868,22 @@ export default {
   gap: 12px;
 }
 
-.sync-node {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #10b981;
-  opacity: 0.3;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 0 0 rgba(16, 185, 129, 0);
-  position: relative;
-  top: 2px;
+.auto-save-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted, #8b949e);
+  margin-right: 15px;
+  transition: all 0.3s ease;
 }
 
-.sync-node.syncing {
-  opacity: 1 !important;
-  background: #26e3ff !important;
-  box-shadow: 0 0 12px rgba(38, 227, 255, 0.6);
-  animation: pulse-sync 0.4s infinite cubic-bezier(0.4, 0, 0.2, 1);
+.auto-save-indicator i {
+  font-size: 14px;
 }
 
-@keyframes pulse-sync {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-
-  50% {
-    transform: scale(1.4);
-    opacity: 0.5;
-  }
-
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
+.auto-save-indicator.syncing {
+  color: #10b981;
 }
 
 .terminal-slide-enter-active,
