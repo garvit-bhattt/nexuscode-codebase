@@ -79,7 +79,16 @@
             <div :key="activePanel">
               <!-- Description Tab -->
               <template v-if="activePanel === 'description'">
-                <section class="content-section">
+                <div v-if="problemLoading" class="problem-skeleton-wrapper" style="padding: 20px;">
+                  <div class="nexus-skeleton skeleton-title" style="height: 32px; width: 60%;"></div>
+                  <div class="nexus-skeleton skeleton-text w-95"></div>
+                  <div class="nexus-skeleton skeleton-text w-90"></div>
+                  <div class="nexus-skeleton skeleton-text w-75" style="margin-bottom: 30px;"></div>
+                  <div class="nexus-skeleton skeleton-title" style="height: 28px; width: 40%;"></div>
+                  <div class="nexus-skeleton skeleton-text w-100" style="height: 60px;"></div>
+                </div>
+                <template v-else>
+                  <section class="content-section">
                   <div class="section-heading">
                     <FlameIcon :size="18" color="#f87171" style="margin-right: 8px;"></FlameIcon>
                     Question
@@ -133,6 +142,7 @@
                   </div>
                   <div class="markdown-body" v-html="problem.hint"></div>
                 </section>
+                </template>
               </template>
 
               <!-- Information Tab -->
@@ -266,8 +276,7 @@
                     <!-- List View -->
                     <div v-else class="submission-list-view">
                       <div v-if="submissionsLoading" class="nexus-submissions-loading">
-                        <Spin size="large"></Spin>
-                        <p>Loading submissions...</p>
+                        <div class="nexus-skeleton skeleton-text w-100" v-for="i in 5" :key="i" style="height: 64px; margin-bottom: 8px;"></div>
                       </div>
                       <template v-else>
                         <div class="inner-tabs">
@@ -564,6 +573,7 @@ export default {
       captchaRequired: false,
       graphVisible: false,
       syncing: false,
+      problemLoading: true,
       performanceData: null,
       commandPaletteVisible: false,
       syncTimeout: null,
@@ -998,9 +1008,11 @@ export default {
       }
 
       this.fetchMySubmissionCount()
+      this.problemLoading = true
       let func = this.$route.name === 'problem-details' ? 'getProblem' : 'getContestProblem'
       api[func](this.problemID, this.contestID).then(res => {
         this.$Loading.finish()
+        this.problemLoading = false
         let problem = res.data.data
         this.changeDomTitle({
           title: problem.title,
@@ -1048,6 +1060,7 @@ export default {
         }
       }, () => {
         this.$Loading.error()
+        this.problemLoading = false
       })
 
       // Fetch contest problems list if in contest mode
@@ -4085,6 +4098,41 @@ export default {
     opacity: 1;
   }
 }
+
+.nexus-skeleton {
+  animation: nexus-skeleton-loading 1.4s ease infinite;
+  background-image: linear-gradient(90deg, var(--bg-surface-secondary, #1e293b) 25%, var(--bg-surface-elevated, #334155) 37%, var(--bg-surface-secondary, #1e293b) 63%);
+  background-size: 400% 100%;
+  border-radius: 4px;
+}
+
+@keyframes nexus-skeleton-loading {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+.skeleton-title {
+  height: 32px;
+  width: 60%;
+  margin-bottom: 24px;
+}
+
+.skeleton-text {
+  height: 16px;
+  margin-bottom: 12px;
+  border-radius: 4px;
+}
+.skeleton-text.w-100 { width: 100%; }
+.skeleton-text.w-95 { width: 95%; }
+.skeleton-text.w-90 { width: 90%; }
+.skeleton-text.w-80 { width: 80%; }
+.skeleton-text.w-75 { width: 75%; }
+.skeleton-text.w-60 { width: 60%; }
+.skeleton-text.w-40 { width: 40%; }
 
 /* Mobile Warning Overlay */
 .mobile-warning-overlay {
