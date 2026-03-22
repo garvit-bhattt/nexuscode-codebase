@@ -246,7 +246,7 @@ export default {
     display: flex !important;
     align-items: center;
     justify-content: space-between;
-    height: 70px;
+    height: 64px;
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
 
     &:hover {

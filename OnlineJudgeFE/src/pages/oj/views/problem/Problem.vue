@@ -2104,10 +2104,10 @@ export default {
 
 .nexus-problem-container {
   display: flex;
-  height: calc(100vh - 58px);
-  /* 100vh - (navbar: 50px + top padding: 8px) */
+  height: 100vh;
+  /* 100vh - (navbar: 80px + 10px space) */
   width: 100%;
-  padding: 8px 16px 16px;
+  padding: 90px 16px 16px;
   gap: 16px;
   background: transparent;
   box-sizing: border-box;
