@@ -59,11 +59,11 @@ export default {
         },
         getPrefix(type) {
             const prefixes = {
-                success: 'SYSTEM SUCCESS',
-                error: 'SYSTEM ERROR',
-                info: 'SYSTEM INFO',
-                warning: 'SYSTEM WARNING',
-                loading: 'SYSTEM LOADING'
+                success: 'SUCCESS',
+                error: 'ERROR',
+                info: 'INFO',
+                warning: 'WARNING',
+                loading: 'LOADING'
             }
             return prefixes[type] || ''
         }
@@ -98,7 +98,7 @@ export default {
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 
+    box-shadow:
         0 10px 40px rgba(0, 0, 0, 0.5),
         inset 0 0 0 1px rgba(255, 255, 255, 0.03);
     cursor: pointer;
@@ -111,7 +111,7 @@ export default {
         transform: translateY(-2px) translateX(-4px);
         background: rgba(13, 17, 23, 0.6);
         border-color: rgba(255, 255, 255, 0.15);
-        box-shadow: 
+        box-shadow:
             -8px 15px 50px rgba(0, 0, 0, 0.7),
             inset 0 0 0 1px rgba(255, 255, 255, 0.06);
     }
@@ -232,8 +232,8 @@ export default {
 
 .nexus-notification-loading {
     .notification-accent, .progress-bar { background: #8b5cf6; }
-    .notification-icon { 
-        color: #8b5cf6; 
+    .notification-icon {
+        color: #8b5cf6;
         animation: spin 1s linear infinite;
         filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.4));
     }
