@@ -709,7 +709,7 @@ but focusing on layout structure primarily */
       align-items: center;
       gap: 12px;
       border-left: 2px solid transparent;
-      color: @nexus-text-secondary;
+      color: rgba(255, 255, 255, 0.65);
       transition: all 0.2s;
 
       svg {
