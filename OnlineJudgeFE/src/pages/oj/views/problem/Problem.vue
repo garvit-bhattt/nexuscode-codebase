@@ -735,10 +735,22 @@ export default {
   beforeRouteEnter(to, from, next) {
     let problemCode = storage.get(buildProblemCodeKey(to.params.problemID, to.params.contestID))
     if (problemCode) {
+      // Migrate old format
+      if (problemCode.code !== undefined && !problemCode.languages) {
+        problemCode.languages = {}
+        if (problemCode.language) problemCode.languages[problemCode.language] = problemCode.code
+        delete problemCode.code
+        storage.set(buildProblemCodeKey(to.params.problemID, to.params.contestID), problemCode)
+      }
+
       next(vm => {
         vm.language = problemCode.language
-        vm.code = problemCode.code
         vm.theme = problemCode.theme
+        if (problemCode.languages && problemCode.languages[problemCode.language]) {
+          vm.code = problemCode.languages[problemCode.language]
+        } else {
+          vm.code = problemCode.code || ''
+        }
       })
     } else {
       next()
@@ -1093,9 +1105,18 @@ export default {
       this.$router.push(route)
     },
     onChangeLang(newLang) {
-      if (this.problem.template[newLang]) {
+      let saved = storage.get(buildProblemCodeKey(this.$route.params.problemID, this.$route.params.contestID)) || {}
+      
+      let hasSavedCode = saved.languages && saved.languages[newLang] !== undefined
+
+      if (hasSavedCode) {
+        this.code = saved.languages[newLang]
+      } else if (this.problem.template && this.problem.template[newLang]) {
         this.code = this.problem.template[newLang]
+      } else {
+        this.code = ''
       }
+      
       this.language = newLang
     },
     onChangeTheme(newTheme) {
@@ -1784,11 +1805,19 @@ export default {
       this.syncing = true
       if (this.syncTimeout) clearTimeout(this.syncTimeout)
 
-      storage.set(buildProblemCodeKey(this.$route.params.problemID, this.$route.params.contestID), {
-        code: this.code,
-        language: this.language,
-        theme: this.theme
-      })
+      let saved = storage.get(buildProblemCodeKey(this.$route.params.problemID, this.$route.params.contestID)) || {}
+      if (!saved.languages) {
+        saved.languages = {}
+        if (saved.language && saved.code) {
+           saved.languages[saved.language] = saved.code
+        }
+      }
+      saved.languages[this.language] = this.code
+      saved.code = this.code
+      saved.language = this.language
+      saved.theme = this.theme
+
+      storage.set(buildProblemCodeKey(this.$route.params.problemID, this.$route.params.contestID), saved)
 
       this.syncTimeout = setTimeout(() => {
         this.syncing = false
@@ -2015,11 +2044,13 @@ export default {
     // Normal cleanup for non-contest navigation or when staying within contest pages
     clearInterval(this.refreshStatus);
     this.$store.commit(types.CHANGE_CONTEST_ITEM_VISIBLE, { menu: true });
-    storage.set(buildProblemCodeKey(this.problem._id, from.params.contestID), {
-      code: this.code,
-      language: this.language,
-      theme: this.theme
-    });
+    let saved = storage.get(buildProblemCodeKey(this.problem._id, from.params.contestID)) || {}
+    if (!saved.languages) saved.languages = {}
+    saved.languages[this.language] = this.code
+    saved.code = this.code
+    saved.language = this.language
+    saved.theme = this.theme
+    storage.set(buildProblemCodeKey(this.problem._id, from.params.contestID), saved);
     next();
   }
 }
