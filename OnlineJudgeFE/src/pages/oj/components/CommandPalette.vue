@@ -166,9 +166,10 @@ export default {
 .command-palette-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(8px);
-  z-index: 10000;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 10001;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -177,13 +178,13 @@ export default {
 
 .command-palette-container {
   width: 100%;
-  max-width: 640px;
-  background: #0a0a0a;
+  max-width: 600px;
+  background: rgba(10, 10, 12, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(38, 227, 255, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   overflow: hidden;
-  animation: slideInDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modalEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .palette-header {
@@ -195,7 +196,7 @@ export default {
   background: rgba(255, 255, 255, 0.02);
 
   .search-icon {
-    font-size: 20px;
+    font-size: 22px;
     color: #4ade80;
   }
 
@@ -204,8 +205,9 @@ export default {
     background: transparent;
     border: none;
     color: white;
-    font-size: 16px;
+    font-size: 18px;
     outline: none;
+    font-family: inherit;
     &::placeholder {
       color: #475569;
     }
@@ -245,26 +247,32 @@ export default {
   transition: all 0.2s;
 
   &.active {
-    background: rgba(38, 227, 255, 0.1);
+    background: rgba(59, 130, 246, 0.15);
+    transform: translateX(4px);
+    
     .item-icon {
-      background: rgba(38, 227, 255, 0.2);
-      color: #26e3ff;
+      background: rgba(59, 130, 246, 0.2);
+      color: #3b82f6;
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
     }
     .item-name {
-      color: #26e3ff;
+      color: white;
+    }
+    .item-desc {
+      color: #94a3b8;
     }
   }
 
   .item-icon {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.04);
     border-radius: 10px;
-    font-size: 18px;
-    color: #94a3b8;
+    font-size: 20px;
+    color: #64748b;
     transition: all 0.2s;
   }
 
@@ -274,9 +282,9 @@ export default {
     flex-direction: column;
 
     .item-name {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
-      color: #e2e8f0;
+      color: #cbd5e1;
     }
 
     .item-desc {
@@ -286,14 +294,17 @@ export default {
   }
 
   .item-shortcut {
-    font-family: inherit;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     color: #475569;
+    padding: 3px 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 6px;
   }
 }
 
 .palette-footer {
-  padding: 12px 20px;
+  padding: 14px 20px;
   background: rgba(255, 255, 255, 0.01);
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
@@ -319,9 +330,8 @@ export default {
   }
 }
 
-/* Animations */
-@keyframes slideInDown {
-  from { opacity: 0; transform: translateY(-20px) scale(0.98); }
+@keyframes modalEnter {
+  from { opacity: 0; transform: translateY(-30px) scale(0.95); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
