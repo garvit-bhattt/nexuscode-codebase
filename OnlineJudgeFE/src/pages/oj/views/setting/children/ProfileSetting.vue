@@ -366,7 +366,7 @@ export default {
   .ivu-btn-primary {
     background: @nexus-primary !important;
     border: 1px solid @nexus-primary !important;
-    color: @nexus-primary !important;
+    color: #000 !important;
     font-family: 'Orbitron', monospace;
 
     &:hover {
