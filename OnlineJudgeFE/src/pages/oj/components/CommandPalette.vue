@@ -103,7 +103,10 @@ export default {
   },
   methods: {
     handleGlobalKeydown (e) {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      const isCmdK = (e.metaKey || e.ctrlKey) && e.key && e.key.toLowerCase() === 'k'
+      const isCmdShiftP = (e.metaKey || e.ctrlKey) && e.shiftKey && e.key && e.key.toLowerCase() === 'p'
+      
+      if (isCmdK || isCmdShiftP) {
         e.preventDefault()
         this.visible = !this.visible
       }
