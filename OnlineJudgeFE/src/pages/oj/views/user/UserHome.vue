@@ -626,17 +626,17 @@ export default {
 
 .nexus-layout {
   display: flex;
-  gap: 40px;
-  max-width: 1400px;
+  gap: 24px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 104px 40px 40px; // Top padding for 64px nav + 40px gap
+  padding: 104px 24px 40px; // Reduced side padding
 }
 
 // -------------------
 // SIDEBAR (Monolith)
 // -------------------
 .nexus-sidebar {
-  width: 320px;
+  width: 280px;
   flex-shrink: 0;
 
   .sidebar-content {
@@ -647,12 +647,11 @@ export default {
     border: 1px solid @border-color;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
     border-radius: 16px;
-    padding: 32px;
+    padding: 24px; // Reduced padding
     min-height: calc(100vh - 144px);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-
     &::before {
       content: '';
       position: absolute;
@@ -667,73 +666,71 @@ export default {
 
   .profile-section {
     text-align: center;
-    margin-bottom: 32px;
+    margin-bottom: 24px;
 
     .avatar-wrapper {
       position: relative;
-      width: 120px;
-      height: 120px;
-      margin: 0 auto 20px;
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 16px;
 
       .avatar {
         width: 100%;
         height: 100%;
-        border-radius: 32px;
+        border-radius: 24px;
         object-fit: cover;
         position: relative;
         z-index: 2;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        padding: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 3px;
         background: rgba(0, 0, 0, 0.5);
       }
 
       .avatar-glow {
         position: absolute;
-        top: -10px;
-        left: -10px;
-        right: -10px;
-        bottom: -10px;
-        background: radial-gradient(circle, rgba(0, 242, 255, 0.15) 0%, transparent 70%);
-        border-radius: 40px;
+        top: -8px;
+        left: -8px;
+        right: -8px;
+        bottom: -8px;
+        background: radial-gradient(circle, rgba(0, 242, 255, 0.12) 0%, transparent 70%);
+        border-radius: 32px;
         animation: pulse 4s infinite ease-in-out;
       }
     }
 
     .id-tag {
       font-family: 'JetBrains Mono';
-      font-size: 10px;
+      font-size: 9px;
       color: @neon-blue;
       opacity: 0.6;
-      letter-spacing: 2px;
-      margin-bottom: 4px;
+      letter-spacing: 1.5px;
+      margin-bottom: 2px;
     }
-
     .username {
-      font-size: 24px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.5px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       color: #fff;
     }
-
     .badge-level {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: rgba(0, 242, 255, 0.05);
-      border: 1px solid rgba(0, 242, 255, 0.2);
-      padding: 4px 12px;
-      border-radius: 8px;
+      border: 1px solid rgba(0, 242, 255, 0.15);
+      padding: 3px 10px;
+      border-radius: 6px;
 
       .lvl-label {
-        font-size: 10px;
+        font-size: 9px;
         font-weight: 600;
         color: @neon-blue;
         opacity: 0.8;
       }
 
       .lvl-num {
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 800;
         color: #fff;
       }
@@ -741,39 +738,39 @@ export default {
   }
 
   .xp-section {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
 
     .xp-header {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
 
       .xp-label {
-        font-size: 10px;
+        font-size: 9px;
         font-weight: 600;
-        letter-spacing: 1px;
-        color: rgba(255, 255, 255, 0.5);
+        letter-spacing: 0.5px;
+        color: rgba(255, 255, 255, 0.4);
       }
 
       .xp-value {
         font-family: 'JetBrains Mono';
-        font-size: 11px;
+        font-size: 10px;
         color: @neon-blue;
       }
     }
 
     .xp-bar-container {
-      height: 8px;
+      height: 6px;
       background: rgba(255, 255, 255, 0.05);
-      border-radius: 4px;
+      border-radius: 3px;
       position: relative;
       overflow: hidden;
 
       .xp-bar-fill {
         height: 100%;
         background: linear-gradient(90deg, #00f2ff, #009ba6);
-        box-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
+        box-shadow: 0 0 8px rgba(0, 242, 255, 0.2);
         transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
@@ -784,7 +781,7 @@ export default {
         right: 0;
         bottom: 0;
         display: flex;
-        gap: 2px;
+        gap: 1.5px;
 
         span {
           flex: 1;
@@ -798,16 +795,16 @@ export default {
   .nav-menu {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 
     .nav-item {
       position: relative;
-      padding: 14px 16px;
+      padding: 10px 14px; // Reduced padding
       display: flex;
       align-items: center;
-      gap: 16px;
-      border-radius: 12px;
-      color: rgba(255, 255, 255, 0.5);
+      gap: 12px;
+      border-radius: 10px;
+      color: rgba(255, 255, 255, 0.4);
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       cursor: pointer;
 
@@ -816,50 +813,50 @@ export default {
         left: 0;
         top: 50%;
         transform: translateY(-50%);
-        width: 3px;
+        width: 2px;
         height: 0;
         background: @neon-blue;
-        border-radius: 0 2px 2px 0;
+        border-radius: 0 1px 1px 0;
         transition: height 0.3s ease;
-        box-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+        box-shadow: 0 0 8px rgba(0, 242, 255, 0.4);
       }
 
       svg {
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
         stroke-width: 1.5px;
       }
 
       span {
         font-size: 13px;
         font-weight: 600;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.3px;
       }
 
       &:hover {
-        background: rgba(255, 255, 255, 0.03);
+        background: rgba(255, 255, 255, 0.02);
         color: #fff;
-        padding-left: 20px;
+        padding-left: 18px;
       }
 
       &.active {
-        background: rgba(0, 242, 255, 0.05);
+        background: rgba(0, 242, 255, 0.04);
         color: @neon-blue;
 
         .nav-indicator {
-          height: 20px;
+          height: 18px;
         }
       }
 
       &.logout {
-        margin-top: 24px;
+        margin-top: 16px;
         border-top: 1px solid @border-color;
         border-radius: 0;
-        padding-top: 24px;
+        padding-top: 16px;
 
         &:hover {
           color: @nexus-danger;
-          background: rgba(255, 77, 79, 0.05);
+          background: rgba(255, 77, 79, 0.04);
 
           .nav-indicator {
             background: @nexus-danger;
@@ -877,7 +874,7 @@ export default {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px; // Reduced gap
 }
 
 .nexus-card {
@@ -889,7 +886,7 @@ export default {
   position: relative;
 
   .card-header {
-    padding: 20px 24px;
+    padding: 12px 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -897,26 +894,26 @@ export default {
     background: rgba(255, 255, 255, 0.02);
 
     span {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       color: rgba(255, 255, 255, 0.4);
       text-transform: uppercase;
     }
 
     .pulse-dot {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       background: @neon-blue;
       border-radius: 50%;
-      box-shadow: 0 0 10px @neon-blue;
+      box-shadow: 0 0 8px @neon-blue;
       animation: alert-pulse 2s infinite;
     }
 
     .sub-header {
       font-family: 'JetBrains Mono';
-      font-size: 9px;
-      margin-left: 12px;
+      font-size: 8px;
+      margin-left: 10px;
       opacity: 0.4;
       font-weight: 400;
     }
@@ -928,24 +925,24 @@ export default {
     top: 50%;
     transform: translateY(-50%);
     width: 2px;
-    height: 40px;
-    border-radius: 0 4px 4px 0;
+    height: 32px;
+    border-radius: 0 3px 3px 0;
 
-    &.success { background: @neon-green; box-shadow: 0 0 10px @neon-green; }
-    &.warning { background: @nexus-warning; box-shadow: 0 0 10px @nexus-warning; }
-    &.info { background: @neon-blue; box-shadow: 0 0 10px @neon-blue; }
-    &.primary { background: @neon-purple; box-shadow: 0 0 10px @neon-purple; }
+    &.success { background: @neon-green; box-shadow: 0 0 8px @neon-green; }
+    &.warning { background: @nexus-warning; box-shadow: 0 0 8px @nexus-warning; }
+    &.info { background: @neon-blue; box-shadow: 0 0 8px @neon-blue; }
+    &.primary { background: @neon-purple; box-shadow: 0 0 8px @neon-purple; }
   }
 }
 
 .hero-stats-row {
   display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 32px;
+  grid-template-columns: 280px 1fr; // Narrower hologram col
+  gap: 24px; // Reduced gap
 
   .solved-hologram {
     .card-body {
-      padding: 32px;
+      padding: 24px; // Reduced padding
       display: flex;
       justify-content: center;
       align-items: center;
@@ -953,8 +950,8 @@ export default {
 
     .hologram-ring-container {
       position: relative;
-      width: 200px;
-      height: 200px;
+      width: 160px;
+      height: 160px;
 
       .hologram-effect {
         position: absolute;
@@ -968,7 +965,7 @@ export default {
         width: 100%;
         height: 100%;
         transform: rotate(-90deg);
-        filter: drop-shadow(0 0 12px rgba(0, 242, 255, 0.2));
+        filter: drop-shadow(0 0 10px rgba(0, 242, 255, 0.15));
 
         .circle-bg {
           fill: none;
@@ -994,19 +991,19 @@ export default {
 
         .percent {
           display: block;
-          font-size: 36px;
+          font-size: 28px;
           font-weight: 800;
           color: #fff;
           line-height: 1;
-          margin-bottom: 4px;
+          margin-bottom: 2px;
         }
 
         .ratio {
           font-family: 'JetBrains Mono';
-          font-size: 12px;
+          font-size: 11px;
           color: rgba(255, 255, 255, 0.4);
 
-          .sep { margin: 0 4px; color: @neon-blue; }
+          .sep { margin: 0 3px; color: @neon-blue; }
         }
       }
     }
@@ -1016,10 +1013,10 @@ export default {
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
-    gap: 20px;
+    gap: 16px; // Reduced gap
 
     .small-stat {
-      padding: 24px;
+      padding: 16px 20px;
       display: flex;
 
       .stat-inner {
@@ -1032,17 +1029,17 @@ export default {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 12px;
+        margin-bottom: 8px;
 
         span {
           font-size: 9px;
           font-weight: 700;
-          letter-spacing: 1.5px;
+          letter-spacing: 1.2px;
           color: rgba(255, 255, 255, 0.3);
         }
 
         .trend-icon {
-          font-size: 16px;
+          font-size: 14px;
           opacity: 0.6;
           &.up { color: @neon-green; }
           &.info { color: @neon-blue; }
@@ -1050,22 +1047,23 @@ export default {
       }
 
       .stat-val {
-        font-size: 32px;
+        font-size: 24px;
         font-weight: 800;
         color: #fff;
 
-        &.highlight { color: @neon-blue; text-shadow: 0 0 20px rgba(0, 242, 255, 0.3); }
-        &.text-sm { font-size: 18px; color: rgba(255, 255, 255, 0.8); }
+        &.highlight { color: @neon-blue; text-shadow: 0 0 16px rgba(0, 242, 255, 0.3); }
+        &.text-sm { font-size: 16px; color: rgba(255, 255, 255, 0.8); }
       }
 
       .stat-sub {
-        font-size: 10px;
+        font-size: 9px;
         color: rgba(255, 255, 255, 0.2);
-        margin-top: 4px;
+        margin-top: 2px;
       }
     }
   }
 }
+
 
 .difficulty-bars {
   display: flex;
