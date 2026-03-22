@@ -519,6 +519,7 @@
 
 <script>
 // Rebuild trigger 2025-12-07
+import confetti from 'canvas-confetti'
 import { mapGetters, mapActions, mapState } from 'vuex'
 import { types } from '@/store'
 import moment from 'moment'
@@ -1241,6 +1242,7 @@ export default {
             // Show toast notification and auto-switch to detail
             const isAccepted = this.result.result === 0
             if (isAccepted) {
+              this.triggerConfetti()
               this.$store.dispatch('triggerCelebration')
               this.fetchPerformanceAnalysis()
             }
@@ -1305,6 +1307,31 @@ export default {
         })
       }
       this.refreshStatus = setTimeout(checkStatus, 2000)
+    },
+    triggerConfetti() {
+      const duration = 2.5 * 1000
+      const end = Date.now() + duration
+
+      ;(function frame() {
+        confetti({
+          particleCount: 5,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors: ['#00e676', '#00c853', '#69f0ae', '#ffffff', '#ffd700']
+        })
+        confetti({
+          particleCount: 5,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors: ['#00e676', '#00c853', '#69f0ae', '#ffffff', '#ffd700']
+        })
+
+        if (Date.now() < end) {
+          requestAnimationFrame(frame)
+        }
+      }())
     },
     submitCode() {
       if (!this.isAuthenticated) {
@@ -1584,6 +1611,7 @@ export default {
             let terminalMessage = ''
             if (result.result === 0) {
               this.logs.push({ type: 'success', message: 'Success! (Matches Expected)' })
+              this.triggerConfetti()
               terminalMessage = `<div class="terminal-status-banner success">
                 <i class="ivu-icon ivu-icon-ios-checkmark-circle"></i>
                 <span class="status-title">Accepted</span>
