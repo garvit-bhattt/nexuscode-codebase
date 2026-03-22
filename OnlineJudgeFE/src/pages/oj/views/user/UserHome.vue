@@ -1715,6 +1715,5 @@ but focusing on layout structure primarily */
       opacity: 0.6;
     }
   }
-  }
 }
 </style>
