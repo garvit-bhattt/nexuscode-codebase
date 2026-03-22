@@ -278,30 +278,61 @@
 
 
     <!-- Submission Code Modal (Preserved Functionality) -->
-    <Modal v-model="codeModalVisible" :width="900" :class-name="'submission-modal-' + currentSubmissionStatus">
-      <div slot="header">
-        <h3>{{ currentSubmission.problem_title || currentSubmission.problem }}</h3>
-        <Tag :color="getStatusColor(currentSubmission.result)">{{ getStatusText(currentSubmission.result) }}</Tag>
-      </div>
-      <div v-if="loadingSubmission" style="text-align: center; padding: 40px;">
-        <Spin size="large"></Spin>
-        <p style="margin-top: 10px; color: #999;">Loading submission details...</p>
-      </div>
-      <div v-else>
-        <div class="submission-meta" v-if="currentSubmission.statistic_info">
-          <div class="meta-item"><strong>Language:</strong> {{ currentSubmission.language }}</div>
-          <div class="meta-item"><strong>Time:</strong> {{ currentSubmission.algorithm_time !== undefined ?
-            currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}ms</div>
-          <div class="meta-item"><strong>Memory:</strong> {{ formatMemory(currentSubmission.statistic_info.memory_cost)
-            }}</div>
+    <Modal v-model="codeModalVisible" :width="1000" class-name="nexus-hud-modal">
+      <div slot="header" class="modal-nexus-header">
+        <div class="header-main">
+          <span class="technical-label">DATA_INQUIRY_v4.0</span>
+          <h3 class="problem-title">{{ currentSubmission.problem_title || currentSubmission.problem }}</h3>
         </div>
-        <div class="code-container">
-          <pre><code>{{ currentSubmission.code || 'Code not available' }}</code></pre>
+        <div class="status-marker-hud" :class="getStatusClass(currentSubmission.result)">
+          <div class="marker-glow"></div>
+          <span class="status-text">{{ getStatusText(currentSubmission.result).toUpperCase() }}</span>
         </div>
       </div>
-      <div slot="footer">
-        <Button @click="codeModalVisible = false">Close</Button>
+
+      <div class="modal-hud-body">
+        <div v-if="loadingSubmission" class="modal-loading-pane">
+          <Spin size="large"></Spin>
+          <div class="loading-text">INITIALIZING_DATA_STREAM...</div>
+        </div>
+
+        <div v-else class="modal-scroll-pane">
+          <!-- Tactical Metadata Grid -->
+          <div class="tactical-meta-grid" v-if="currentSubmission.statistic_info">
+            <div class="meta-cell">
+              <div class="cell-label">LANGUAGE_ID</div>
+              <div class="cell-value">{{ currentSubmission.language }}</div>
+            </div>
+            <div class="meta-cell">
+              <div class="cell-label">TEMPORAL_COST</div>
+              <div class="cell-value">{{ currentSubmission.algorithm_time !== undefined ?
+                currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}MS</div>
+            </div>
+            <div class="meta-cell">
+              <div class="cell-label">MEMORY_FOOTPRINT</div>
+              <div class="cell-value">{{ formatMemory(currentSubmission.statistic_info.memory_cost) }}</div>
+            </div>
+          </div>
+
+          <!-- Code Viewer Frame -->
+          <div class="code-inquest-frame">
+            <div class="frame-header">
+              <span class="label">SOURCE_CODE_BLOB</span>
+              <div class="shorthand-id">ID_{{ currentSubmission.id ? currentSubmission.id.toString().slice(-8) : 'X-NULL' }}</div>
+            </div>
+            
+            <div class="hud-corners">
+              <div class="corner tl"></div><div class="corner tr"></div>
+              <div class="corner bl"></div><div class="corner br"></div>
+            </div>
+
+            <div class="code-viewport-nexus">
+              <pre class="code-block"><code>{{ currentSubmission.code || 'NO_DATA_AVAILABLE' }}</code></pre>
+            </div>
+          </div>
+        </div>
       </div>
+      <div slot="footer"></div>
     </Modal>
   </div>
 </template>
@@ -1416,18 +1447,223 @@ but focusing on layout structure primarily */
   }
 }
 
-// Scrollbars
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+// ------------------------------------
+// SUBMISSION MODAL HUD (Phase 52)
+// ------------------------------------
+.nexus-hud-modal {
+  .ivu-modal-content {
+    background: rgba(13, 17, 23, 0.7) !important;
+    backdrop-filter: blur(35px) saturate(180%);
+    -webkit-backdrop-filter: blur(35px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+    border-radius: 4px !important;
+    overflow: hidden;
+  }
+
+  .ivu-modal-header {
+    background: rgba(255, 255, 255, 0.015) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    padding: 20px 30px !important;
+  }
+
+  .modal-nexus-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .header-main {
+      .technical-label {
+        display: block;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 8px;
+        color: rgba(255, 255, 255, 0.3);
+        letter-spacing: 0.3em;
+        margin-bottom: 6px;
+      }
+      .problem-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 26px;
+        font-weight: 800;
+        color: #fff;
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+      }
+    }
+
+    .status-marker-hud {
+      position: relative;
+      padding: 10px 24px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .marker-glow {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        opacity: 0.1;
+        transition: all 0.4s ease;
+      }
+
+      .status-text {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+        z-index: 1;
+      }
+
+      &.success {
+        color: @neon-blue;
+        border-color: rgba(0, 242, 255, 0.2);
+        .marker-glow { background: @neon-blue; box-shadow: inset 0 0 15px @neon-blue; }
+      }
+      &.error {
+        color: @nexus-danger;
+        border-color: rgba(255, 46, 99, 0.2);
+        .marker-glow { background: @nexus-danger; box-shadow: inset 0 0 15px @nexus-danger; }
+      }
+      &.warning {
+        color: @nexus-warning;
+        border-color: rgba(255, 211, 105, 0.2);
+        .marker-glow { background: @nexus-warning; box-shadow: inset 0 0 10px @nexus-warning; }
+      }
+    }
+  }
+
+  .modal-hud-body {
+    padding: 30px;
+    background: transparent;
+
+    .modal-loading-pane {
+      text-align: center;
+      padding: 60px;
+      .loading-text {
+        margin-top: 20px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.3);
+        letter-spacing: 0.2em;
+      }
+    }
+
+    .tactical-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 35px;
+
+      .meta-cell {
+        background: rgba(255, 255, 255, 0.015);
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        padding: 15px 20px;
+        position: relative;
+        overflow: hidden;
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0; left: 0; height: 100%; width: 2px;
+          background: rgba(255, 255, 255, 0.1);
+        }
+
+        .cell-label {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 8px;
+          color: rgba(255, 255, 255, 0.25);
+          letter-spacing: 0.2em;
+          margin-bottom: 6px;
+        }
+
+        .cell-value {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 14px;
+          font-weight: 700;
+          color: #fff;
+          text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+      }
+    }
+
+    .code-inquest-frame {
+      position: relative;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      padding: 0;
+      overflow: hidden;
+
+      .frame-header {
+        background: rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 10px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .label {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 9px;
+          color: rgba(255, 255, 255, 0.4);
+          letter-spacing: 0.15em;
+        }
+
+        .shorthand-id {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 9px;
+          color: @neon-blue;
+          opacity: 0.6;
+        }
+      }
+
+      .code-viewport-nexus {
+        padding: 25px;
+        max-height: 500px;
+        overflow-y: auto;
+        position: relative;
+
+        &::-webkit-scrollbar {
+          width: 4px;
+        }
+        &::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        &::-webkit-scrollbar-thumb {
+          background: linear-gradient(to bottom, transparent, @neon-blue, transparent);
+          border-radius: 10px;
+          box-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
+        }
+
+        .code-block {
+          background: transparent;
+          border: none;
+          padding: 0;
+          margin: 0;
+          font-family: 'JetBrains Mono', 'Consolas', monospace;
+          font-size: 13px;
+          line-height: 1.6;
+          color: rgba(255, 255, 255, 0.85);
+
+          code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+          }
+        }
+      }
+    }
+  }
+
+  .ivu-modal-footer {
+    display: none !important;
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
+// Global Customizations for HUD Modal Transitions
+.nexus-hud-modal .ivu-modal-mask {
+  background-color: rgba(0, 0, 0, 0.7) !important;
+  backdrop-filter: blur(8px);
 }
 </style>
