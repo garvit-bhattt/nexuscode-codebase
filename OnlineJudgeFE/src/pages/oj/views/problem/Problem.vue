@@ -176,6 +176,13 @@
                   </div>
                 </div>
 
+                <!-- Interactive Statistics -->
+                <ProblemStatsChart 
+                  v-if="problem.statistic_info"
+                  :stats="problem.statistic_info" 
+                  :total="problem.submission_number"
+                />
+
                 <div v-if="problem.tags && problem.tags.length" class="nexus-tags-container">
                   <div class="section-heading">Tags</div>
                   <div class="tags-list">
@@ -550,6 +557,7 @@ import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
 import 'xterm/css/xterm.css'
 import PerformanceChart from '@oj/components/PerformanceChart.vue'
+import ProblemStatsChart from '@oj/components/ProblemStatsChart.vue'
 
 // 只显示这些状态的图形占用
 const filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8']
@@ -563,7 +571,8 @@ export default {
     SubmissionAnalysis,
     NexusLanguageSelector,
     WorkspaceSettingsModal: () => import('@oj/components/WorkspaceSettingsModal.vue'),
-    PerformanceChart
+    PerformanceChart,
+    ProblemStatsChart
   },
   mixins: [FormMixin],
   data() {
