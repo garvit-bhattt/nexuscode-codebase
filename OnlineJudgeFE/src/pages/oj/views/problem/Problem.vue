@@ -519,7 +519,6 @@
 
 <script>
 // Rebuild trigger 2025-12-07
-import confetti from 'canvas-confetti'
 import { mapGetters, mapActions, mapState } from 'vuex'
 import { types } from '@/store'
 import moment from 'moment'
@@ -1313,20 +1312,22 @@ export default {
       const end = Date.now() + duration
 
       ;(function frame() {
-        confetti({
-          particleCount: 5,
-          angle: 60,
-          spread: 55,
-          origin: { x: 0 },
-          colors: ['#00e676', '#00c853', '#69f0ae', '#ffffff', '#ffd700']
-        })
-        confetti({
-          particleCount: 5,
-          angle: 120,
-          spread: 55,
-          origin: { x: 1 },
-          colors: ['#00e676', '#00c853', '#69f0ae', '#ffffff', '#ffd700']
-        })
+        if (window.confetti) {
+          window.confetti({
+            particleCount: 5,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0 },
+            colors: ['#00e676', '#00c853', '#69f0ae', '#ffffff', '#ffd700']
+          })
+          window.confetti({
+            particleCount: 5,
+            angle: 120,
+            spread: 55,
+            origin: { x: 1 },
+            colors: ['#00e676', '#00c853', '#69f0ae', '#ffffff', '#ffd700']
+          })
+        }
 
         if (Date.now() < end) {
           requestAnimationFrame(frame)
