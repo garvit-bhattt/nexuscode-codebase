@@ -788,6 +788,7 @@ export default {
 
     this.init()
     window.addEventListener('beforeunload', this.handleBeforeUnload)
+    window.addEventListener('keydown', this.handleGlobalKeydown)
 
     // Load persistent split ratio
     const savedWidth = localStorage.getItem('workspace_split_ratio')
@@ -818,6 +819,8 @@ export default {
     }
     window.removeEventListener('beforeunload', this.handleBeforeUnload)
     window.removeEventListener('mousemove', this.doResize)
+    window.removeEventListener('keydown', this.handleGlobalKeydown)
+    clearInterval(this.refreshStatus)
     window.removeEventListener('mouseup', this.stopResizing)
   },
   methods: {
@@ -1377,6 +1380,7 @@ export default {
         this.changeModalStatus({ mode: 'login', visible: true })
         return
       }
+      if (this.submitting || this.runningCode) return
       if (this.code.trim() === '') {
         this.$error(this.$i18n.t('m.Code_can_not_be_empty'))
         return
@@ -1552,6 +1556,7 @@ export default {
         this.changeModalStatus({ mode: 'login', visible: true })
         return
       }
+      if (this.runningCode || this.submitting) return
       if (this.code.trim() === '') {
         this.$error('Please write some code first!')
         return
@@ -1835,6 +1840,17 @@ export default {
       this.syncTimeout = setTimeout(() => {
         this.syncing = false
       }, 400)
+    },
+    handleGlobalKeydown(e) {
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          this.submitCode()
+        } else if (e.key === "'") {
+          e.preventDefault()
+          this.runCode()
+        }
+      }
     },
     startResizing() {
       this.isResizing = true

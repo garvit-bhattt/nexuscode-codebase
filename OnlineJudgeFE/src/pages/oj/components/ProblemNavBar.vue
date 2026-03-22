@@ -73,6 +73,11 @@
                 <Icon type="ios-gear" :size="20" />
               </div>
             </Tooltip>
+            <Tooltip content="Keyboard Shortcuts" placement="bottom">
+              <div class="nav-icon-btn" @click="shortcutsModalVisible = true">
+                <Icon type="ios-keypad" :size="20" />
+              </div>
+            </Tooltip>
             <template v-if="isAuthenticated">
               <NotificationBell v-if="!isContestMode" />
               <div v-if="!isContestMode" class="streak-badge" title="Current Streak">
@@ -92,6 +97,31 @@
         </div>
       </div>
     </div>
+    
+    <!-- Keyboard Shortcuts Modal -->
+    <Modal v-model="shortcutsModalVisible" title="Keyboard Shortcuts" width="400" :footer-hide="true" class-name="nexus-modal">
+      <div class="shortcuts-list">
+        <div class="shortcut-item">
+          <span class="shortcut-desc">Run Code</span>
+          <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>'</kbd></div>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-desc">Submit Code</span>
+          <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></div>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-desc">Format Code</span>
+          <div class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd></div>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-desc">Command Palette</span>
+          <div class="shortcut-keys"><kbd>F1</kbd></div>
+        </div>
+        <p style="margin-top: 16px; font-size: 12px; color: #94a3b8; text-align: center;">
+          (Mac users: replace Ctrl with Cmd ⌘)
+        </p>
+      </div>
+    </Modal>
   </div>
 </template>
 
@@ -107,7 +137,8 @@ export default {
   data() {
     return {
       loadingProblems: false,
-      streak: 0
+      streak: 0,
+      shortcutsModalVisible: false
     }
   },
   mounted() {
@@ -489,5 +520,43 @@ export default {
 .modal-title {
   font-size: 18px;
   font-weight: 700;
+}
+
+.shortcuts-list {
+  padding: 10px 0;
+}
+
+.shortcut-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .shortcut-desc {
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .shortcut-keys {
+    display: flex;
+    gap: 6px;
+
+    kbd {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      color: white;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+    }
+  }
 }
 </style>
