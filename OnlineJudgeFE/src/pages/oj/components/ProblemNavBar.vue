@@ -99,29 +99,71 @@
     </div>
     
     <!-- Keyboard Shortcuts Modal -->
-    <Modal v-model="shortcutsModalVisible" title="Keyboard Shortcuts" width="400" :footer-hide="true" class-name="nexus-modal">
-      <div class="shortcuts-list">
-        <div class="shortcut-item">
-          <span class="shortcut-desc">Run Code</span>
-          <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>'</kbd></div>
+    <transition name="settings-fade">
+      <div v-if="shortcutsModalVisible" class="shortcuts-modal-overlay" @click.self="shortcutsModalVisible = false">
+        <div class="shortcuts-modal-container">
+          <div class="modal-header">
+            <div class="header-left">
+              <Icon type="ios-keypad" class="settings-icon" />
+              <span class="modal-title">Keyboard Shortcuts</span>
+            </div>
+            <div class="esc-hint">ESC</div>
+          </div>
+
+          <div class="modal-content nexus-scrollbar">
+            <div class="settings-list">
+              <div class="setting-item">
+                <div class="item-icon">
+                  <Icon type="ios-play" />
+                </div>
+                <div class="item-info">
+                  <span class="item-name">Run Code</span>
+                  <span class="item-desc">Execute code against custom testcases</span>
+                </div>
+                <div class="item-shortcut">Ctrl/⌘ + '</div>
+              </div>
+              <div class="setting-item">
+                <div class="item-icon">
+                  <Icon type="ios-paper-plane" />
+                </div>
+                <div class="item-info">
+                  <span class="item-name">Submit Code</span>
+                  <span class="item-desc">Submit solution to judge server</span>
+                </div>
+                <div class="item-shortcut">Ctrl/⌘ + Enter</div>
+              </div>
+              <div class="setting-item">
+                <div class="item-icon">
+                  <Icon type="md-code-working" />
+                </div>
+                <div class="item-info">
+                  <span class="item-name">Format Code</span>
+                  <span class="item-desc">Auto-format editor content</span>
+                </div>
+                <div class="item-shortcut">Shift + Alt + F</div>
+              </div>
+              <div class="setting-item">
+                <div class="item-icon">
+                  <Icon type="md-menu" />
+                </div>
+                <div class="item-info">
+                  <span class="item-name">Command Palette</span>
+                  <span class="item-desc">Open Monaco command palette</span>
+                </div>
+                <div class="item-shortcut">F1</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="modal-footer">
+            <div class="footer-hint">
+              <span class="key">ESC</span> to close
+            </div>
+            <div class="brand-badge">NEXUS v4.2</div>
+          </div>
         </div>
-        <div class="shortcut-item">
-          <span class="shortcut-desc">Submit Code</span>
-          <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></div>
-        </div>
-        <div class="shortcut-item">
-          <span class="shortcut-desc">Format Code</span>
-          <div class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd></div>
-        </div>
-        <div class="shortcut-item">
-          <span class="shortcut-desc">Command Palette</span>
-          <div class="shortcut-keys"><kbd>F1</kbd></div>
-        </div>
-        <p style="margin-top: 16px; font-size: 12px; color: #94a3b8; text-align: center;">
-          (Mac users: replace Ctrl with Cmd ⌘)
-        </p>
       </div>
-    </Modal>
+    </transition>
   </div>
 </template>
 
@@ -148,7 +190,26 @@ export default {
       this.calculateStreak()
     }
   },
+  watch: {
+    isAuthenticated(val) {
+      if (val) {
+        this.calculateStreak()
+      }
+    },
+    shortcutsModalVisible(val) {
+      if (val) {
+        window.addEventListener('keydown', this.handleEsc)
+      } else {
+        window.removeEventListener('keydown', this.handleEsc)
+      }
+    }
+  },
   methods: {
+    handleEsc(e) {
+      if (e.key === 'Escape') {
+        this.shortcutsModalVisible = false
+      }
+    },
     ...mapActions(['getProfile', 'changeModalStatus', 'toggleProblemListDrawer', 'triggerRunCode', 'triggerSubmitCode', 'resetLayout', 'toggleWorkspaceSettings']),
     calculateStreak() {
       api.getSubmissionList(0, 500, { myself: 1, result: 0 }).then(res => {
@@ -517,46 +578,174 @@ export default {
   }
 }
 
-.modal-title {
-  font-size: 18px;
-  font-weight: 700;
+.shortcuts-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 10001;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 15vh;
 }
 
-.shortcuts-list {
-  padding: 10px 0;
+.shortcuts-modal-container {
+  width: 100%;
+  max-width: 600px;
+  background: rgba(10, 10, 12, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  animation: modalEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.shortcut-item {
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #94a3b8;
+
+    .settings-icon {
+      font-size: 20px;
+      color: #3b82f6;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  }
+
+  .esc-hint {
+    font-size: 10px;
+    font-weight: 800;
+    color: #475569;
+    padding: 2px 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+  }
+}
+
+.modal-content {
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setting-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 12px;
+  gap: 16px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    background: rgba(59, 130, 246, 0.05);
+
+    .item-icon {
+      background: rgba(59, 130, 246, 0.2);
+      color: #3b82f6;
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+    }
+  }
+
+  .item-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+    font-size: 20px;
+    color: #64748b;
+    transition: all 0.2s;
+  }
+
+  .item-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .item-desc {
+      font-size: 12px;
+      color: #475569;
+    }
+  }
+
+  .item-shortcut {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #475569;
+    padding: 3px 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 6px;
+  }
+}
+
+.modal-footer {
+  padding: 14px 20px;
+  background: rgba(255, 255, 255, 0.01);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 
-  &:last-child {
-    border-bottom: none;
-  }
-
-  .shortcut-desc {
-    color: #cbd5e1;
-    font-size: 14px;
-    font-weight: 500;
-  }
-
-  .shortcut-keys {
-    display: flex;
-    gap: 6px;
-
-    kbd {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 4px;
-      padding: 3px 8px;
-      font-family: inherit;
-      font-size: 12px;
-      color: white;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+  .footer-hint {
+    font-size: 11px;
+    color: #475569;
+    .key {
+      color: #94a3b8;
+      font-weight: 700;
     }
   }
+
+  .brand-badge {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #3b82f6;
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+}
+
+@keyframes modalEnter {
+  from { opacity: 0; transform: translateY(-30px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.settings-fade-enter-active, .settings-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.settings-fade-enter, .settings-fade-leave-to {
+  opacity: 0;
 }
 </style>
