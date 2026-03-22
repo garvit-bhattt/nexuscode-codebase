@@ -11,24 +11,33 @@
               <div class="avatar-glow"></div>
             </div>
             <div class="profile-info">
+              <div class="id-tag">REF: {{ profile.user ? profile.user.id : 'N/A' }}</div>
               <h1 class="username">{{ profile.user ? profile.user.username : 'Nexus_User' }}</h1>
-              <div class="badge-level">Level {{ level }}</div>
+              <div class="badge-level">
+                <span class="lvl-label">CORE LEVEL</span>
+                <span class="lvl-num">{{ level }}</span>
+              </div>
             </div>
           </div>
 
           <!-- XP Progress -->
           <div class="xp-section">
+            <div class="xp-header">
+              <span class="xp-label">XP ARCHIVE</span>
+              <span class="xp-value">{{ profile.xp || 0 }} / {{ nextLevelXp }}</span>
+            </div>
             <div class="xp-bar-container">
               <div class="xp-bar-fill" :style="{ width: xpPercent + '%' }"></div>
-              <!-- Segment lines for 'digital' look -->
-              <div class="xp-segments" style="display: none;"></div>
+              <div class="xp-segments">
+                <span v-for="i in 10" :key="i"></span>
+              </div>
             </div>
-            <div class="xp-label">XP PROGRESS</div>
           </div>
 
           <!-- Navigation Menu -->
           <div class="nav-menu">
             <div class="nav-item clickable" :class="{ active: currentView === 'dashboard' }" @click="goToDashboard">
+              <div class="nav-indicator"></div>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="7" height="7" />
                 <rect x="14" y="3" width="7" height="7" />
@@ -38,6 +47,7 @@
               <span>OVERVIEW</span>
             </div>
             <div class="nav-item clickable" :class="{ active: currentView === 'profile' }" @click="goToSettings">
+              <div class="nav-indicator"></div>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
@@ -45,6 +55,7 @@
               <span>PROFILE</span>
             </div>
             <div class="nav-item clickable" :class="{ active: currentView === 'account' }" @click="goToAccount">
+              <div class="nav-indicator"></div>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="3" />
                 <path
@@ -53,6 +64,7 @@
               <span>ACCOUNT</span>
             </div>
             <div class="nav-item clickable" :class="{ active: currentView === 'security' }" @click="goToSecurity">
+              <div class="nav-indicator"></div>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="5" y="11" width="14" height="10" rx="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -60,6 +72,7 @@
               <span>SECURITY</span>
             </div>
             <div class="nav-item clickable" :class="{ active: currentView === 'appearance' }" @click="goToAppearance">
+              <div class="nav-indicator"></div>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="13.5" cy="6.5" r="2.5" />
                 <circle cx="19" cy="13.5" r="2.5" />
@@ -71,6 +84,7 @@
               <span>APPEARANCE</span>
             </div>
             <div class="nav-item clickable" v-if="isAdminRole" @click="goToAdmin">
+              <div class="nav-indicator"></div>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
                 <path
@@ -99,9 +113,13 @@
           <div class="hero-stats-row">
             <!-- Solved Problems Hologram Ring -->
             <div class="nexus-card solved-hologram">
-              <div class="card-header">SOLVED PROBLEMS</div>
+              <div class="card-header">
+                <span>SOLVED PROBLEMS</span>
+                <span class="pulse-dot"></span>
+              </div>
               <div class="card-body">
                 <div class="hologram-ring-container">
+                  <div class="hologram-effect"></div>
                   <svg viewBox="0 0 36 36" class="circular-chart">
                     <path class="circle-bg"
                       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
@@ -110,7 +128,7 @@
                   </svg>
                   <div class="ring-data">
                     <span class="percent">{{ solvedPercentage.toFixed(0) }}%</span>
-                    <span class="ratio">{{ profile.accepted_number }} / {{ totalProblems }}</span>
+                    <span class="ratio">{{ profile.accepted_number }}<span class="sep">/</span>{{ totalProblems }}</span>
                   </div>
                 </div>
               </div>
@@ -119,67 +137,131 @@
             <!-- 2x2 Stats Grid -->
             <div class="stats-grid-quad">
               <div class="nexus-card small-stat">
-                <div class="stat-label">TOTAL SUBMISSIONS <Icon type="arrow-up-a" class="trend-icon up"></Icon>
+                <div class="stat-inner">
+                  <div class="stat-label">
+                    <span>TOTAL SUBMISSIONS</span>
+                    <Icon type="arrow-up-a" class="trend-icon up"></Icon>
+                  </div>
+                  <div class="stat-val">{{ profile.submission_number }}</div>
+                  <div class="stat-sub">Across all problems</div>
                 </div>
-                <div class="stat-val">{{ profile.submission_number }}</div>
+                <div class="card-accent success"></div>
               </div>
               <div class="nexus-card small-stat">
-                <div class="stat-label">GLOBAL RANK <Icon type="earth" class="trend-icon"></Icon>
+                <div class="stat-inner">
+                  <div class="stat-label">
+                    <span>GLOBAL RANK</span>
+                    <Icon type="earth" class="trend-icon info"></Icon>
+                  </div>
+                  <div class="stat-val highlight">Top {{ calculateTopPercent() }}</div>
+                  <div class="stat-sub">Nexus Global Index</div>
                 </div>
-                <!-- <div class="stat-val highlight">Top {{ calculateTopPercent() }}</div> -->
-                <div class="stat-val text-sm" style="color: #666; font-style: italic;">Coming Soon</div>
+                <div class="card-accent warning"></div>
+              </div>
+              <div class="nexus-card small-stat difficulty-stat">
+                <div class="stat-inner">
+                  <div class="stat-label">
+                    <span>SOLVED OVERVIEW</span>
+                    <Icon type="pie-graph" class="trend-icon up"></Icon>
+                  </div>
+                  <div class="difficulty-bars">
+                    <div class="diff-bar-item easy">
+                      <div class="labels">
+                        <span>Low</span>
+                        <span>{{ solvedEasy }}</span>
+                      </div>
+                      <div class="bar-bg">
+                        <div class="bar-fill" :style="{ width: (solvedEasy / totalEasy * 100 || 0) + '%' }"></div>
+                      </div>
+                    </div>
+                    <div class="diff-bar-item mid">
+                      <div class="labels">
+                        <span>Mid</span>
+                        <span>{{ solvedMid }}</span>
+                      </div>
+                      <div class="bar-bg">
+                        <div class="bar-fill" :style="{ width: (solvedMid / totalMid * 100 || 0) + '%' }"></div>
+                      </div>
+                    </div>
+                    <div class="diff-bar-item hard">
+                      <div class="labels">
+                        <span>High</span>
+                        <span>{{ solvedHard }}</span>
+                      </div>
+                      <div class="bar-bg">
+                        <div class="bar-fill" :style="{ width: (solvedHard / totalHard * 100 || 0) + '%' }"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-accent info"></div>
               </div>
               <div class="nexus-card small-stat">
-                <div class="stat-label">SOLVED OVERVIEW <Icon type="pie-graph" class="trend-icon up"></Icon>
-                </div>
-                <div class="stat-val difficulty-row">
-                  <div class="diff-item easy" title="Low">
-                    <span class="num">{{ solvedEasy }}</span>
-                    <span class="lbl">E</span>
+                <div class="stat-inner">
+                  <div class="stat-label">
+                    <span>SCHOOL RATING</span>
+                    <Icon type="university" class="trend-icon"></Icon>
                   </div>
-                  <div class="diff-item mid" title="Mid">
-                    <span class="num">{{ solvedMid }}</span>
-                    <span class="lbl">M</span>
-                  </div>
-                  <div class="diff-item hard" title="High">
-                    <span class="num">{{ solvedHard }}</span>
-                    <span class="lbl">H</span>
-                  </div>
+                  <div class="stat-val text-sm">{{ profile.school || 'Unverified' }}</div>
+                  <div class="stat-sub">Academic affiliation</div>
                 </div>
-              </div>
-              <div class="nexus-card small-stat">
-                <div class="stat-label">SCHOOL RATING <Icon type="university" class="trend-icon"></Icon>
-                </div>
-                <div class="stat-val text-sm">{{ profile.school || 'Unknown' }}</div>
+                <div class="card-accent primary"></div>
               </div>
             </div>
           </div>
 
           <!-- Middle Row: HEATMAP -->
           <div class="nexus-card heatmap-section">
-            <div class="card-header">ACTIVITY HEATMAP <span class="sub-header">PAST YEAR</span></div>
+            <div class="card-header">
+              <div class="header-left">
+                <span>ACTIVITY ARCHIVE</span>
+                <span class="sub-header">// PASSIVE SCAN: 365 DAYS</span>
+              </div>
+              <div class="header-right">
+                <div class="heatmap-legend">
+                  <span>Less</span>
+                  <div class="squares">
+                    <div v-for="c in ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']" :key="c" :style="{ background: c }"></div>
+                  </div>
+                  <span>More</span>
+                </div>
+              </div>
+            </div>
             <div class="heatmap-container">
               <calendar-heatmap v-if="heatmapData.length > 0 || username" :values="heatmapData" :end-date="new Date()"
-                :range-color="['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']" :no-data-color="'#2b313a'"
+                :range-color="['#161b22', '#104e4c', '#009ba6', '#00f2ff', '#00f2ff']" :no-data-color="'#111827'"
                 tooltip-unit="submissions"></calendar-heatmap>
             </div>
           </div>
 
           <!-- Bottom Row: RECENT ACTIVITY LOGS -->
           <div class="nexus-card recent-activity-section">
-            <div class="card-header">RECENT ACTIVITY <span class="dots">...</span></div>
-            <div class="activity-logs">
+            <div class="card-header">
+              <span>TERMINAL FEED: RECENT LOGS</span>
+              <div class="header-actions">
+                <span class="feed-status">LIVE</span>
+                <span class="dots">...</span>
+              </div>
+            </div>
+            <div class="activity-logs nexus-scrollbar">
               <div class="log-item" v-for="submission in submissions" :key="submission.id"
                 @click="showSubmissionCode(submission)">
                 <div class="log-time">[{{ formatTime(submission.create_time).split(' ')[1] }}]</div>
+                <div class="log-sep">::</div>
                 <div class="log-content">
-                  <span class="log-action">Submission Complete</span> -
+                  <span class="log-action">EXECUTION COMPLETED</span>
+                  <span class="log-arrow">→</span>
                   <span class="log-subject">{{ submission.problem_title || submission.problem }}</span>
                 </div>
-                <div class="log-status" :class="getStatusClass(submission.result)">{{ getStatusText(submission.result)
-                  }}</div>
+                <div class="log-status" :class="getStatusClass(submission.result)">
+                  <Icon :type="submission.result === 0 ? 'checkmark-round' : 'close-round'" class="status-icon"></Icon>
+                  {{ getStatusText(submission.result) }}
+                </div>
               </div>
-              <div v-if="submissions.length === 0" class="empty-logs">NO DATA FOUND</div>
+              <div v-if="submissions.length === 0" class="empty-logs">
+                <div class="empty-icon"><Icon type="ios-pulse-strong" /></div>
+                <span>NO RECENT ACTIVITY DETECTED</span>
+              </div>
             </div>
           </div>
         </div>
@@ -187,7 +269,7 @@
         <!-- SETTINGS VIEWS -->
         <div v-if="currentView === 'profile'" class="settings-view">
           <div class="nexus-card settings-card">
-            <div class="card-header">PROFILE SETTINGS</div>
+            <div class="card-header">PROFILE ARCHIVE // ACCESS GRANTED</div>
             <div class="settings-content">
               <ProfileSetting></ProfileSetting>
             </div>
@@ -196,7 +278,7 @@
 
         <div v-if="currentView === 'account'" class="settings-view">
           <div class="nexus-card settings-card">
-            <div class="card-header">ACCOUNT SETTINGS</div>
+            <div class="card-header">ACCOUNT CORE // MODIFY STATUS</div>
             <div class="settings-content">
               <AccountSetting></AccountSetting>
             </div>
@@ -205,7 +287,7 @@
 
         <div v-if="currentView === 'security'" class="settings-view">
           <div class="nexus-card settings-card">
-            <div class="card-header">SECURITY SETTINGS</div>
+            <div class="card-header">SECURITY PROTOCOLS // ENCRYPTION</div>
             <div class="settings-content">
               <SecuritySetting></SecuritySetting>
             </div>
@@ -214,7 +296,7 @@
 
         <div v-if="currentView === 'appearance'" class="settings-view">
           <div class="nexus-card settings-card">
-            <div class="card-header">APPEARANCE</div>
+            <div class="card-header">VISUAL INTERFACE // THEME ENGINE</div>
             <div class="settings-content">
               <AppearanceSetting></AppearanceSetting>
             </div>
@@ -224,34 +306,47 @@
       </div>
     </div>
 
-
     <!-- Submission Code Modal (Preserved Functionality) -->
     <Modal v-model="codeModalVisible" :width="900" :class-name="'submission-modal-' + currentSubmissionStatus">
-      <div slot="header">
-        <h3>{{ currentSubmission.problem_title || currentSubmission.problem }}</h3>
-        <Tag :color="getStatusColor(currentSubmission.result)">{{ getStatusText(currentSubmission.result) }}</Tag>
-      </div>
-      <div v-if="loadingSubmission" style="text-align: center; padding: 40px;">
-        <Spin size="large"></Spin>
-        <p style="margin-top: 10px; color: #999;">Loading submission details...</p>
-      </div>
-      <div v-else>
-        <div class="submission-meta" v-if="currentSubmission.statistic_info">
-          <div class="meta-item"><strong>Language:</strong> {{ currentSubmission.language }}</div>
-          <div class="meta-item"><strong>Time:</strong> {{ currentSubmission.algorithm_time !== undefined ?
-            currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}ms</div>
-          <div class="meta-item"><strong>Memory:</strong> {{ formatMemory(currentSubmission.statistic_info.memory_cost)
-            }}</div>
+      <div slot="header" class="modal-header-nexus">
+        <div class="header-left">
+          <Icon type="code-working" />
+          <h3>{{ currentSubmission.problem_title || currentSubmission.problem }}</h3>
         </div>
-        <div class="code-container">
+        <Tag :color="getStatusColor(currentSubmission.result)" class="premium-tag">{{ getStatusText(currentSubmission.result) }}</Tag>
+      </div>
+      <div v-if="loadingSubmission" style="text-align: center; padding: 60px;">
+        <Spin size="large">
+          <Icon type="load-c" size="32" class="ivu-load-loop"></Icon>
+        </Spin>
+        <p style="margin-top: 15px; color: #94a3b8; font-family: 'JetBrains Mono';">RETRIEVING SOURCE CODE...</p>
+      </div>
+      <div v-else class="modal-body-nexus">
+        <div class="submission-meta" v-if="currentSubmission.statistic_info">
+          <div class="meta-item">
+            <span class="label">LANG</span>
+            <span class="value">{{ currentSubmission.language }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="label">TIME</span>
+            <span class="value">{{ currentSubmission.algorithm_time !== undefined ?
+            currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}ms</span>
+          </div>
+          <div class="meta-item">
+            <span class="label">MEM</span>
+            <span class="value">{{ formatMemory(currentSubmission.statistic_info.memory_cost) }}</span>
+          </div>
+        </div>
+        <div class="code-container nexus-scrollbar">
           <pre><code>{{ currentSubmission.code || 'Code not available' }}</code></pre>
         </div>
       </div>
       <div slot="footer">
-        <Button @click="codeModalVisible = false">Close</Button>
+        <Button type="ghost" @click="codeModalVisible = false" class="nexus-btn">CLOSE TERMINAL</Button>
       </div>
     </Modal>
   </div>
+
 </template>
 
 <script>
@@ -507,35 +602,37 @@ export default {
 </script>
 
 <style lang="less" scoped>
-// ------------------------------------
-// NEXUS COMMAND CENTER STYLES
-// ------------------------------------
 @import '../../../../styles/theme.less';
 
-// Map local legacy vars to new theme vars for a clean, professional look
-@neon-blue: var(--nexus-primary);
-@neon-green: var(--nexus-primary);
-@neon-purple: var(--nexus-border);
-@glass-bg: var(--nexus-surface);
-@border-color: var(--nexus-border);
-@nexus-danger: var(--nexus-danger);
-@nexus-warning: var(--nexus-warning);
+// ------------------------------------
+// NEXUS COMMAND CENTER: ULTIMATE REFINED
+// ------------------------------------
+@neon-blue: #00f2ff;
+@neon-green: #39d353;
+@neon-purple: #bd93f9;
+@glass-bg: rgba(13, 17, 23, 0.7);
+@border-color: rgba(255, 255, 255, 0.1);
+@nexus-danger: #ff4d4f;
+@nexus-warning: #faad14;
 
 .dashboard-container {
   width: 100%;
-  margin-top: -37px;
-  font-family: 'Inter', 'Consolas', monospace;
-  color: @nexus-text-primary;
-  background-color: @nexus-bg;
+  margin-top: -64px; // Align with navbar
+  font-family: 'Inter', 'JetBrains Mono', monospace;
+  color: var(--nexus-text-primary);
+  background-color: #0d1117;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(0, 242, 255, 0.03) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(189, 147, 249, 0.03) 0%, transparent 40%);
   min-height: 100vh;
 }
 
 .nexus-layout {
   display: flex;
   gap: 40px;
-  max-width: 1600px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 80px 40px;
+  padding: 104px 40px 40px; // Top padding for 64px nav + 40px gap
 }
 
 // -------------------
@@ -547,80 +644,140 @@ export default {
 
   .sidebar-content {
     position: sticky;
-    top: 100px;
+    top: 104px;
     background: @glass-bg;
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(24px) saturate(180%);
     border: 1px solid @border-color;
-    box-shadow: @nexus-shadow;
-    border-radius: 20px;
-    padding: 30px;
-    min-height: 600px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    border-radius: 16px;
+    padding: 32px;
+    min-height: calc(100vh - 144px);
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, @neon-blue, transparent);
+      opacity: 0.5;
+    }
   }
 
-  /* ... (Rest of sidebar styles logic remains but container adjusted) */
-  /* Re-including nested styles for completeness of the block replacement if needed,
-but focusing on layout structure primarily */
   .profile-section {
     text-align: center;
-    margin-bottom: 40px;
+    margin-bottom: 32px;
 
     .avatar-wrapper {
       position: relative;
-      width: 160px;
-      height: 160px;
+      width: 120px;
+      height: 120px;
       margin: 0 auto 20px;
 
       .avatar {
         width: 100%;
         height: 100%;
-        border-radius: 50%;
+        border-radius: 32px;
         object-fit: cover;
-        z-index: 2;
         position: relative;
-        border: 2px solid @nexus-text-primary;
+        z-index: 2;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 4px;
+        background: rgba(0, 0, 0, 0.5);
       }
 
       .avatar-glow {
-        display: none; /* Removed for Onyx Stealth */
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        right: -10px;
+        bottom: -10px;
+        background: radial-gradient(circle, rgba(0, 242, 255, 0.15) 0%, transparent 70%);
+        border-radius: 40px;
+        animation: pulse 4s infinite ease-in-out;
       }
+    }
+
+    .id-tag {
+      font-family: 'JetBrains Mono';
+      font-size: 10px;
+      color: @neon-blue;
+      opacity: 0.6;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
     }
 
     .username {
       font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      color: #fff;
     }
 
     .badge-level {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 242, 255, 0.05);
+      border: 1px solid rgba(0, 242, 255, 0.2);
       padding: 4px 12px;
-      border: 1px solid @neon-blue;
-      border-radius: 12px;
-      color: @neon-blue;
-      font-size: 12px;
-      text-transform: uppercase;
+      border-radius: 8px;
+
+      .lvl-label {
+        font-size: 10px;
+        font-weight: 600;
+        color: @neon-blue;
+        opacity: 0.8;
+      }
+
+      .lvl-num {
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+      }
     }
   }
 
   .xp-section {
-    margin-bottom: 40px;
+    margin-bottom: 32px;
+
+    .xp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+
+      .xp-label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      .xp-value {
+        font-family: 'JetBrains Mono';
+        font-size: 11px;
+        color: @neon-blue;
+      }
+    }
 
     .xp-bar-container {
-      height: 24px;
-      background: #000;
-      border: 1px solid #333;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.05);
       border-radius: 4px;
       position: relative;
       overflow: hidden;
-      margin-bottom: 8px;
 
       .xp-bar-fill {
         height: 100%;
-        background: @neon-green;
-        transition: width 1s ease;
+        background: linear-gradient(90deg, #00f2ff, #009ba6);
+        box-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
+        transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
       .xp-segments {
@@ -630,78 +787,86 @@ but focusing on layout structure primarily */
         right: 0;
         bottom: 0;
         display: flex;
+        gap: 2px;
 
         span {
           flex: 1;
-          border-right: 1px solid fade(#000, 80%);
-
-          &:last-child {
-            border: none;
-          }
+          background: rgba(0, 0, 0, 0.3);
+          mix-blend-mode: multiply;
         }
       }
-    }
-
-    .xp-label {
-      font-size: 10px;
-      color: @nexus-text-muted;
-      letter-spacing: 2px;
     }
   }
 
   .nav-menu {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
 
     .nav-item {
-      padding: 12px 16px;
+      position: relative;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      border-left: 2px solid transparent;
-      color: @nexus-text-secondary;
-      transition: all 0.2s;
+      gap: 16px;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+
+      .nav-indicator {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 0;
+        background: @neon-blue;
+        border-radius: 0 2px 2px 0;
+        transition: height 0.3s ease;
+        box-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+      }
 
       svg {
-        flex-shrink: 0;
-        width: 18px;
-        height: 18px;
-        stroke: currentColor;
-        opacity: 0.8;
+        width: 20px;
+        height: 20px;
+        stroke-width: 1.5px;
       }
 
       span {
-        font-size: 14px;
-        letter-spacing: 1px;
+        font-size: 13px;
         font-weight: 600;
+        letter-spacing: 0.5px;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.03);
+        color: #fff;
+        padding-left: 20px;
       }
 
       &.active {
-        background: @nexus-hover;
-        border-left-color: @neon-blue;
-        color: @nexus-text-primary;
-      }
+        background: rgba(0, 242, 255, 0.05);
+        color: @neon-blue;
 
-      &.clickable:hover {
-        background: @nexus-hover;
-        color: @nexus-text-primary;
-        cursor: pointer;
-      }
-
-      &.disabled {
-        opacity: 0.3;
-        cursor: not-allowed;
+        .nav-indicator {
+          height: 20px;
+        }
       }
 
       &.logout {
-        margin-top: auto;
-        border-left: 4px solid transparent;
+        margin-top: 24px;
+        border-top: 1px solid @border-color;
+        border-radius: 0;
+        padding-top: 24px;
 
-        /* Match hover effect width if intended, or just standard */
         &:hover {
           color: @nexus-danger;
-          border-left-color: @nexus-danger;
+          background: rgba(255, 77, 79, 0.05);
+
+          .nav-indicator {
+            background: @nexus-danger;
+          }
         }
       }
     }
@@ -715,135 +880,136 @@ but focusing on layout structure primarily */
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 32px;
 }
 
 .nexus-card {
   background: @glass-bg;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid @border-color;
-  border-radius: 12px;
+  border-radius: 16px;
   overflow: hidden;
-  transition: transform 0.2s, box-shadow 0.2s;
-  // margin-top: -20px;
-
-  &:hover {
-    border-color: @neon-blue;
-  }
+  position: relative;
 
   .card-header {
-    padding: 16px 20px;
-    font-size: 12px;
-    letter-spacing: 1px;
-    font-weight: 600;
-    color: @nexus-text-secondary;
-    background: transparent;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     border-bottom: 1px solid @border-color;
+    background: rgba(255, 255, 255, 0.02);
 
-    .dots {
-      float: right;
+    span {
+      font-size: 11px;
+      font-weight: 800;
       letter-spacing: 2px;
+      color: rgba(255, 255, 255, 0.4);
+      text-transform: uppercase;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      background: @neon-blue;
+      border-radius: 50%;
+      box-shadow: 0 0 10px @neon-blue;
+      animation: alert-pulse 2s infinite;
     }
 
     .sub-header {
-      float: right;
-      font-size: 10px;
+      font-family: 'JetBrains Mono';
+      font-size: 9px;
+      margin-left: 12px;
+      opacity: 0.4;
+      font-weight: 400;
     }
   }
 
-  .settings-content {
-    padding: 30px;
-    min-height: 400px;
+  .card-accent {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 40px;
+    border-radius: 0 4px 4px 0;
 
-    /* ... settings styles ... */
-    :deep(.ivu-form-item-label) {
-      color: @nexus-text-secondary;
-    }
-
-    :deep(.ivu-input) {
-      background: #000;
-      border: 1px solid @border-color;
-      color: @nexus-text-primary;
-
-      &:focus {
-        border-color: @neon-blue;
-      }
-    }
-
-    :deep(.ivu-btn-primary) {
-      background: @neon-blue;
-      border: 1px solid @neon-blue;
-      color: #000;
-
-      &:hover {
-        background: @neon-blue;
-        color: #000;
-      }
-    }
-
-    :deep(.ivu-btn-ghost) {
-      border-color: @nexus-border;
-      color: @nexus-text-primary;
-    }
+    &.success { background: @neon-green; box-shadow: 0 0 10px @neon-green; }
+    &.warning { background: @nexus-warning; box-shadow: 0 0 10px @nexus-warning; }
+    &.info { background: @neon-blue; box-shadow: 0 0 10px @neon-blue; }
+    &.primary { background: @neon-purple; box-shadow: 0 0 10px @neon-purple; }
   }
 }
 
 .hero-stats-row {
   display: grid;
-  grid-template-columns: 1fr 1fr; // 50/50 split
-  gap: 30px;
-  height: 280px;
+  grid-template-columns: 320px 1fr;
+  gap: 32px;
 
   .solved-hologram {
     .card-body {
-      height: 100%;
+      padding: 32px;
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 0;
+      align-items: center;
     }
 
     .hologram-ring-container {
       position: relative;
-      width: 180px;
-      height: 180px;
+      width: 200px;
+      height: 200px;
 
-      svg {
+      .hologram-effect {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: radial-gradient(circle, rgba(0, 242, 255, 0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        z-index: 1;
+      }
+
+      .circular-chart {
         width: 100%;
         height: 100%;
         transform: rotate(-90deg);
-      }
+        filter: drop-shadow(0 0 12px rgba(0, 242, 255, 0.2));
 
-      .circle-bg {
-        fill: none;
-        stroke: @border-color;
-        stroke-width: 2;
-      }
+        .circle-bg {
+          fill: none;
+          stroke: rgba(255, 255, 255, 0.05);
+          stroke-width: 2.5;
+        }
 
-      .circle {
-        fill: none;
-        stroke: @neon-blue;
-        stroke-width: 2.5;
-        stroke-linecap: round;
+        .circle {
+          fill: none;
+          stroke: @neon-blue;
+          stroke-width: 3;
+          stroke-linecap: round;
+          transition: stroke-dasharray 1s ease;
+        }
       }
 
       .ring-data {
         position: absolute;
-        top: 50%;
-        left: 50%;
+        top: 50%; left: 50%;
         transform: translate(-50%, -50%);
         text-align: center;
+        z-index: 2;
 
         .percent {
           display: block;
-          font-size: 32px;
-          font-weight: 700;
-          color: var(--nexus-text-primary);
+          font-size: 36px;
+          font-weight: 800;
+          color: #fff;
+          line-height: 1;
+          margin-bottom: 4px;
         }
 
         .ratio {
+          font-family: 'JetBrains Mono';
           font-size: 12px;
-          color: @nexus-text-secondary;
+          color: rgba(255, 255, 255, 0.4);
+
+          .sep { margin: 0 4px; color: @neon-blue; }
         }
       }
     }
@@ -853,203 +1019,310 @@ but focusing on layout structure primarily */
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
-    gap: 15px;
+    gap: 20px;
 
     .small-stat {
-      padding: 20px;
+      padding: 24px;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 120px;
+
+      .stat-inner {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
 
       .stat-label {
-        font-size: 10px;
-        color: @nexus-text-secondary;
         display: flex;
         justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+
+        span {
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 1.5px;
+          color: rgba(255, 255, 255, 0.3);
+        }
 
         .trend-icon {
-          font-size: 14px;
-          opacity: 0.7;
-
-          &.up {
-            color: @neon-green;
-          }
+          font-size: 16px;
+          opacity: 0.6;
+          &.up { color: @neon-green; }
+          &.info { color: @neon-blue; }
         }
       }
 
       .stat-val {
-        font-size: 28px;
-        font-weight: 700;
-        color: @neon-blue;
-        margin-top: auto;
+        font-size: 32px;
+        font-weight: 800;
+        color: #fff;
 
-        &.highlight {
-          color: @nexus-warning;
-        }
+        &.highlight { color: @neon-blue; text-shadow: 0 0 20px rgba(0, 242, 255, 0.3); }
+        &.text-sm { font-size: 18px; color: rgba(255, 255, 255, 0.8); }
+      }
 
-        &.text-sm {
-          font-size: 16px;
-          color: @nexus-text-primary;
-        }
+      .stat-sub {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.2);
+        margin-top: 4px;
       }
     }
+  }
+}
+
+.difficulty-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+
+  .diff-bar-item {
+    .labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-family: 'JetBrains Mono';
+      margin-bottom: 4px;
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .bar-bg {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 2px;
+      overflow: hidden;
+
+      .bar-fill {
+        height: 100%;
+        transition: width 1s ease;
+      }
+    }
+
+    &.easy .bar-fill { background: @neon-green; box-shadow: 0 0 10px rgba(57, 211, 83, 0.4); }
+    &.mid .bar-fill { background: @nexus-warning; box-shadow: 0 0 10px rgba(250, 173, 20, 0.4); }
+    &.hard .bar-fill { background: @nexus-danger; box-shadow: 0 0 10px rgba(255, 77, 79, 0.4); }
   }
 }
 
 .heatmap-section {
-  margin-top: 20px;
+  .header-right {
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.3);
+
+      .squares {
+        display: flex;
+        gap: 3px;
+        div { width: 10px; height: 10px; border-radius: 2px; }
+      }
+    }
+  }
 
   .heatmap-container {
-    padding: 20px;
-    // top: 200px;
-    // margin-top: 20px;
-    // overflow-x: auto;
+    padding: 32px;
+    background: rgba(0, 0, 0, 0.2);
 
-    // Custom styling for heatmap SVGs
-    :deep(svg text) {
-      fill: @nexus-text-secondary !important;
+    :deep(.vch__wrapper) {
+      padding: 0;
+    }
+
+    :deep(text) {
+      fill: rgba(255, 255, 255, 0.3) !important;
+      font-size: 9px;
+      font-family: 'JetBrains Mono';
     }
 
     :deep(rect) {
-      rx: 2px;
+      rx: 3px;
     }
-
-    // Rounded squares
   }
 }
 
 .recent-activity-section {
-  margin-top: 20px;
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    .feed-status {
+      font-size: 9px;
+      color: @neon-green;
+      background: rgba(57, 211, 83, 0.1);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(57, 211, 83, 0.2);
+    }
+  }
 
   .activity-logs {
-    padding: 10px;
-    max-height: 400px;
+    padding: 12px;
+    max-height: 480px;
     overflow-y: auto;
 
     .log-item {
-      padding: 12px 16px;
-      border-bottom: 1px solid @nexus-border;
+      padding: 16px 20px;
       display: flex;
       align-items: center;
-      gap: 15px;
+      gap: 16px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 13px;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: all 0.2s ease;
+      border-radius: 8px;
+      margin-bottom: 4px;
 
       &:hover {
-        background: @nexus-hover;
+        background: rgba(255, 255, 255, 0.03);
+        transform: translateX(4px);
       }
 
-      &:last-child {
-        border: none;
-      }
-
-      .log-time {
-        color: @neon-blue;
-      }
+      .log-time { color: rgba(255, 255, 255, 0.3); font-size: 11px; }
+      .log-sep { color: @neon-blue; opacity: 0.5; }
 
       .log-content {
         flex: 1;
-        color: @nexus-text-secondary;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .log-action { color: rgba(255, 255, 255, 0.5); font-size: 11px; }
+        .log-arrow { color: rgba(255, 255, 255, 0.2); }
+        .log-subject { color: #fff; font-weight: 500; }
       }
 
       .log-status {
-        padding: 2px 8px;
-        border-radius: 4px;
+        padding: 4px 12px;
+        border-radius: 6px;
         font-size: 11px;
-        text-transform: uppercase;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
 
-        &.status-accepted {
-          border: 1px solid @neon-green;
-          color: @neon-green;
-        }
+        &.status-accepted { background: rgba(57, 211, 83, 0.1); color: @neon-green; }
+        &.status-pending { background: rgba(0, 242, 255, 0.1); color: @neon-blue; }
+        &.status-error { background: rgba(255, 77, 79, 0.1); color: @nexus-danger; }
 
-        &.status-error {
-          border: 1px solid @nexus-danger;
-          color: @nexus-danger;
-        }
+        .status-icon { font-size: 14px; }
       }
     }
+  }
+}
 
-    .empty-logs {
-      padding: 20px;
-      text-align: center;
-      color: @nexus-text-muted;
+// -------------------
+// MODAL & BUTTONS
+// -------------------
+.modal-header-nexus {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-right: 32px;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+    font-size: 18px;
+
+    i { color: @neon-blue; }
+  }
+}
+
+.premium-tag {
+  border: none !important;
+  font-weight: 700 !important;
+  font-family: 'JetBrains Mono' !important;
+  letter-spacing: 0.5px;
+}
+
+.modal-body-nexus {
+  .submission-meta {
+    display: flex;
+    gap: 32px;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 16px 24px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    border: 1px solid @border-color;
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      .label { font-size: 9px; color: rgba(255, 255, 255, 0.3); font-weight: 700; }
+      .value { font-family: 'JetBrains Mono'; font-size: 14px; color: #fff; }
     }
   }
-}
 
-/* Difficulty Breakdown Styles */
-.difficulty-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  width: 100%;
-  margin-top: 5px;
-}
+  .code-container {
+    background: #000;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid @border-color;
+    max-height: 500px;
+    overflow-y: auto;
 
-.diff-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-
-  .num {
-    font-size: 20px;
-    // font-weight: 700;
-    color: @nexus-text-primary;
-  }
-
-  .lbl {
-    font-size: 15px;
-    margin-top: 4px;
-    opacity: 0.6;
-  }
-
-  &.easy .num {
-    color: @neon-green;
-  }
-
-  &.mid .num {
-    color: @nexus-warning;
-  }
-
-  &.hard .num {
-    color: @nexus-danger;
+    pre { margin: 0; }
+    code { font-family: 'JetBrains Mono'; font-size: 13px; color: #d1d5db; line-height: 1.6; }
   }
 }
 
+.nexus-btn {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #fff !important;
+  font-family: 'JetBrains Mono' !important;
+  font-size: 11px !important;
+  letter-spacing: 1px;
+
+  &:hover {
+    border-color: @neon-blue !important;
+    color: @neon-blue !important;
+    background: rgba(0, 242, 255, 0.05) !important;
+  }
+}
+
+// -------------------
+// KEYFRAMES & UTILS
+// -------------------
 @keyframes pulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-
-  50% {
-    transform: scale(1.05);
-    opacity: 0.2;
-  }
-
-  100% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
+  0% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 0.5; }
 }
 
-// Scrollbars
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+@keyframes alert-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(0, 242, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 242, 255, 0); }
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 3px;
+.nexus-scrollbar {
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 3px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+
+  &:hover::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); }
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+/* Settings children overrides */
+.settings-content :deep(.ivu-form-item-label) {
+  color: rgba(255, 255, 255, 0.5) !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.settings-content :deep(.ivu-input) {
+  background: rgba(0, 0, 0, 0.3) !important;
+  border-color: @border-color !important;
+  color: #fff !important;
+  border-radius: 8px;
+
+  &:focus { border-color: @neon-blue !important; box-shadow: 0 0 0 2px rgba(0, 242, 255, 0.1) !important; }
 }
 </style>
+
