@@ -77,13 +77,13 @@ export default {
 .nexus-notification-container {
     position: fixed;
     bottom: 32px;
-    left: 32px;
+    right: 32px;
     z-index: 100000;
     display: flex;
     flex-direction: column;
     gap: 16px;
     pointer-events: none;
-    align-items: flex-start;
+    align-items: flex-end;
 }
 
 .nexus-notification {
@@ -108,11 +108,11 @@ export default {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
     &:hover {
-        transform: translateY(-2px) translateX(4px);
+        transform: translateY(-2px) translateX(-4px);
         background: rgba(13, 17, 23, 0.6);
         border-color: rgba(255, 255, 255, 0.15);
         box-shadow: 
-            8px 15px 50px rgba(0, 0, 0, 0.7),
+            -8px 15px 50px rgba(0, 0, 0, 0.7),
             inset 0 0 0 1px rgba(255, 255, 255, 0.06);
     }
 }
@@ -244,13 +244,13 @@ export default {
     to { transform: rotate(360deg); }
 }
 
-// Transition animations - Slide from Left
+// Transition animations - Slide from Right
 .notification-slide-enter-active {
-    animation: slideInLeft 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: slideInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .notification-slide-leave-active {
-    animation: slideOutLeft 0.4s cubic-bezier(0.7, 0, 0.84, 0);
+    animation: slideOutRight 0.4s cubic-bezier(0.7, 0, 0.84, 0);
     position: absolute; // Smooth stack movement
 }
 
@@ -258,9 +258,9 @@ export default {
     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes slideInLeft {
+@keyframes slideInRight {
     from {
-        transform: translateX(-100px) translateY(20px);
+        transform: translateX(100px) translateY(20px);
         opacity: 0;
         filter: blur(10px);
     }
@@ -271,15 +271,16 @@ export default {
     }
 }
 
-@keyframes slideOutLeft {
+@keyframes slideOutRight {
     from {
         transform: translateX(0) scale(1);
         opacity: 1;
     }
     to {
-        transform: translateX(-50px) scale(0.9);
+        transform: translateX(50px) scale(0.9);
         opacity: 0;
         filter: blur(10px);
     }
 }
+
 </style>
