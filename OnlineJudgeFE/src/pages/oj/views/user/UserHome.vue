@@ -277,17 +277,18 @@
     </div>
 
 
-    <!-- Submission Code Modal (Preserved Functionality) -->
+    <!-- Submission Code Modal (SS Aligned Aesthetic) -->
     <Modal v-model="codeModalVisible" :width="1000" class-name="nexus-hud-modal">
       <div slot="header" class="modal-nexus-header">
-        <div class="header-main">
-          <span class="technical-label">DATA_INQUIRY_v4.0</span>
-          <h3 class="problem-title">{{ currentSubmission.problem_title || currentSubmission.problem }}</h3>
+        <div class="header-left">
+          <svg class="dot-grid-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="4" cy="4" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="4" r="2"/>
+            <circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>
+            <circle cx="4" cy="20" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="20" cy="20" r="2"/>
+          </svg>
+          <span class="modal-title">SUBMISSION DETAIL</span>
         </div>
-        <div class="status-marker-hud" :class="getStatusClass(currentSubmission.result)">
-          <div class="marker-glow"></div>
-          <span class="status-text">{{ getStatusText(currentSubmission.result).toUpperCase() }}</span>
-        </div>
+        <div class="esc-hint" @click="codeModalVisible = false">ESC</div>
       </div>
 
       <div class="modal-hud-body">
@@ -296,43 +297,75 @@
           <div class="loading-text">INITIALIZING_DATA_STREAM...</div>
         </div>
 
-        <div v-else class="modal-scroll-pane">
-          <!-- Tactical Metadata Grid -->
-          <div class="tactical-meta-grid" v-if="currentSubmission.statistic_info">
-            <div class="meta-cell">
-              <div class="cell-label">LANGUAGE_ID</div>
-              <div class="cell-value">{{ currentSubmission.language }}</div>
+        <div v-else class="modal-scroll-pane nexus-scrollbar">
+          <!-- Meta List (SS Aligned) -->
+          <div class="meta-list">
+            <div class="meta-item">
+              <div class="item-icon verdict" :class="getStatusClass(currentSubmission.result)">
+                <Icon :type="currentSubmission.result === 0 ? 'ios-checkmark-circle' : 'ios-close-circle'" />
+              </div>
+              <div class="item-info">
+                <span class="item-name">Verdict Status</span>
+                <span class="item-desc">Current state of the evaluation process</span>
+              </div>
+              <div class="item-tag" :class="getStatusClass(currentSubmission.result)">
+                {{ getStatusText(currentSubmission.result).toUpperCase() }}
+              </div>
             </div>
-            <div class="meta-cell">
-              <div class="cell-label">TEMPORAL_COST</div>
-              <div class="cell-value">{{ currentSubmission.algorithm_time !== undefined ?
-                currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}MS</div>
+
+            <div class="meta-item" v-if="currentSubmission.statistic_info">
+              <div class="item-icon performance">
+                <Icon type="ios-timer-outline" />
+              </div>
+              <div class="item-info">
+                <span class="item-name">Execution Performance</span>
+                <span class="item-desc">Temporal cost of pure algorithmic cycles</span>
+              </div>
+              <div class="item-tag">
+                {{ currentSubmission.algorithm_time !== undefined ?
+                currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}MS
+              </div>
             </div>
-            <div class="meta-cell">
-              <div class="cell-label">MEMORY_FOOTPRINT</div>
-              <div class="cell-value">{{ formatMemory(currentSubmission.statistic_info.memory_cost) }}</div>
+
+            <div class="meta-item" v-if="currentSubmission.statistic_info">
+              <div class="item-icon memory">
+                <Icon type="ios-cube-outline" />
+              </div>
+              <div class="item-info">
+                <span class="item-name">Memory Footprint</span>
+                <span class="item-desc">Allocated heap and stack resource allocation</span>
+              </div>
+              <div class="item-tag">{{ formatMemory(currentSubmission.statistic_info.memory_cost) }}</div>
+            </div>
+
+            <div class="meta-item">
+              <div class="item-icon environment">
+                <Icon type="ios-code-working" />
+              </div>
+              <div class="item-info">
+                <span class="item-name">Development Environment</span>
+                <span class="item-desc">Programming language used for this solution</span>
+              </div>
+              <div class="item-tag highlight">{{ currentSubmission.language }}</div>
             </div>
           </div>
 
-          <!-- Code Viewer Frame -->
+          <!-- Code Viewer section follows -->
           <div class="code-inquest-frame">
             <div class="frame-header">
               <span class="label">SOURCE_CODE_BLOB</span>
               <div class="shorthand-id">ID_{{ currentSubmission.id ? currentSubmission.id.toString().slice(-8) : 'X-NULL' }}</div>
             </div>
-            
-            <div class="hud-corners">
-              <div class="corner tl"></div><div class="corner tr"></div>
-              <div class="corner bl"></div><div class="corner br"></div>
-            </div>
-
             <div class="code-viewport-nexus">
               <pre class="code-block"><code>{{ currentSubmission.code || 'NO_DATA_AVAILABLE' }}</code></pre>
             </div>
           </div>
         </div>
       </div>
-      <div slot="footer"></div>
+      <div slot="footer" class="modal-hud-footer">
+        <div class="footer-left">ESC <span class="dim">to close</span></div>
+        <div class="brand-badge">NEXUS V4.2</div>
+      </div>
     </Modal>
   </div>
 </template>
@@ -1450,21 +1483,29 @@ but focusing on layout structure primarily */
 // ------------------------------------
 // SUBMISSION MODAL HUD (Phase 52)
 // ------------------------------------
+// ------------------------------------
+// SUBMISSION MODAL HUD (Phase 54 - SS Aligned)
+// ------------------------------------
 .nexus-hud-modal {
+  .ivu-modal-mask {
+    backdrop-filter: blur(8px);
+    background: rgba(0, 0, 0, 0.4) !important;
+  }
+
   .ivu-modal-content {
-    background: rgba(13, 17, 23, 0.7) !important;
-    backdrop-filter: blur(35px) saturate(180%);
-    -webkit-backdrop-filter: blur(35px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
-    border-radius: 4px !important;
+    background: rgba(10, 10, 12, 0.95) !important;
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    border-radius: 20px !important;
     overflow: hidden;
   }
 
   .ivu-modal-header {
-    background: rgba(255, 255, 255, 0.015) !important;
+    background: transparent !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-    padding: 20px 30px !important;
+    padding: 20px 24px !important;
   }
 
   .modal-nexus-header {
@@ -1472,71 +1513,48 @@ but focusing on layout structure primarily */
     justify-content: space-between;
     align-items: center;
 
-    .header-main {
-      .technical-label {
-        display: block;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 8px;
-        color: rgba(255, 255, 255, 0.3);
-        letter-spacing: 0.3em;
-        margin-bottom: 6px;
-      }
-      .problem-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 26px;
-        font-weight: 800;
-        color: #fff;
-        text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
-      }
-    }
-
-    .status-marker-hud {
-      position: relative;
-      padding: 10px 24px;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 2px;
+    .header-left {
       display: flex;
       align-items: center;
       gap: 12px;
+      color: rgba(255, 255, 255, 0.8);
 
-      .marker-glow {
-        position: absolute;
-        top: 0; left: 0; right: 0; bottom: 0;
-        opacity: 0.1;
-        transition: all 0.4s ease;
-      }
-
-      .status-text {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 0.15em;
-        z-index: 1;
-      }
-
-      &.success {
+      .dot-grid-icon {
         color: @neon-blue;
-        border-color: rgba(0, 242, 255, 0.2);
-        .marker-glow { background: @neon-blue; box-shadow: inset 0 0 15px @neon-blue; }
+        opacity: 0.8;
       }
-      &.error {
-        color: @nexus-danger;
-        border-color: rgba(255, 46, 99, 0.2);
-        .marker-glow { background: @nexus-danger; box-shadow: inset 0 0 15px @nexus-danger; }
+
+      .modal-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
       }
-      &.warning {
-        color: @nexus-warning;
-        border-color: rgba(255, 211, 105, 0.2);
-        .marker-glow { background: @nexus-warning; box-shadow: inset 0 0 10px @nexus-warning; }
+    }
+
+    .esc-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.4);
+      padding: 3px 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
       }
     }
   }
 
   .modal-hud-body {
-    padding: 30px;
-    background: transparent;
-
+    padding: 0;
+    
     .modal-loading-pane {
       text-align: center;
       padding: 60px;
@@ -1549,121 +1567,154 @@ but focusing on layout structure primarily */
       }
     }
 
-    .tactical-meta-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      margin-bottom: 35px;
+    .modal-scroll-pane {
+      max-height: 75vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
 
-      .meta-cell {
-        background: rgba(255, 255, 255, 0.015);
-        border: 1px solid rgba(255, 255, 255, 0.03);
-        padding: 15px 20px;
-        position: relative;
-        overflow: hidden;
+    .meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
 
-        &::before {
-          content: '';
-          position: absolute;
-          top: 0; left: 0; height: 100%; width: 2px;
-          background: rgba(255, 255, 255, 0.1);
+    .meta-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 12px;
+      gap: 16px;
+      border: 1px solid transparent;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.05);
+      }
+
+      .item-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        font-size: 20px;
+        color: rgba(255, 255, 255, 0.4);
+        
+        &.verdict {
+          &.success { color: @neon-blue; background: rgba(0, 242, 255, 0.1); }
+          &.error { color: @nexus-danger; background: rgba(255, 46, 99, 0.1); }
+          &.warning { color: @nexus-warning; background: rgba(255, 211, 105, 0.1); }
+        }
+      }
+
+      .item-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        
+        .item-name {
+          font-size: 15px;
+          font-weight: 600;
+          color: rgba(255, 255, 255, 0.9);
         }
 
-        .cell-label {
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 8px;
-          color: rgba(255, 255, 255, 0.25);
-          letter-spacing: 0.2em;
-          margin-bottom: 6px;
+        .item-desc {
+          font-size: 12px;
+          color: rgba(255, 255, 255, 0.3);
         }
+      }
 
-        .cell-value {
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 14px;
-          font-weight: 700;
-          color: #fff;
-          text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
-        }
+      .item-tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.4);
+        padding: 4px 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+
+        &.success { color: @neon-blue; background: rgba(0, 242, 255, 0.1); }
+        &.error { color: @nexus-danger; background: rgba(255, 46, 99, 0.1); }
+        &.warning { color: @nexus-warning; background: rgba(255, 211, 105, 0.1); }
+        &.highlight { color: #fff; background: rgba(255, 255, 255, 0.1); }
       }
     }
 
     .code-inquest-frame {
-      position: relative;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.3);
       border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 4px;
-      padding: 0;
+      border-radius: 12px;
       overflow: hidden;
 
       .frame-header {
         background: rgba(255, 255, 255, 0.02);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        padding: 10px 20px;
+        padding: 12px 20px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 
         .label {
           font-family: 'JetBrains Mono', monospace;
           font-size: 9px;
-          color: rgba(255, 255, 255, 0.4);
-          letter-spacing: 0.15em;
+          color: rgba(255, 255, 255, 0.3);
+          letter-spacing: 0.1em;
         }
 
         .shorthand-id {
           font-family: 'JetBrains Mono', monospace;
-          font-size: 9px;
+          font-size: 10px;
           color: @neon-blue;
           opacity: 0.6;
         }
       }
 
       .code-viewport-nexus {
-        padding: 25px;
-        max-height: 500px;
-        overflow-y: auto;
-        position: relative;
-
-        &::-webkit-scrollbar {
-          width: 4px;
-        }
-        &::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        &::-webkit-scrollbar-thumb {
-          background: linear-gradient(to bottom, transparent, @neon-blue, transparent);
-          border-radius: 10px;
-          box-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
-        }
-
+        padding: 20px;
         .code-block {
-          background: transparent;
-          border: none;
-          padding: 0;
           margin: 0;
-          font-family: 'JetBrains Mono', 'Consolas', monospace;
+          font-family: 'JetBrains Mono', monospace;
           font-size: 13px;
-          line-height: 1.6;
           color: rgba(255, 255, 255, 0.85);
-
-          code {
-            background: transparent;
-            padding: 0;
-            color: inherit;
-          }
+          line-height: 1.6;
         }
       }
     }
   }
 
   .ivu-modal-footer {
-    display: none !important;
+    background: transparent !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+    padding: 16px 24px !important;
   }
-}
 
-// Global Customizations for HUD Modal Transitions
-.nexus-hud-modal .ivu-modal-mask {
-  background-color: rgba(0, 0, 0, 0.7) !important;
-  backdrop-filter: blur(8px);
+  .modal-hud-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .footer-left {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.6);
+      .dim { color: rgba(255, 255, 255, 0.3); }
+    }
+
+    .brand-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: @neon-blue;
+      opacity: 0.6;
+    }
+  }
+  }
 }
 </style>
