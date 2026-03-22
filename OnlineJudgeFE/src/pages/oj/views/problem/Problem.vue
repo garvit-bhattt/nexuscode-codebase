@@ -453,7 +453,10 @@
                       </div>
                       <div class="history-line output" :class="item.type">
                         <span class="prompt">>></span>
-                        <div class="content" v-html="item.output"></div>
+                        <div class="content-wrapper">
+                          <div v-if="item.banner" class="status-banner-wrapper" v-html="item.banner"></div>
+                          <div class="content" v-html="item.output"></div>
+                        </div>
                       </div>
                     </div>
                   </transition-group>
@@ -1577,14 +1580,25 @@ export default {
             this.writeToTerminal(`${label} ${detailedError}`, 'error')
           } else {
             // Success (0) or Wrong Answer (-1) -> Both mean code ran and produced output
+            const memoryMB = (result.memory / 1024 / 1024).toFixed(2)
+            let terminalMessage = ''
             if (result.result === 0) {
               this.logs.push({ type: 'success', message: 'Success! (Matches Expected)' })
+              terminalMessage = `<div class="terminal-status-banner success">
+                <i class="ivu-icon ivu-icon-ios-checkmark-circle"></i>
+                <span class="status-title">Accepted</span>
+                <span class="status-metrics">(${result.cpu_time}ms, ${memoryMB}MB)</span>
+              </div>`
             } else {
               this.logs.push({ type: 'warning', message: 'Executed (Output Generated)' })
+              terminalMessage = `<div class="terminal-status-banner warning">
+                <i class="ivu-icon ivu-icon-ios-close-circle"></i>
+                <span class="status-title">Wrong Answer</span>
+                <span class="status-metrics">(${result.cpu_time}ms, ${memoryMB}MB)</span>
+              </div>`
             }
 
             // Show stats
-            const memoryMB = (result.memory / 1024 / 1024).toFixed(2)
             this.logs.push({ type: 'info', message: `Time: ${result.cpu_time}ms | Memory: ${memoryMB}MB` })
 
             // Show output
@@ -1594,11 +1608,11 @@ export default {
               this.runOutput = result.output
 
               // Redirect output to terminal-style interactive box
-              this.writeToTerminal(result.output, 'output', sanitizedInput)
+              this.writeToTerminal(result.output, 'output', sanitizedInput, terminalMessage)
             } else {
               this.logs.push({ type: 'info', message: 'Output: (None)' })
               this.runOutput = ''
-              this.writeToTerminal('(No output)', 'output', sanitizedInput)
+              this.writeToTerminal('(No output)', 'output', sanitizedInput, terminalMessage)
             }
           }
         }
@@ -1685,7 +1699,7 @@ export default {
       this.terminalInputBuffer = ''
       this.term.write('\x1b[1;34m$ \x1b[0m')
     },
-    writeToTerminal(text, type = 'output', input = '') {
+    writeToTerminal(text, type = 'output', input = '', banner = '') {
       // Hybrid Model v3.0: Push to history instead of just writing to Xterm
       const id = Date.now() + Math.random().toString(36).substr(2, 9)
 
@@ -1700,6 +1714,7 @@ export default {
         id,
         input: input.trim() || '(No input)',
         output: sanitizedOutput,
+        banner,
         type
       })
 
@@ -3636,6 +3651,54 @@ export default {
 }
 
 /* Terminal Styles v2.9.0 - Xterm.js */
+.terminal-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+
+  i {
+    font-size: 20px;
+  }
+
+  .status-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .status-metrics {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.8;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  &.success {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    border-color: rgba(34, 197, 94, 0.2);
+  }
+
+  &.warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+    border-color: rgba(245, 158, 11, 0.2);
+  }
+
+  &.error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.2);
+  }
+}
+
 .nexus-terminal-view {
   display: flex;
   flex-direction: column;
