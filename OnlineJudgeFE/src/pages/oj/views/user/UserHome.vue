@@ -1542,6 +1542,7 @@ but focusing on layout structure primarily */
       border-radius: 4px;
       cursor: pointer;
       transition: all 0.2s;
+      margin-right: 32px; /* Push away from the default close button */
 
       &:hover {
         background: rgba(255, 255, 255, 0.1);
