@@ -302,7 +302,7 @@
           <div class="meta-list horizontal-grid">
             <div class="meta-item box">
               <div class="item-icon verdict" :class="getStatusClass(currentSubmission.result)">
-                <Icon :type="currentSubmission.result === 0 ? 'md-checkmark-circle' : 'md-close-circle'" />
+                <Icon :type="currentSubmission.result === 0 ? 'checkmark-circled' : 'close-circled'" />
               </div>
               <div class="item-info">
                 <span class="item-name">Verdict</span>
@@ -314,7 +314,7 @@
 
             <div class="meta-item box" v-if="currentSubmission.statistic_info">
               <div class="item-icon performance">
-                <Icon type="md-timer" />
+                <Icon type="ios-timer-outline" />
               </div>
               <div class="item-info">
                 <span class="item-name">Cycles</span>
@@ -327,7 +327,7 @@
 
             <div class="meta-item box" v-if="currentSubmission.statistic_info">
               <div class="item-icon memory">
-                <Icon type="md-cube" />
+                <Icon type="cube" />
               </div>
               <div class="item-info">
                 <span class="item-name">Memory</span>
@@ -337,7 +337,7 @@
 
             <div class="meta-item box">
               <div class="item-icon environment">
-                <Icon type="md-code-working" />
+                <Icon type="code-working" />
               </div>
               <div class="item-info">
                 <span class="item-name">Language</span>
