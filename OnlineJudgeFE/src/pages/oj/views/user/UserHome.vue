@@ -302,7 +302,7 @@
           <div class="meta-list horizontal-grid">
             <div class="meta-item box">
               <div class="item-icon verdict" :class="getStatusClass(currentSubmission.result)">
-                <Icon :type="currentSubmission.result === 0 ? 'ios-checkmark-circle' : 'ios-close-circle'" />
+                <Icon :type="currentSubmission.result === 0 ? 'md-checkmark-circle' : 'md-close-circle'" />
               </div>
               <div class="item-info">
                 <span class="item-name">Verdict</span>
@@ -314,7 +314,7 @@
 
             <div class="meta-item box" v-if="currentSubmission.statistic_info">
               <div class="item-icon performance">
-                <Icon type="ios-timer-outline" />
+                <Icon type="md-timer" />
               </div>
               <div class="item-info">
                 <span class="item-name">Cycles</span>
@@ -327,7 +327,7 @@
 
             <div class="meta-item box" v-if="currentSubmission.statistic_info">
               <div class="item-icon memory">
-                <Icon type="ios-cube-outline" />
+                <Icon type="md-cube" />
               </div>
               <div class="item-info">
                 <span class="item-name">Memory</span>
@@ -337,7 +337,7 @@
 
             <div class="meta-item box">
               <div class="item-icon environment">
-                <Icon type="ios-code-working" />
+                <Icon type="md-code-working" />
               </div>
               <div class="item-info">
                 <span class="item-name">Language</span>
@@ -1603,7 +1603,7 @@ but focusing on layout structure primarily */
         justify-content: center;
         background: rgba(255, 255, 255, 0.03);
         border-radius: 12px;
-        font-size: 24px;
+        font-size: 28px;
         color: rgba(255, 255, 255, 0.4);
         
         &.verdict {
