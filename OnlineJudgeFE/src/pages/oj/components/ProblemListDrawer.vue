@@ -200,7 +200,8 @@ export default {
     },
     // Use store problems for contest mode, local problems for global mode
     problemsList() {
-      return this.isContestMode ? this.contestProblems : this.problems
+      const list = this.isContestMode ? this.contestProblems : this.problems
+      return list || []
     },
     progressDash() {
       const solved = this.solvedCount

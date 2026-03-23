@@ -1079,12 +1079,27 @@ export default {
     updateNavigation() {
       if (this.isContestMode) {
         if (this.contestProblems && this.contestProblems.length > 0) {
-          const index = this.contestProblems.findIndex(p => p._id === this.problemID)
+          // Robust find: try display ID, numeric ID, then title
+          let index = this.contestProblems.findIndex(p => p._id === this.problemID)
+          if (index === -1) {
+             index = this.contestProblems.findIndex(p => p.id === this.problem.id)
+          }
+          if (index === -1) {
+             index = this.contestProblems.findIndex(p => p.title === this.problem.title)
+          }
+
+          console.log('[Problem] updateNavigation index:', index, 'for problemID:', this.problemID)
+
           if (index !== -1) {
             const prev_id = index > 0 ? this.contestProblems[index - 1]._id : null
             const next_id = index < this.contestProblems.length - 1 ? this.contestProblems[index + 1]._id : null
+            console.log('[Problem] Setting navigation ids:', { prev_id, next_id })
             this.$store.dispatch('setProblemNavigation', { prev_id, next_id })
+          } else {
+            console.warn('[Problem] Could not find problem in contest list')
           }
+        } else {
+          console.warn('[Problem] No contest problems loaded yet')
         }
       } else if (this.problem) {
         this.$store.dispatch('setProblemNavigation', {
@@ -1969,10 +1984,12 @@ export default {
       })
     },
     contestProblems: {
-      handler() {
+      handler(newVal) {
+        console.log('[Problem] contestProblems updated:', newVal?.length)
         this.updateNavigation()
       },
-      deep: true
+      deep: true,
+      immediate: true
     }
   },
   computed: {
