@@ -64,7 +64,11 @@
         <div class="split-screen-container">
           <!-- Left Panel (Fixed) - Description -->
           <div class="split-left-panel">
-            <div class="split-description-card">
+            <div class="split-description-card nexus-card">
+              <div class="hud-corners">
+                <div class="corner tl"></div><div class="corner tr"></div>
+                <div class="corner bl"></div><div class="corner br"></div>
+              </div>
               <div class="split-description-header">
                 <div class="split-desc-icon">
                   <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="56" height="56">
@@ -91,6 +95,7 @@
                 <h2>About This Contest</h2>
               </div>
               <div v-html="contest.description" class="markdown-body split-description-content"></div>
+              <div class="hud-footer">DOC_REF_7x_SYNCED_v1.0</div>
             </div>
           </div>
 
@@ -98,17 +103,22 @@
           <div class="split-right-panel">
             <div class="split-panel-content">
               <!-- Contest Info Card -->
-              <div class="split-info-card">
+              <div class="split-info-card nexus-card">
+                <div class="hud-corners">
+                  <div class="corner tl"></div><div class="corner tr"></div>
+                  <div class="corner bl"></div><div class="corner br"></div>
+                </div>
                 <div class="split-card-icon">
                   <TrophyIcon :size="80" :glow="true" />
                 </div>
-                <h2 class="split-contest-title">{{ contest.title }}</h2>
+                <h2 class="split-contest-title">{{ scrambledTitle || contest.title }}</h2>
                 <div class="split-contest-meta">
                   <span class="split-meta-item">
                     <Icon type="ios-calendar" />
                     {{ contest.start_time | localtime('MMM DD, YYYY • HH:mm') }}
                   </span>
                 </div>
+                <div class="hud-footer">CONT_STABLE_v1.0</div>
               </div>
 
               <!-- Stats Grid -->
@@ -221,7 +231,9 @@ export default {
       route_name: '',
       btnLoading: false,
       contestID: '',
-      contestPassword: ''
+      contestPassword: '',
+      scrambledTitle: '',
+      titleInterval: null
     }
   },
   mounted() {
@@ -234,6 +246,7 @@ export default {
       this.$store.dispatch('getContestProblems')
     ]).then(([contestRes]) => {
       let data = contestRes.data.data
+      this.scrambleTitle(data.title)
       this.changeDomTitle({
         title: data.title,
         description: `Join '${data.title}' on NexusCode. Rule Type: ${data.rule_type}. Compete against other developers and prove your coding prowess in this high-performance environment.`
@@ -264,6 +277,7 @@ export default {
   },
   beforeDestroy() {
     clearInterval(this.timer)
+    if (this.titleInterval) clearInterval(this.titleInterval)
     this.$store.commit(types.CLEAR_CONTEST)
   },
   methods: {
@@ -335,6 +349,27 @@ export default {
         name: 'contest-rank',
         params: { contestID: this.contestID }
       })
+    },
+    scrambleTitle(realTitle) {
+      if (!realTitle) return
+      const chars = '01&?$#@!%XYZ'
+      let iteration = 0
+      if (this.titleInterval) clearInterval(this.titleInterval)
+      this.titleInterval = setInterval(() => {
+        this.scrambledTitle = realTitle
+          .split('')
+          .map((char, index) => {
+            if (index < iteration) return realTitle[index]
+            return chars[Math.floor(Math.random() * chars.length)]
+          })
+          .join('')
+
+        if (iteration >= realTitle.length) {
+          clearInterval(this.titleInterval)
+          this.scrambledTitle = realTitle
+        }
+        iteration += 1 / 3
+      }, 30)
     }
   },
   computed: {
@@ -824,11 +859,14 @@ export default {
 // Contest Info Card
 .split-info-card {
   text-align: center;
-  padding: 24px;
-  background: var(--nexus-card-bg);
-  border-radius: 16px;
+  padding: 32px 24px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
 }
 
 .split-card-icon {
@@ -1096,6 +1134,12 @@ export default {
   padding: 32px 40px;
   overflow-y: auto;
 
+  .split-panel-content {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
   @media (max-width: 1024px) {
     width: 100%;
     padding: 24px 20px;
@@ -1104,12 +1148,15 @@ export default {
 
 .split-description-card {
   width: 100%;
-  background: var(--nexus-card-bg);
-  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
   padding: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.03);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(12px);
   max-width: 900px;
+  position: relative;
+  overflow: hidden;
 
   @media (max-width: 768px) {
     padding: 24px;
@@ -1181,5 +1228,60 @@ export default {
     overflow-x: auto;
     margin: 20px 0;
   }
+}
+
+// Global HUD classes for this view
+.nexus-card {
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+
+  &:hover {
+    border-color: rgba(255, 107, 53, 0.3) !important;
+    box-shadow: 0 0 30px rgba(255, 107, 53, 0.1) !important;
+    transform: translateY(-2px);
+  }
+}
+
+.hud-corners {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 5;
+
+  .corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: rgba(255, 107, 53, 0.4);
+    border-style: solid;
+    transition: all 0.3s ease;
+
+    &.tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+    &.tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
+    &.bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; }
+    &.br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
+  }
+}
+
+.nexus-card:hover .hud-corners .corner {
+  border-color: #ff6b35;
+  width: 18px;
+  height: 18px;
+}
+
+.hud-footer {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: rgba(255, 107, 53, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  margin-top: 30px;
+  display: block;
+  text-align: right;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 12px;
 }
 </style>
