@@ -1483,6 +1483,10 @@ but focusing on layout structure primarily */
 <style lang="less">
 @import '../../../../styles/theme.less';
 
+// Locally map legacy vars to new premium theme vars for HUD aesthetics
+@neon-blue: var(--nexus-primary);
+@neon-green: var(--nexus-primary);
+
 // ------------------------------------
 // GLOBAL OVERRIDES (Submission Modal HUD)
 // ------------------------------------
