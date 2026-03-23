@@ -12,3 +12,4 @@ description: Ensure changes are pushed and follow user interaction rules (No aut
 5. **Stage and Commit**: Stage all modified files and commit them.
 6. **Push to main**: Always push directly to the `main` branch.
 7. **Final Action**: Execute this workflow after every prompt before calling `notify_user` or concluding.
+8. **Clarification Priority**: Before implementing any global changes or features not explicitly requested, ALWAYS ask the USER for confirmation. Prioritize questions over logic assumptions.
