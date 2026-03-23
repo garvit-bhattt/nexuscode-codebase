@@ -601,6 +601,15 @@ export default {
       if (!this.profile.submission_number) return 0
       return ((this.profile.accepted_number / this.profile.submission_number) * 100).toFixed(2)
     }
+  },
+  watch: {
+    codeModalVisible(val) {
+      if (val) {
+        document.body.classList.add('nexus-modal-open')
+      } else {
+        document.body.classList.remove('nexus-modal-open')
+      }
+    }
   }
 }
 </script>
