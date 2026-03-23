@@ -3181,6 +3181,7 @@ export default {
     gap: 20px;
     padding: 24px 24px 24px 16px;
     border-radius: 16px;
+    margin-bottom: 20px;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
