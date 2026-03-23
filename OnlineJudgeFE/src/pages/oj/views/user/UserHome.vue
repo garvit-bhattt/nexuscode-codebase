@@ -298,28 +298,26 @@
         </div>
 
         <div v-else class="modal-scroll-pane nexus-scrollbar">
-          <!-- Meta List (SS Aligned) -->
-          <div class="meta-list">
-            <div class="meta-item">
+          <!-- Meta Grid (4 small boxes in 1 row) -->
+          <div class="meta-list horizontal-grid">
+            <div class="meta-item box">
               <div class="item-icon verdict" :class="getStatusClass(currentSubmission.result)">
                 <Icon :type="currentSubmission.result === 0 ? 'ios-checkmark-circle' : 'ios-close-circle'" />
               </div>
               <div class="item-info">
-                <span class="item-name">Verdict Status</span>
-                <span class="item-desc">Current state of the evaluation process</span>
+                <span class="item-name">Verdict</span>
               </div>
               <div class="item-tag" :class="getStatusClass(currentSubmission.result)">
                 {{ getStatusText(currentSubmission.result).toUpperCase() }}
               </div>
             </div>
 
-            <div class="meta-item" v-if="currentSubmission.statistic_info">
+            <div class="meta-item box" v-if="currentSubmission.statistic_info">
               <div class="item-icon performance">
                 <Icon type="ios-timer-outline" />
               </div>
               <div class="item-info">
-                <span class="item-name">Execution Performance</span>
-                <span class="item-desc">Temporal cost of pure algorithmic cycles</span>
+                <span class="item-name">Cycles</span>
               </div>
               <div class="item-tag">
                 {{ currentSubmission.algorithm_time !== undefined ?
@@ -327,24 +325,22 @@
               </div>
             </div>
 
-            <div class="meta-item" v-if="currentSubmission.statistic_info">
+            <div class="meta-item box" v-if="currentSubmission.statistic_info">
               <div class="item-icon memory">
                 <Icon type="ios-cube-outline" />
               </div>
               <div class="item-info">
-                <span class="item-name">Memory Footprint</span>
-                <span class="item-desc">Allocated heap and stack resource allocation</span>
+                <span class="item-name">Memory</span>
               </div>
               <div class="item-tag">{{ formatMemory(currentSubmission.statistic_info.memory_cost) }}</div>
             </div>
 
-            <div class="meta-item">
+            <div class="meta-item box">
               <div class="item-icon environment">
                 <Icon type="ios-code-working" />
               </div>
               <div class="item-info">
-                <span class="item-name">Development Environment</span>
-                <span class="item-desc">Programming language used for this solution</span>
+                <span class="item-name">Language</span>
               </div>
               <div class="item-tag highlight">{{ currentSubmission.language }}</div>
             </div>
@@ -1573,76 +1569,81 @@ but focusing on layout structure primarily */
       padding: 24px;
     }
 
-    .meta-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 24px;
+    .meta-list.horizontal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 30px;
     }
 
-    .meta-item {
+    .meta-item.box {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      padding: 16px;
+      justify-content: center;
+      padding: 20px 10px;
       background: rgba(255, 255, 255, 0.02);
-      border-radius: 12px;
-      gap: 16px;
-      border: 1px solid transparent;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 16px;
+      gap: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: center;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.04);
-        border-color: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+        transform: translateY(-2px);
       }
 
       .item-icon {
-        width: 44px;
-        height: 44px;
+        width: 48px;
+        height: 48px;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 10px;
-        font-size: 20px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 12px;
+        font-size: 24px;
         color: rgba(255, 255, 255, 0.4);
         
         &.verdict {
-          &.success { color: @neon-blue; background: rgba(0, 242, 255, 0.1); }
-          &.error { color: @nexus-danger; background: rgba(255, 46, 99, 0.1); }
-          &.warning { color: @nexus-warning; background: rgba(255, 211, 105, 0.1); }
+          &.success { color: @neon-blue; background: rgba(0, 242, 255, 0.1); box-shadow: 0 0 15px rgba(0, 242, 242, 0.1); }
+          &.error { color: @nexus-danger; background: rgba(255, 46, 99, 0.1); box-shadow: 0 0 15px rgba(255, 46, 99, 0.1); }
+          &.warning { color: @nexus-warning; background: rgba(255, 211, 105, 0.1); box-shadow: 0 0 15px rgba(255, 211, 105, 0.1); }
         }
       }
 
       .item-info {
-        flex: 1;
         display: flex;
         flex-direction: column;
         
         .item-name {
-          font-size: 15px;
-          font-weight: 600;
-          color: rgba(255, 255, 255, 0.9);
-        }
-
-        .item-desc {
-          font-size: 12px;
+          font-family: 'Inter', sans-serif;
+          font-size: 11px;
+          font-weight: 800;
           color: rgba(255, 255, 255, 0.3);
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
         }
       }
 
       .item-tag {
         font-family: 'JetBrains Mono', monospace;
-        font-size: 11px;
-        font-weight: 700;
-        color: rgba(255, 255, 255, 0.4);
+        font-size: 12px;
+        font-weight: 800;
+        color: rgba(255, 255, 255, 0.8);
         padding: 4px 12px;
         background: rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
+        border-radius: 6px;
+        width: 90%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
 
-        &.success { color: @neon-blue; background: rgba(0, 242, 255, 0.1); }
-        &.error { color: @nexus-danger; background: rgba(255, 46, 99, 0.1); }
-        &.warning { color: @nexus-warning; background: rgba(255, 211, 105, 0.1); }
-        &.highlight { color: #fff; background: rgba(255, 255, 255, 0.1); }
+        &.success { color: @neon-blue; background: rgba(0, 242, 255, 0.15); border: 1px solid rgba(0, 242, 255, 0.1); }
+        &.error { color: @nexus-danger; background: rgba(255, 46, 99, 0.15); border: 1px solid rgba(255, 46, 99, 0.1); }
+        &.warning { color: @nexus-warning; background: rgba(255, 211, 105, 0.15); border: 1px solid rgba(255, 211, 105, 0.1); }
+        &.highlight { color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.1); }
       }
     }
 
