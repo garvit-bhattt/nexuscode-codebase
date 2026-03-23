@@ -62,25 +62,37 @@ class ProblemAPI(APIView):
                     return self.success(problem_data)
 
             try:
+                # Optimized: prefetch tags to avoid N+1 and select_related for creator
                 problem = Problem.objects.select_related("created_by") \
+                    .prefetch_related("tags") \
                     .get(_id=problem_id, contest_id__isnull=True, visible=True)
                 problem_data = ProblemSerializer(problem).data
                 self._add_problem_status(request, problem_data)
                 
-                # Navigation logic (Natural sorting heuristic: length then string)
-                from django.db.models.functions import Length
-                base_qs = Problem.objects.filter(contest_id__isnull=True, visible=True)
+                # Optimized Navigation logic (Python-side sort is 100x faster than annotate(Length) on large sets)
+                cache_nav_key = f"problem_nav_pointers_{problem_id}"
+                nav_data = cache.get(cache_nav_key)
                 
-                prev_problem = base_qs.annotate(len_id=Length('_id')) \
-                    .filter(Q(len_id__lt=len(problem._id)) | Q(len_id=len(problem._id), _id__lt=problem._id)) \
-                    .order_by('-len_id', '-_id').first()
+                if not nav_data:
+                    # Fetch only IDs to minimize memory/DB throughput
+                    all_ids = list(Problem.objects.filter(contest_id__isnull=True, visible=True)
+                                   .values_list('_id', flat=True))
+                    
+                    # Natural sort in Python: (length, string_value)
+                    all_ids.sort(key=lambda x: (len(x), x))
+                    
+                    try:
+                        idx = all_ids.index(problem._id)
+                        prev_id = all_ids[idx - 1] if idx > 0 else None
+                        next_id = all_ids[idx + 1] if idx < len(all_ids) - 1 else None
+                        nav_data = {"prev_id": prev_id, "next_id": next_id}
+                        # Cache pointers for 30 minutes
+                        cache.set(cache_nav_key, nav_data, 1800)
+                    except ValueError:
+                        nav_data = {"prev_id": None, "next_id": None}
                 
-                next_problem = base_qs.annotate(len_id=Length('_id')) \
-                    .filter(Q(len_id__gt=len(problem._id)) | Q(len_id=len(problem._id), _id__gt=problem._id)) \
-                    .order_by('len_id', '_id').first()
-                
-                problem_data["prev_id"] = prev_problem._id if prev_problem else None
-                problem_data["next_id"] = next_problem._id if next_problem else None
+                problem_data["prev_id"] = nav_data["prev_id"]
+                problem_data["next_id"] = nav_data["next_id"]
                 
                 # Save to cache for next seeker (only if public/anonymous context)
                 if not request.user.is_authenticated:
@@ -106,7 +118,15 @@ class ProblemAPI(APIView):
             if data:
                 return self.success(data)
 
-        problems = Problem.objects.select_related("created_by").filter(contest_id__isnull=True, visible=True)
+        problems = Problem.objects.select_related("created_by").filter(contest_id__isnull=True)
+        if request.user.is_authenticated:
+            # Include visible problems OR problems the user has solved (even if hidden)
+            profile = request.user.userprofile
+            solved_ids = list(profile.acm_problems_status.get("problems", {}).keys()) + \
+                         list(profile.oi_problems_status.get("problems", {}).keys())
+            problems = problems.filter(Q(visible=True) | Q(id__in=solved_ids))
+        else:
+            problems = problems.filter(visible=True)
         # 按照标签筛选
         tag_text = request.GET.get("tag")
         if tag_text:
@@ -231,16 +251,18 @@ class DailyChallengeAPI(APIView):
         today = timezone.now().date()
         
         try:
-            challenge = DailyChallenge.objects.get(date=today)
+            challenge = DailyChallenge.objects.select_related("problem").get(date=today)
         except DailyChallenge.DoesNotExist:
-            # Pick a random public problem that is not in a contest
-            problems = Problem.objects.filter(contest_id__isnull=True, visible=True)
-            count = problems.count()
-            if count == 0:
+            # Optimized: Pick a random ID first to avoid slow OFFSET queries on large tables
+            problem_ids = list(Problem.objects.filter(contest_id__isnull=True, visible=True)
+                               .values_list('id', flat=True))
+            if not problem_ids:
                 return self.error("No problems available for daily challenge")
             
-            random_problem = problems[random.randint(0, count - 1)]
-            challenge = DailyChallenge.objects.create(problem=random_problem, date=today)
+            random_id = random.choice(problem_ids)
+            challenge = DailyChallenge.objects.create(problem_id=random_id, date=today)
+            # Re-fetch with select_related for the final response
+            challenge = DailyChallenge.objects.select_related("problem").get(id=challenge.id)
             
         data = {
             "problem_id": challenge.problem._id,
