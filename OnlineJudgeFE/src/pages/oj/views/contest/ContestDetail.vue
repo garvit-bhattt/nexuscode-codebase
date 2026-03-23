@@ -787,6 +787,11 @@ export default {
   top: 80px;
   height: calc(100vh - 100px);
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 40px;
 
   // Custom scrollbar
   &::-webkit-scrollbar {
@@ -1111,7 +1116,7 @@ export default {
   padding: 40px;
   border: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  max-width: 900px;
+  margin-bottom: 40px;
 
   @media (max-width: 768px) {
     padding: 24px;
