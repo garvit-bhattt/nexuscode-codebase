@@ -1,203 +1,154 @@
 <template>
-  <div class="contest-container">
-    <div class="contest-main">
-      <!-- Child routes (Problems, Rankings) -->
-      <transition name="fade" mode="out-in">
-        <router-view></router-view>
-      </transition>
+  <div class="nexus-briefing-stage">
+    <!-- Animated Background Elements -->
+    <div class="briefing-bg-overlay">
+      <div class="hex-grid-pattern"></div>
+      <div class="data-stream-glow"></div>
+    </div>
 
-      <!-- Main Contest Info (only shown on /contest/:id route) -->
-      <div v-if="route_name === 'contest-details'" class="contest-overview">
-        <!-- Hero Section -->
-        <div class="contest-hero"
-          :style="{ background: contestGradient.background, boxShadow: contestGradient.shadow }">
-          <div class="hero-noise"></div>
-          <div class="contest-header">
-            <h1 class="contest-title">{{ contest.title }}</h1>
-            <div class="contest-meta">
-              <div class="status-badge" :class="statusClass">
+    <div class="briefing-content-wrapper">
+      <!-- High-Impact Mission Header -->
+      <div v-if="route_name === 'contest-details'" class="mission-header-stage">
+        <div class="mission-header-backdrop" :style="{ background: contestGradient.background }"></div>
+        <div class="mission-header-content">
+          <div class="mission-trophy-zone">
+            <TrophyIcon :size="120" :glow="true" class="hero-trophy" />
+            <div class="trophy-pulse"></div>
+          </div>
+          <div class="mission-title-area">
+            <div class="mission-status-row">
+              <div class="nexus-badge" :class="statusClass">
                 <Icon :type="statusIcon" />
-                <span>{{ statusText }}</span>
+                <span class="badge-text">{{ statusText }}</span>
               </div>
-              <div class="countdown-badge">
+              <div class="timer-badge">
                 <Icon type="ios-time-outline" />
-                <span>{{ countdown }}</span>
+                <span class="timer-text">{{ countdown }}</span>
               </div>
             </div>
-          </div>
-
-          <!-- Contest Info Cards -->
-          <div class="info-cards">
-            <div class="info-card">
-              <Icon type="ios-calendar-outline" class="card-icon" />
-              <div class="card-content">
-                <div class="card-label">Start Time</div>
-                <div class="card-value">{{ formatTime(contest.start_time) }}</div>
-              </div>
-            </div>
-            <div class="info-card">
-              <Icon type="ios-calendar-outline" class="card-icon" />
-              <div class="card-content">
-                <div class="card-label">End Time</div>
-                <div class="card-value">{{ formatTime(contest.end_time) }}</div>
-              </div>
-            </div>
-            <div class="info-card">
-              <Icon type="ios-trophy-outline" class="card-icon" />
-              <div class="card-content">
-                <div class="card-label">Rule Type</div>
-                <div class="card-value">{{ contest.rule_type }}</div>
-              </div>
-            </div>
-            <div class="info-card">
-              <Icon type="ios-person-outline" class="card-icon" />
-              <div class="card-content">
-                <div class="card-label">Creator</div>
-                <div class="card-value">{{ contest.created_by && contest.created_by.username }}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-
-        <!-- LAYOUT 4: Split Screen Dashboard -->
-        <div class="split-screen-container">
-          <!-- Left Panel (Fixed) - Description -->
-          <div class="split-left-panel">
-            <div class="split-description-card">
-              <div class="split-description-header">
-                <div class="split-desc-icon">
-                  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="56" height="56">
-                    <defs>
-                      <linearGradient id="desc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#FF6B35" />
-                        <stop offset="50%" stop-color="#F7931E" />
-                        <stop offset="100%" stop-color="#FFA500" />
-                      </linearGradient>
-                    </defs>
-                    <!-- Document/Book with fill -->
-                    <rect x="10" y="6" width="28" height="36" rx="3" fill="url(#desc-grad)" />
-                    <rect x="14" y="14" width="20" height="2" rx="1" fill="white" opacity="0.9" />
-                    <rect x="14" y="20" width="16" height="2" rx="1" fill="white" opacity="0.9" />
-                    <rect x="14" y="26" width="18" height="2" rx="1" fill="white" opacity="0.9" />
-                    <rect x="14" y="32" width="14" height="2" rx="1" fill="white" opacity="0.9" />
-                    <!-- Sparkles -->
-                    <path d="M6 14 L7 16 L9 17 L7 18 L6 20 L5 18 L3 17 L5 16 Z" fill="url(#desc-grad)" />
-                    <path d="M40 22 L41 24 L43 25 L41 26 L40 28 L39 26 L37 25 L39 24 Z" fill="url(#desc-grad)" />
-                    <path d="M42 10 L42.5 11 L44 11.5 L42.5 12 L42 13 L41.5 12 L40 11.5 L41.5 11 Z"
-                      fill="url(#desc-grad)" />
-                  </svg>
-                </div>
-                <h2>About This Contest</h2>
-              </div>
-              <div v-html="contest.description" class="markdown-body split-description-content"></div>
-            </div>
-          </div>
-
-          <!-- Right Panel (Scrollable) - Actions & Stats -->
-          <div class="split-right-panel">
-            <div class="split-panel-content">
-              <!-- Contest Info Card -->
-              <div class="split-info-card">
-                <div class="split-card-icon">
-                  <TrophyIcon :size="80" :glow="true" />
-                </div>
-                <h2 class="split-contest-title">{{ contest.title }}</h2>
-                <div class="split-contest-meta">
-                  <span class="split-meta-item">
-                    <Icon type="ios-calendar" />
-                    {{ contest.start_time | localtime('MMM DD, YYYY • HH:mm') }}
-                  </span>
-                </div>
-              </div>
-
-              <!-- Stats Grid -->
-              <div class="split-stats-section">
-                <h3 class="split-section-title">
-                  <Icon type="ios-analytics" />
-                  Statistics
-                </h3>
-                <div class="split-stats-grid">
-                  <div class="split-stat-card">
-                    <div class="split-stat-icon">
-                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="24" height="24">
-                        <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="2"
-                          fill="none" />
-                        <line x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"
-                          stroke-linecap="round" />
-                        <line x1="8" y1="13" x2="14" y2="13" stroke="currentColor" stroke-width="2"
-                          stroke-linecap="round" />
-                        <line x1="8" y1="17" x2="12" y2="17" stroke="currentColor" stroke-width="2"
-                          stroke-linecap="round" />
-                      </svg>
-                    </div>
-                    <div class="split-stat-content">
-                      <div class="split-stat-value">{{ contestProblems.length }}</div>
-                      <div class="split-stat-label">Problems</div>
-                    </div>
-                  </div>
-                  <div class="split-stat-card">
-                    <div class="split-stat-icon">
-                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="24" height="24">
-                        <path
-                          d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
-                          stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" />
-                      </svg>
-                    </div>
-                    <div class="split-stat-content">
-                      <div class="split-stat-value">{{ contest.rule_type }}</div>
-                      <div class="split-stat-label">Mode</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Actions Section -->
-              <div class="split-actions-section">
-                <h3 class="split-section-title">
-                  <Icon type="ios-rocket" />
-                  Quick Actions
-                </h3>
-
-                <!-- Password Section -->
-                <div v-if="passwordFormVisible && !contestStarted" class="split-password-box">
-                  <Icon type="ios-lock" class="split-lock-icon" />
-                  <p class="split-password-text">Password Required</p>
-                  <Input v-model="contestPassword" type="password" placeholder="Enter password" size="large"
-                    @on-enter="checkPassword" class="split-password-input" />
-                  <Button type="primary" size="large" @click="checkPassword" :loading="btnLoading" block
-                    class="split-action-btn split-primary-btn">
-                    <Icon type="ios-unlock" /> Unlock Contest
-                  </Button>
-                </div>
-
-                <!-- Action Buttons -->
-                <div v-else class="split-action-buttons">
-                  <Button v-if="!isContestEnded" type="primary" size="large" class="split-action-btn split-primary-btn"
-                    :disabled="contestStatus === CONTEST_STATUS.NOT_START" @click="enterContest" block>
-                    <Icon type="ios-rocket" />
-                    <span>{{ contestStatus === CONTEST_STATUS.NOT_START ? 'Contest Not Started' : 'Enter Contest'
-                      }}</span>
-                  </Button>
-
-                  <Button v-if="isContestEnded" type="default" size="large" class="split-action-btn split-secondary-btn"
-                    @click="goToProblems" block>
-                    <Icon type="ios-list-box" />
-                    <span>Enter Practice Mode</span>
-                    <span class="split-btn-badge">{{ contestProblems.length }}</span>
-                  </Button>
-
-                  <Button type="default" size="large" class="split-action-btn split-secondary-btn" @click="goToRankings"
-                    block>
-                    <Icon type="ios-podium" />
-                    <span>View Rankings</span>
-                  </Button>
-                </div>
-              </div>
+            <h1 class="mission-title">{{ scrambledTitle || contest.title }}</h1>
+            <div class="mission-technical-metadata">
+              <span class="meta-tag"><Icon type="md-finger-print" /> SECURED_CHANNEL_v4.2</span>
+              <span class="meta-tag"><Icon type="md-git-network" /> NODE_SYNC_ACTIVE</span>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Main Interaction Grid -->
+      <transition name="fade" mode="out-in">
+        <router-view v-if="route_name !== 'contest-details'"></router-view>
+        
+        <div v-else class="mission-grid">
+          <!-- Left Wing: Intel & Briefing -->
+          <div class="intel-wing">
+            <div class="nexus-glass-card intel-card">
+              <div class="card-hud-header">
+                <Icon type="ios-list-box" />
+                <span class="header-label">MISSION_INTEL</span>
+              </div>
+              <div class="hud-corners">
+                <div class="corner tl"></div><div class="corner tr"></div>
+                <div class="corner bl"></div><div class="corner br"></div>
+              </div>
+              <div v-html="contest.description" class="markdown-body briefing-desc"></div>
+              <div class="hud-footer">INTEL_LEVEL_UNRESTRICTED</div>
+            </div>
+
+            <!-- Parameters Row -->
+            <div class="parameters-grid">
+              <div class="nexus-glass-card param-pod">
+                <div class="pod-label">START_SEQUENCE</div>
+                <div class="pod-value">{{ formatTime(contest.start_time) }}</div>
+              </div>
+              <div class="nexus-glass-card param-pod">
+                <div class="pod-label">END_SEQUENCE</div>
+                <div class="pod-value">{{ formatTime(contest.end_time) }}</div>
+              </div>
+              <div class="nexus-glass-card param-pod">
+                <div class="pod-label">RULE_SET</div>
+                <div class="pod-value">{{ contest.rule_type }}</div>
+              </div>
+              <div class="nexus-glass-card param-pod">
+                <div class="pod-label">MISSION_AUTHOR</div>
+                <div class="pod-value">{{ contest.created_by && contest.created_by.username }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Wing: Command Center -->
+          <div class="command-wing">
+            <div class="nexus-glass-card command-card">
+              <div class="card-hud-header">
+                <Icon type="ios-apps" />
+                <span class="header-label">COMMAND_CENTER</span>
+              </div>
+              <div class="hud-corners">
+                <div class="corner tl"></div><div class="corner tr"></div>
+                <div class="corner bl"></div><div class="corner br"></div>
+              </div>
+
+              <!-- Stats Block -->
+              <div class="command-stats">
+                <div class="stat-pod">
+                  <div class="stat-icon-box problems">
+                    <Icon type="md-code-working" />
+                  </div>
+                  <div class="stat-info">
+                    <div class="stat-num">{{ contestProblems.length }}</div>
+                    <div class="stat-txt">Problems</div>
+                  </div>
+                </div>
+                <div class="stat-pod">
+                  <div class="stat-icon-box mode">
+                    <Icon type="md-trophy" />
+                  </div>
+                  <div class="stat-info">
+                    <div class="stat-num">{{ contest.rule_type }}</div>
+                    <div class="stat-txt">Framework</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Stack -->
+              <div class="command-actions">
+                <div v-if="passwordFormVisible && !contestStarted" class="ops-lock-box">
+                  <div class="lock-header">
+                    <Icon type="ios-lock" class="lock-vibe" />
+                    <span>ENCRYPTED_ACCESS</span>
+                  </div>
+                  <Input v-model="contestPassword" type="password" placeholder="Protocol Key..." size="large"
+                    @on-enter="checkPassword" class="nexus-input" />
+                  <Button type="primary" size="large" @click="checkPassword" :loading="btnLoading" class="nexus-btn primary" block>
+                    RECOVER ACCESS
+                  </Button>
+                </div>
+
+                <div v-else class="ops-button-stack">
+                  <Button v-if="!isContestEnded" type="primary" size="large" class="nexus-btn primary"
+                    :disabled="contestStatus === CONTEST_STATUS.NOT_START" @click="enterContest" block>
+                    <Icon type="ios-rocket" />
+                    <span>{{ contestStatus === CONTEST_STATUS.NOT_START ? 'MISSION_LOCKED' : 'ENGAGE MISSION' }}</span>
+                  </Button>
+
+                  <Button v-if="isContestEnded" type="default" size="large" class="nexus-btn secondary"
+                    @click="goToProblems" block>
+                    <Icon type="ios-flask" />
+                    <span>SIMULATION_MODE</span>
+                    <span class="btn-stat-badge">{{ contestProblems.length }}</span>
+                  </Button>
+
+                  <Button type="default" size="large" class="nexus-btn secondary explorer" @click="goToRankings" block>
+                    <Icon type="ios-podium" />
+                    <span>GLOBAL_LEADERBOARD</span>
+                  </Button>
+                </div>
+              </div>
+              <div class="hud-footer">CMD_AUTH_OK_v1.2</div>
+            </div>
+          </div>
+        </div>
+      </transition>
     </div>
   </div>
 </template>
@@ -222,7 +173,9 @@ export default {
       route_name: '',
       btnLoading: false,
       contestID: '',
-      contestPassword: ''
+      contestPassword: '',
+      scrambledTitle: '',
+      titleInterval: null
     }
   },
   mounted() {
@@ -239,6 +192,10 @@ export default {
         title: data.title,
         description: `Join '${data.title}' on NexusCode. Rule Type: ${data.rule_type}. Compete against other developers and prove your coding prowess in this high-performance environment.`
       })
+      
+      // Start scramble effect
+      this.scrambleTitle(data.title)
+
       let endTime = moment(data.end_time)
       if (endTime.isAfter(moment(data.now))) {
         this.timer = setInterval(() => {
@@ -253,6 +210,10 @@ export default {
       if (newRoute.params.contestID !== this.contestID) {
         this.contestID = newRoute.params.contestID
         this.$store.dispatch('getContestProblems')
+        // Re-scramble on new contest
+        if (this.contest.title) {
+          this.scrambleTitle(this.contest.title)
+        }
       }
     },
     // Watch for authentication changes - refetch problems when user logs in
@@ -265,10 +226,31 @@ export default {
   },
   beforeDestroy() {
     clearInterval(this.timer)
+    clearInterval(this.titleInterval)
     this.$store.commit(types.CLEAR_CONTEST)
   },
   methods: {
     ...mapActions(['changeDomTitle']),
+    scrambleTitle(finalTitle) {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+'
+      let iteration = 0
+      clearInterval(this.titleInterval)
+
+      this.titleInterval = setInterval(() => {
+        this.scrambledTitle = finalTitle
+          .split('')
+          .map((char, index) => {
+            if (index < iteration) return finalTitle[index]
+            return chars[Math.floor(Math.random() * chars.length)]
+          })
+          .join('')
+
+        if (iteration >= finalTitle.length) {
+          clearInterval(this.titleInterval)
+        }
+        iteration += 1 / 3
+      }, 30)
+    },
     formatTime(timeStr) {
       return time.utcToLocal(timeStr)
     },
@@ -427,766 +409,442 @@ export default {
 </script>
 
 <style scoped lang="less">
-.contest-container {
+.nexus-briefing-stage {
+  min-height: 100vh;
+  padding: 100px 40px 60px;
+  position: relative;
+  background: #000;
+  color: #fff;
+  overflow-x: hidden;
+  font-family: 'Inter', -apple-system, sans-serif;
+}
+
+// Background HUD Elements
+.briefing-bg-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+
+  .hex-grid-pattern {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255, 107, 53, 0.05) 1px, transparent 0);
+    background-size: 30px 30px;
+    mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+  }
+
+  .data-stream-glow {
+    position: absolute;
+    top: -10%;
+    left: -10%;
+    width: 120%;
+    height: 120%;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 107, 53, 0.05) 0%, transparent 70%);
+    filter: blur(80px);
+    animation: pulse-aura 10s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse-aura {
+  0% { opacity: 0.3; transform: scale(1); }
+  100% { opacity: 0.6; transform: scale(1.1); }
+}
+
+.briefing-content-wrapper {
+  position: relative;
+  z-index: 1;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 80px 24px 24px;
 }
 
-.contest-main {
-  width: 100%;
-}
-
-.contest-overview {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.contest-hero {
-  /* Background and shadow are dynamically set via :style binding */
-  border-radius: 16px;
-  padding: 40px;
-  color: white;
+// Mission Hero Header
+.mission-header-stage {
   position: relative;
+  margin-bottom: 40px;
+  padding: 60px;
+  border-radius: 24px;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 60px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+
+  .mission-header-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.15;
+    filter: blur(40px);
+    z-index: 0;
+  }
+
+  .mission-header-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 60px;
+    width: 100%;
+  }
 }
 
-.hero-noise {
+.mission-trophy-zone {
+  position: relative;
+  flex-shrink: 0;
+
+  .hero-trophy {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 30px rgba(0, 255, 204, 0.4));
+  }
+
+  .trophy-pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 140px;
+    height: 140px;
+    background: radial-gradient(circle, rgba(0, 255, 204, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: trophy-glow 4s ease-in-out infinite;
+  }
+}
+
+@keyframes trophy-glow {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+  50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.6; }
+}
+
+.mission-title-area {
+  flex: 1;
+
+  .mission-status-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .mission-title {
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin: 0 0 16px 0;
+    background: linear-gradient(to right, #fff, rgba(255,255,255,0.5));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+  }
+
+  .mission-technical-metadata {
+    display: flex;
+    gap: 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+
+    .meta-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      i { font-size: 14px; }
+    }
+  }
+}
+
+// Badges
+.nexus-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  &.status-ongoing {
+    background: rgba(255, 107, 53, 0.2);
+    color: #ff6b35;
+    border-color: rgba(255, 107, 53, 0.3);
+    box-shadow: 0 0 15px rgba(255, 107, 53, 0.2);
+  }
+  &.status-not-started {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+  &.status-ended {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.5);
+  }
+}
+
+.timer-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  color: #00ffcc;
+  text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+}
+
+// Mission Grid
+.mission-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 32px;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Glass Card Component
+.nexus-glass-card {
+  background: rgba(255, 255, 255, 0.015);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  position: relative;
+  padding: 32px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+
+  .card-hud-header {
+    position: absolute;
+    top: 12px;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.2);
+    letter-spacing: 1.5px;
+    
+    i { font-size: 14px; }
+  }
+
+  .hud-footer {
+    position: absolute;
+    bottom: 8px;
+    right: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+// HUD Corners
+.hud-corners {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.15);
   pointer-events: none;
-  z-index: 1;
-}
 
-.contest-header,
-.info-cards {
-  position: relative;
-  z-index: 2;
-}
-
-
-.contest-header {
-  margin-bottom: 32px;
-}
-
-.contest-title {
-  font-size: 36px;
-  font-weight: 700;
-  margin: 0 0 16px 0;
-  color: white;
-}
-
-.contest-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 8px 20px;
-  border-radius: 24px;
-  white-space: nowrap;
-
-  i {
-    font-size: 16px;
-  }
-}
-
-.status-not-started {
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: white;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-}
-
-.status-ongoing {
-  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff4500 100%);
-  color: white;
-  position: relative;
-  overflow: visible;
-  animation: fire-pulse 1.5s ease-in-out infinite;
-  box-shadow:
-    0 0 20px rgba(255, 107, 53, 0.6),
-    0 0 40px rgba(255, 107, 53, 0.4),
-    0 4px 12px rgba(245, 158, 11, 0.3);
-
-  span,
-  i {
-    position: relative;
-    z-index: 2;
-    animation: text-flicker 0.15s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes fire-pulse {
-
-  0%,
-  100% {
-    box-shadow:
-      0 0 20px rgba(255, 107, 53, 0.6),
-      0 0 40px rgba(255, 107, 53, 0.4),
-      0 4px 12px rgba(245, 158, 11, 0.3);
-    filter: brightness(1);
-  }
-
-  50% {
-    box-shadow:
-      0 0 30px rgba(255, 69, 0, 0.8),
-      0 0 60px rgba(255, 107, 53, 0.6),
-      0 4px 16px rgba(255, 107, 53, 0.5);
-    filter: brightness(1.1);
-  }
-}
-
-@keyframes text-flicker {
-  0% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0.95;
-  }
-}
-
-.status-ended {
-  background: linear-gradient(135deg, #6b7280, #4b5563);
-  color: white;
-  box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
-}
-
-.countdown-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.25);
-  padding: 8px 20px;
-  border-radius: 24px;
-  white-space: nowrap;
-
-  i {
-    font-size: 16px;
-  }
-}
-
-.info-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.info-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: rgba(255, 255, 255, 0.15);
-  padding: 20px;
-  border-radius: 12px;
-  transition: all 0.3s ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.25);
-    transform: translateY(-2px);
-  }
-}
-
-.card-icon {
-  font-size: 32px;
-  opacity: 0.9;
-}
-
-.card-content {
-  flex: 1;
-}
-
-.card-label {
-  font-size: 12px;
-  opacity: 0.8;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 4px;
-}
-
-.card-value {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.description-panel {
-  margin-top: 24px;
-  background: var(--nexus-card-bg);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-
-  .panel-header {
-    font-size: 20px;
-    font-weight: 700;
-    padding: 20px 28px;
-    background: var(--nexus-card-bg);
-    border-bottom: 2px solid var(--nexus-border);
-    color: var(--nexus-text-primary);
-  }
-
-  .panel-content {
-    padding: 32px 28px;
-    background: var(--nexus-card-bg);
-  }
-}
-
-.markdown-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--nexus-text-primary);
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    margin-top: 24px;
-    margin-bottom: 16px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--nexus-text-primary);
-  }
-
-  h1 {
-    font-size: 28px;
-  }
-
-  h2 {
-    font-size: 24px;
-  }
-
-  h3 {
-    font-size: 20px;
-  }
-
-  h4 {
-    font-size: 18px;
-  }
-
-  p {
-    margin-bottom: 16px;
-    line-height: 1.8;
-    text-align: justify;
-  }
-
-  ul,
-  ol {
-    margin: 16px 0;
-    padding-left: 28px;
-
-    li {
-      margin-bottom: 8px;
-      line-height: 1.7;
-    }
-  }
-
-  code {
-    background: var(--nexus-bg);
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-family: 'Monaco', 'Menlo', monospace;
-    font-size: 14px;
-    color: var(--nexus-primary);
-  }
-
-  pre {
-    background: var(--nexus-bg);
-    padding: 16px;
-    border-radius: 8px;
-    overflow-x: auto;
-    margin: 16px 0;
-
-    code {
-      background: transparent;
-      padding: 0;
-      color: var(--nexus-text-primary);
-    }
-  }
-
-  blockquote {
-    border-left: 4px solid var(--nexus-primary);
-    padding-left: 16px;
-    margin: 16px 0;
-    color: var(--nexus-text-secondary);
-    font-style: italic;
-  }
-
-  a {
-    color: var(--nexus-primary);
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
-  strong {
-    font-weight: 600;
-    color: var(--nexus-text-primary);
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 16px 0;
-
-    th,
-    td {
-      padding: 12px;
-      border: 1px solid var(--nexus-border);
-      text-align: left;
-    }
-
-    th {
-      background: var(--nexus-bg);
-      font-weight: 600;
-    }
-  }
-}
-
-// Split Screen Dashboard Layout
-// Modern dual-pane layout with fixed sidebar and scrollable content
-.split-screen-container {
-  display: flex;
-  gap: 0;
-  min-height: calc(100vh - 200px);
-  max-width: 1600px;
-  margin: 0 auto;
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    min-height: auto;
-  }
-}
-
-// Left Panel (Fixed Sidebar)
-.split-left-panel {
-  flex: 0 0 60%;
-  background: linear-gradient(180deg,
-      rgba(255, 107, 53, 0.08) 0%,
-      rgba(247, 147, 30, 0.03) 100%);
-  border-right: 2px solid var(--nexus-border);
-  position: sticky;
-  top: 80px;
-  height: calc(100vh - 100px);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  padding: 40px;
-
-  // Custom scrollbar
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.02);
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(255, 107, 53, 0.3);
-    border-radius: 3px;
-
-    &:hover {
-      background: rgba(255, 107, 53, 0.5);
-    }
-  }
-
-  @media (max-width: 1024px) {
-    width: 100%;
-    position: relative;
-    top: 0;
-    height: auto;
-    border-right: none;
-    border-bottom: 2px solid var(--nexus-border);
-  }
-}
-
-.split-panel-content {
-  padding: 32px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-// Contest Info Card
-.split-info-card {
-  text-align: center;
-  padding: 24px;
-  background: var(--nexus-card-bg);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-}
-
-.split-card-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 20px;
-}
-
-@keyframes float {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.split-contest-title {
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--nexus-text-primary);
-  margin: 0 0 16px 0;
-  line-height: 1.3;
-  letter-spacing: -0.5px;
-}
-
-.split-contest-meta {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.split-meta-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: var(--nexus-text-secondary);
-  padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 8px;
-
-  i {
-    font-size: 16px;
-    color: var(--nexus-primary);
-  }
-}
-
-// Section Styles
-.split-stats-section,
-.split-actions-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.split-section-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--nexus-text-primary);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin: 0;
-  padding-bottom: 12px;
-  border-bottom: 2px solid var(--nexus-border);
-
-  i {
-    font-size: 20px;
-    color: var(--nexus-primary);
-  }
-}
-
-// Stats Grid
-.split-stats-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.split-stat-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background: var(--nexus-card-bg);
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 0.3s ease;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-    border-color: rgba(255, 107, 53, 0.3);
-  }
-}
-
-.split-stat-icon {
-  width: 48px;
-  height: 48px;
-  background: linear-gradient(135deg, rgba(255, 107, 53, 0.2) 0%, rgba(247, 147, 30, 0.1) 100%);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-
-  i {
-    font-size: 24px;
-    color: var(--nexus-primary);
-  }
-}
-
-.split-stat-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.split-stat-value {
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--nexus-text-primary);
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.split-stat-label {
-  font-size: 11px;
-  color: var(--nexus-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-top: 2px;
-}
-
-// Password Box
-.split-password-box {
-  text-align: center;
-  padding: 20px;
-  background: rgba(255, 107, 53, 0.05);
-  border-radius: 12px;
-  border: 1px solid rgba(255, 107, 53, 0.2);
-}
-
-.split-lock-icon {
-  font-size: 48px;
-  color: var(--nexus-primary);
-  margin-bottom: 12px;
-}
-
-.split-password-text {
-  font-size: 14px;
-  color: var(--nexus-text-secondary);
-  margin: 0 0 16px 0;
-}
-
-.split-password-input {
-  margin-bottom: 12px;
-}
-
-// Action Buttons
-.split-action-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.split-action-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 16px 20px;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 15px;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  position: relative;
-  overflow: hidden;
-
-  i {
-    font-size: 20px;
-  }
-
-  &::before {
-    content: '';
+  .corner {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    transform: translate(-50%, -50%);
-    transition: width 0.6s, height 0.6s;
-  }
-
-  &:hover::before {
-    width: 300px;
-    height: 300px;
-  }
-
-  &:hover {
-    transform: translateY(-2px);
+    width: 10px;
+    height: 10px;
+    border: 2px solid rgba(255, 107, 53, 0.3);
+    
+    &.tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+    &.tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+    &.bl { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+    &.br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
   }
 }
 
-.split-primary-btn {
-  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff4500 100%);
-  border: none;
-  color: white;
-  box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+// Intel Wing
+.intel-wing {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
 
-  &:hover {
-    box-shadow: 0 8px 28px rgba(255, 107, 53, 0.5);
+.briefing-desc {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 16px;
+  line-height: 1.8;
+  margin-top: 20px;
+}
+
+.parameters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+
+  .param-pod {
+    padding: 20px;
+    
+    .pod-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.3);
+      margin-bottom: 8px;
+    }
+    
+    .pod-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
   }
 }
 
-.split-danger-btn {
-  border-color: #ed4014;
-  color: #ed4014;
-  background: rgba(237, 64, 20, 0.05);
-
-  &:hover {
-    background: rgba(237, 64, 20, 0.15);
+// Command Wing
+.command-wing {
+  .command-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: 48px;
   }
 }
 
-.split-secondary-btn {
-  background: var(--nexus-card-bg);
-  border: 2px solid var(--nexus-border);
-  color: var(--nexus-text-primary);
-
-  i {
-    color: var(--nexus-primary);
-  }
-
-  &:hover {
-    border-color: var(--nexus-primary);
-    background: rgba(255, 107, 53, 0.08);
-  }
-}
-
-.split-btn-badge {
-  margin-left: auto;
-  padding: 4px 10px;
-  background: rgba(255, 107, 53, 0.2);
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--nexus-primary);
-}
-
-// Right Panel (Scrollable Content)
-.split-right-panel {
-  flex: 0 0 40%;
-  padding: 32px 40px;
-  overflow-y: auto;
-
-  @media (max-width: 1024px) {
-    width: 100%;
-    padding: 24px 20px;
-  }
-}
-
-.split-description-card {
-  width: 100%;
-  background: var(--nexus-card-bg);
-  border-radius: 20px;
-  padding: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+.command-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   margin-bottom: 40px;
 
-  @media (max-width: 768px) {
-    padding: 24px;
+  .stat-pod {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+
+    .stat-icon-box {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 24px;
+      
+      &.problems { background: rgba(0, 255, 204, 0.1); color: #00ffcc; }
+      &.mode { background: rgba(255, 107, 53, 0.1); color: #ff6b35; }
+    }
+
+    .stat-num { font-size: 24px; font-weight: 800; line-height: 1; }
+    .stat-txt { font-size: 11px; color: rgba(255, 255, 255, 0.4); text-transform: uppercase; margin-top: 2px; }
   }
 }
 
-.split-description-header {
+.ops-button-stack {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 32px;
-  padding-bottom: 20px;
-  border-bottom: 3px solid var(--nexus-border);
-
-  h2 {
-    font-size: 32px;
-    font-weight: 800;
-    color: var(--nexus-text-primary);
-    margin: 0;
-    letter-spacing: -1px;
-  }
+  flex-direction: column;
+  gap: 12px;
 }
 
-.split-desc-icon {
-  width: 72px;
-  height: 72px;
-  background: linear-gradient(135deg, rgba(255, 107, 53, 0.15) 0%, rgba(247, 147, 30, 0.1) 100%);
-  border-radius: 16px;
+// Buttons
+.nexus-btn {
+  height: 52px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 8px 20px rgba(255, 107, 53, 0.25);
-  border: 1px solid rgba(255, 107, 53, 0.2);
+  gap: 10px;
+
+  &.primary {
+    background: linear-gradient(135deg, #ff6b35, #ff4500);
+    border: none;
+    color: #fff;
+    box-shadow: 0 10px 20px rgba(255, 107, 53, 0.2);
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(255, 107, 53, 0.4);
+      filter: brightness(1.2);
+    }
+  }
+
+  &.secondary {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    
+    &.explorer { border-color: rgba(0, 255, 204, 0.3); color: #00ffcc; }
+  }
+
+  .btn-stat-badge {
+    margin-left: auto;
+    background: rgba(255, 107, 53, 0.2);
+    color: #ff6b35;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
 }
 
-.split-description-content {
-  font-size: 16px;
-  line-height: 1.8;
-  color: var(--nexus-text-primary);
-
-  p {
+.ops-lock-box {
+  background: rgba(255, 107, 53, 0.05);
+  border: 1px solid rgba(255, 107, 53, 0.2);
+  padding: 20px;
+  border-radius: 12px;
+  
+  .lock-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: #ff6b35;
     margin-bottom: 20px;
+    
+    .lock-vibe { font-size: 24px; }
   }
+}
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    color: var(--nexus-text-primary);
-    margin-top: 32px;
-    margin-bottom: 16px;
-  }
-
-  code {
-    background: rgba(255, 107, 53, 0.1);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: 'Monaco', 'Menlo', monospace;
-    font-size: 14px;
-  }
-
-  pre {
+.nexus-input {
+  /deep/ .ivu-input {
     background: rgba(0, 0, 0, 0.3);
-    padding: 16px;
-    border-radius: 8px;
-    overflow-x: auto;
-    margin: 20px 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    height: 44px;
+    margin-bottom: 12px;
+    
+    &:focus { border-color: #ff6b35; box-shadow: 0 0 10px rgba(255, 107, 53, 0.2); }
   }
+}
+
+// Markdown Customization
+.markdown-body {
+  /deep/ h1, /deep/ h2, /deep/ h3 { color: #fff; margin-top: 32px; letter-spacing: -0.5px; }
+  /deep/ p { margin-bottom: 20px; opacity: 0.8; }
+  /deep/ code { background: rgba(255, 107, 53, 0.1); color: #ff6b35; padding: 2px 6px; border-radius: 4px; }
+  /deep/ pre { background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); padding: 16px; border-radius: 8px; }
 }
 </style>
