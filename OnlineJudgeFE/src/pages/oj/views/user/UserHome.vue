@@ -1481,6 +1481,8 @@ but focusing on layout structure primarily */
 </style>
 
 <style lang="less">
+@import '../../../styles/theme.less';
+
 // ------------------------------------
 // GLOBAL OVERRIDES (Submission Modal HUD)
 // ------------------------------------
