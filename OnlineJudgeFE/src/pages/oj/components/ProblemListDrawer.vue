@@ -168,7 +168,8 @@ export default {
     return {
       problems: [],
       loading: false,
-      total: 0,
+      _platformTotal: 0,
+      keyword: '',
       showFilterPopover: false,
       currentSort: 'id',
       filterConfig: {
@@ -190,7 +191,10 @@ export default {
       visible: 'problemListDrawerVisible',
       profile: 'profile'
     }),
-    ...mapState('contest', ['contestProblems', 'userOverview']),
+    ...mapState({
+      contestProblems: function (state) { return state.contest.contestProblems || [] },
+      userOverview: function (state) { return state.contest.userOverview || {} }
+    }),
     ...mapGetters(['contestAcCount']),
     solvedCount() {
       if (this.isContestMode) {
@@ -200,14 +204,22 @@ export default {
     },
     // Use store problems for contest mode, local problems for global mode
     problemsList() {
-      const list = this.isContestMode ? this.contestProblems : this.problems
-      return list || []
+      if (this.isContestMode) {
+        return this.contestProblems || []
+      }
+      return this.problems || []
+    },
+    total() {
+      if (this.isContestMode) {
+        return (this.contestProblems || []).length
+      }
+      return this._platformTotal
     },
     progressDash() {
-      const solved = this.solvedCount
-      const totalProblems = this.problemsList.length || 1
-      const percentage = (solved / totalProblems) * 100
-      return `${percentage}, 100`
+      var solved = this.solvedCount
+      var totalProblems = this.total || 1
+      var percentage = (solved / totalProblems) * 100
+      return percentage + ', 100'
     },
     isContestMode() {
       return !!this.$route.params.contestID
@@ -255,7 +267,7 @@ export default {
 
       api.getProblemList(0, 150, params).then(res => {
         let results = res.data.data.results
-        this.total = res.data.data.total
+        this._platformTotal = res.data.data.total
 
         // Local Filtering for "is not" and complex Status
         let filtered = results.filter(p => {

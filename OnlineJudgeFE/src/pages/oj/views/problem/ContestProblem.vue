@@ -1079,27 +1079,15 @@ export default {
     updateNavigation() {
       if (this.isContestMode) {
         if (this.contestProblems && this.contestProblems.length > 0) {
-          // Robust find: try display ID, numeric ID, then title
-          let index = this.contestProblems.findIndex(p => p._id === this.problemID)
-          if (index === -1) {
-             index = this.contestProblems.findIndex(p => p.id === this.problem.id)
+          var index = this.contestProblems.findIndex(function (p) { return p._id === this.problemID }.bind(this))
+          if (index === -1 && this.problem) {
+            index = this.contestProblems.findIndex(function (p) { return p.id === this.problem.id }.bind(this))
           }
-          if (index === -1) {
-             index = this.contestProblems.findIndex(p => p.title === this.problem.title)
-          }
-
-          console.log('[Problem] updateNavigation index:', index, 'for problemID:', this.problemID)
-
           if (index !== -1) {
-            const prev_id = index > 0 ? this.contestProblems[index - 1]._id : null
-            const next_id = index < this.contestProblems.length - 1 ? this.contestProblems[index + 1]._id : null
-            console.log('[Problem] Setting navigation ids:', { prev_id, next_id })
-            this.$store.dispatch('setProblemNavigation', { prev_id, next_id })
-          } else {
-            console.warn('[Problem] Could not find problem in contest list')
+            var prev_id = index > 0 ? this.contestProblems[index - 1]._id : null
+            var next_id = index < this.contestProblems.length - 1 ? this.contestProblems[index + 1]._id : null
+            this.$store.dispatch('setProblemNavigation', { prev_id: prev_id, next_id: next_id })
           }
-        } else {
-          console.warn('[Problem] No contest problems loaded yet')
         }
       } else if (this.problem) {
         this.$store.dispatch('setProblemNavigation', {
@@ -1984,21 +1972,20 @@ export default {
       })
     },
     contestProblems: {
-      handler(newVal) {
-        console.log('[Problem] contestProblems updated:', newVal ? newVal.length : 0)
+      handler() {
         this.updateNavigation()
       },
-      deep: true,
-      immediate: true
+      deep: true
     }
   },
   computed: {
-    ...mapState('contest', ['userOverview', 'contestProblems']),
     ...mapState({
-      now: state => state.contest.now,
-      contest: state => state.contest.contest,
-      runTrigger: state => state.problem.runTrigger,
-      submitTrigger: state => state.problem.submitTrigger
+      userOverview: function (state) { return state.contest.userOverview || {} },
+      contestProblems: function (state) { return state.contest.contestProblems || [] },
+      now: function (state) { return state.contest.now },
+      contest: function (state) { return state.contest.contest },
+      runTrigger: function (state) { return state.problem.runTrigger },
+      submitTrigger: function (state) { return state.problem.submitTrigger }
     }),
     ...mapGetters(['problemSettings', 'workspaceSettingsVisible', 'website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'isSuperAdmin', 'profile', 'contestStatus', 'problemSubmitDisabled', 'contestRuleType', 'OIContestRealTimePermission']),
     leftPanelWidth: {
