@@ -1484,8 +1484,14 @@ but focusing on layout structure primarily */
 // ------------------------------------
 .nexus-hud-modal {
   .ivu-modal-mask {
-    backdrop-filter: blur(8px);
+    z-index: 10000 !important;
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
     background: rgba(0, 0, 0, 0.4) !important;
+  }
+
+  .ivu-modal-wrap {
+    z-index: 10001 !important;
   }
 
   .ivu-modal-content {
