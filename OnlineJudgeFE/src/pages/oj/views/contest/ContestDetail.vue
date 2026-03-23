@@ -11,6 +11,7 @@
         <!-- Hero Section -->
         <div class="contest-hero"
           :style="{ background: contestGradient.background, boxShadow: contestGradient.shadow }">
+          <div class="hero-noise"></div>
           <div class="contest-header">
             <h1 class="contest-title">{{ contest.title }}</h1>
             <div class="contest-meta">
@@ -428,7 +429,7 @@ export default {
 .contest-container {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 80px 24px 24px;
 }
 
 .contest-main {
@@ -446,6 +447,24 @@ export default {
   border-radius: 16px;
   padding: 40px;
   color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-noise {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.contest-header, .info-cards {
+  position: relative;
+  z-index: 2;
 }
 
 

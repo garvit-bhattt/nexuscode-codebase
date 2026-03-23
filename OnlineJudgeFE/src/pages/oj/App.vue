@@ -161,7 +161,8 @@ export default {
         'acm-rank',
         'oi-rank',
         'user-home',
-        'discussion-list'
+        'discussion-list',
+        'contest-details'
       ].includes(name)
     },
 
