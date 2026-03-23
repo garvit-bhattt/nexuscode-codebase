@@ -97,120 +97,137 @@
         <div v-if="currentView === 'dashboard'" class="dashboard-animate">
           <!-- Top Row: HERO STATS -->
           <div class="hero-stats-row">
-          <div class="stats-row-nexus">
-            <!-- Solved Problems Hologram -->
-            <div class="nexus-card hud-stat solved-hologram">
-              <div class="hud-corners">
-                <div class="corner tl"></div><div class="corner tr"></div>
-                <div class="corner bl"></div><div class="corner br"></div>
-              </div>
-              <div class="stat-label">SOLVED_INDEX <Icon type="pie-graph" class="trend-icon pulse-glow"></Icon></div>
-              <div class="hologram-ring-container">
-                <div class="dual-pulse"></div>
-                <svg viewBox="0 0 36 36" class="circular-chart">
-                  <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                  <path class="circle main" :stroke-dasharray="solvedPercentage.toFixed(1) + ', 100'"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                </svg>
-                <div class="ring-data">
-                  <span class="percent">{{ solvedPercentage.toFixed(1) }}%</span>
-                  <div class="ratio-box">
-                    <span class="numerator">{{ profile.accepted_number }}</span>
-                    <span class="divider">/</span>
-                    <span class="denominator">{{ totalProblems }}</span>
+            <div class="stats-row-nexus">
+              <!-- Solved Problems Hologram -->
+              <div class="nexus-card hud-stat solved-hologram">
+                <div class="hud-corners">
+                  <div class="corner tl"></div>
+                  <div class="corner tr"></div>
+                  <div class="corner bl"></div>
+                  <div class="corner br"></div>
+                </div>
+                <div class="stat-label">SOLVED_INDEX <Icon type="pie-graph" class="trend-icon pulse-glow"></Icon>
+                </div>
+                <div class="hologram-ring-container">
+                  <div class="dual-pulse"></div>
+                  <svg viewBox="0 0 36 36" class="circular-chart">
+                    <path class="circle-bg"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle main" :stroke-dasharray="solvedPercentage.toFixed(1) + ', 100'"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  </svg>
+                  <div class="ring-data">
+                    <span class="percent">{{ solvedPercentage.toFixed(1) }}%</span>
+                    <div class="ratio-box">
+                      <span class="numerator">{{ profile.accepted_number }}</span>
+                      <span class="divider">/</span>
+                      <span class="denominator">{{ totalProblems }}</span>
+                    </div>
                   </div>
                 </div>
+                <div class="hud-footer">DATA_ACQUIRED_8x</div>
               </div>
-              <div class="hud-footer">DATA_ACQUIRED_8x</div>
-            </div>
 
-            <!-- Total Submissions -->
-            <div class="nexus-card hud-stat sub-card">
-              <div class="hud-corners">
-                <div class="corner tl"></div><div class="corner tr"></div>
-                <div class="corner bl"></div><div class="corner br"></div>
+              <!-- Total Submissions -->
+              <div class="nexus-card hud-stat sub-card">
+                <div class="hud-corners">
+                  <div class="corner tl"></div>
+                  <div class="corner tr"></div>
+                  <div class="corner bl"></div>
+                  <div class="corner br"></div>
+                </div>
+                <div class="stat-label">TOTAL_SUBMISSIONS <Icon type="arrow-up-a" class="trend-icon up neon"></Icon>
+                </div>
+                <div class="data-stream-bg">
+                  <div class="stream-line" v-for="n in 3" :key="n"></div>
+                </div>
+                <div class="stat-val highlight glow-text">{{ profile.submission_number }}</div>
+                <div class="hud-footer">BUFFER_SYSTEM_STATUS_OK</div>
+                <div class="stat-technical-bg">SUB_LOG</div>
               </div>
-              <div class="stat-label">TOTAL_SUBMISSIONS <Icon type="arrow-up-a" class="trend-icon up neon"></Icon></div>
-              <div class="data-stream-bg">
-                <div class="stream-line" v-for="n in 3" :key="n"></div>
-              </div>
-              <div class="stat-val highlight glow-text">{{ profile.submission_number }}</div>
-              <div class="hud-footer">BUFFER_SYSTEM_STATUS_OK</div>
-              <div class="stat-technical-bg">SUB_LOG</div>
-            </div>
 
-            <!-- Global Rank -->
-            <div class="nexus-card hud-stat rank-card">
-              <div class="hud-corners">
-                <div class="corner tl"></div><div class="corner tr"></div>
-                <div class="corner bl"></div><div class="corner br"></div>
-              </div>
-              <div class="stat-label">GLOBAL_RANK <Icon type="earth" class="trend-icon globe-spin"></Icon></div>
-              <div class="shield-container">
-                <div class="rank-shield">
-                  <div class="shield-outline"></div>
-                  <div class="rank-number">R#{{ profile.rank || '???' }}</div>
+              <!-- Global Rank -->
+              <div class="nexus-card hud-stat rank-card">
+                <div class="hud-corners">
+                  <div class="corner tl"></div>
+                  <div class="corner tr"></div>
+                  <div class="corner bl"></div>
+                  <div class="corner br"></div>
                 </div>
+                <div class="stat-label">GLOBAL_RANK <Icon type="earth" class="trend-icon globe-spin"></Icon>
+                </div>
+                <div class="shield-container">
+                  <div class="rank-shield">
+                    <div class="shield-outline"></div>
+                    <div class="rank-number">R#{{ profile.rank || '???' }}</div>
+                  </div>
+                </div>
+                <div class="hud-footer">{{ profile.rank ? 'INDEXED_POSITION_LIVE' : 'SYNCING_LEADERBOARD...' }}</div>
+                <div class="stat-technical-bg">RNK_POS</div>
               </div>
-              <div class="hud-footer">{{ profile.rank ? 'INDEXED_POSITION_LIVE' : 'SYNCING_LEADERBOARD...' }}</div>
-              <div class="stat-technical-bg">RNK_POS</div>
-            </div>
 
-            <!-- Solved Overview -->
-            <div class="nexus-card hud-stat overview-card solved-overview">
-              <div class="hud-corners">
-                <div class="corner tl"></div><div class="corner tr"></div>
-                <div class="corner bl"></div><div class="corner br"></div>
+              <!-- Solved Overview -->
+              <div class="nexus-card hud-stat overview-card solved-overview">
+                <div class="hud-corners">
+                  <div class="corner tl"></div>
+                  <div class="corner tr"></div>
+                  <div class="corner bl"></div>
+                  <div class="corner br"></div>
+                </div>
+                <div class="stat-label">DIFFICULTY_SPLIT <Icon type="stats-bars" class="trend-icon"></Icon>
+                </div>
+                <div class="energy-mini-grid">
+                  <div class="energy-pill easy">
+                    <span class="pill-val">{{ solvedEasy }}</span>
+                    <div class="bar-pills">
+                      <div class="pill-segment" v-for="n in 8" :key="n"
+                        :class="{ filled: (solvedEasy / totalEasy * 8) >= n }"></div>
+                    </div>
+                    <span class="label">EASY_CELL</span>
+                  </div>
+                  <div class="energy-pill mid">
+                    <span class="pill-val">{{ solvedMid }}</span>
+                    <div class="bar-pills">
+                      <div class="pill-segment" v-for="n in 8" :key="n"
+                        :class="{ filled: (solvedMid / totalMid * 8) >= n }"></div>
+                    </div>
+                    <span class="label">MID_CELL</span>
+                  </div>
+                  <div class="energy-pill hard">
+                    <span class="pill-val">{{ solvedHard }}</span>
+                    <div class="bar-pills">
+                      <div class="pill-segment" v-for="n in 8" :key="n"
+                        :class="{ filled: (solvedHard / totalHard * 8) >= n }"></div>
+                    </div>
+                    <span class="label">HARD_CELL</span>
+                  </div>
+                </div>
+                <div class="hud-footer">STATUS_OK_200</div>
               </div>
-              <div class="stat-label">DIFFICULTY_SPLIT <Icon type="stats-bars" class="trend-icon"></Icon></div>
-              <div class="energy-mini-grid">
-                <div class="energy-pill easy">
-                  <span class="pill-val">{{ solvedEasy }}</span>
-                  <div class="bar-pills">
-                    <div class="pill-segment" v-for="n in 8" :key="n"
-                        :class="{ filled: (solvedEasy/totalEasy*8) >= n }"></div>
-                  </div>
-                  <span class="label">EASY_CELL</span>
-                </div>
-                <div class="energy-pill mid">
-                  <span class="pill-val">{{ solvedMid }}</span>
-                  <div class="bar-pills">
-                    <div class="pill-segment" v-for="n in 8" :key="n"
-                        :class="{ filled: (solvedMid/totalMid*8) >= n }"></div>
-                  </div>
-                  <span class="label">MID_CELL</span>
-                </div>
-                <div class="energy-pill hard">
-                  <span class="pill-val">{{ solvedHard }}</span>
-                  <div class="bar-pills">
-                    <div class="pill-segment" v-for="n in 8" :key="n"
-                        :class="{ filled: (solvedHard/totalHard*8) >= n }"></div>
-                  </div>
-                  <span class="label">HARD_CELL</span>
-                </div>
-              </div>
-              <div class="hud-footer">STATUS_OK_200</div>
             </div>
           </div>
-        </div>
 
 
           <!-- Bottom Row: RECENT ACTIVITY LOGS -->
           <div class="nexus-card hud-stat recent-activity-section">
             <div class="hud-corners">
-              <div class="corner tl"></div><div class="corner tr"></div>
-              <div class="corner bl"></div><div class="corner br"></div>
+              <div class="corner tl"></div>
+              <div class="corner tr"></div>
+              <div class="corner bl"></div>
+              <div class="corner br"></div>
             </div>
-            <div class="stat-label">RECENT_ACTIVITY_TRACE <Icon type="ios-pulse" class="trend-icon pulse-glow"></Icon></div>
+            <div class="stat-label">RECENT_ACTIVITY_TRACE <Icon type="ios-pulse" class="trend-icon pulse-glow"></Icon>
+            </div>
 
             <div class="activity-logs">
               <div class="log-item" v-for="(submission, index) in submissions" :key="submission.id"
-                @click="showSubmissionCode(submission)"
-                :style="{ '--delay': index * 0.1 + 's' }">
+                @click="showSubmissionCode(submission)" :style="{ '--delay': index * 0.1 + 's' }">
 
                 <div class="trace-guide">
                   <div class="trace-line"></div>
-                  <div class="trace-node"><div class="pulse-node"></div></div>
+                  <div class="trace-node">
+                    <div class="pulse-node"></div>
+                  </div>
                   <div class="trace-horizontal"></div>
                 </div>
 
@@ -226,7 +243,9 @@
                   {{ getStatusText(submission.result).toUpperCase() }}
                 </div>
 
-                <div class="log-trace-link"><Icon type="ios-arrow-forward"></Icon></div>
+                <div class="log-trace-link">
+                  <Icon type="ios-arrow-forward"></Icon>
+                </div>
               </div>
 
               <div v-if="submissions.length === 0" class="empty-logs">NO_ACTIVE_DATA_STREAMS</div>
@@ -282,9 +301,15 @@
       <div slot="header" class="modal-nexus-header">
         <div class="header-left">
           <svg class="dot-grid-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="4" cy="4" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="4" r="2"/>
-            <circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>
-            <circle cx="4" cy="20" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="20" cy="20" r="2"/>
+            <circle cx="4" cy="4" r="2" />
+            <circle cx="12" cy="4" r="2" />
+            <circle cx="20" cy="4" r="2" />
+            <circle cx="4" cy="12" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="20" cy="12" r="2" />
+            <circle cx="4" cy="20" r="2" />
+            <circle cx="12" cy="20" r="2" />
+            <circle cx="20" cy="20" r="2" />
           </svg>
           <span class="modal-title">SUBMISSION DETAIL</span>
         </div>
@@ -321,7 +346,7 @@
               </div>
               <div class="item-tag">
                 {{ currentSubmission.algorithm_time !== undefined ?
-                currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}MS
+                  currentSubmission.algorithm_time : currentSubmission.statistic_info.time_cost }}MS
               </div>
             </div>
 
@@ -350,7 +375,8 @@
           <div class="code-inquest-frame">
             <div class="frame-header">
               <span class="label">SOURCE_CODE_BLOB</span>
-              <div class="shorthand-id">ID_{{ currentSubmission.id ? currentSubmission.id.toString().slice(-8) : 'X-NULL' }}</div>
+              <div class="shorthand-id">ID_{{ currentSubmission.id ? currentSubmission.id.toString().slice(-8) :
+                'X-NULL' }}</div>
             </div>
             <div class="code-viewport-nexus">
               <pre class="code-block"><code>{{ currentSubmission.code || 'NO_DATA_AVAILABLE' }}</code></pre>
@@ -623,8 +649,10 @@ export default {
 // Map local legacy vars to new premium theme vars
 @neon-blue: var(--nexus-primary);
 @neon-green: var(--nexus-primary);
-@neon-purple: rgba(255, 255, 255, 0.05); /* Soft glass border */
-@glass-bg: rgba(13, 17, 23, 0.5); /* Premium Glass from Notifications */
+@neon-purple: rgba(255, 255, 255, 0.05);
+/* Soft glass border */
+@glass-bg: rgba(13, 17, 23, 0.5);
+/* Premium Glass from Notifications */
 @border-glass: rgba(255, 255, 255, 0.08);
 @nexus-danger: var(--nexus-danger);
 @nexus-warning: var(--nexus-warning);
@@ -634,7 +662,8 @@ export default {
 
 .dashboard-container {
   width: 100%;
-  margin-top: 0; /* Removed negative margin to prevent overlap */
+  margin-top: 0;
+  /* Removed negative margin to prevent overlap */
   font-family: 'Inter', 'Consolas', monospace;
   color: @nexus-text-primary;
   background-color: #000;
@@ -646,27 +675,33 @@ export default {
   gap: 24px;
   max-width: 1500px;
   margin: 0 auto;
-  padding: 120px 24px 60px; /* Increased top padding to 120px to clear navbar */
+  padding: 120px 24px 60px;
+  /* Increased top padding to 120px to clear navbar */
 }
 
 // -------------------
 // SIDEBAR (Monolith)
 // -------------------
 .nexus-sidebar {
-  width: 280px; /* Reduced from 320px */
+  width: 280px;
+  /* Reduced from 320px */
   flex-shrink: 0;
 
   .sidebar-content {
     position: sticky;
-    top: 120px; /* Aligned with layout padding-top */
+    top: 120px;
+    /* Aligned with layout padding-top */
     background: @glass-bg;
     backdrop-filter: @glass-blur;
     -webkit-backdrop-filter: @glass-blur;
     border: 1px solid @border-glass;
     box-shadow: @nexus-shadow-premium, @nexus-inset;
-    border-radius: 20px; /* Slightly tighter radius */
-    padding: 24px; /* Reduced from 30px */
-    min-height: 480px; /* Reduced from 600px */
+    border-radius: 20px;
+    /* Slightly tighter radius */
+    padding: 24px;
+    /* Reduced from 30px */
+    min-height: 480px;
+    /* Reduced from 600px */
     display: flex;
     flex-direction: column;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -677,11 +712,13 @@ export default {
 but focusing on layout structure primarily */
   .profile-section {
     text-align: center;
-    margin-bottom: 24px; /* Reduced from 40px */
+    margin-bottom: 24px;
+    /* Reduced from 40px */
 
     .avatar-wrapper {
       position: relative;
-      width: 130px; /* Reduced from 160px for more compact look */
+      width: 130px;
+      /* Reduced from 160px for more compact look */
       height: 130px;
       margin: 0 auto 16px;
 
@@ -696,7 +733,8 @@ but focusing on layout structure primarily */
       }
 
       .avatar-glow {
-        display: none; /* Removed for Onyx Stealth */
+        display: none;
+        /* Removed for Onyx Stealth */
       }
     }
 
@@ -715,7 +753,8 @@ but focusing on layout structure primarily */
       background: rgba(255, 149, 0, 0.1);
       border: 1px solid rgba(255, 149, 0, 0.2);
       border-radius: 12px;
-      color: #ff9500; /* Match streak color */
+      color: #ff9500;
+      /* Match streak color */
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
@@ -724,7 +763,8 @@ but focusing on layout structure primarily */
   }
 
   .xp-section {
-    margin-bottom: 24px; /* Reduced from 40px */
+    margin-bottom: 24px;
+    /* Reduced from 40px */
 
     .xp-bar-container {
       height: 24px;
@@ -833,7 +873,8 @@ but focusing on layout structure primarily */
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 20px; /* Reduced gap from 30px */
+  gap: 20px;
+  /* Reduced gap from 30px */
 }
 
 .nexus-card {
@@ -854,14 +895,16 @@ but focusing on layout structure primarily */
   // }
 
   .card-header {
-    padding: 20px 24px 8px; /* Slightly more top padding, less bottom for minimalism */
+    padding: 20px 24px 8px;
+    /* Slightly more top padding, less bottom for minimalism */
     font-family: 'Playfair Display', serif;
     font-size: 13px;
     letter-spacing: 0.05em;
     font-weight: 700;
     color: #fff;
     background: transparent;
-    border-bottom: none; /* Removed for Monolith look */
+    border-bottom: none;
+    /* Removed for Monolith look */
 
     .dots {
       float: right;
@@ -949,16 +992,30 @@ but focusing on layout structure primarily */
         .trend-icon {
           font-size: 14px;
           opacity: 0.8;
-          &.pulse-glow { animation: pulse-glow 2s infinite; }
-          &.globe-spin { animation: spin 10s linear infinite; }
-          &.neon { color: @neon-blue; text-shadow: 0 0 8px @neon-blue; }
+
+          &.pulse-glow {
+            animation: pulse-glow 2s infinite;
+          }
+
+          &.globe-spin {
+            animation: spin 10s linear infinite;
+          }
+
+          &.neon {
+            color: @neon-blue;
+            text-shadow: 0 0 8px @neon-blue;
+          }
         }
       }
 
       .hud-corners {
         position: absolute;
-        top: 0; left: 0; right: 0; bottom: 0;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
         pointer-events: none;
+
         .corner {
           position: absolute;
           width: 10px;
@@ -967,10 +1024,29 @@ but focusing on layout structure primarily */
           border-style: solid;
           transition: all 0.3s ease;
 
-          &.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
-          &.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
-          &.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
-          &.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+          &.tl {
+            top: 8px;
+            left: 8px;
+            border-width: 2px 0 0 2px;
+          }
+
+          &.tr {
+            top: 8px;
+            right: 8px;
+            border-width: 2px 2px 0 0;
+          }
+
+          &.bl {
+            bottom: 8px;
+            left: 8px;
+            border-width: 0 0 2px 2px;
+          }
+
+          &.br {
+            bottom: 8px;
+            right: 8px;
+            border-width: 0 2px 2px 0;
+          }
         }
       }
 
@@ -1009,7 +1085,10 @@ but focusing on layout structure primarily */
 
         .dual-pulse {
           position: absolute;
-          top: 0; left: 0; right: 0; bottom: 0;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
           border: 1px solid rgba(0, 242, 255, 0.1);
           border-radius: 50%;
           animation: dual-pulse 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
@@ -1063,8 +1142,13 @@ but focusing on layout structure primarily */
             align-items: center;
             gap: 4px;
 
-            .divider { opacity: 0.3; }
-            .denominator { opacity: 0.6; }
+            .divider {
+              opacity: 0.3;
+            }
+
+            .denominator {
+              opacity: 0.6;
+            }
           }
         }
       }
@@ -1082,18 +1166,28 @@ but focusing on layout structure primarily */
 
       .data-stream-bg {
         position: absolute;
-        top: 0; left: 0; width: 100%; height: 100%;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
         opacity: 0.1;
         pointer-events: none;
 
         .stream-line {
           position: absolute;
-          left: 0; width: 100%; height: 1px;
+          left: 0;
+          width: 100%;
+          height: 1px;
           background: linear-gradient(90deg, transparent, @neon-blue, transparent);
           animation: scan-vertical 6s linear infinite;
 
-          &:nth-child(2) { animation-delay: 2s; }
-          &:nth-child(3) { animation-delay: 4s; }
+          &:nth-child(2) {
+            animation-delay: 2s;
+          }
+
+          &:nth-child(3) {
+            animation-delay: 4s;
+          }
         }
       }
     }
@@ -1126,7 +1220,10 @@ but focusing on layout structure primarily */
           &::after {
             content: '';
             position: absolute;
-            top: 5px; left: 5px; right: 5px; bottom: 5px;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
             border: 1px solid rgba(0, 242, 255, 0.1);
             clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
           }
@@ -1183,15 +1280,26 @@ but focusing on layout structure primarily */
 
           &.easy {
             color: @neon-blue;
-            .pill-segment.filled { background: @neon-blue; }
+
+            .pill-segment.filled {
+              background: @neon-blue;
+            }
           }
+
           &.mid {
             color: @nexus-warning;
-            .pill-segment.filled { background: @nexus-warning; }
+
+            .pill-segment.filled {
+              background: @nexus-warning;
+            }
           }
+
           &.hard {
             color: @nexus-danger;
-            .pill-segment.filled { background: @nexus-danger; }
+
+            .pill-segment.filled {
+              background: @nexus-danger;
+            }
           }
 
           .label {
@@ -1236,31 +1344,32 @@ but focusing on layout structure primarily */
 
     // Fading Edge Mask
     -webkit-mask-image: linear-gradient(to bottom,
-      transparent 0%,
-      black 8%,
-      black 92%,
-      transparent 100%
-    );
+        transparent 0%,
+        black 8%,
+        black 92%,
+        transparent 100%);
     mask-image: linear-gradient(to bottom,
-      transparent 0%,
-      black 8%,
-      black 92%,
-      transparent 100%
-    );
+        transparent 0%,
+        black 8%,
+        black 92%,
+        transparent 100%);
 
     // Deep Neon Scrollbar
     &::-webkit-scrollbar {
       width: 4px;
     }
+
     &::-webkit-scrollbar-track {
       background: rgba(255, 255, 255, 0.02);
       border-radius: 10px;
     }
+
     &::-webkit-scrollbar-thumb {
       background: linear-gradient(to bottom, transparent, @neon-blue, transparent);
       border-radius: 10px;
       box-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
     }
+
     &::-webkit-scrollbar-thumb:hover {
       background: @neon-blue;
     }
@@ -1315,7 +1424,10 @@ but focusing on layout structure primarily */
 
         .pulse-node {
           position: absolute;
-          top: 0; left: 0; right: 0; bottom: 0;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
           border-radius: 50%;
           background: @neon-blue;
           opacity: 0;
@@ -1381,7 +1493,7 @@ but focusing on layout structure primarily */
         min-width: 150px;
         justify-content: center;
         border: 1px solid rgba(255, 255, 255, 0.05);
-        box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
 
         .status-marker {
           width: 5px;
@@ -1394,20 +1506,32 @@ but focusing on layout structure primarily */
           color: @neon-blue;
           border-color: rgba(0, 242, 255, 0.2);
           text-shadow: 0 0 15px rgba(0, 242, 255, 0.4);
-          .status-marker { background: @neon-blue; box-shadow: 0 0 10px @neon-blue; }
+
+          .status-marker {
+            background: @neon-blue;
+            box-shadow: 0 0 10px @neon-blue;
+          }
         }
 
         &.error {
           color: @nexus-danger;
           border-color: rgba(255, 46, 99, 0.2);
           text-shadow: 0 0 15px rgba(255, 46, 99, 0.4);
-          .status-marker { background: @nexus-danger; box-shadow: 0 0 10px @nexus-danger; }
+
+          .status-marker {
+            background: @nexus-danger;
+            box-shadow: 0 0 10px @nexus-danger;
+          }
         }
 
         &.warning {
           color: @nexus-warning;
           border-color: rgba(255, 211, 105, 0.2);
-          .status-marker { background: @nexus-warning; box-shadow: 0 0 5px @nexus-warning; }
+
+          .status-marker {
+            background: @nexus-warning;
+            box-shadow: 0 0 5px @nexus-warning;
+          }
         }
       }
 
@@ -1433,34 +1557,80 @@ but focusing on layout structure primarily */
 }
 
 @keyframes pulse-node-spread {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(3); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
 }
 
 @keyframes log-slide-in {
-  from { opacity: 0; transform: translateX(-20px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { opacity: 0.8; transform: scale(1); filter: blur(0px); }
-  50% { opacity: 1; transform: scale(1.1); filter: blur(1px); }
+
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+    filter: blur(1px);
+  }
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes dual-pulse {
-  0% { transform: scale(0.95); opacity: 0.2; }
-  50% { transform: scale(1.15); opacity: 0.4; }
-  100% { transform: scale(0.95); opacity: 0.2; }
+  0% {
+    transform: scale(0.95);
+    opacity: 0.2;
+  }
+
+  50% {
+    transform: scale(1.15);
+    opacity: 0.4;
+  }
+
+  100% {
+    transform: scale(0.95);
+    opacity: 0.2;
+  }
 }
 
 @keyframes scan-vertical {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(260px); }
+  0% {
+    transform: translateY(-100%);
+  }
+
+  100% {
+    transform: translateY(260px);
+  }
 }
 
 
@@ -1486,8 +1656,7 @@ but focusing on layout structure primarily */
 // ------------------------------------
 // ------------------------------------
 // SUBMISSION MODAL HUD (Phase 54 - SS Aligned)
-// ------------------------------------
-</style>
+// ------------------------------------</style>
 
 <style lang="less">
 @import '../../../../styles/theme.less';
@@ -1499,6 +1668,26 @@ but focusing on layout structure primarily */
 // ------------------------------------
 // GLOBAL OVERRIDES (Submission Modal HUD)
 // ------------------------------------
+// Global overrides driven by the nexus-modal-open body class
+body.nexus-modal-open {
+
+  #header,
+  .nav-bar-wrapper {
+    display: none !important;
+  }
+
+  .ivu-modal-mask {
+    z-index: 10000 !important;
+    backdrop-filter: blur(12px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+    background: rgba(0, 0, 0, 0.4) !important;
+    visibility: visible !important;
+  }
+
+  .ivu-modal-wrap {
+    z-index: 10001 !important;
+  }
+}
 
 .nexus-hud-modal {
   .ivu-modal-content {
@@ -1553,7 +1742,8 @@ but focusing on layout structure primarily */
       border-radius: 4px;
       cursor: pointer;
       transition: all 0.2s;
-      margin-right: 32px; /* Push away from the default close button */
+      margin-right: 32px;
+      /* Push away from the default close button */
 
       &:hover {
         background: rgba(255, 255, 255, 0.1);
@@ -1568,6 +1758,7 @@ but focusing on layout structure primarily */
     .modal-loading-pane {
       text-align: center;
       padding: 60px;
+
       .loading-text {
         margin-top: 20px;
         font-family: 'JetBrains Mono', monospace;
@@ -1621,9 +1812,23 @@ but focusing on layout structure primarily */
         color: rgba(255, 255, 255, 0.4);
 
         &.verdict {
-          &.success { color: @neon-blue; background: rgba(0, 242, 255, 0.1); box-shadow: 0 0 15px rgba(0, 242, 242, 0.1); }
-          &.error { color: @nexus-danger; background: rgba(255, 46, 99, 0.1); box-shadow: 0 0 15px rgba(255, 46, 99, 0.1); }
-          &.warning { color: @nexus-warning; background: rgba(255, 211, 105, 0.1); box-shadow: 0 0 15px rgba(255, 211, 105, 0.1); }
+          &.success {
+            color: @neon-blue;
+            background: rgba(0, 242, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0, 242, 242, 0.1);
+          }
+
+          &.error {
+            color: @nexus-danger;
+            background: rgba(255, 46, 99, 0.1);
+            box-shadow: 0 0 15px rgba(255, 46, 99, 0.1);
+          }
+
+          &.warning {
+            color: @nexus-warning;
+            background: rgba(255, 211, 105, 0.1);
+            box-shadow: 0 0 15px rgba(255, 211, 105, 0.1);
+          }
         }
       }
 
@@ -1654,10 +1859,29 @@ but focusing on layout structure primarily */
         text-overflow: ellipsis;
         white-space: nowrap;
 
-        &.success { color: @neon-blue; background: rgba(0, 242, 255, 0.15); border: 1px solid rgba(0, 242, 255, 0.1); }
-        &.error { color: @nexus-danger; background: rgba(255, 46, 99, 0.15); border: 1px solid rgba(255, 46, 99, 0.1); }
-        &.warning { color: @nexus-warning; background: rgba(255, 211, 105, 0.15); border: 1px solid rgba(255, 211, 105, 0.1); }
-        &.highlight { color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.1); }
+        &.success {
+          color: @neon-blue;
+          background: rgba(0, 242, 255, 0.15);
+          border: 1px solid rgba(0, 242, 255, 0.1);
+        }
+
+        &.error {
+          color: @nexus-danger;
+          background: rgba(255, 46, 99, 0.15);
+          border: 1px solid rgba(255, 46, 99, 0.1);
+        }
+
+        &.warning {
+          color: @nexus-warning;
+          background: rgba(255, 211, 105, 0.15);
+          border: 1px solid rgba(255, 211, 105, 0.1);
+        }
+
+        &.highlight {
+          color: #fff;
+          background: rgba(255, 255, 255, 0.1);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+        }
       }
     }
 
@@ -1692,6 +1916,7 @@ but focusing on layout structure primarily */
 
       .code-viewport-nexus {
         padding: 20px;
+
         .code-block {
           margin: 0;
           font-family: 'JetBrains Mono', monospace;
@@ -1718,7 +1943,10 @@ but focusing on layout structure primarily */
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       color: rgba(255, 255, 255, 0.6);
-      .dim { color: rgba(255, 255, 255, 0.3); }
+
+      .dim {
+        color: rgba(255, 255, 255, 0.3);
+      }
     }
 
     .brand-badge {

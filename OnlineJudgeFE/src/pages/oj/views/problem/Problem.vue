@@ -18,10 +18,7 @@
         <a href="/" class="mobile-warning-btn">← Back to Problems</a>
       </div>
     </div>
-    <WorkspaceSettingsModal
-      v-model="settingsModalVisible"
-      @on-action="handleSettingsAction"
-    />
+    <WorkspaceSettingsModal v-model="settingsModalVisible" @on-action="handleSettingsAction" />
     <div v-if="!isFinished" class="nexus-problem-container">
       <!-- Left Panel: Problem Discovery -->
       <div class="problem-intel nexus-panel" :style="{ width: leftPanelWidth + '%' }">
@@ -89,59 +86,59 @@
                 </div>
                 <template v-else>
                   <section class="content-section">
-                  <div class="section-heading">
-                    <FlameIcon :size="18" color="#f87171" style="margin-right: 8px;"></FlameIcon>
-                    Question
-                  </div>
-                  <div class="markdown-body" v-html="problem.description" v-katex></div>
-                </section>
-                <section class="content-section" v-if="problem.input_description">
-                  <div class="section-heading">
-                    <FlameIcon :size="18" color="#fb923c" style="margin-right: 8px;"></FlameIcon>
-                    Input
-                  </div>
-                  <div class="markdown-body" v-html="problem.input_description"></div>
-                </section>
-                <section class="content-section" v-if="problem.output_description">
-                  <div class="section-heading">
-                    <FlameIcon :size="18" color="#fbbf24" style="margin-right: 8px;"></FlameIcon>
-                    Output
-                  </div>
-                  <div class="markdown-body" v-html="problem.output_description"></div>
-                </section>
-                <section class="content-section" v-if="problem.constraints">
-                  <div class="section-heading">
-                    <FlameIcon :size="18" color="#10b981" style="margin-right: 8px;"></FlameIcon>
-                    Constraints
-                  </div>
-                  <div class="markdown-body" v-html="problem.constraints"></div>
-                </section>
-                <section v-if="problem.samples && problem.samples.length" class="content-section">
-                  <div class="section-heading">
-                    <FlameIcon :size="18" color="#f472b6" style="margin-right: 8px;"></FlameIcon>
-                    Example Cases
-                  </div>
-                  <div v-for="(sample, index) in problem.samples" :key="index" class="sample-pair">
-                    <div class="sample-box">
-                      <header><span class="box-label">Input</span><button class="copy-btn"
-                          v-clipboard:copy="sample.input" v-clipboard:success="onCopy">
-                          <Icon type="ios-copy-outline"></Icon>
-                        </button></header>
-                      <pre class="code-block">{{ sample.input }}</pre>
+                    <div class="section-heading">
+                      <FlameIcon :size="18" color="#f87171" style="margin-right: 8px;"></FlameIcon>
+                      Question
                     </div>
-                    <div class="sample-box">
-                      <header><span class="box-label">Output</span></header>
-                      <pre class="code-block">{{ sample.output }}</pre>
+                    <div class="markdown-body" v-html="problem.description" v-katex></div>
+                  </section>
+                  <section class="content-section" v-if="problem.input_description">
+                    <div class="section-heading">
+                      <FlameIcon :size="18" color="#fb923c" style="margin-right: 8px;"></FlameIcon>
+                      Input
                     </div>
-                  </div>
-                </section>
-                <section v-if="problem.hint" class="content-section">
-                  <div class="section-heading">
-                    <FlameIcon :size="18" color="#a78bfa" style="margin-right: 8px;"></FlameIcon>
-                    Hint
-                  </div>
-                  <div class="markdown-body" v-html="problem.hint"></div>
-                </section>
+                    <div class="markdown-body" v-html="problem.input_description"></div>
+                  </section>
+                  <section class="content-section" v-if="problem.output_description">
+                    <div class="section-heading">
+                      <FlameIcon :size="18" color="#fbbf24" style="margin-right: 8px;"></FlameIcon>
+                      Output
+                    </div>
+                    <div class="markdown-body" v-html="problem.output_description"></div>
+                  </section>
+                  <section class="content-section" v-if="problem.constraints">
+                    <div class="section-heading">
+                      <FlameIcon :size="18" color="#10b981" style="margin-right: 8px;"></FlameIcon>
+                      Constraints
+                    </div>
+                    <div class="markdown-body" v-html="problem.constraints"></div>
+                  </section>
+                  <section v-if="problem.samples && problem.samples.length" class="content-section">
+                    <div class="section-heading">
+                      <FlameIcon :size="18" color="#f472b6" style="margin-right: 8px;"></FlameIcon>
+                      Example Cases
+                    </div>
+                    <div v-for="(sample, index) in problem.samples" :key="index" class="sample-pair">
+                      <div class="sample-box">
+                        <header><span class="box-label">Input</span><button class="copy-btn"
+                            v-clipboard:copy="sample.input" v-clipboard:success="onCopy">
+                            <Icon type="ios-copy-outline"></Icon>
+                          </button></header>
+                        <pre class="code-block">{{ sample.input }}</pre>
+                      </div>
+                      <div class="sample-box">
+                        <header><span class="box-label">Output</span></header>
+                        <pre class="code-block">{{ sample.output }}</pre>
+                      </div>
+                    </div>
+                  </section>
+                  <section v-if="problem.hint" class="content-section">
+                    <div class="section-heading">
+                      <FlameIcon :size="18" color="#a78bfa" style="margin-right: 8px;"></FlameIcon>
+                      Hint
+                    </div>
+                    <div class="markdown-body" v-html="problem.hint"></div>
+                  </section>
                 </template>
               </template>
 
@@ -177,11 +174,8 @@
                 </div>
 
                 <!-- Interactive Statistics -->
-                <ProblemStatsChart 
-                  v-if="problem.statistic_info"
-                  :stats="problem.statistic_info" 
-                  :total="problem.submission_number"
-                />
+                <ProblemStatsChart v-if="problem.statistic_info" :stats="problem.statistic_info"
+                  :total="problem.submission_number" />
 
                 <div v-if="problem.tags && problem.tags.length" class="nexus-tags-container">
                   <div class="section-heading">Tags</div>
@@ -283,7 +277,8 @@
                     <!-- List View -->
                     <div v-else class="submission-list-view">
                       <div v-if="submissionsLoading" class="nexus-submissions-loading">
-                        <div class="nexus-skeleton skeleton-text w-100" v-for="i in 5" :key="i" style="height: 64px; margin-bottom: 8px;"></div>
+                        <div class="nexus-skeleton skeleton-text w-100" v-for="i in 5" :key="i"
+                          style="height: 64px; margin-bottom: 8px;"></div>
                       </div>
                       <template v-else>
                         <div class="inner-tabs">
@@ -298,14 +293,16 @@
                           <div v-for="(submission, index) in mySubmissions" :key="submission.id" class="submission-row"
                             @click="showSolution(submission)">
                             <div class="row-verdict">
-                              <Tag :color="JUDGE_STATUS[submission.result].color">{{ JUDGE_STATUS[submission.result].name
+                              <Tag :color="JUDGE_STATUS[submission.result].color">{{
+                                JUDGE_STATUS[submission.result].name
                                 }}
                               </Tag>
                             </div>
                             <div class="row-details">
                               <span class="row-time">{{ formatSubmissionTime(submission.create_time) }}</span>
-                              <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{ getMemoryDisplay(submission)
-                              }}</span>
+                              <span class="row-metrics">{{ getTimeDisplay(submission) }} · {{
+                                getMemoryDisplay(submission)
+                                }}</span>
                               <span class="row-language">{{ submission.language }}</span>
                             </div>
                           </div>
@@ -1131,7 +1128,7 @@ export default {
     },
     onChangeLang(newLang) {
       let saved = storage.get(buildProblemCodeKey(this.$route.params.problemID, this.$route.params.contestID)) || {}
-      
+
       let hasSavedCode = saved.languages && saved.languages[newLang] !== undefined
 
       if (hasSavedCode) {
@@ -1141,7 +1138,7 @@ export default {
       } else {
         this.code = ''
       }
-      
+
       this.language = newLang
     },
     onChangeTheme(newTheme) {
@@ -1361,28 +1358,28 @@ export default {
       const duration = 2.5 * 1000
       const end = Date.now() + duration
 
-      ;(function frame() {
-        if (window.confetti) {
-          window.confetti({
-            particleCount: 5,
-            angle: 60,
-            spread: 55,
-            origin: { x: 0 },
-            colors: ['#00e676', '#00c853', '#69f0ae', '#ffffff', '#ffd700']
-          })
-          window.confetti({
-            particleCount: 5,
-            angle: 120,
-            spread: 55,
-            origin: { x: 1 },
-            colors: ['#00e676', '#00c853', '#69f0ae', '#ffffff', '#ffd700']
-          })
-        }
+        ; (function frame() {
+          if (window.confetti) {
+            window.confetti({
+              particleCount: 5,
+              angle: 60,
+              spread: 55,
+              origin: { x: 0 },
+              colors: ['#00e676', '#00c853', '#69f0ae', '#ffffff', '#ffd700']
+            })
+            window.confetti({
+              particleCount: 5,
+              angle: 120,
+              spread: 55,
+              origin: { x: 1 },
+              colors: ['#00e676', '#00c853', '#69f0ae', '#ffffff', '#ffd700']
+            })
+          }
 
-        if (Date.now() < end) {
-          requestAnimationFrame(frame)
-        }
-      }())
+          if (Date.now() < end) {
+            requestAnimationFrame(frame)
+          }
+        }())
     },
     submitCode() {
       if (!this.isAuthenticated) {
@@ -1836,7 +1833,7 @@ export default {
       if (!saved.languages) {
         saved.languages = {}
         if (saved.language && saved.code) {
-           saved.languages[saved.language] = saved.code
+          saved.languages[saved.language] = saved.code
         }
       }
       saved.languages[this.language] = this.code
@@ -1874,7 +1871,7 @@ export default {
       if (!container) return
 
       const containerRect = container.getBoundingClientRect()
-      // Use requestAnimationFrame for smoother updates if needed, but Vue's reactivity 
+      // Use requestAnimationFrame for smoother updates if needed, but Vue's reactivity
       // with nextTick in the watcher is usually fine.
       let newWidth = ((e.clientX - containerRect.left) / containerRect.width) * 100
 
@@ -1912,27 +1909,6 @@ export default {
     }
   },
   watch: {
-    showSubmissionDetail(val) {
-      if (val) {
-        document.body.classList.add('nexus-modal-open')
-      } else {
-        document.body.classList.remove('nexus-modal-open')
-      }
-    },
-    codeModalVisible(val) {
-      if (val) {
-        document.body.classList.add('nexus-modal-open')
-      } else {
-        document.body.classList.remove('nexus-modal-open')
-      }
-    },
-    consoleExpanded(val) {
-      if (val) {
-        document.body.classList.add('nexus-modal-open')
-      } else {
-        document.body.classList.remove('nexus-modal-open')
-      }
-    },
     'logs': {
       handler() {
         this.$nextTick(() => {
@@ -2152,7 +2128,8 @@ export default {
 
 .nexus-resizer {
   width: 10px;
-  margin: 0 -3px; /* Allow overlap for better hit area */
+  margin: 0 -3px;
+  /* Allow overlap for better hit area */
   height: 100%;
   cursor: col-resize;
   position: relative;
@@ -2466,7 +2443,8 @@ export default {
 /* Right Panel: Hub (50%) */
 .code-hub {
   flex: 1;
-  min-width: 0; /* Crucial: allows shrinking below min-content width to prevent viewport overflow */
+  min-width: 0;
+  /* Crucial: allows shrinking below min-content width to prevent viewport overflow */
   display: flex;
   flex-direction: column;
   // padding-left: 12px;
@@ -4184,6 +4162,7 @@ export default {
   0% {
     background-position: 100% 50%;
   }
+
   100% {
     background-position: 0 50%;
   }
@@ -4200,13 +4179,34 @@ export default {
   margin-bottom: 12px;
   border-radius: 4px;
 }
-.skeleton-text.w-100 { width: 100%; }
-.skeleton-text.w-95 { width: 95%; }
-.skeleton-text.w-90 { width: 90%; }
-.skeleton-text.w-80 { width: 80%; }
-.skeleton-text.w-75 { width: 75%; }
-.skeleton-text.w-60 { width: 60%; }
-.skeleton-text.w-40 { width: 40%; }
+
+.skeleton-text.w-100 {
+  width: 100%;
+}
+
+.skeleton-text.w-95 {
+  width: 95%;
+}
+
+.skeleton-text.w-90 {
+  width: 90%;
+}
+
+.skeleton-text.w-80 {
+  width: 80%;
+}
+
+.skeleton-text.w-75 {
+  width: 75%;
+}
+
+.skeleton-text.w-60 {
+  width: 60%;
+}
+
+.skeleton-text.w-40 {
+  width: 40%;
+}
 
 /* Mobile Warning Overlay */
 .mobile-warning-overlay {

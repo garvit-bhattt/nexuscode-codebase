@@ -9,7 +9,7 @@
   --nexus-primary: #00f2ff; /* Neon Cyan */
   --nexus-primary-rgb: 0, 242, 255;
   --nexus-primary-hover: #00d4e0;
-  --nexus-secondary: #ffffff; 
+  --nexus-secondary: #ffffff;
   --nexus-accent: #00f2ff;
   --nexus-danger: #ff3e3e;
   --nexus-info: #00f2ff;
@@ -20,7 +20,7 @@
   --nexus-text-secondary: #a3a3a3;
   --nexus-text-muted: #525252;
   --nexus-text-disabled: #262626;
-  
+
   /* Borders - Razor Sharp */
   --nexus-border: #1a1a1a;
   --nexus-border-hover: #333333;
@@ -128,7 +128,7 @@ body {
   box-shadow: var(--nexus-shadow);
   color: var(--nexus-text-primary) !important;
   transition: var(--nexus-transition);
-  
+
   &:hover {
     border-color: var(--nexus-primary);
     background: var(--nexus-surface-hover) !important;
@@ -151,7 +151,7 @@ body {
   letter-spacing: 0.5px !important;
   position: relative;
   overflow: hidden;
-  
+
   &::before {
     content: '';
     position: absolute;
@@ -177,7 +177,7 @@ body {
   color: #000 !important;
   font-weight: 700 !important;
   box-shadow: 0 4px 15px -5px var(--nexus-primary);
-  
+
   &:hover {
     box-shadow: 0 0 20px var(--nexus-primary);
     transform: translateY(-1px);
@@ -189,7 +189,7 @@ body {
   border-color: var(--nexus-border) !important;
   color: var(--nexus-text-primary) !important;
   backdrop-filter: blur(5px);
-  
+
   &:hover {
     border-color: var(--nexus-primary) !important;
     color: var(--nexus-primary) !important;
@@ -204,7 +204,7 @@ body {
   color: var(--nexus-text-primary) !important;
   backdrop-filter: blur(10px);
   border-radius: var(--nexus-radius) !important;
-  
+
   &:focus {
     border-color: var(--nexus-primary) !important;
     box-shadow: 0 0 15px rgba(var(--nexus-primary-rgb), 0.2) !important;
@@ -304,29 +304,6 @@ body {
 
 .noise-overlay {
   display: none; /* Removed for minimalism */
-}
-
-/* === NEXUS IMMERSION SYSTEM === */
-/* Toggled via .nexus-modal-open on body during deep work/submissions */
-
-body.nexus-modal-open {
-  // Hide global navigation for zero-distraction state
-  #header, .nav-bar-wrapper {
-    display: none !important;
-  }
-
-  // Enhance modal backdrop with premium glassmorphism
-  .ivu-modal-mask {
-    background-color: rgba(2, 2, 2, 0.45) !important;
-    backdrop-filter: blur(12px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
-    z-index: 10000 !important;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .ivu-modal-wrap {
-    z-index: 10001 !important;
-  }
 }
 
 /* Base Body Style */
