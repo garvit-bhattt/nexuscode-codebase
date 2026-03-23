@@ -837,12 +837,12 @@ but focusing on layout structure primarily */
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-  &:hover {
-    border-color: rgba(255, 255, 255, 0.15);
-    // background: rgba(13, 17, 23, 0.6);
-    transform: translateY(-2px);
-    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7), @nexus-inset;
-  }
+  // &:hover {
+  //   border-color: rgba(255, 255, 255, 0.15);
+  //   // background: rgba(13, 17, 23, 0.6);
+  //   transform: translateY(-2px);
+  //   box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7), @nexus-inset;
+  // }
 
   .card-header {
     padding: 20px 24px 8px; /* Slightly more top padding, less bottom for minimalism */
@@ -925,18 +925,6 @@ but focusing on layout structure primarily */
       overflow: hidden;
       transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
       backdrop-filter: blur(10px);
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.04);
-        border-color: rgba(0, 242, 255, 0.2);
-        transform: translateY(-4px);
-        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 242, 255, 0.05);
-
-        .hud-corners .corner {
-          border-color: @neon-blue;
-          box-shadow: 0 0 10px @neon-blue;
-        }
-      }
 
       .stat-label {
         font-family: 'JetBrains Mono', monospace;
@@ -1216,8 +1204,16 @@ but focusing on layout structure primarily */
   height: auto;
   min-height: 400px;
   padding: 30px;
-  background: rgba(255, 255, 255, 0.015);
+  // background: rgba(255, 255, 255, 0.015);
   position: relative;
+
+  // Specific override to neutralize global .nexus-card:hover from theme.less
+  &:hover {
+    background: var(--nexus-surface) !important;
+    border-color: var(--nexus-border) !important;
+    transform: none !important;
+    box-shadow: var(--nexus-shadow) !important;
+  }
 
   .activity-logs {
     margin-top: 35px;
@@ -1556,7 +1552,7 @@ but focusing on layout structure primarily */
 
   .modal-hud-body {
     padding: 0;
-    
+
     .modal-loading-pane {
       text-align: center;
       padding: 60px;
@@ -1611,7 +1607,7 @@ but focusing on layout structure primarily */
         border-radius: 12px;
         font-size: 28px;
         color: rgba(255, 255, 255, 0.4);
-        
+
         &.verdict {
           &.success { color: @neon-blue; background: rgba(0, 242, 255, 0.1); box-shadow: 0 0 15px rgba(0, 242, 242, 0.1); }
           &.error { color: @nexus-danger; background: rgba(255, 46, 99, 0.1); box-shadow: 0 0 15px rgba(255, 46, 99, 0.1); }
@@ -1622,7 +1618,7 @@ but focusing on layout structure primarily */
       .item-info {
         display: flex;
         flex-direction: column;
-        
+
         .item-name {
           font-family: 'Inter', sans-serif;
           font-size: 11px;

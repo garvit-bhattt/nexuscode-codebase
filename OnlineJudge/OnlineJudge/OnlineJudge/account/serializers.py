@@ -75,6 +75,7 @@ class UserSerializer(serializers.ModelSerializer):
 class UserProfileSerializer(serializers.ModelSerializer):
     user = UserSerializer()
     real_name = serializers.SerializerMethodField()
+    rank = serializers.SerializerMethodField()
 
     class Meta:
         model = UserProfile
@@ -83,6 +84,16 @@ class UserProfileSerializer(serializers.ModelSerializer):
     def __init__(self, *args, **kwargs):
         self.show_real_name = kwargs.pop("show_real_name", False)
         super(UserProfileSerializer, self).__init__(*args, **kwargs)
+
+    def get_rank(self, obj):
+        from django.db.models import Q
+        return UserProfile.objects.filter(
+            user__admin_type=AdminType.REGULAR_USER,
+            user__is_disabled=False
+        ).filter(
+            Q(accepted_number__gt=obj.accepted_number) |
+            Q(accepted_number=obj.accepted_number, submission_number__lt=obj.submission_number)
+        ).count() + 1
 
     def get_real_name(self, obj):
         return obj.real_name if self.show_real_name else None
