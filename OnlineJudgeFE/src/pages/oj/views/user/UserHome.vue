@@ -11,7 +11,7 @@
               <div class="avatar-glow"></div>
             </div>
             <div class="profile-info">
-              <h1 class="username">{{ profile.user ? profile.user.username : 'Nexus_User' }}</h1>
+              <h1 class="username">{{ scrambledUsername || (profile.user ? profile.user.username : 'Nexus_User') }}</h1>
               <div class="badge-level">Level {{ level }}</div>
             </div>
           </div>
@@ -159,7 +159,12 @@
                 <div class="shield-container">
                   <div class="rank-shield">
                     <div class="shield-outline"></div>
-                    <div class="rank-number">R#{{ profile.rank || '???' }}</div>
+                    <div class="rank-number">{{ scrambledRank || 'R#' + (profile.rank || '???') }}</div>
+                  </div>
+                  <div v-if="profile.rank !== undefined && profile.rank_delta !== undefined && profile.rank_delta !== 0" 
+                       class="rank-delta" 
+                       :class="profile.rank_delta > 0 ? 'positive' : 'negative'">
+                    {{ profile.rank_delta > 0 ? '+' : '' }}{{ profile.rank_delta }} Δ
                   </div>
                 </div>
                 <div class="hud-footer">{{ profile.rank ? 'INDEXED_POSITION_LIVE' : 'SYNCING_LEADERBOARD...' }}</div>
@@ -207,6 +212,18 @@
             </div>
           </div>
 
+          <!-- Hex Activity Map -->
+          <div class="nexus-card hud-stat hex-map-card">
+            <div class="hud-corners">
+              <div class="corner tl"></div><div class="corner tr"></div>
+              <div class="corner bl"></div><div class="corner br"></div>
+            </div>
+            <div class="stat-label">ACTIVITY_LATTICE <Icon type="grid" class="trend-icon"></Icon></div>
+            <div class="hex-map-container">
+              <calendar-heatmap :values="heatmapData" :endDate="heatmapEndDate" :tooltipUnit="'Submissions'" :rangeColor="['#090909', '#0f2b3e', '#1a415a', '#226089', '#00f0ff']"/>
+            </div>
+            <div class="hud-footer">T-120_DAYS_SYNCED</div>
+          </div>
 
           <!-- Bottom Row: RECENT ACTIVITY LOGS -->
           <div class="nexus-card hud-stat recent-activity-section">
@@ -418,9 +435,12 @@ export default {
       currentView: 'dashboard', // dashboard, profile, account, security, appearance
       username: '',
       profile: {},
+      scrambledUsername: '',
+      scrambledRank: '',
       problems: [],
       submissions: [],
-      heatmapData: [], // New data property
+      heatmapData: [],
+      heatmapEndDate: '',
       codeModalVisible: false,
       currentSubmission: {},
       loadingSubmission: false,
@@ -444,9 +464,17 @@ export default {
         this.changeDomTitle({ title: res.data.data.user.username })
         this.profile = res.data.data
         this.username = res.data.data.user.username // Ensure username is set from profile
+        
+        // Decryption Animation Triggers
+        this.scrambleText('scrambledUsername', this.username)
+        this.scrambleText('scrambledRank', 'R#' + (this.profile.rank || '???'))
+        
+        this.heatmapEndDate = time.utcToLocal(new Date(), 'YYYY-MM-DD')
+        
         this.getSolvedProblems()
         this.getRecentSubmissions()
         this.getProblemStats()
+        this.getHeatmapData()
       })
     },
     // View Switchers
@@ -464,6 +492,36 @@ export default {
     },
     goToAppearance() {
       this.currentView = 'appearance'
+    },
+
+    // Decryption Animation Logic
+    scrambleText(dataKey, finalString, duration = 800) {
+      if (!finalString) return;
+      const chars = '01&?$#@!%*^X_';
+      let iterations = 0;
+      const maxIterations = duration / 50; 
+      const length = finalString.length;
+      
+      const interval = setInterval(() => {
+        this[dataKey] = finalString.split('').map((char, index) => {
+          if (index < iterations / (maxIterations / length)) return char;
+          return chars[Math.floor(Math.random() * chars.length)];
+        }).join('');
+        
+        iterations++;
+        if (iterations >= maxIterations) {
+          clearInterval(interval);
+          this[dataKey] = finalString;
+        }
+      }, 50);
+    },
+    getHeatmapData() {
+      api.getSubmissionHeatmap(this.username).then(res => {
+        const data = res.data.data || []
+        this.heatmapData = data.map(item => {
+          return { date: item[0], count: item[1] }
+        })
+      })
     },
 
     // ... Preserved methods ...
@@ -1956,6 +2014,61 @@ body.nexus-modal-open {
       letter-spacing: 2px;
       color: @neon-blue;
       opacity: 0.6;
+    }
+  }
+  
+  // Custom Rank Delta & Hex Map CSS
+  .rank-delta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 12px;
+    padding: 2px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    
+    &.positive {
+      color: #00f2ff;
+      background: rgba(0, 242, 255, 0.1);
+      box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+    }
+    
+    &.negative {
+      color: #ff2e63;
+      background: rgba(255, 46, 99, 0.1);
+      box-shadow: 0 0 10px rgba(255, 46, 99, 0.2);
+    }
+  }
+
+  .hex-map-card {
+    margin-top: 20px;
+  }
+  
+  .hex-map-container {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    
+    /deep/ .vch__wrapper {
+      width: 150%; 
+      transform: translateX(10%); 
+    }
+    
+    /deep/ svg.vch__wrapper rect {
+      rx: 2px !important;
+      ry: 2px !important;
+      stroke: rgba(0,0,0,0.5);
+      stroke-width: 1px;
+    }
+    
+    /deep/ svg.vch__wrapper text {
+      fill: rgba(255,255,255,0.4) !important;
+      font-size: 10px !important;
     }
   }
 }

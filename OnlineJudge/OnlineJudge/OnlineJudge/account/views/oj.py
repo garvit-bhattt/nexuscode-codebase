@@ -52,8 +52,28 @@ class UserProfileAPI(APIView):
 
         try:
             profile = user.userprofile
+            
+            # Lazy Rank Snapshot for Delta
+            from django.utils.timezone import now as dj_now
+            current_now = dj_now()
+            if not profile.rank_updated_at or profile.rank_updated_at.date() < current_now.date():
+                from account.models import AdminType
+                from django.db.models import Q
+                current_rank = UserProfile.objects.filter(
+                    user__admin_type=AdminType.REGULAR_USER,
+                    user__is_disabled=False
+                ).filter(
+                    Q(accepted_number__gt=profile.accepted_number) |
+                    Q(accepted_number=profile.accepted_number, submission_number__lt=profile.submission_number)
+                ).count() + 1
+                
+                profile.previous_rank = current_rank
+                profile.rank_updated_at = current_now
+                profile.save(update_fields=['previous_rank', 'rank_updated_at'])
+                
         except UserProfile.DoesNotExist:
             return self.success()
+            
         return self.success(UserProfileSerializer(profile, show_real_name=show_real_name).data)
 
     @validate_serializer(EditUserProfileSerializer)

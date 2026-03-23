@@ -138,6 +138,10 @@ class UserProfile(models.Model):
     current_streak = models.IntegerField(default=0)
     longest_streak = models.IntegerField(default=0)
     last_activity_date = models.DateField(null=True, blank=True)
+    
+    # Rank Delta tracking
+    previous_rank = models.IntegerField(default=0)
+    rank_updated_at = models.DateTimeField(null=True, blank=True)
 
     def add_accepted_problem_number(self):
         self.accepted_number = models.F("accepted_number") + 1

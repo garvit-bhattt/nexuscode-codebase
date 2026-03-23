@@ -76,6 +76,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
     user = UserSerializer()
     real_name = serializers.SerializerMethodField()
     rank = serializers.SerializerMethodField()
+    rank_delta = serializers.SerializerMethodField()
 
     class Meta:
         model = UserProfile
@@ -94,6 +95,13 @@ class UserProfileSerializer(serializers.ModelSerializer):
             Q(accepted_number__gt=obj.accepted_number) |
             Q(accepted_number=obj.accepted_number, submission_number__lt=obj.submission_number)
         ).count() + 1
+        
+    def get_rank_delta(self, obj):
+        if not hasattr(obj, 'previous_rank') or obj.previous_rank == 0:
+            return 0
+        current_rank = self.get_rank(obj)
+        # Positive delta indicates moving up the leaderboard (rank number decreases)
+        return obj.previous_rank - current_rank
 
     def get_real_name(self, obj):
         return obj.real_name if self.show_real_name else None
