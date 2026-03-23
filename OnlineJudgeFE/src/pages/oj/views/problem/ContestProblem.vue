@@ -1029,11 +1029,8 @@ export default {
         problem.languages = problem.languages.sort()
         console.log('[Problem] Problem data loaded:', problem)
         this.problem = problem
-        // Update global navigation IDs for the NavBar
-        this.$store.dispatch('setProblemNavigation', {
-          prev_id: problem.prev_id,
-          next_id: problem.next_id
-        })
+        // Update global navigation IDs for the NavBar (Contest Aware)
+        this.updateNavigation()
         if (problem.statistic_info) {
           this.changePie(problem)
         }
@@ -1074,7 +1071,27 @@ export default {
       }
     },
     async fetchContestProblems() {
-      // Unused in unified view, removed.
+      if (this.contestID) {
+        await this.$store.dispatch('getContestProblems')
+        this.updateNavigation()
+      }
+    },
+    updateNavigation() {
+      if (this.isContestMode) {
+        if (this.contestProblems && this.contestProblems.length > 0) {
+          const index = this.contestProblems.findIndex(p => p._id === this.problemID)
+          if (index !== -1) {
+            const prev_id = index > 0 ? this.contestProblems[index - 1]._id : null
+            const next_id = index < this.contestProblems.length - 1 ? this.contestProblems[index + 1]._id : null
+            this.$store.dispatch('setProblemNavigation', { prev_id, next_id })
+          }
+        }
+      } else if (this.problem) {
+        this.$store.dispatch('setProblemNavigation', {
+          prev_id: this.problem.prev_id,
+          next_id: this.problem.next_id
+        })
+      }
     },
     goToNextProblem() {
       // Unused
@@ -1950,10 +1967,16 @@ export default {
           this.$refs.monacoEditor.editor.layout()
         }
       })
+    },
+    contestProblems: {
+      handler() {
+        this.updateNavigation()
+      },
+      deep: true
     }
   },
   computed: {
-    ...mapState('contest', ['userOverview']),
+    ...mapState('contest', ['userOverview', 'contestProblems']),
     ...mapState({
       now: state => state.contest.now,
       contest: state => state.contest.contest,
