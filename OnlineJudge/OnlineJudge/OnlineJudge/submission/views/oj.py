@@ -204,9 +204,24 @@ class SubmissionExistsAPI(APIView):
     def get(self, request):
         if not request.GET.get("problem_id"):
             return self.error("Parameter error, problem_id is required")
+        
+        problem_id = request.GET["problem_id"]
+        contest_id = request.GET.get("contest_id")
+        
+        filter_kwargs = {
+            "problem_id": problem_id,
+            "user_id": request.user.id
+        }
+        
+        # If contest_id is provided, strictly check within that contest.
+        # If not provided, check global submissions (contest_id is null).
+        if contest_id:
+            filter_kwargs["contest_id"] = contest_id
+        else:
+            filter_kwargs["contest_id__isnull"] = True
+            
         return self.success(request.user.is_authenticated and
-                            Submission.objects.filter(problem_id=request.GET["problem_id"],
-                                                      user_id=request.user.id).exists())
+                            Submission.objects.filter(**filter_kwargs).exists())
 class CodeRunAPI(CSRFExemptAPIView):
     """
     Run code with custom input without creating a submission.

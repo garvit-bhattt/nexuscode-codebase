@@ -1,190 +1,171 @@
 <template>
   <div class="contest-lobby-premium">
-    <!-- Header with Contest Name and Timer -->
-    <div class="lobby-header-compact" v-if="contest && contestStatus">
-      <div class="header-left">
-        <h1 class="contest-title">{{ contest.title }}</h1>
-        <div class="contest-sub-meta">
-          <span class="meta-tag">{{ contest.contest_type }} Rule</span>
-          <span class="status-indicator" :class="contestStatusInfo.color">
-            <span class="pulse-dot"></span>
-            {{ contestStatusInfo.name }}
-          </span>
+    <!-- Pro Hero Header -->
+    <div class="pro-hero-header" v-if="contest && contestStatus">
+      <div class="pro-hero-meta">
+        <div class="pro-status-pill" :class="contestStatusInfo.color">
+          <span class="pro-pulse-dot"></span>
+          <span>{{ contestStatusInfo.name }}</span>
+        </div>
+        <div v-if="countdown !== 'Ended'" class="pro-timer-pill">
+          <Icon type="ios-time-outline" />
+          <span class="monospace">{{ countdown }}</span>
+        </div>
+        <div class="pro-timeline-pill">
+          <Icon type="ios-calendar-outline" />
+          <span>{{ contest.start_time | localtime('YYYY-MM-DD HH:mm') }} — {{ contest.end_time | localtime('YYYY-MM-DD HH:mm') }}</span>
         </div>
       </div>
-
-      <div class="header-right">
-        <div class="timer-card">
-          <span class="timer-label">TIME REMAINING</span>
-          <span class="timer-value">{{ countdown }}</span>
-        </div>
-      </div>
+      <h1 class="pro-main-title">{{ contest.title }}</h1>
     </div>
 
-    <!-- Main Layout: Table + Sidebar -->
-    <div class="lobby-content-wrapper">
-      <!-- Main Table Area -->
-      <div class="table-section">
-        <table class="problems-table">
-          <thead>
-            <tr>
-              <th class="col-status">STATUS</th>
-              <th class="col-problem">PROBLEM NAME</th>
-              <th class="col-difficulty">E/M/H</th>
-              <th class="col-score">SCORE</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="problem in problems" :key="problem.id" class="problem-row" @click="goProblem(problem._id)">
-              <!-- STATUS Column -->
-              <td class="col-status">
-                <div class="status-indicator-cell">
-                  <div v-if="problem.my_status === 0" class="status-icon success">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
+    <!-- Main Layout Grid -->
+    <div class="pro-layout-grid">
+      <!-- Problem Matrix Area -->
+      <div class="pro-content-main">
+        <div class="pro-glass-sheet matrix-sheet">
+          <table class="pro-matrix-table">
+            <thead>
+              <tr>
+                <th class="col-status">STATUS</th>
+                <th class="col-problem">CHALLENGE</th>
+                <th class="col-difficulty">LEVEL</th>
+                <th class="col-score">SCORE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="problem in problems" :key="problem.id" class="pro-matrix-row" @click="goProblem(problem._id)">
+                <!-- STATUS Column -->
+                <td class="col-status">
+                  <div class="status-indicator-box">
+                    <div v-if="problem.my_status === 0" class="status-icon success">
+                      <Icon type="md-checkmark" />
+                    </div>
+                    <div
+                      v-else-if="problem.my_status !== null && problem.my_status !== undefined && problem.my_status !== -10"
+                      class="status-icon error">
+                      <Icon type="md-close" />
+                    </div>
+                    <div v-else class="status-icon unvisited">
+                      <div class="dot"></div>
+                    </div>
                   </div>
-                  <div
-                    v-else-if="problem.my_status !== null && problem.my_status !== undefined && problem.my_status !== -10"
-                    class="status-icon error">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="18" y1="6" x2="6" y2="18"></line>
-                      <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
+                </td>
+
+                <!-- PROBLEM NAME Column -->
+                <td class="col-problem">
+                  <div class="problem-name-cell">
+                    <span class="problem-title">{{ problem.title }}</span>
                   </div>
-                  <div v-else class="status-icon unvisited">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                      <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                  </div>
-                </div>
-              </td>
+                </td>
 
-              <!-- PROBLEM NAME Column -->
-              <td class="col-problem">
-                <div class="problem-name-cell">
-                  <span class="problem-title">{{ problem.title }}</span>
-                </div>
-              </td>
+                <!-- DIFFICULTY Column -->
+                <td class="col-difficulty">
+                  <span class="pro-level-tag" :class="getDifficultyClass(problem)">
+                    {{ getDifficulty(problem) }}
+                  </span>
+                </td>
 
-              <!-- DIFFICULTY Column -->
-              <td class="col-difficulty">
-                <span class="difficulty-badge" :class="getDifficultyClass(problem)">
-                  {{ getDifficulty(problem) }}
-                </span>
-              </td>
+                <!-- SCORE Column -->
+                <td class="col-score">
+                  <span v-if="!isACM" class="score-value">{{ problem.my_score || 0 }} <span class="divider">/</span> {{ problem.total_score || 100 }}</span>
+                  <span v-else class="score-value">—</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
 
-              <!-- SCORE Column -->
-              <td class="col-score">
-                <span v-if="!isACM" class="score-value">{{ problem.my_score || 0 }} / {{ problem.total_score || 100
-                }}</span>
-                <span v-else class="score-value">-</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div v-if="problems.length === 0" class="empty-state">
-          <Icon type="md-folder-open" size="48" />
-          <p>Scanning for challenges...</p>
+          <div v-if="problems.length === 0" class="pro-empty-state">
+            <Icon type="ios-search" size="40" />
+            <p>Scanning for active challenges...</p>
+          </div>
         </div>
-
-
       </div>
 
-      <!-- Right Sidebar -->
-      <div class="stats-sidebar">
+      <!-- Stats Command Center (Sidebar) -->
+      <div class="pro-content-side">
         <!-- Rank Card -->
-        <div class="stat-card rank-card">
-          <div class="rank-header">
-            <span class="stat-label">RANK</span>
-            <button class="refresh-btn" @click="refreshRank" :disabled="isRefreshingRank"
-              :class="{ 'spinning': isRefreshingRank }" title="Refresh rank">
-              <Icon type="ios-refresh" :size="18" />
+        <div class="pro-glass-sheet stat-sheet">
+          <div class="stat-header">
+            <span class="stat-label">Contest Rank</span>
+            <button class="pro-refresh-circle" @click="refreshRank" :disabled="isRefreshingRank">
+              <Icon type="md-refresh" :class="{ 'spinning': isRefreshingRank }" />
             </button>
           </div>
 
-          <div v-if="rankError" class="rank-error">
-            <Icon type="ios-warning" />
+          <div v-if="rankError" class="stat-error">
+            <Icon type="md-alert" />
             <span>{{ rankError }}</span>
           </div>
 
-          <div v-else-if="userRank && userRank.rank !== null && userRank.rank !== undefined">
-            <div class="stat-value-large">
-              <span class="hash">#</span>{{ userRank.rank }}
+          <div v-else-if="userRank && userRank.rank !== null && userRank.rank !== undefined" class="stat-main">
+            <div class="stat-value-hero">
+              <span class="unit">#</span>{{ userRank.rank }}
             </div>
-            <div class="stat-subtitle">
-              <span v-if="userRank.total">out of {{ userRank.total }} participants</span>
-              <span v-else>Participant</span>
+            <div class="stat-footer">
+              <span v-if="userRank.total">out of {{ userRank.total }} users</span>
+              <span v-else>Active Participant</span>
             </div>
           </div>
 
-          <div v-else class="unranked-state">
-            <div class="stat-value-large">--</div>
-            <div class="stat-subtitle">Not ranked yet</div>
-            <div class="hint-text">Solve problems to get ranked</div>
+          <div v-else class="stat-empty">
+            <div class="stat-value-hero opacity-30">--</div>
+            <div class="stat-footer">Awaiting Participation</div>
           </div>
         </div>
 
-        <!-- Total Score Card -->
-        <div class="stat-card score-card">
-          <span class="stat-label">TOTAL SCORE</span>
-          <div class="stat-value-large">
-            {{ (userOverview && userOverview.total_score) || 0 }}
+        <!-- Metric Sheet -->
+        <div class="pro-glass-sheet stat-sheet">
+          <div class="stat-header">
+            <span class="stat-label">Performance Metrics</span>
           </div>
-          <div class="stat-subtitle">
-            USER SCORE / {{ totalPossibleScore }}
-          </div>
-        </div>
-
-        <!-- Problems Attempted Card -->
-        <div class="stat-card attempts-card">
-          <span class="stat-label">TOTAL PROBLEMS ATTEMPTED</span>
-          <div class="stat-value-large">
-            {{ attemptedCount }}
-          </div>
-          <div class="stat-subtitle">
-            USER ATTEMPTS / {{ problems.length || 0 }}
+          
+          <div class="metric-row">
+            <div class="metric-item">
+              <span class="m-label">TOTAL SCORE</span>
+              <span class="m-value">{{ (userOverview && userOverview.total_score) || 0 }}</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <span class="m-label">ATTEMPTS</span>
+              <span class="m-value">{{ attemptedCount }} / {{ problems.length }}</span>
+            </div>
           </div>
         </div>
 
-        <!-- Submit Contest Button -->
-        <button v-if="!isFinished && contestStatus === CONTEST_STATUS.UNDERWAY" class="submit-contest-btn"
-          @click="confirmSubmitContest" :disabled="isSubmitting">
-          <Icon v-if="isSubmitting" type="ios-loading" size="18" class="spinning" />
-          <Icon v-else type="md-send" size="18" />
-          {{ isSubmitting ? 'SUBMITTING...' : 'SUBMIT CONTEST' }}
-        </button>
+        <!-- Terminal Actions -->
+        <div class="pro-action-stack">
+          <button v-if="!isFinished && contestStatus === CONTEST_STATUS.UNDERWAY" 
+            class="pro-btn primary-pro"
+            @click="confirmSubmitContest" :disabled="isSubmitting">
+            <Icon v-if="isSubmitting" type="ios-loading" class="spinning" />
+            <Icon v-else type="md-send" />
+            <span>{{ isSubmitting ? 'PROCESSING...' : 'SUBMIT CONTEST' }}</span>
+          </button>
 
-        <!-- Exit Practice Mode Button -->
-        <button v-if="contestStatus === CONTEST_STATUS.ENDED" class="submit-contest-btn exit-practice-btn"
-          @click="exitPracticeMode">
-          <Icon type="md-exit" size="18" />
-          EXIT PRACTICE MODE
-        </button>
+          <button v-if="contestStatus === CONTEST_STATUS.ENDED" 
+            class="pro-btn secondary-pro"
+            @click="exitPracticeMode">
+            <Icon type="md-exit" />
+            <span>EXIT PRACTICE MODE</span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Submission Completed State (Global Overlay) -->
+    <!-- Finished State Overlay -->
     <div v-if="isFinished || (isAuthenticated && loadingOverview)" class="finished-state-overlay">
       <div v-if="loadingOverview" class="loading-spinner-content">
-        <Icon type="ios-loading" :size="48" class="spinning" />
-        <p>Loading your final results...</p>
+        <Icon type="ios-loading" size="48" class="spinning" />
+        <p>REFINING DATA...</p>
       </div>
       <div v-else class="finished-content">
-        <div class="check-circle pulse">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-            stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
+        <div class="check-circle">
+          <Icon type="md-checkmark-circle" />
         </div>
-        <p>Your performance has been recorded. Final and updated standings will be shown after the contest concludes in
-          the leaderboard.</p>
+        <h2>CONTEST COMPLETED</h2>
+        <p>Your performance has been transmitted. Final standings will be validated and displayed in the leaderboard once the synchronization window closes.</p>
+        
         <div class="finished-stats">
           <div class="f-stat">
             <span class="f-label">SCORE</span>
@@ -195,11 +176,13 @@
             <span class="f-value">{{ acCount }} / {{ problems.length }}</span>
           </div>
         </div>
-        <p class="practice-hint">Practice mode will be available after the contest window closes.</p>
-        <div class="exit-actions" style="margin-top: 20px; display: flex; justify-content: center;">
-          <button class="submit-contest-btn" style="background: #f5a623; max-width: 250px;" @click="goContestList">
-            <Icon type="ios-list-box" size="18" />
-            RETURN TO CONTESTS
+
+        <p class="practice-hint">Practice access will be granted shortly.</p>
+        
+        <div class="exit-actions">
+          <button class="pro-btn primary-pro" style="max-width: 300px; margin: 0 auto;" @click="goContestList">
+            <Icon type="md-list" />
+            <span>RETURN TO ARCHIVE</span>
           </button>
         </div>
       </div>
@@ -545,839 +528,461 @@ export default {
   },
 };
 </script>
-
 <style scoped lang="less">
-@import "~@/styles/theme.less";
-
 .contest-lobby-premium {
-  padding: 30px;
   min-height: 100vh;
-  color: @nexus-text-primary;
-  font-family: 'Inter', -apple-system, sans-serif;
-
-  // Compact Header
-  .lobby-header-compact {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 25px 30px;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(15px);
-    // border: 1px solid @nexus-accent;
-    border-radius: @nexus-radius-lg;
-    margin-bottom: 30px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-    position: relative;
-    overflow: hidden;
-    animation: slideDown 0.5s ease-out;
-
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-      animation: shimmer 3s infinite;
-    }
-
-    .header-left {
-      .contest-title {
-        font-size: 28px;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        margin-bottom: 5px;
-        background: @nexus-red;
-        // background: @nexus-gradient;
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-
-      .contest-sub-meta {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-
-        .meta-tag {
-          background: #000;
-          color: @nexus-red;
-          padding: 4px 12px;
-          border-radius: 6px;
-          font-size: 11px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-        }
-
-        .status-indicator {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          font-size: 12px;
-          font-weight: 500;
-
-          .pulse-dot {
-            width: 8px;
-            height: 8px;
-            background: @nexus-red;
-            border-radius: 50%;
-            box-shadow: 0 0 10px @nexus-red;
-            animation: pulse 2s infinite;
-          }
-
-          &.success {
-            color: @nexus-red;
-
-            .pulse-dot {
-              background: @nexus-red;
-              box-shadow: 0 0 10px @nexus-red;
-            }
-          }
-
-          &.warning {
-            color: @nexus-warning;
-
-            .pulse-dot {
-              background: @nexus-warning;
-              box-shadow: 0 0 10px @nexus-warning;
-            }
-          }
-        }
-      }
-    }
-
-    .header-right {
-      .timer-card {
-        text-align: center;
-        background: #000;
-        padding: 15px 24px;
-        border-radius: 12px;
-        border: 1px solid @nexus-red;
-        position: relative;
-        overflow: hidden;
-        animation: glow 2s ease-in-out infinite alternate;
-
-        .timer-label {
-          display: block;
-          font-size: 10px;
-          color: @nexus-text-secondary;
-          letter-spacing: 2px;
-          margin-bottom: 5px;
-        }
-
-        .timer-value {
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 28px;
-          font-weight: 700;
-          color: @nexus-red;
-          text-shadow: 0 0 20px rgba(255, 62, 62, 0.4);
-        }
-      }
-    }
-  }
-
-  // Main Content Wrapper
-  .lobby-content-wrapper {
-    display: grid;
-    grid-template-columns: 1fr 350px;
-    gap: 30px;
-
-    // Table Section
-    .table-section {
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: @nexus-radius-lg;
-      padding: 0;
-      overflow: hidden;
-      animation: fadeIn 0.6s ease-out;
-
-      .problems-table {
-        width: 100%;
-        border-collapse: collapse;
-
-        thead {
-          background: rgba(255, 62, 62, 0.05);
-
-          tr {
-            border-bottom: 2px solid rgba(255, 62, 62, 0.2);
-
-            th {
-              padding: 18px 24px;
-              text-align: left;
-              font-size: 11px;
-              font-weight: 700;
-              letter-spacing: 1.5px;
-              color: @nexus-text-secondary;
-              text-transform: uppercase;
-
-              &.col-status {
-                width: 100px;
-              }
-
-              &.col-problem {
-                width: auto;
-              }
-
-              &.col-difficulty {
-                width: 120px;
-              }
-
-              &.col-score {
-                width: 150px;
-              }
-            }
-          }
-        }
-
-        tbody {
-          .problem-row {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            animation: slideInLeft 0.5s ease-out backwards;
-
-            &:nth-child(1) {
-              animation-delay: 0.1s;
-            }
-
-            &:nth-child(2) {
-              animation-delay: 0.15s;
-            }
-
-            &:nth-child(3) {
-              animation-delay: 0.2s;
-            }
-
-            &:nth-child(4) {
-              animation-delay: 0.25s;
-            }
-
-            &:nth-child(5) {
-              animation-delay: 0.3s;
-            }
-
-            &:nth-child(n+6) {
-              animation-delay: 0.35s;
-            }
-
-            &:hover {
-              background: rgba(255, 62, 62, 0.05);
-              transform: translateX(8px) scale(1.01);
-              box-shadow: 0 4px 12px rgba(255, 62, 62, 0.2);
-
-              td {
-                border-left-color: @nexus-red;
-              }
-            }
-
-            td {
-              padding: 20px 24px;
-              border-left: 3px solid transparent;
-              transition: all 0.2s ease;
-
-              &.col-status {
-                padding-left: 20px;
-              }
-
-              // Status Column
-              .status-indicator-cell {
-                display: flex;
-                align-items: center;
-
-                .status-icon {
-                  width: 36px;
-                  height: 36px;
-                  border-radius: 50%;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  transition: all 0.3s ease;
-
-                  &:hover {
-                    transform: rotate(360deg) scale(1.1);
-                  }
-
-                  &.success {
-                    background: rgba(255, 62, 62, 0.1);
-                    color: @nexus-red;
-                    border: 1px solid rgba(255, 62, 62, 0.2);
-                  }
-
-                  &.error {
-                    background: rgba(255, 62, 62, 0.1);
-                    color: @nexus-danger;
-                    border: 1px solid rgba(255, 62, 62, 0.2);
-                  }
-
-                  &.unvisited {
-                    background: rgba(255, 255, 255, 0.03);
-                    color: @nexus-text-muted;
-                    border: 1px dashed rgba(255, 255, 255, 0.1);
-                  }
-                }
-              }
-
-              // Problem Name Column
-              .problem-name-cell {
-                display: flex;
-                flex-direction: column;
-                gap: 4px;
-
-                .problem-id {
-                  font-size: 11px;
-                  color: @nexus-text-muted;
-                  font-weight: 600;
-                }
-
-                .problem-title {
-                  font-size: 15px;
-                  font-weight: 600;
-                  color: @nexus-text-primary;
-                }
-              }
-
-              // Difficulty Column
-              .difficulty-badge {
-                display: inline-block;
-                padding: 4px 10px;
-                border-radius: 6px;
-                font-size: 10px;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-
-                &.diff-easy {
-                  color: @nexus-red;
-                  background: rgba(255, 62, 62, 0.1);
-                }
-
-                &.diff-medium {
-                  color: @nexus-warning;
-                  background: rgba(255, 204, 0, 0.1);
-                }
-
-                &.diff-hard {
-                  color: @nexus-danger;
-                  background: rgba(255, 62, 62, 0.1);
-                }
-              }
-
-              // Score Column
-              .score-value {
-                font-size: 14px;
-                font-weight: 600;
-                color: @nexus-accent;
-              }
-            }
-          }
-        }
-      }
-
-      .empty-state {
-        padding: 60px 20px;
-        text-align: center;
-        color: @nexus-text-muted;
-
-        i {
-          color: @nexus-text-disabled;
-          margin-bottom: 15px;
-        }
-
-        p {
-          font-size: 14px;
-        }
-      }
-    }
-
-    // Sidebar Stats
-    .stats-sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-
-      .stat-card {
-        background: rgba(255, 255, 255, 0.03);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        border-radius: @nexus-radius-lg;
-        padding: 25px;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        animation: floatIn 0.6s ease-out backwards;
-
-        &:nth-child(1) {
-          animation-delay: 0.2s;
-        }
-
-        &:nth-child(2) {
-          animation-delay: 0.3s;
-        }
-
-        &:nth-child(3) {
-          animation-delay: 0.4s;
-        }
-
-        &:hover {
-          border-color: rgba(255, 62, 62, 0.2);
-          background: rgba(255, 255, 255, 0.05);
-          transform: translateY(-5px) scale(1.02);
-          box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
-        }
-
-        .stat-label {
-          display: block;
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 1.5px;
-          color: @nexus-text-secondary;
-          margin-bottom: 15px;
-          text-transform: uppercase;
-        }
-
-        .stat-value-large {
-          font-size: 48px;
-          font-weight: 900;
-          line-height: 1;
-          margin-bottom: 10px;
-          color: @nexus-text-primary;
-          animation: countUp 0.8s ease-out;
-
-          .hash {
-            font-size: 24px;
-            color: @nexus-red;
-            vertical-align: super;
-            margin-right: 4px;
-          }
-        }
-
-        .stat-subtitle {
-          font-size: 12px;
-          color: @nexus-text-secondary;
-          font-weight: 500;
-        }
-
-        &.rank-card {
-          background: linear-gradient(135deg, rgba(255, 62, 62, 0.1) 0%, rgba(0, 242, 255, 0.05) 100%);
-          position: relative;
-
-          .rank-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-          }
-
-          .refresh-btn {
-            background: rgba(255, 62, 62, 0.1);
-            border: 1px solid rgba(255, 62, 62, 0.2);
-            border-radius: 8px;
-            padding: 6px;
-            cursor: pointer;
-            color: @nexus-red;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            &:hover:not(:disabled) {
-              background: rgba(255, 62, 62, 0.2);
-              transform: scale(1.1);
-            }
-
-            &:disabled {
-              opacity: 0.5;
-              cursor: not-allowed;
-            }
-
-            &.spinning {
-              animation: spin 1s linear infinite;
-            }
-          }
-
-          .rank-error {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: @nexus-danger;
-            font-size: 13px;
-            padding: 10px;
-            background: rgba(255, 62, 62, 0.1);
-            border-radius: 8px;
-            margin-top: 10px;
-          }
-
-          .unranked-state {
-            .stat-value-large {
-              opacity: 0.5;
-            }
-
-            .hint-text {
-              font-size: 11px;
-              color: @nexus-text-muted;
-              margin-top: 8px;
-            }
-          }
-
-          &::after {
-            content: '';
-            position: absolute;
-            inset: -2px;
-            border-radius: @nexus-radius-lg;
-            background: linear-gradient(45deg, @nexus-red, @nexus-accent);
-            opacity: 0;
-            z-index: -1;
-            transition: opacity 0.3s ease;
-          }
-
-          &:hover::after {
-            opacity: 0.2;
-          }
-        }
-
-        &.score-card {
-          .stat-value-large {
-            color: @nexus-accent;
-            text-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
-            animation: pulse 2s ease-in-out infinite;
-          }
-        }
-      }
-    }
-  }
-}
-
-// Animation Keyframes
-@keyframes pulse {
-
-  0%,
-  100% {
-    transform: scale(0.95);
-    opacity: 0.8;
-  }
-
-  50% {
-    transform: scale(1.1);
-    opacity: 1;
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    left: -100%;
-  }
-
-  100% {
-    left: 100%;
-  }
-}
-
-@keyframes glow {
-  0% {
-    box-shadow: 0 0 5px rgba(255, 62, 62, 0.2);
-  }
-
-  100% {
-    box-shadow: 0 0 20px rgba(255, 62, 62, 0.4), 0 0 30px rgba(255, 62, 62, 0.2);
-  }
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes floatIn {
-  from {
-    opacity: 0;
-    transform: translateY(30px) scale(0.95);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes countUp {
-  from {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-
-
-.submit-contest-btn {
-  width: 100%;
-  margin-top: 24px;
-  height: 52px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #FF3B3F 0%, #FF0F7B 100%);
-  border: none;
-  color: white;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 1.5px;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 20px rgba(255, 59, 63, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  text-transform: uppercase;
-
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 30px rgba(255, 59, 63, 0.55);
-    filter: brightness(1.15);
-  }
-
-  &:active {
-    transform: translateY(-1px);
-  }
-
-  &:disabled {
-    background: #27272a;
-    box-shadow: none;
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-
-  i {
-    font-size: 20px;
-  }
-}
-
-.table-section {
+  color: #fff;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   position: relative;
+  padding: 0 40px 40px;
 }
 
-.pulse {
-  animation: pulse-border 2s infinite;
-}
+// Pro Hero Header (Matches ContestDetail)
+.pro-hero-header {
+  margin-bottom: 60px;
+  animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 
-@keyframes pulse-border {
-  0% {
-    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4);
-  }
-
-  70% {
-    box-shadow: 0 0 0 20px rgba(74, 222, 128, 0);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
-  }
-}
-
-@media (max-width: 1200px) {
-  .lobby-content-wrapper {
-    grid-template-columns: 1fr !important;
-
-    .stats-sidebar {
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      display: grid !important;
-    }
-  }
-}
-
-/* Global Success Overlay - Fixed to Viewport */
-.finished-state-overlay {
-  position: fixed !important;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(2, 4, 8, 0.88);
-  backdrop-filter: blur(12px);
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  z-index: 100000;
-  animation: fadeIn 0.4s ease-out;
-}
-
-.finished-content {
-  text-align: center;
-  width: 90%;
-  max-width: 440px !important;
-  padding: 40px !important;
-  background: rgba(25, 25, 30, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 28px !important;
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8) !important;
-  position: relative;
-  z-index: 100001;
-  animation: modalScaleUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-
-  .check-circle {
-    width: 84px;
-    height: 84px;
-    background: rgba(74, 222, 128, 0.1);
-    color: #4ade80;
-    border-radius: 50%;
+  .pro-hero-meta {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 28px;
-    border: 2px solid rgba(74, 222, 128, 0.2);
-    box-shadow: 0 0 30px rgba(74, 222, 128, 0.2);
-
-    svg {
-      width: 44px;
-      height: 44px;
-    }
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
   }
 
-  h2 {
-    font-size: 28px;
+  .pro-main-title {
+    font-size: 56px;
     font-weight: 800;
-    color: white;
-    margin-bottom: 12px;
-    letter-spacing: -0.5px;
-  }
-
-  p {
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 15px;
-    line-height: 1.6;
-    margin-bottom: 30px;
-  }
-
-  .finished-stats {
-    display: flex;
-    justify-content: center;
-    gap: 40px;
-    margin-bottom: 30px;
-    padding: 24px;
-    background: rgba(255, 255, 255, 0.03);
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-
-    .f-stat {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-
-      .f-label {
-        font-size: 12px;
-        font-weight: 600;
-        color: rgba(255, 255, 255, 0.5);
-        letter-spacing: 1.2px;
-        text-transform: uppercase;
-      }
-
-      .f-value {
-        font-size: 28px;
-        font-weight: 800;
-        color: white;
-        text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
-      }
-    }
-  }
-
-  .practice-hint {
-    font-size: 13px;
-    color: @nexus-red;
-    font-weight: 600;
-    opacity: 0.9;
-  }
-}
-
-@keyframes modalScaleUp {
-  from {
-    transform: scale(0.9) translateY(20px);
-    opacity: 0;
-  }
-
-  to {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-  }
-}
-
-.loading-spinner-content {
-  text-align: center;
-  color: white;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-
-  p {
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    opacity: 0.8;
-    background: @nexus-gradient;
+    letter-spacing: -2px;
+    line-height: 1.1;
+    background: linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, 0.7) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 }
 
-.spinning {
-  animation: ani-demo-spin 1s linear infinite;
+// Pills
+.pro-status-pill, .pro-timer-pill, .pro-timeline-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-@keyframes ani-demo-spin {
-  from {
-    transform: rotate(0deg);
+.pro-status-pill {
+  &.success, &.green {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border-color: rgba(16, 185, 129, 0.2);
+  }
+  &.warning, &.yellow {
+    background: rgba(255, 184, 0, 0.1);
+    color: #ffb800;
+    border-color: rgba(255, 184, 0, 0.2);
+  }
+  &.error, &.red {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.2);
+  }
+  
+  .pro-pulse-dot {
+    width: 8px;
+    height: 8px;
+    background: currentColor;
+    border-radius: 50%;
+    animation: pro-pulse 2s infinite;
+  }
+}
+
+.pro-timer-pill, .pro-timeline-pill {
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  
+  .monospace {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+}
+
+// Layout Grid
+.pro-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 40px;
+  align-items: start;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pro-content-main, .pro-content-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+// Glass Sheet
+.pro-glass-sheet {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+// Matrix Table
+.pro-matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  thead th {
+    padding: 16px 20px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   }
 
-  50% {
-    transform: rotate(180deg);
+  .pro-matrix-row {
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.03);
+      
+      .problem-title {
+        color: #ff6b35;
+        transform: translateX(4px);
+      }
+    }
+
+    td {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+  }
+}
+
+// Status Icons
+.status-indicator-box {
+  .status-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+
+    &.success {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+    }
+    &.error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+    }
+    &.unvisited {
+      .dot {
+        width: 6px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+      }
+    }
+  }
+}
+
+// Problem Cell
+.problem-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  .problem-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 4px 10px;
+    border-radius: 6px;
+    min-width: 40px;
+    text-align: center;
   }
 
-  to {
-    transform: rotate(360deg);
+  .problem-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    transition: all 0.3s ease;
+    display: inline-block;
   }
+}
+
+// Level Tags
+.pro-level-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 4px 12px;
+  border-radius: 20px;
+
+  &.diff-easy { color: #10b981; background: rgba(16, 185, 129, 0.1); }
+  &.diff-medium { color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+  &.diff-hard { color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+}
+
+.score-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+
+  .divider { color: rgba(255, 255, 255, 0.15); }
+}
+
+// Sidebar Stat Cards
+.stat-sheet {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  .stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+  }
+
+  .stat-value-hero {
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin: 8px 0;
+
+    .unit {
+      font-size: 24px;
+      color: rgba(255, 255, 255, 0.2);
+      margin-right: 4px;
+      vertical-align: super;
+    }
+  }
+
+  .stat-footer {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 500;
+  }
+}
+
+.pro-refresh-circle {
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+
+  &:hover { background: rgba(255, 255, 255, 0.1); }
+  &:active { transform: scale(0.9); }
+}
+
+// Metrics
+.metric-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 10px;
+
+  .metric-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .m-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.2);
+      text-transform: uppercase;
+    }
+
+    .m-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+    }
+  }
+
+  .metric-divider {
+    width: 1px;
+    height: 30px;
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+// Action Bar
+.pro-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.pro-btn {
+  height: 60px;
+  border-radius: 18px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+
+  &.primary-pro {
+    background: #fff;
+    color: #000;
+    border: none;
+    
+    &:hover:not(:disabled) {
+      transform: scale(1.02);
+      background: #10b981;
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+    }
+
+    &:disabled {
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.2);
+      cursor: not-allowed;
+    }
+  }
+
+  &.secondary-pro {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+  }
+}
+
+// Animations
+@keyframes pro-pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.spinning { animation: spin 1s linear infinite; }
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+// Overlay for Finished State
+.finished-state-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(20px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+
+  .finished-content {
+    max-width: 500px;
+    animation: zoomIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    .check-circle {
+      width: 80px;
+      height: 80px;
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 32px;
+      font-size: 40px;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    h2 { font-size: 32px; margin-bottom: 16px; font-weight: 700; }
+    p { font-size: 16px; color: rgba(255, 255, 255, 0.6); line-height: 1.6; margin-bottom: 40px; }
+  }
+}
+
+.finished-stats {
+  display: flex;
+  gap: 24px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 32px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 40px;
+
+  .f-stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .f-label { font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.3); text-transform: uppercase; }
+    .f-value { font-size: 32px; font-weight: 800; color: #fff; }
+  }
+}
+
+@keyframes zoomIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
 }
 </style>

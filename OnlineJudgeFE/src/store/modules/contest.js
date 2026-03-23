@@ -218,6 +218,10 @@ const getters = {
       return "Ended";
     }
   },
+  contestAcCount: (state) => {
+    if (!state.userOverview || !state.userOverview.problem_stats) return 0
+    return state.userOverview.problem_stats.filter(ps => ps.best_result === 0).length
+  }
 };
 
 const mutations = {

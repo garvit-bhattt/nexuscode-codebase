@@ -25,7 +25,7 @@
                     />
                   </svg>
                 </div>
-                <span class="stats-text">{{ profile.accepted_number || 0 }}/{{ total || 0 }} Solved</span>
+                <span class="stats-text">{{ solvedCount }}/{{ total || 0 }} Solved</span>
               </div>
               <div class="close-icon" @click="close">
                 <Icon type="close-round" size="20"></Icon>
@@ -131,10 +131,15 @@
               <Icon type="load-c" size="30" class="spin-icon"></Icon>
             </div>
             <div v-else class="problem-items">
-              <div v-for="problem in problems" :key="problem._id" 
+              <div v-for="problem in problemsList" :key="problem._id" 
                    class="problem-item" 
                    @click="toProblem(problem._id)">
                 <div class="problem-info">
+                  <div class="status-indicator">
+                    <div v-if="problem.my_status === 0" class="status-dot success">
+                      <Icon type="md-checkmark" size="12" />
+                    </div>
+                  </div>
                   <span class="problem-number">{{ problem._id }}.</span>
                   <span class="problem-title">{{ problem.title }}</span>
                 </div>
@@ -153,7 +158,7 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from 'vuex'
+import { mapGetters, mapActions, mapState } from 'vuex'
 import api from '@oj/api'
 import _ from 'lodash'
 
@@ -185,11 +190,29 @@ export default {
       visible: 'problemListDrawerVisible',
       profile: 'profile'
     }),
+    ...mapState('contest', ['contestProblems', 'userOverview']),
+    ...mapGetters(['contestAcCount']),
+    solvedCount() {
+      if (this.isContestMode) {
+        return this.contestAcCount
+      }
+      return this.profile.accepted_number || 0
+    },
+    // Use store problems for contest mode, local problems for global mode
+    problemsList() {
+      return this.isContestMode ? this.contestProblems : this.problems
+    },
     progressDash() {
-      const solved = this.profile.accepted_number || 355
-      const totalProblems = this.total || 381
-      const percentage = (solved / (totalProblems || 1)) * 100
+      const solved = this.solvedCount
+      const totalProblems = this.problemsList.length || 1
+      const percentage = (solved / totalProblems) * 100
       return `${percentage}, 100`
+    },
+    isContestMode() {
+      return !!this.$route.params.contestID
+    },
+    contestID() {
+      return this.$route.params.contestID
     }
   },
   mounted() {
@@ -204,6 +227,10 @@ export default {
     },
     getProblems() {
       this.loading = true
+      if (this.isContestMode) {
+        this.getContestProblems()
+        return
+      }
       let params = {
         keyword: this.keyword,
         page: 1,
@@ -259,6 +286,19 @@ export default {
         this.loading = false
       })
     },
+    async getContestProblems() {
+      this.loading = true
+      try {
+        await Promise.all([
+          this.$store.dispatch('getContestProblems'),
+          this.$store.dispatch('getContestUserOverview', this.contestID)
+        ])
+      } catch (e) {
+        this.$error('Failed to load contest problems')
+      } finally {
+        this.loading = false
+      }
+    },
     sortProblems(problems) {
       const sorted = [...problems]
       if (this.currentSort === 'id') {
@@ -304,7 +344,11 @@ export default {
       this.getProblems()
     }, 500),
     toProblem(problemID) {
-      this.$router.push({ name: 'problem-details', params: { problemID: problemID } })
+      if (this.isContestMode) {
+        this.$router.push({ name: 'contest-problem-details', params: { contestID: this.contestID, problemID: problemID } })
+      } else {
+        this.$router.push({ name: 'problem-details', params: { problemID: problemID } })
+      }
       this.close()
     },
     getDifficultyClass(difficulty) {
@@ -323,7 +367,7 @@ export default {
   watch: {
     visible(val) {
       if (val) {
-        if (this.problems.length === 0) this.getProblems()
+        if (this.isContestMode || this.problems.length === 0) this.getProblems()
         if (this.tagList.length === 0) this.getTagList()
         document.body.style.overflow = 'hidden'
       } else {

@@ -1,150 +1,84 @@
 <template>
-  <div class="nexus-briefing-stage">
-    <!-- Animated Background Elements -->
-    <div class="briefing-bg-overlay">
-      <div class="hex-grid-pattern"></div>
-      <div class="data-stream-glow"></div>
-    </div>
+  <div class="nexus-pro-stage">
+    <!-- Sophisticated Background Aura -->
+    <div class="pro-bg-glow"></div>
 
-    <div class="briefing-content-wrapper">
-      <!-- High-Impact Mission Header -->
-      <div v-if="route_name === 'contest-details'" class="mission-header-stage">
-        <div class="mission-header-backdrop" :style="{ background: contestGradient.background }"></div>
-        <div class="mission-header-content">
-          <div class="mission-trophy-zone">
-            <TrophyIcon :size="120" :glow="true" class="hero-trophy" />
-            <div class="trophy-pulse"></div>
+    <div class="pro-content-container">
+      <!-- Apple-Style Hero Header -->
+      <div v-if="route_name === 'contest-details'" class="pro-hero-header">
+        <div class="pro-hero-meta">
+          <div class="pro-status-pill" :class="statusClass">
+            <Icon :type="statusIcon" />
+            <span>{{ statusText }}</span>
           </div>
-          <div class="mission-title-area">
-            <div class="mission-status-row">
-              <div class="nexus-badge" :class="statusClass">
-                <Icon :type="statusIcon" />
-                <span class="badge-text">{{ statusText }}</span>
-              </div>
-              <div class="timer-badge">
-                <Icon type="ios-time-outline" />
-                <span class="timer-text">{{ countdown }}</span>
-              </div>
-            </div>
-            <h1 class="mission-title">{{ scrambledTitle || contest.title }}</h1>
-            <div class="mission-technical-metadata">
-              <span class="meta-tag"><Icon type="md-finger-print" /> SECURED_CHANNEL_v4.2</span>
-              <span class="meta-tag"><Icon type="md-git-network" /> NODE_SYNC_ACTIVE</span>
-            </div>
+          <div v-if="countdown !== 'Ended'" class="pro-timer-pill">
+            <Icon type="ios-time-outline" />
+            <span>{{ countdown }}</span>
+          </div>
+          <!-- Timeline Pill -->
+          <div class="pro-timeline-pill">
+            <Icon type="ios-calendar-outline" />
+            <span>{{ contest.start_time | localtime('YYYY-MM-DD HH:mm') }} — {{ contest.end_time | localtime('YYYY-MM-DD HH:mm') }}</span>
           </div>
         </div>
+        <h1 class="pro-main-title">{{ contest.title }}</h1>
+        <p class="pro-subtitle">Challenge your limits. Precision, performance, and elite competition.</p>
       </div>
 
-      <!-- Main Interaction Grid -->
+      <!-- Main Layout Grid -->
       <transition name="fade" mode="out-in">
         <router-view v-if="route_name !== 'contest-details'"></router-view>
         
-        <div v-else class="mission-grid">
-          <!-- Left Wing: Intel & Briefing -->
-          <div class="intel-wing">
-            <div class="nexus-glass-card intel-card">
-              <div class="card-hud-header">
-                <Icon type="ios-list-box" />
-                <span class="header-label">MISSION_INTEL</span>
+        <div v-else class="pro-layout-grid">
+          <!-- Primary Content: The Description Sheet -->
+          <div class="pro-content-main">
+            <div class="pro-glass-sheet description-sheet">
+              <div class="sheet-header">
+                <div class="header-icon-box">
+                  <Icon type="ios-paper-outline" />
+                </div>
+                <h2>Overview</h2>
               </div>
-              <div class="hud-corners">
-                <div class="corner tl"></div><div class="corner tr"></div>
-                <div class="corner bl"></div><div class="corner br"></div>
-              </div>
-              <div v-html="contest.description" class="markdown-body briefing-desc"></div>
-              <div class="hud-footer">INTEL_LEVEL_UNRESTRICTED</div>
-            </div>
-
-            <!-- Parameters Row -->
-            <div class="parameters-grid">
-              <div class="nexus-glass-card param-pod">
-                <div class="pod-label">START_SEQUENCE</div>
-                <div class="pod-value">{{ formatTime(contest.start_time) }}</div>
-              </div>
-              <div class="nexus-glass-card param-pod">
-                <div class="pod-label">END_SEQUENCE</div>
-                <div class="pod-value">{{ formatTime(contest.end_time) }}</div>
-              </div>
-              <div class="nexus-glass-card param-pod">
-                <div class="pod-label">RULE_SET</div>
-                <div class="pod-value">{{ contest.rule_type }}</div>
-              </div>
-              <div class="nexus-glass-card param-pod">
-                <div class="pod-label">MISSION_AUTHOR</div>
-                <div class="pod-value">{{ contest.created_by && contest.created_by.username }}</div>
-              </div>
+              <div v-html="contest.description" class="markdown-body pro-markdown-content"></div>
             </div>
           </div>
 
-          <!-- Right Wing: Command Center -->
-          <div class="command-wing">
-            <div class="nexus-glass-card command-card">
-              <div class="card-hud-header">
-                <Icon type="ios-apps" />
-                <span class="header-label">COMMAND_CENTER</span>
-              </div>
-              <div class="hud-corners">
-                <div class="corner tl"></div><div class="corner tr"></div>
-                <div class="corner bl"></div><div class="corner br"></div>
+          <!-- Side Content: Specifications & Actions -->
+          <div class="pro-content-side">
+            <!-- Action Card -->
+            <div class="pro-glass-sheet action-sheet">
+              <div class="action-trophy-box">
+                <TrophyIcon :size="100" :glow="true" />
               </div>
 
-              <!-- Stats Block -->
-              <div class="command-stats">
-                <div class="stat-pod">
-                  <div class="stat-icon-box problems">
-                    <Icon type="md-code-working" />
-                  </div>
-                  <div class="stat-info">
-                    <div class="stat-num">{{ contestProblems.length }}</div>
-                    <div class="stat-txt">Problems</div>
-                  </div>
-                </div>
-                <div class="stat-pod">
-                  <div class="stat-icon-box mode">
-                    <Icon type="md-trophy" />
-                  </div>
-                  <div class="stat-info">
-                    <div class="stat-num">{{ contest.rule_type }}</div>
-                    <div class="stat-txt">Framework</div>
-                  </div>
-                </div>
+              <!-- Password/Access Section -->
+              <div v-if="passwordFormVisible && !contestStarted" class="pro-access-block">
+                <div class="access-label">Authentication Required</div>
+                <Input v-model="contestPassword" type="password" placeholder="Protocol Key" size="large"
+                  @on-enter="checkPassword" class="pro-input-minimal" />
+                <Button type="primary" size="large" @click="checkPassword" :loading="btnLoading" class="pro-btn primary-pro" block>
+                  Unlock Access
+                </Button>
               </div>
 
-              <!-- Action Stack -->
-              <div class="command-actions">
-                <div v-if="passwordFormVisible && !contestStarted" class="ops-lock-box">
-                  <div class="lock-header">
-                    <Icon type="ios-lock" class="lock-vibe" />
-                    <span>ENCRYPTED_ACCESS</span>
-                  </div>
-                  <Input v-model="contestPassword" type="password" placeholder="Protocol Key..." size="large"
-                    @on-enter="checkPassword" class="nexus-input" />
-                  <Button type="primary" size="large" @click="checkPassword" :loading="btnLoading" class="nexus-btn primary" block>
-                    RECOVER ACCESS
-                  </Button>
-                </div>
+              <!-- Standard Action Stack -->
+              <div v-else class="pro-action-stack">
+                <Button v-if="!isContestEnded" type="primary" size="large" class="pro-btn primary-pro"
+                  :disabled="contestStatus === CONTEST_STATUS.NOT_START" @click="enterContest" block>
+                  <span>{{ contestStatus === CONTEST_STATUS.NOT_START ? 'Coming Soon' : 'Enter Contest' }}</span>
+                </Button>
 
-                <div v-else class="ops-button-stack">
-                  <Button v-if="!isContestEnded" type="primary" size="large" class="nexus-btn primary"
-                    :disabled="contestStatus === CONTEST_STATUS.NOT_START" @click="enterContest" block>
-                    <Icon type="ios-rocket" />
-                    <span>{{ contestStatus === CONTEST_STATUS.NOT_START ? 'MISSION_LOCKED' : 'ENGAGE MISSION' }}</span>
-                  </Button>
+                <Button v-if="isContestEnded" type="default" size="large" class="pro-btn secondary-pro"
+                  @click="goToProblems" block>
+                  <span>Practice Mode</span>
+                  <span class="pro-badge">{{ contestProblems.length }}</span>
+                </Button>
 
-                  <Button v-if="isContestEnded" type="default" size="large" class="nexus-btn secondary"
-                    @click="goToProblems" block>
-                    <Icon type="ios-flask" />
-                    <span>SIMULATION_MODE</span>
-                    <span class="btn-stat-badge">{{ contestProblems.length }}</span>
-                  </Button>
-
-                  <Button type="default" size="large" class="nexus-btn secondary explorer" @click="goToRankings" block>
-                    <Icon type="ios-podium" />
-                    <span>GLOBAL_LEADERBOARD</span>
-                  </Button>
-                </div>
+                <Button type="default" size="large" class="pro-btn secondary-pro" @click="goToRankings" block>
+                  <Icon type="ios-podium" />
+                  <span>Rankings</span>
+                </Button>
               </div>
-              <div class="hud-footer">CMD_AUTH_OK_v1.2</div>
             </div>
           </div>
         </div>
@@ -173,9 +107,7 @@ export default {
       route_name: '',
       btnLoading: false,
       contestID: '',
-      contestPassword: '',
-      scrambledTitle: '',
-      titleInterval: null
+      contestPassword: ''
     }
   },
   mounted() {
@@ -192,10 +124,6 @@ export default {
         title: data.title,
         description: `Join '${data.title}' on NexusCode. Rule Type: ${data.rule_type}. Compete against other developers and prove your coding prowess in this high-performance environment.`
       })
-      
-      // Start scramble effect
-      this.scrambleTitle(data.title)
-
       let endTime = moment(data.end_time)
       if (endTime.isAfter(moment(data.now))) {
         this.timer = setInterval(() => {
@@ -210,10 +138,6 @@ export default {
       if (newRoute.params.contestID !== this.contestID) {
         this.contestID = newRoute.params.contestID
         this.$store.dispatch('getContestProblems')
-        // Re-scramble on new contest
-        if (this.contest.title) {
-          this.scrambleTitle(this.contest.title)
-        }
       }
     },
     // Watch for authentication changes - refetch problems when user logs in
@@ -226,31 +150,10 @@ export default {
   },
   beforeDestroy() {
     clearInterval(this.timer)
-    clearInterval(this.titleInterval)
     this.$store.commit(types.CLEAR_CONTEST)
   },
   methods: {
     ...mapActions(['changeDomTitle']),
-    scrambleTitle(finalTitle) {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+'
-      let iteration = 0
-      clearInterval(this.titleInterval)
-
-      this.titleInterval = setInterval(() => {
-        this.scrambledTitle = finalTitle
-          .split('')
-          .map((char, index) => {
-            if (index < iteration) return finalTitle[index]
-            return chars[Math.floor(Math.random() * chars.length)]
-          })
-          .join('')
-
-        if (iteration >= finalTitle.length) {
-          clearInterval(this.titleInterval)
-        }
-        iteration += 1 / 3
-      }, 30)
-    },
     formatTime(timeStr) {
       return time.utcToLocal(timeStr)
     },
@@ -409,442 +312,323 @@ export default {
 </script>
 
 <style scoped lang="less">
-.nexus-briefing-stage {
+.nexus-pro-stage {
   min-height: 100vh;
-  padding: 100px 40px 60px;
-  position: relative;
+  padding: 60px 40px 80px;
   background: #000;
   color: #fff;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  position: relative;
   overflow-x: hidden;
-  font-family: 'Inter', -apple-system, sans-serif;
 }
 
-// Background HUD Elements
-.briefing-bg-overlay {
+// Sophisticated Background Glow
+.pro-bg-glow {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
+  background: radial-gradient(circle at 50% -20%, rgba(255, 107, 53, 0.15) 0%, transparent 60%);
   pointer-events: none;
   z-index: 0;
-
-  .hex-grid-pattern {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    background-image: radial-gradient(circle at 1px 1px, rgba(255, 107, 53, 0.05) 1px, transparent 0);
-    background-size: 30px 30px;
-    mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
-  }
-
-  .data-stream-glow {
-    position: absolute;
-    top: -10%;
-    left: -10%;
-    width: 120%;
-    height: 120%;
-    background: radial-gradient(circle at 50% 50%, rgba(255, 107, 53, 0.05) 0%, transparent 70%);
-    filter: blur(80px);
-    animation: pulse-aura 10s ease-in-out infinite alternate;
-  }
 }
 
-@keyframes pulse-aura {
-  0% { opacity: 0.3; transform: scale(1); }
-  100% { opacity: 0.6; transform: scale(1.1); }
-}
-
-.briefing-content-wrapper {
+.pro-content-container {
+  max-width: 1300px;
+  margin: 0 auto;
   position: relative;
   z-index: 1;
-  max-width: 1400px;
-  margin: 0 auto;
 }
 
-// Mission Hero Header
-.mission-header-stage {
-  position: relative;
-  margin-bottom: 40px;
-  padding: 60px;
-  border-radius: 24px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  gap: 60px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+// Apple-Style Hero
+.pro-hero-header {
+  margin-bottom: 60px;
+  text-align: left;
 
-  .mission-header-backdrop {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.15;
-    filter: blur(40px);
-    z-index: 0;
-  }
-
-  .mission-header-content {
-    position: relative;
-    z-index: 1;
+  .pro-hero-meta {
     display: flex;
-    align-items: center;
-    gap: 60px;
-    width: 100%;
-  }
-}
-
-.mission-trophy-zone {
-  position: relative;
-  flex-shrink: 0;
-
-  .hero-trophy {
-    position: relative;
-    z-index: 2;
-    filter: drop-shadow(0 0 30px rgba(0, 255, 204, 0.4));
+    gap: 12px;
+    margin-bottom: 24px;
   }
 
-  .trophy-pulse {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 140px;
-    height: 140px;
-    background: radial-gradient(circle, rgba(0, 255, 204, 0.1) 0%, transparent 70%);
-    border-radius: 50%;
-    animation: trophy-glow 4s ease-in-out infinite;
-  }
-}
-
-@keyframes trophy-glow {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
-  50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.6; }
-}
-
-.mission-title-area {
-  flex: 1;
-
-  .mission-status-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 12px;
-  }
-
-  .mission-title {
-    font-size: 56px;
-    font-weight: 900;
-    letter-spacing: -2px;
-    line-height: 1;
-    margin: 0 0 16px 0;
-    background: linear-gradient(to right, #fff, rgba(255,255,255,0.5));
+  .pro-main-title {
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -2.5px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, 0.7) 100%);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-transform: uppercase;
   }
 
-  .mission-technical-metadata {
-    display: flex;
-    gap: 24px;
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.3);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-
-    .meta-tag {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      i { font-size: 14px; }
-    }
+  .pro-subtitle {
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 500;
+    max-width: 600px;
+    line-height: 1.5;
   }
 }
 
-// Badges
-.nexus-badge {
+// Pills
+.pro-status-pill, .pro-timer-pill, .pro-timeline-pill {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 16px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  padding: 8px 18px;
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
 
+.pro-status-pill {
   &.status-ongoing {
-    background: rgba(255, 107, 53, 0.2);
+    background: rgba(255, 107, 53, 0.1);
     color: #ff6b35;
-    border-color: rgba(255, 107, 53, 0.3);
-    box-shadow: 0 0 15px rgba(255, 107, 53, 0.2);
+    border-color: rgba(255, 107, 53, 0.2);
   }
   &.status-not-started {
-    background: rgba(16, 185, 129, 0.2);
+    background: rgba(16, 185, 129, 0.1);
     color: #10b981;
-    border-color: rgba(16, 185, 129, 0.3);
+    border-color: rgba(16, 185, 129, 0.2);
   }
   &.status-ended {
     background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.4);
   }
 }
 
-.timer-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: 'Space Mono', monospace;
-  font-size: 14px;
-  color: #00ffcc;
-  text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+.pro-timer-pill, .pro-timeline-pill {
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
 }
 
-// Mission Grid
-.mission-grid {
+// Layout Grid
+.pro-layout-grid {
   display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 32px;
+  grid-template-columns: 1fr 360px;
+  gap: 40px;
+  align-items: stretch; // Ensure columns are equal height
 
-  @media (max-width: 1200px) {
+  @media (max-width: 1100px) {
     grid-template-columns: 1fr;
   }
 }
 
-// Glass Card Component
-.nexus-glass-card {
-  background: rgba(255, 255, 255, 0.015);
-  backdrop-filter: blur(25px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-  position: relative;
-  padding: 32px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-
-  .card-hud-header {
-    position: absolute;
-    top: 12px;
-    left: 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: 'Space Mono', monospace;
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.2);
-    letter-spacing: 1.5px;
-    
-    i { font-size: 14px; }
-  }
-
-  .hud-footer {
-    position: absolute;
-    bottom: 8px;
-    right: 20px;
-    font-family: 'Space Mono', monospace;
-    font-size: 9px;
-    color: rgba(255, 255, 255, 0.1);
-  }
-}
-
-// HUD Corners
-.hud-corners {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-
-  .corner {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border: 2px solid rgba(255, 107, 53, 0.3);
-    
-    &.tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
-    &.tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
-    &.bl { bottom: -1px; left: -1px; border-right: none; border-top: none; }
-    &.br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
-  }
-}
-
-// Intel Wing
-.intel-wing {
+// Grid Item Containers
+.pro-content-main, .pro-content-side {
   display: flex;
   flex-direction: column;
-  gap: 32px;
 }
 
-.briefing-desc {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 16px;
-  line-height: 1.8;
-  margin-top: 20px;
-}
+// Glass Sheet Component
+.pro-glass-sheet {
+  height: 100%; // Fill the container height
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 
-.parameters-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-
-  .param-pod {
-    padding: 20px;
-    
-    .pod-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.3);
-      margin-bottom: 8px;
-    }
-    
-    .pod-value {
-      font-size: 16px;
-      font-weight: 700;
-      color: #fff;
-    }
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
   }
 }
 
-// Command Wing
-.command-wing {
-  .command-card {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    padding-top: 48px;
-  }
-}
-
-.command-stats {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin-bottom: 40px;
-
-  .stat-pod {
+// Description Sheet
+.description-sheet {
+  .sheet-header {
     display: flex;
     align-items: center;
     gap: 16px;
-    background: rgba(255, 255, 255, 0.03);
-    padding: 16px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    margin-bottom: 32px;
 
-    .stat-icon-box {
+    .header-icon-box {
       width: 44px;
       height: 44px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 8px;
       font-size: 24px;
-      
-      &.problems { background: rgba(0, 255, 204, 0.1); color: #00ffcc; }
-      &.mode { background: rgba(255, 107, 53, 0.1); color: #ff6b35; }
+      color: #ff6b35;
     }
 
-    .stat-num { font-size: 24px; font-weight: 800; line-height: 1; }
-    .stat-txt { font-size: 11px; color: rgba(255, 255, 255, 0.4); text-transform: uppercase; margin-top: 2px; }
+    h2 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
   }
 }
 
-.ops-button-stack {
+// Action Sheet
+.action-sheet {
+  text-align: center;
+  padding: 48px 32px;
+
+  .action-trophy-box {
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: center;
+    filter: drop-shadow(0 0 20px rgba(255, 107, 53, 0.3));
+  }
+}
+
+// Access Block
+.pro-access-block {
+  .access-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+}
+
+.pro-input-minimal {
+  margin-bottom: 16px;
+  /deep/ .ivu-input {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: #fff;
+    height: 52px;
+    font-size: 16px;
+    text-align: center;
+    
+    &:focus {
+      border-color: #ff6b35;
+      box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.2);
+    }
+  }
+}
+
+// Action Buttons
+.pro-action-stack {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-// Buttons
-.nexus-btn {
-  height: 52px;
-  border-radius: 8px;
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+.pro-btn {
+  height: 56px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 600;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
 
-  &.primary {
-    background: linear-gradient(135deg, #ff6b35, #ff4500);
+  &.primary-pro {
+    background: #fff;
+    color: #000;
     border: none;
-    color: #fff;
-    box-shadow: 0 10px 20px rgba(255, 107, 53, 0.2);
-
+    
     &:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 15px 30px rgba(255, 107, 53, 0.4);
-      filter: brightness(1.2);
+      transform: scale(1.02);
+      filter: brightness(0.9);
+    }
+
+    &:disabled {
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.2);
     }
   }
 
-  &.secondary {
-    background: rgba(255, 255, 255, 0.03);
+  &.secondary-pro {
+    background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.8);
+    color: #fff;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       border-color: rgba(255, 255, 255, 0.2);
-      color: #fff;
+    }
+  }
+
+  .pro-badge {
+    margin-left: auto;
+    background: #ff6b35;
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+}
+
+// Specs Sheet
+.specs-sheet {
+  margin-top: 24px;
+  padding: 32px;
+
+  .spec-row {
+    padding: 12px 0;
+    
+    .spec-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
     }
     
-    &.explorer { border-color: rgba(0, 255, 204, 0.3); color: #00ffcc; }
+    .spec-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
   }
 
-  .btn-stat-badge {
-    margin-left: auto;
-    background: rgba(255, 107, 53, 0.2);
-    color: #ff6b35;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 10px;
-  }
-}
-
-.ops-lock-box {
-  background: rgba(255, 107, 53, 0.05);
-  border: 1px solid rgba(255, 107, 53, 0.2);
-  padding: 20px;
-  border-radius: 12px;
-  
-  .lock-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: 'Space Mono', monospace;
-    font-size: 12px;
-    color: #ff6b35;
-    margin-bottom: 20px;
-    
-    .lock-vibe { font-size: 24px; }
+  .spec-separator {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.05);
+    margin: 8px 0;
   }
 }
 
-.nexus-input {
-  /deep/ .ivu-input {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+// Markdown Pro
+.pro-markdown-content {
+  font-size: 17px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.7);
+
+  /deep/ h1, /deep/ h2, /deep/ h3 {
     color: #fff;
-    height: 44px;
-    margin-bottom: 12px;
-    
-    &:focus { border-color: #ff6b35; box-shadow: 0 0 10px rgba(255, 107, 53, 0.2); }
+    margin-top: 40px;
+    margin-bottom: 20px;
   }
-}
 
-// Markdown Customization
-.markdown-body {
-  /deep/ h1, /deep/ h2, /deep/ h3 { color: #fff; margin-top: 32px; letter-spacing: -0.5px; }
-  /deep/ p { margin-bottom: 20px; opacity: 0.8; }
-  /deep/ code { background: rgba(255, 107, 53, 0.1); color: #ff6b35; padding: 2px 6px; border-radius: 4px; }
-  /deep/ pre { background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); padding: 16px; border-radius: 8px; }
+  /deep/ p { margin-bottom: 24px; }
+
+  /deep/ code {
+    background: rgba(255, 255, 255, 0.05);
+    color: #ff6b35;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.9em;
+  }
+
+  /deep/ pre {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 24px;
+    border-radius: 16px;
+    margin: 32px 0;
+  }
 }
 </style>

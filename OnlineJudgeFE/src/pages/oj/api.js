@@ -281,12 +281,16 @@ export default {
       },
     });
   },
-  submissionExists(problemID) {
-    return ajax("submission_exists", "get", {
-      params: {
-        problem_id: problemID,
-      },
-    });
+  submissionExists (problemID, contestID = null) {
+    let params = {
+      problem_id: problemID
+    }
+    if (contestID) {
+      params.contest_id = contestID
+    }
+    return ajax('submission_exists', 'get', {
+      params: params
+    })
   },
   getSubmissionAnalysis(submissionID) {
     return ajax("submission_analysis", "get", {

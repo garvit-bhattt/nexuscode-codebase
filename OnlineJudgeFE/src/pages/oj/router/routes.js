@@ -2,10 +2,8 @@
 import {
   About,
   ACMRank,
-  Announcements,
   ApplyResetPassword,
   FAQ,
-  Home,
   Logout,
   NotFound,
   OIRank,
@@ -17,6 +15,9 @@ import {
   UserHome,
   NexusCode,
 } from "../views";
+
+const ContestProblem = () => import(/* webpackChunkName: "problem-contest" */ "@oj/views/problem/ContestProblem.vue");
+
 
 import * as Contest from "@oj/views/contest";
 import * as Setting from "@oj/views/setting";
@@ -116,8 +117,8 @@ export default [
       },
       {
         name: "contest-problem-details",
-        path: "problem/:problemID",
-        component: Problem,
+        path: "lobby/:problemID",
+        component: ContestProblem,
         meta: { title: "Contest Problem Details" },
       },
     ],

@@ -3,7 +3,10 @@
     <div class="nav-bar-wrapper">
       <div id="header">
         <div class="glass-nav">
-          <div class="nav-brand cursor-pointer" @click="handleRoute('/')">
+          <div v-if="isContestMode" style="font-weight: 800; font-size: 1.4rem; color: white; padding-right: 24px; cursor: default; user-select: none; pointer-events: none;">
+            N
+          </div>
+          <div v-else class="nav-brand cursor-pointer" @click="handleRoute('/')">
             <span class="nav-name">N</span>
           </div>
 
@@ -83,7 +86,7 @@
               <div v-if="!isContestMode" class="streak-badge" title="Current Streak">
                 🔥 {{ streak }}
               </div>
-              <div class="user-dropdown" @click="handleRoute('/dashboard')">
+              <div class="user-dropdown" @click="!isContestMode && handleRoute('/dashboard')" :style="isContestMode ? 'cursor: default' : ''">
                 <Avatar :src="profile.avatar" icon="person" size="small" class="nav-avatar"></Avatar>
                 <span class="username">{{ user.username }}</span>
               </div>

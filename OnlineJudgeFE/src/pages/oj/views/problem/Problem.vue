@@ -1027,7 +1027,7 @@ export default {
           title: problem.title,
           description: `Solve '${problem.title}' on NexusCode. Level: ${problem.difficulty}. Tags: ${problem.tags.join(', ')}. Master algorithms and improve your competitive programming skills.`
         })
-        api.submissionExists(problem.id).then(res => {
+        api.submissionExists(problem.id, this.contestID).then(res => {
           this.submissionExists = res.data.data
         })
         problem.languages = problem.languages.sort()

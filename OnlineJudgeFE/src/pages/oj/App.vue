@@ -79,6 +79,7 @@
 import { mapActions, mapState, mapGetters } from 'vuex'
 import NavBar from '@oj/components/NavBar.vue'
 import ProblemNavBar from '@oj/components/ProblemNavBar.vue'
+import ContestProblemNavBar from '@oj/components/ContestProblemNavBar.vue'
 import login from '@oj/views/user/Login'
 import register from '@oj/views/user/Register'
 import ConfettiOverlay from './components/ConfettiOverlay.vue'
@@ -88,6 +89,7 @@ export default {
   components: {
     NavBar,
     ProblemNavBar,
+    ContestProblemNavBar,
     login,
     register,
     ConfettiOverlay,
@@ -168,21 +170,30 @@ export default {
 
     isProblemSolvingRoute() {
       const name = this.$route.name
-      return name === 'problem-details' || name === 'contest-problem-details'
+      const path = this.$route.path
+      return name === 'problem-details' || name === 'contest-problem-details' || path.includes('/lobby/') || path.includes('/problem/')
     },
 
     isHomeRoute() {
       return this.$route.name === 'home'
     },
     navBarComponent() {
+      if (this.$route.name === 'contest-problem-details' || this.$route.path.includes('/lobby/')) {
+        return 'ContestProblemNavBar'
+      }
       if (this.isProblemSolvingRoute) return 'ProblemNavBar'
       // Use standard NavBar for lists and everything else
       return 'NavBar'
     },
     showNavBar() {
       const name = this.$route.name
-      // Hide NavBar in contest lobby and contest problem details as requested
-      return !(name === 'contest-lobby' || name === 'contest-problem-details')
+      const path = this.$route.path
+      // Explicitly allow NavBar for problem solving routes (including contests)
+      if (name === 'contest-problem-details' || name === 'problem-details' || path.includes('/lobby/')) {
+        return true
+      }
+      // Hide NavBar in contest lobby
+      return !(name === 'contest-lobby')
     },
     navBarProps() {
       return {}
