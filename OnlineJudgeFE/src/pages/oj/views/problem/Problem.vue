@@ -1661,7 +1661,6 @@ export default {
             let terminalMessage = ''
             if (result.result === 0) {
               this.logs.push({ type: 'success', message: 'Success! (Matches Expected)' })
-              this.triggerConfetti()
               terminalMessage = `<div class="terminal-status-banner success">
                 <i class="ivu-icon ivu-icon-ios-checkmark-circle"></i>
                 <span class="status-title">Accepted</span>
