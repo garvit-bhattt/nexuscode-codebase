@@ -1490,6 +1490,13 @@ but focusing on layout structure primarily */
 // ------------------------------------
 // GLOBAL OVERRIDES (Submission Modal HUD)
 // ------------------------------------
+// Hide navbar when submission modal is active
+body.nexus-modal-open {
+  #header, .nav-bar-wrapper {
+    display: none !important;
+  }
+}
+
 .nexus-hud-modal {
   .ivu-modal-mask {
     z-index: 10000 !important;
