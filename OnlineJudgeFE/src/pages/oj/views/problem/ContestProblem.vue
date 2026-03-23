@@ -1985,7 +1985,7 @@ export default {
     },
     contestProblems: {
       handler(newVal) {
-        console.log('[Problem] contestProblems updated:', newVal?.length)
+        console.log('[Problem] contestProblems updated:', newVal ? newVal.length : 0)
         this.updateNavigation()
       },
       deep: true,
