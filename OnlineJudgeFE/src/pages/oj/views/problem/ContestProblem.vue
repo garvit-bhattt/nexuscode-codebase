@@ -1008,66 +1008,66 @@ export default {
       this.contestID = this.$route.params.contestID
       this.problemID = this.$route.params.problemID
 
-      if (this.contestID && this.isAuthenticated) {
+      // Only fetch user overview on FIRST load, not on every problem switch
+      if (this.contestID && this.isAuthenticated && (!this.userOverview || !this.userOverview.id)) {
         this.$store.dispatch('getContestUserOverview', this.contestID)
       }
 
       this.fetchMySubmissionCount()
       this.problemLoading = true
-      let func = this.$route.name === 'problem-details' ? 'getProblem' : 'getContestProblem'
-      api[func](this.problemID, this.contestID).then(res => {
-        this.$Loading.finish()
-        this.problemLoading = false
-        let problem = res.data.data
-        this.changeDomTitle({
+      var func = this.$route.name === 'problem-details' ? 'getProblem' : 'getContestProblem'
+      var self = this
+      api[func](this.problemID, this.contestID).then(function (res) {
+        self.$Loading.finish()
+        self.problemLoading = false
+        var problem = res.data.data
+        self.changeDomTitle({
           title: problem.title,
-          description: `Solve '${problem.title}' on NexusCode. Level: ${problem.difficulty}. Tags: ${problem.tags.join(', ')}. Master algorithms and improve your competitive programming skills.`
+          description: 'Solve \'' + problem.title + '\' on NexusCode. Level: ' + problem.difficulty + '. Tags: ' + problem.tags.join(', ') + '. Master algorithms and improve your competitive programming skills.'
         })
-        api.submissionExists(problem.id, this.contestID).then(res => {
-          this.submissionExists = res.data.data
+        api.submissionExists(problem.id, self.contestID).then(function (res) {
+          self.submissionExists = res.data.data
         })
         problem.languages = problem.languages.sort()
-        console.log('[Problem] Problem data loaded:', problem)
-        this.problem = problem
+        self.problem = problem
         // Update global navigation IDs for the NavBar (Contest Aware)
-        this.updateNavigation()
+        self.updateNavigation()
         if (problem.statistic_info) {
-          this.changePie(problem)
+          self.changePie(problem)
         }
 
-        // Fetch contest data separately for the timer if in contest mode
-        if (this.contestID) {
-          api.getContest(this.contestID).then(res => {
-            this.contestTimerData = res.data.data
-          }).catch(() => {
-            console.error('Failed to load contest details for timer')
-          })
+        // Fetch contest data ONLY if not already loaded (first load only)
+        if (self.contestID && !self.contestTimerData) {
+          api.getContest(self.contestID).then(function (res) {
+            self.contestTimerData = res.data.data
+          }).catch(function () {})
         }
 
-        // 在beforeRouteEnter中修改了, 说明本地有code，无需加载template
-        if (this.code !== '') {
+        if (self.code !== '') {
           return
         }
-        // try to load problem template
         // Force Python3 as default if available
-        const preferredLang = 'Python3'
-        if (this.problem.languages.includes(preferredLang)) {
-          this.language = preferredLang
+        var preferredLang = 'Python3'
+        if (self.problem.languages.includes(preferredLang)) {
+          self.language = preferredLang
         } else {
-          this.language = this.problem.languages[0]
+          self.language = self.problem.languages[0]
         }
-        let template = this.problem.template
-        if (template && template[this.language]) {
-          this.code = template[this.language]
+        var template = self.problem.template
+        if (template && template[self.language]) {
+          self.code = template[self.language]
         }
-      }, () => {
-        this.$Loading.error()
-        this.problemLoading = false
+      }, function () {
+        self.$Loading.error()
+        self.problemLoading = false
       })
 
-      // Fetch contest problems list if in contest mode
-      if (this.contestID) {
+      // Fetch contest problems list ONLY if store is empty (first load only)
+      if (this.contestID && this.contestProblems.length === 0) {
         this.fetchContestProblems()
+      } else if (this.contestID) {
+        // Already have problems, just update navigation
+        this.updateNavigation()
       }
     },
     async fetchContestProblems() {
