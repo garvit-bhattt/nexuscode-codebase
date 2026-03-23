@@ -1912,6 +1912,27 @@ export default {
     }
   },
   watch: {
+    showSubmissionDetail(val) {
+      if (val) {
+        document.body.classList.add('nexus-modal-open')
+      } else {
+        document.body.classList.remove('nexus-modal-open')
+      }
+    },
+    codeModalVisible(val) {
+      if (val) {
+        document.body.classList.add('nexus-modal-open')
+      } else {
+        document.body.classList.remove('nexus-modal-open')
+      }
+    },
+    consoleExpanded(val) {
+      if (val) {
+        document.body.classList.add('nexus-modal-open')
+      } else {
+        document.body.classList.remove('nexus-modal-open')
+      }
+    },
     'logs': {
       handler() {
         this.$nextTick(() => {

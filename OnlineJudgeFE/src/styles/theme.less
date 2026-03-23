@@ -306,6 +306,29 @@ body {
   display: none; /* Removed for minimalism */
 }
 
+/* === NEXUS IMMERSION SYSTEM === */
+/* Toggled via .nexus-modal-open on body during deep work/submissions */
+
+body.nexus-modal-open {
+  // Hide global navigation for zero-distraction state
+  #header, .nav-bar-wrapper {
+    display: none !important;
+  }
+
+  // Enhance modal backdrop with premium glassmorphism
+  .ivu-modal-mask {
+    background-color: rgba(2, 2, 2, 0.45) !important;
+    backdrop-filter: blur(12px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+    z-index: 10000 !important;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ivu-modal-wrap {
+    z-index: 10001 !important;
+  }
+}
+
 /* Base Body Style */
 html, body {
   background: var(--nexus-bg) !important;

@@ -1499,24 +1499,6 @@ but focusing on layout structure primarily */
 // ------------------------------------
 // GLOBAL OVERRIDES (Submission Modal HUD)
 // ------------------------------------
-// Global overrides driven by the nexus-modal-open body class
-body.nexus-modal-open {
-  #header, .nav-bar-wrapper {
-    display: none !important;
-  }
-
-  .ivu-modal-mask {
-    z-index: 10000 !important;
-    backdrop-filter: blur(12px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
-    background: rgba(0, 0, 0, 0.4) !important;
-    visibility: visible !important;
-  }
-
-  .ivu-modal-wrap {
-    z-index: 10001 !important;
-  }
-}
 
 .nexus-hud-modal {
   .ivu-modal-content {
