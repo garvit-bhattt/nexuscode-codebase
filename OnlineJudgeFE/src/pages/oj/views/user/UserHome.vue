@@ -1478,15 +1478,22 @@ but focusing on layout structure primarily */
 // ------------------------------------
 // SUBMISSION MODAL HUD (Phase 54 - SS Aligned)
 // ------------------------------------
+</style>
+
+<style lang="less">
+// ------------------------------------
+// GLOBAL OVERRIDES (Submission Modal HUD)
+// ------------------------------------
 .nexus-hud-modal {
   .ivu-modal-mask {
     z-index: 10000 !important;
-    backdrop-filter: blur(12px) saturate(180%);
-    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
     background: rgba(0, 0, 0, 0.4) !important;
+    visibility: visible !important;
   }
 
-  .ivu-modal-wrap {
+  &.ivu-modal-wrap {
     z-index: 10001 !important;
   }
 
