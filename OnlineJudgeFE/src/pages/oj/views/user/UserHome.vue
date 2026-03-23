@@ -212,19 +212,6 @@
             </div>
           </div>
 
-          <!-- Hex Activity Map -->
-          <div class="nexus-card hud-stat hex-map-card">
-            <div class="hud-corners">
-              <div class="corner tl"></div><div class="corner tr"></div>
-              <div class="corner bl"></div><div class="corner br"></div>
-            </div>
-            <div class="stat-label">ACTIVITY_LATTICE <Icon type="grid" class="trend-icon"></Icon></div>
-            <div class="hex-map-container">
-              <calendar-heatmap :values="heatmapData" :endDate="heatmapEndDate" :tooltipUnit="'Submissions'" :rangeColor="['#090909', '#0f2b3e', '#1a415a', '#226089', '#00f0ff']"/>
-            </div>
-            <div class="hud-footer">T-120_DAYS_SYNCED</div>
-          </div>
-
           <!-- Bottom Row: RECENT ACTIVITY LOGS -->
           <div class="nexus-card hud-stat recent-activity-section">
             <div class="hud-corners">
@@ -474,7 +461,6 @@ export default {
         this.getSolvedProblems()
         this.getRecentSubmissions()
         this.getProblemStats()
-        this.getHeatmapData()
       })
     },
     // View Switchers
@@ -515,15 +501,6 @@ export default {
         }
       }, 50);
     },
-    getHeatmapData() {
-      api.getSubmissionHeatmap(this.username).then(res => {
-        const data = res.data.data || []
-        this.heatmapData = data.map(item => {
-          return { date: item[0], count: item[1] }
-        })
-      })
-    },
-
     // ... Preserved methods ...
     getSolvedProblems() {
       let ACMProblems = this.profile.acm_problems_status.problems || {}
@@ -2043,33 +2020,5 @@ body.nexus-modal-open {
     }
   }
 
-  .hex-map-card {
-    margin-top: 20px;
-  }
-  
-  .hex-map-container {
-    width: 100%;
-    overflow: hidden;
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
-    
-    /deep/ .vch__wrapper {
-      width: 150%; 
-      transform: translateX(10%); 
-    }
-    
-    /deep/ svg.vch__wrapper rect {
-      rx: 2px !important;
-      ry: 2px !important;
-      stroke: rgba(0,0,0,0.5);
-      stroke-width: 1px;
-    }
-    
-    /deep/ svg.vch__wrapper text {
-      fill: rgba(255,255,255,0.4) !important;
-      font-size: 10px !important;
-    }
-  }
 }
 </style>
