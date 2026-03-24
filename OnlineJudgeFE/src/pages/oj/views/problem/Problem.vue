@@ -839,9 +839,8 @@ export default {
       }
     },
     toggleFullscreen() {
-      const elem = document.querySelector('.nexus-problem-container')
       if (!document.fullscreenElement) {
-        elem.requestFullscreen().catch(err => {
+        document.documentElement.requestFullscreen().catch(err => {
           this.$Message.error(`Error attempting to enable full-screen mode: ${err.message}`)
         })
       } else {

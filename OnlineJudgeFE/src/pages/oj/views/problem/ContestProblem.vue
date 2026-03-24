@@ -3,19 +3,32 @@
   <div>
     <!-- Mobile Device Warning -->
     <div class="mobile-warning-overlay">
-      <div class="mobile-warning-content">
-        <div class="mobile-warning-icon">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-            stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
+      <!-- ... -->
+    </div>
+
+    <!-- Nexus-Sovereign Lockdown Overlay -->
+    <div v-if="isSovereignMissing" class="sovereign-lockdown-overlay">
+      <div class="lockdown-content">
+        <div class="lockdown-icon">
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M12 8v4" />
+            <path d="M12 16h.01" />
           </svg>
         </div>
-        <h2 class="mobile-warning-title">Desktop Experience Required</h2>
-        <p class="mobile-warning-text">NexusCode's coding environment is optimized for larger screens. Please switch to
-          a <strong>desktop</strong> or <strong>tablet</strong> for the best experience.</p>
-        <a href="/" class="mobile-warning-btn">← Back to Problems</a>
+        <h1 class="lockdown-title">High-Security Mode Required</h1>
+        <p class="lockdown-text">This contest requires the <strong>Nexus-Sovereign</strong> desktop client. Your current environment is not authorized for high-stakes examinations.</p>
+        
+        <div class="lockdown-requirements">
+          <div class="req-item"><Icon type="md-checkmark-circle" /> Full OS Lockdown Active</div>
+          <div class="req-item"><Icon type="md-checkmark-circle" /> Anti-VM Protection verified</div>
+          <div class="req-item"><Icon type="md-checkmark-circle" /> Process Sentinel engaged</div>
+        </div>
+
+        <div class="lockdown-actions">
+          <a href="/download/sovereign" class="lockdown-btn primary">Download Sovereign Client</a>
+          <button @click="handleViewOverview" class="lockdown-btn secondary">Back to Lobby</button>
+        </div>
       </div>
     </div>
     <WorkspaceSettingsModal v-model="settingsModalVisible" @on-action="handleSettingsAction" />
@@ -27,11 +40,6 @@
             <h1 class="problem-title">{{ problem.title }}</h1>
           </div>
           <div class="header-actions">
-            <Button type="primary" class="nexus-mode-btn" @click="launchNexusMode" ghost>
-              <Icon type="md-rocket" />
-              Launch Nexus Mode
-            </Button>
-
             <template v-if="isContestMode">
               <div class="contest-mini-controls">
                 <Tooltip content="Back to Lobby">
@@ -837,9 +845,8 @@ export default {
       }
     },
     toggleFullscreen() {
-      const elem = document.querySelector('.nexus-problem-container')
       if (!document.fullscreenElement) {
-        elem.requestFullscreen().catch(err => {
+        document.documentElement.requestFullscreen().catch(err => {
           this.$Message.error(`Error attempting to enable full-screen mode: ${err.message}`)
         })
       } else {
@@ -958,12 +965,7 @@ export default {
         this.$router.push({ name: 'problem-list' })
       }
     },
-    launchNexusMode() {
-      this.$router.push({
-        name: 'nexuscode',
-        params: { problemID: this.problemID }
-      })
-    },
+
     handleSubmitContest() {
       this.$Modal.confirm({
         title: 'Submit Contest',
@@ -2041,6 +2043,20 @@ export default {
     },
     isPracticeMode() {
       return this.contestID && localStorage.getItem(`practice_mode_${this.contestID}`) === 'true'
+    },
+    isSovereignClient() {
+      // Detection of the native Tauri/Rust wrapper
+      return !!(window.__NEXUS_SOVEREIGN__ || (window.process && window.process.type === 'renderer'))
+    },
+    isSovereignMissing() {
+      // If contest requires Sovereign, but we are not in the client OR backend hasn't verified handshake
+      if (!this.contest.requires_sovereign) return false
+      
+      const attempt = this.$store.getters.contestAttempt(this.contestID)
+      return !this.isSovereignClient || (attempt && !attempt.sovereign_verified)
+    },
+    practiceModeAvailable() {
+      return true
     },
     showEditorial() {
       return true
@@ -4402,5 +4418,111 @@ export default {
 .fade-fast-enter,
 .fade-fast-leave-to {
   opacity: 0;
+}
+
+.sovereign-lockdown-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: radial-gradient(circle at center, rgba(10, 15, 30, 0.98), #050810);
+  backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  color: #fff;
+}
+
+.lockdown-content {
+  max-width: 600px;
+  animation: lockdown-pulse 2s infinite ease-in-out;
+}
+
+.lockdown-icon {
+  margin-bottom: 2rem;
+  color: #ff3e3e;
+  filter: drop-shadow(0 0 20px rgba(255, 62, 62, 0.4));
+}
+
+.lockdown-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #fff 0%, #ff7b7b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.lockdown-text {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+}
+
+.lockdown-requirements {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 3rem;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.req-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+  color: #a0a0c0;
+}
+
+.req-item i {
+  color: #00ff88;
+}
+
+.lockdown-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lockdown-btn {
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.lockdown-btn.primary {
+  background: #ff3e3e;
+  color: white;
+  box-shadow: 0 4px 15px rgba(255, 62, 62, 0.3);
+}
+
+.lockdown-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 62, 62, 0.5);
+}
+
+.lockdown-btn.secondary {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.lockdown-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+}
+
+@keyframes lockdown-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.01); }
 }
 </style>

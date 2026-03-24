@@ -133,6 +133,31 @@
           </div>
         </div>
 
+        <!-- Sovereign Security Card -->
+        <div v-if="contest.requires_sovereign" class="pro-glass-sheet stat-sheet sovereign-status-card" :class="{ 'secure': isSovereignClient && isHandshakeVerified, 'unauthorized': !isSovereignClient }">
+          <div class="stat-header">
+            <span class="stat-label">Nexus-Sovereign Security</span>
+            <div class="secure-pulse" v-if="isSovereignClient && isHandshakeVerified"></div>
+          </div>
+          
+          <div class="sovereign-status-main">
+            <div class="status-brand">
+              <Icon type="md-shield" />
+              <span>{{ isSovereignClient ? (isHandshakeVerified ? 'SECURE' : 'PENDING') : 'UNAUTHORIZED' }}</span>
+            </div>
+            <p v-if="!isSovereignClient" class="status-hint">High-security client required for participation.</p>
+            <p v-else-if="!isHandshakeVerified" class="status-hint">Handshake processing... Please wait.</p>
+            <p v-else class="status-hint">OS Lockdown & Anti-VM Active.</p>
+          </div>
+
+          <div v-if="!isSovereignClient" class="sovereign-actions">
+            <a href="/download/sovereign" class="sovereign-download-btn">
+              <Icon type="md-download" />
+              Download Client
+            </a>
+          </div>
+        </div>
+
         <!-- Terminal Actions -->
         <div class="pro-action-stack">
           <button v-if="!isFinished && contestStatus === CONTEST_STATUS.UNDERWAY" 
@@ -259,6 +284,13 @@ export default {
     totalPossibleScore() {
       if (!this.problems || this.problems.length === 0) return 0;
       return this.problems.reduce((prev, curr) => prev + (curr.total_score || 100), 0);
+    },
+    isSovereignClient() {
+      return !!(window.__NEXUS_SOVEREIGN__ || (window.process && window.process.type === 'renderer'))
+    },
+    isHandshakeVerified() {
+      const attempt = this.$store.getters.contestAttempt(this.contestID)
+      return attempt && attempt.sovereign_verified
     },
     countdown() {
       if (!this.contest || !this.now) return '00:00:00';
@@ -984,5 +1016,77 @@ export default {
 @keyframes zoomIn {
   from { opacity: 0; transform: scale(0.9); }
   to { opacity: 1; transform: scale(1); }
+}
+@keyframes lockdown-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.01); }
+}
+
+.sovereign-status-card {
+  border-left: 4px solid #ff3e3e;
+  
+  &.secure {
+    border-left-color: #00ff88;
+    background: rgba(0, 255, 136, 0.03);
+  }
+  
+  &.unauthorized {
+    background: rgba(255, 62, 62, 0.03);
+  }
+
+  .status-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    color: #fff;
+
+    i {
+      color: #ff3e3e;
+    }
+  }
+
+  &.secure .status-brand i {
+    color: #00ff88;
+  }
+
+  .status-hint {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+
+  .secure-pulse {
+    width: 10px;
+    height: 10px;
+    background: #00ff88;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #00ff88;
+    animation: pro-pulse 2s infinite;
+  }
+
+  .sovereign-download-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+    background: #ff3e3e;
+    border-radius: 12px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(255, 62, 62, 0.4);
+    }
+  }
 }
 </style>

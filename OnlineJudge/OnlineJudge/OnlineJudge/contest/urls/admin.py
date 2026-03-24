@@ -2,7 +2,7 @@ from django.urls import re_path
 
 from ..views.admin import (ContestAnnouncementAPI, ContestAPI, ACMContestHelper, 
                            DownloadContestSubmissions, SendContestResultEmailAPI, 
-                           RemoveContestUserAPI, ReallowContestUserAPI, ContestTimeExtensionAPI, ContestBlackBoxAPI)
+                           RemoveContestUserAPI, ReallowContestUserAPI, ContestTimeExtensionAPI, ContestBlackBoxAPI, ContestProctorPulseAPI)
 
 urlpatterns = [
     re_path(r"^contest/?$", ContestAPI.as_view(), name="contest_admin_api"),
@@ -14,5 +14,6 @@ urlpatterns = [
     re_path(r"^contest/reallow_user/?$", ReallowContestUserAPI.as_view(), name="contest_reallow_user_api"),
     re_path(r"^contest/time_extension/?$", ContestTimeExtensionAPI.as_view(), name="contest_time_extension_api"),
     re_path(r"^contest/blackbox/?$", ContestBlackBoxAPI.as_view(), name="contest_blackbox_api"),
+    re_path(r"^contest/sovereign_pulse/?$", ContestProctorPulseAPI.as_view(), name="contest_sovereign_pulse_api"),
 ]
 

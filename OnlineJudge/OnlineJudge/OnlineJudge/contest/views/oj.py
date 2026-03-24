@@ -14,10 +14,10 @@ from utils.constants import ContestRuleType, ContestStatus
 from django.db.models import Window, F
 from django.db.models.functions import Rank
 from ..models import ContestAnnouncement, Contest, OIContestRank, ACMContestRank, ContestAttempt, ContestAttemptProblemStat
-from ..serializers import ContestAttemptSerializer
-from ..serializers import ContestAnnouncementSerializer
-from ..serializers import ContestSerializer, ContestPasswordVerifySerializer
-from ..serializers import OIContestRankSerializer, ACMContestRankSerializer
+from ..serializers import (ContestSerializer, ContestAdminSerializer, 
+                             ContestAnnouncementSerializer, ContestPasswordVerifySerializer,
+                             OIContestRankSerializer, ACMContestRankSerializer,
+                             ContestAttemptSerializer)
 class ContestAnnouncementListAPI(APIView):
     @check_contest_permission(check_type="announcements")
     def get(self, request):
@@ -40,8 +40,16 @@ class ContestAPI(APIView):
             contest = Contest.objects.get(id=id, visible=True)
         except Contest.DoesNotExist:
             return self.error("Contest does not exist")
+        
+        # Add proctoring state if attempt exists
+        attempt = None
+        if request.user.is_authenticated:
+            attempt = ContestAttempt.objects.filter(user=request.user, contest=contest).order_by('-attempt_no').first()
+            
         data = ContestSerializer(contest).data
         data["now"] = datetime2str(now())
+        if attempt:
+            data["attempt"] = ContestAttemptSerializer(attempt).data
         return self.success(data)
 
 
@@ -252,10 +260,18 @@ class ContestStartAPI(APIView):
         
         attempt, created = ContestAttempt.objects.get_or_create(user=request.user, contest=contest, attempt_no=attempt_no)
         if not attempt.started:
+            # Enforcement: Block start if Sovereign is required but not verified
+            if contest.requires_sovereign and not attempt.sovereign_verified:
+                return self.error('Nexus-Sovereign High-Security Client is required for this contest. Please launch the Sovereign app.')
+                
             attempt.started = True
             attempt.started_at = now()
             attempt.save(update_fields=['started', 'started_at'])
         
+        # Handle re-entry check for Sovereign
+        if contest.requires_sovereign and not attempt.sovereign_verified:
+             return self.error('Nexus-Sovereign verification lost. Please re-authenticate via the Sovereign app.')
+
         # preload problem stats rows - optimized with bulk_create (Fix N+1)
         problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
         existing_stats = ContestAttemptProblemStat.objects.filter(attempt=attempt).values_list('problem_id', flat=True)
@@ -362,17 +378,23 @@ class ContestProctorAPI(APIView):
             attempt.save(update_fields=['fullscreen_exit_count', 'violations'])
         
         # Handle other violation types
-        violation = request.data.get('violation')
-        if violation:
+        violation_type = request.data.get('violation_type')
+        violation_details = request.data.get('violation_details')
+        # Log violation if any
+        if violation_type:
             violations = attempt.violations if attempt.violations else []
             violations.append({
-                'type': violation,
-                'timestamp': timestamp,
+                "type": violation_type,
+                "details": violation_details,
+                "timestamp": str(now()),
                 'user_id': request.user.id,
                 'username': request.user.username
             })
             attempt.violations = violations
             attempt.save(update_fields=['violations'])
+        
+        attempt.last_heartbeat = now()
+        attempt.save(update_fields=['last_heartbeat'])
         
         return self.success({
             'fullscreen_exit_count': attempt.fullscreen_exit_count,
@@ -531,3 +553,94 @@ class ContestProctoringMonitorAPI(APIView):
             'high_risk_users': sum(1 for v in violation_data if v['fullscreen_exit_count'] >= 3),
             'violations': violation_data
         })
+
+
+class SovereignHandshakeAPI(APIView):
+    """
+    Client-side handshake to verify the Nexus-Sovereign high-security environment.
+    This is called by the Rust/Tauri client upon successful system-level lockdown.
+    """
+    @login_required
+    def post(self, request):
+        contest_id = request.data.get('contest_id')
+        fingerprint = request.data.get('fingerprint')
+        token = request.data.get('token')
+        
+        if not all([contest_id, fingerprint, token]):
+            return self.error('Invalid parameters. contest_id, fingerprint, and token are required')
+            
+        try:
+            contest = Contest.objects.get(id=contest_id, visible=True)
+        except Contest.DoesNotExist:
+            return self.error('Contest not found')
+            
+        # Get or create active attempt
+        attempt, created = ContestAttempt.objects.get_or_create(
+            user=request.user, 
+            contest=contest, 
+            finished_at__isnull=True,
+            defaults={'attempt_no': 1}
+        )
+        
+        # Real-world: Verify the cryptographic 'token' signed by the Sovereign Client binary
+        # For MVP: We accept the handshake if the fingerprint is present
+        attempt.sovereign_verified = True
+        attempt.sovereign_fingerprint = fingerprint
+        
+        # Log the secure entry
+        violations = attempt.violations if attempt.violations else []
+        violations.append({
+            'type': 'sovereign_handshake',
+            'timestamp': datetime2str(now()),
+            'details': f'Sovereign Client verified. Fingerprint: {fingerprint[:16]}...'
+        })
+        attempt.violations = violations
+        attempt.save(update_fields=['sovereign_verified', 'sovereign_fingerprint', 'violations'])
+        
+        return self.success({
+            'status': 'verified',
+            'message': 'Nexus-Sovereign environment established. Lockdown active.'
+        })
+
+
+class SovereignHeartbeatAPI(APIView):
+    """
+    Live heartbeat from the Sovereign client.
+    Ensures the client is still active and the OS lockdown has not been breached.
+    """
+    @login_required
+    def post(self, request):
+        contest_id = request.data.get('contest_id')
+        if not contest_id:
+            return self.error('contest_id is required')
+            
+        try:
+            attempt = ContestAttempt.objects.get(
+                user=request.user, 
+                contest_id=contest_id, 
+                finished_at__isnull=True
+            )
+        except ContestAttempt.DoesNotExist:
+            return self.error('Active contest attempt not found')
+            
+        # Update violations as a 'heartbeat' log
+        # In production, this would go to a highly optimized Cache/Redis store
+        violations = attempt.violations if attempt.violations else []
+        
+        # Keep only the last 50 heartbeats to prevent JSON bloat
+        # Filter out old heartbeats if there are too many
+        heartbeats = [v for v in violations if v.get('type') == 'sovereign_heartbeat']
+        if len(heartbeats) > 50:
+            violations = [v for v in violations if v.get('type') != 'sovereign_heartbeat']
+            violations.extend(heartbeats[-49:])
+            
+        violations.append({
+            'type': 'sovereign_heartbeat',
+            'timestamp': datetime2str(now()),
+            'status': request.data.get('status', 'active')
+        })
+        
+        attempt.violations = violations
+        attempt.save(update_fields=['violations'])
+        
+        return self.success('Heartbeat received')

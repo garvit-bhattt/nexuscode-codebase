@@ -433,6 +433,13 @@ export default {
   deleteNexusProject(id) {
     return ajax("nexus/projects/", "delete", { params: { id } });
   },
+  // ========== SOVEREIGN APIs ==========
+  sovereignHandshake(data) {
+    return ajax("contest/sovereign_handshake/", "post", { data });
+  },
+  sovereignHeartbeat(data) {
+    return ajax("contest/sovereign_heartbeat/", "post", { data });
+  },
 };
 
 /**

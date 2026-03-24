@@ -16,6 +16,7 @@ class CreateContestSerializer(serializers.Serializer):
     visible = serializers.BooleanField()
     real_time_rank = serializers.BooleanField()
     allowed_ip_ranges = serializers.ListField(child=serializers.CharField(max_length=32), allow_empty=True)
+    requires_sovereign = serializers.BooleanField(required=False, default=False)
 
 
 class EditContestSerializer(serializers.Serializer):
@@ -29,6 +30,7 @@ class EditContestSerializer(serializers.Serializer):
     visible = serializers.BooleanField()
     real_time_rank = serializers.BooleanField()
     allowed_ip_ranges = serializers.ListField(child=serializers.CharField(max_length=32))
+    requires_sovereign = serializers.BooleanField(required=False, default=False)
 
 
 class ContestAdminSerializer(serializers.ModelSerializer):
@@ -138,7 +140,9 @@ class ContestAttemptSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ContestAttempt
-        fields = ['id', 'contest_id', 'contest_title', 'attempt_no', 'started', 'started_at', 'finished_at', 'fullscreen_exit_count', 'violations', 'problem_stats', 'total_score', 'ac_number', 'flagged', 'flagged_reason']
+        fields = ['id', 'contest_id', 'contest_title', 'attempt_no', 'started', 'started_at', 'finished_at', 
+                  'fullscreen_exit_count', 'violations', 'problem_stats', 'total_score', 'ac_number', 
+                  'flagged', 'flagged_reason', 'sovereign_verified']
 
     def get_total_score(self, obj):
         return sum(stat.score for stat in obj.problem_stats.all())
@@ -165,4 +169,44 @@ class CreateTimeExtensionSerializer(serializers.Serializer):
     extra_minutes = serializers.IntegerField(required=False, default=0)
     penalty_cleared_minutes = serializers.IntegerField(required=False, default=0)
     reason = serializers.CharField(max_length=500)
+
+
+class ContestProctorPulseSerializer(serializers.ModelSerializer):
+    user = serializers.SerializerMethodField()
+    is_online = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ContestAttempt
+        fields = ["id", "user", "started_at", "last_heartbeat", "sovereign_verified", 
+                  "sovereign_fingerprint", "fullscreen_exit_count", "violations", "is_online"]
+
+    def get_user(self, obj):
+        return UsernameSerializer(obj.user, need_real_name=True).data
+
+    def get_is_online(self, obj):
+        if not obj.last_heartbeat:
+            return False
+        from django.utils.timezone import now
+        # Consider online if last heartbeat was within 35 seconds (30s interval + 5s buffer)
+        return (now() - obj.last_heartbeat).total_seconds() < 35
+
+
+class ContestProctorPulseSerializer(serializers.ModelSerializer):
+    user = serializers.SerializerMethodField()
+    is_online = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ContestAttempt
+        fields = ["id", "user", "started_at", "last_heartbeat", "sovereign_verified", 
+                  "sovereign_fingerprint", "fullscreen_exit_count", "violations", "is_online"]
+
+    def get_user(self, obj):
+        return UsernameSerializer(obj.user, need_real_name=True).data
+
+    def get_is_online(self, obj):
+        if not obj.last_heartbeat:
+            return False
+        from django.utils.timezone import now
+        # Consider online if last heartbeat was within 35 seconds (30s interval + 5s buffer)
+        return (now() - obj.last_heartbeat).total_seconds() < 35
 

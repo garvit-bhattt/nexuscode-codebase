@@ -4,7 +4,10 @@ from ..views.oj import ContestAnnouncementListAPI
 from ..views.oj import ContestPasswordVerifyAPI, ContestAccessAPI
 from ..views.oj import ContestListAPI, ContestAPI
 from ..views.oj import ContestRankAPI
-from ..views.oj import ContestStartAPI, ContestStopAPI, ContestProctorAPI, ContestUserOverviewAPI, ContestUserAttemptsListAPI, ContestProctoringMonitorAPI
+from ..views.oj import (ContestStartAPI, ContestStopAPI, ContestProctorAPI, 
+                        ContestUserOverviewAPI, ContestUserAttemptsListAPI, 
+                        ContestProctoringMonitorAPI, SovereignHandshakeAPI,
+                        SovereignHeartbeatAPI)
 
 urlpatterns = [
     re_path(r"^contests/?$", ContestListAPI.as_view(), name="contest_list_api"),
@@ -19,4 +22,6 @@ urlpatterns = [
     re_path(r"^contest/user_overview/?$", ContestUserOverviewAPI.as_view(), name="contest_user_overview_api"),
     re_path(r"^contest/user_attempts/?$", ContestUserAttemptsListAPI.as_view(), name="contest_user_attempts_list_api"),
     re_path(r"^contest/proctoring_monitor/?$", ContestProctoringMonitorAPI.as_view(), name="contest_proctoring_monitor_api"),
+    re_path(r"^contest/sovereign_handshake/?$", SovereignHandshakeAPI.as_view(), name="contest_sovereign_handshake_api"),
+    re_path(r"^contest/sovereign_heartbeat/?$", SovereignHeartbeatAPI.as_view(), name="contest_sovereign_heartbeat_api"),
 ]
