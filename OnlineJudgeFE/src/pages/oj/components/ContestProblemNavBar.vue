@@ -3,7 +3,7 @@
     <div class="nav-bar-wrapper">
       <div id="header">
         <div class="glass-nav">
-          <div @click.stop.prevent="" style="font-weight: 800; font-size: 1.4rem; color: white; padding-right: 24px; cursor: default; user-select: none; pointer-events: none;">
+          <div @click.stop.prevent="" style="font-weight: 800; font-size: 1.4rem; color: white; padding-right: 12px; cursor: default; user-select: none; pointer-events: none;">
             N
           </div>
 
@@ -370,14 +370,14 @@ export default {
     display: flex;
     align-items: center;
     margin-right: auto;
-    padding-left: 12px;
-    gap: 4px;
+    padding-left: 0;
+    gap: 6px;
 
     .nav-divider {
       width: 1px;
       height: 20px;
       background: rgba(255, 255, 255, 0.1);
-      margin: 0 8px;
+      margin: 0 4px;
     }
 
     .problem-list-btn, .control-btn {
