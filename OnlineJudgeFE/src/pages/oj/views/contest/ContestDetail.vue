@@ -1,9 +1,9 @@
 <template>
-  <div class="nexus-pro-stage">
+  <div class="nexus-pro-stage" :class="{ 'full-screen': isProblemView }">
     <!-- Sophisticated Background Aura -->
     <div class="pro-bg-glow"></div>
 
-    <div class="pro-content-container">
+    <div class="pro-content-container" :class="{ 'full-screen': isProblemView }">
       <!-- Apple-Style Hero Header -->
       <div v-if="route_name === 'contest-details'" class="pro-hero-header">
         <div class="pro-hero-meta">
@@ -284,6 +284,9 @@ export default {
       if (this.contestStatus === CONTEST_STATUS.ENDED) return 'status-ended'
       if (this.contestStatus === CONTEST_STATUS.UNDERWAY) return 'status-ongoing'
       return 'status-not-started'
+    },
+    isProblemView() {
+      return this.$route.name === 'contest-problem-details'
     }
   },
   watch: {
@@ -630,5 +633,14 @@ export default {
     border-radius: 16px;
     margin: 32px 0;
   }
+}
+
+.nexus-pro-stage.full-screen {
+  padding: 0;
+}
+
+.pro-content-container.full-screen {
+  max-width: none;
+  margin: 0;
 }
 </style>

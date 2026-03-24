@@ -2124,12 +2124,11 @@ export default {
 
 .nexus-problem-container {
   display: flex;
-  height: calc(100vh - 60px); // Space for 50px navbar + 10px gap
+  height: calc(100vh - 50px); // Exact viewport height minus navbar
   width: 100%;
-  padding: 12px;
-  padding-top: 0px; 
-  margin-top: 60px; // Standard margin for navbar
-  gap: 16px;
+  padding: 0; 
+  margin-top: 50px; // Flush with navbar
+  gap: 1px; // Minimal gap for a sleek layout
   background: transparent;
   box-sizing: border-box;
   overflow: hidden;
@@ -2142,8 +2141,8 @@ export default {
   background: transparent;
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
