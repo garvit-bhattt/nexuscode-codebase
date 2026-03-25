@@ -578,13 +578,21 @@ export default {
     },
     generateSovereignToken () {
       this.isGeneratingToken = true
-      api.sovereignHandshake({ contest_id: this.contestID }).then(res => {
+      // Generate a temporary web fingerprint for the handshake
+      const fingerprint = 'WEB_JS_' + Math.random().toString(36).substring(2, 10).toUpperCase()
+      api.sovereignHandshake({ 
+        contest_id: this.contestID,
+        fingerprint: fingerprint
+      }).then(res => {
+        // Correctly access the token from the standard response structure
         this.sessionToken = res.data.data.token
         this.isGeneratingToken = false
         this.$success('Session token generated successfully')
       }).catch(err => {
         this.isGeneratingToken = false
-        this.$error(err.data.data || 'Failed to generate token')
+        // Error message handling
+        const errorMsg = err.data && err.data.data ? err.data.data : 'Failed to generate token'
+        this.$error(errorMsg)
       })
     },
     copyToken () {

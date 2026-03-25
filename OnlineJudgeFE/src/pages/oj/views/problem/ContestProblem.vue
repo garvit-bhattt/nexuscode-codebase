@@ -751,6 +751,7 @@ export default {
       terminalHistory: [], // Hybrid History (v3.0)
       isTermInitialized: false,
       submissionsLoading: false,
+      sovereignHeartbeatInterval: null,
       // userOverview removed from data, moved to mapState
     }
   },
@@ -808,10 +809,14 @@ export default {
       this.leftPanelWidth = parseFloat(savedWidth)
     }
 
-    // Initialize Xterm.js
     this.$nextTick(() => {
       this.initTerminal()
     })
+
+    // Phase 90: Sovereign Heartbeat Init
+    if (this.contest.requires_sovereign) {
+      this.startSovereignHeartbeat()
+    }
   },
   activated() {
     this.init();
@@ -834,8 +839,27 @@ export default {
     window.removeEventListener('keydown', this.handleGlobalKeydown)
     clearInterval(this.refreshStatus)
     window.removeEventListener('mouseup', this.stopResizing)
+
+    // Phase 90: Clear Heartbeat
+    if (this.sovereignHeartbeatInterval) {
+      clearInterval(this.sovereignHeartbeatInterval)
+    }
   },
   methods: {
+    startSovereignHeartbeat() {
+      // Immediate pulse upon entry
+      this.sendSovereignHeartbeat()
+      // Sustained pulse every 30 seconds
+      this.sovereignHeartbeatInterval = setInterval(() => {
+        this.sendSovereignHeartbeat()
+      }, 30000)
+    },
+    sendSovereignHeartbeat() {
+      if (!this.contestID) return
+      api.sovereignHeartbeat({ contest_id: this.contestID }).catch(err => {
+        console.error('Sovereign Heartbeat Failed:', err)
+      })
+    },
     handleSettingsAction(action) {
       if (action === 'reset-layout') {
         this.resetLayout()
