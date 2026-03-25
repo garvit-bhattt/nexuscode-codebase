@@ -586,13 +586,23 @@ class SovereignHandshakeAPI(APIView):
         except Contest.DoesNotExist:
             return self.error('Contest not found')
             
-        # Get or create active attempt
-        attempt, created = ContestAttempt.objects.get_or_create(
+        # Try to find an existing open attempt
+        attempt = ContestAttempt.objects.filter(
             user=request.user, 
             contest=contest, 
-            finished_at__isnull=True,
-            defaults={'attempt_no': 1}
-        )
+            finished_at__isnull=True
+        ).order_by('-attempt_no').first()
+        
+        if not attempt:
+            # Create a new one if no open attempt exists
+            # We determine the next attempt number for this user/contest
+            last = ContestAttempt.objects.filter(user=request.user, contest=contest).order_by('-attempt_no').first()
+            attempt_no = (last.attempt_no + 1) if last else 1
+            attempt = ContestAttempt.objects.create(
+                user=request.user, 
+                contest=contest, 
+                attempt_no=attempt_no
+            )
         
         # Real-world: Verify the cryptographic 'token' signed by the Sovereign Client binary
         # For MVP: We accept the handshake if the fingerprint is present
