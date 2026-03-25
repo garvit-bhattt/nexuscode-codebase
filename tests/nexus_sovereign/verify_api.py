@@ -45,9 +45,18 @@ def test_sovereign_flow(contest_id, username, password):
         print(resp.text)
         return
     
-    data = resp.json().get("data", {})
+    res_json = resp.json()
+    data = res_json.get("data")
+    
+    if not isinstance(data, dict):
+        print(f"FAILED: Handshake returned success status but data is not a dict: {data}")
+        return
+
     token = data.get("token")
-    print(f"SUCCESS: Handshake complete. Token: {token[:10]}...")
+    if not token:
+        print(f"FAILED: Handshake successful but no 'token' found in data: {data}")
+        return
+    print(f"SUCCESS: Handshake complete. Token: {token[:15]}...")
 
     # 3. Heartbeat
     print(f"\n[3] Sending Sovereign Heartbeat (Pulse 1)...")

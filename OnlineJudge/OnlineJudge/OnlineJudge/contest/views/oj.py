@@ -602,6 +602,7 @@ class SovereignHandshakeAPI(APIView):
         
         return self.success({
             'status': 'verified',
+            'token': f"SOV_{fingerprint[:8]}_{int(now().timestamp())}",
             'message': 'Nexus-Sovereign environment established. Lockdown active.'
         })
 
