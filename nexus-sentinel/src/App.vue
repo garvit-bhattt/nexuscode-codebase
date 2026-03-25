@@ -1,160 +1,344 @@
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 
-const greetMsg = ref("");
-const name = ref("");
+const fingerprint = ref("PENDING_HANDSHAKE...");
+const isVm = ref(false);
+const isLockdown = ref(false);
+const backendUrl = ref("http://localhost:8000"); // Default for dev
+const sessionToken = ref("");
+const contestId = ref("");
+const errorMsg = ref("");
 
-async function greet() {
-  // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-  greetMsg.value = await invoke("greet", { name: name.value });
+onMounted(async () => {
+    // 1. Check for VM
+    isVm.value = await invoke("is_vm_detected");
+    if (isVm.value) {
+        errorMsg.value = "SECURITY VIOLATION: VIRTUAL MACHINE DETECTED. ACCESS DENIED.";
+        return;
+    }
+
+    // 2. Get Fingerprint
+    try {
+        fingerprint.value = await invoke("get_fingerprint");
+    } catch (e) {
+        errorMsg.value = "HARDWARE ERROR: UNABLE TO GENERATE FINGERPRINT.";
+    }
+});
+
+async function initiateLockdown() {
+    if (!sessionToken.value || !contestId.value) {
+        errorMsg.value = "INPUT ERROR: SESSION TOKEN AND CONTEST ID REQUIRED.";
+        return;
+    }
+
+    try {
+        await invoke("start_lockdown", {
+            backendUrl: backendUrl.value,
+            sessionToken: sessionToken.value,
+            contestId: parseInt(contestId.value)
+        });
+        isLockdown.value = true;
+        errorMsg.value = "";
+    } catch (e) {
+        errorMsg.value = `INITIATION FAILED: ${e}`;
+    }
 }
 </script>
 
 <template>
-  <main class="container">
-    <h1>Welcome to Tauri + Vue</h1>
+  <main class="sentinel-wrapper" :class="{ 'lockdown': isLockdown, 'violation': isVm }">
+    <div class="glass-hud">
+      <header class="hud-header">
+        <div class="pulsing-dot" :class="{ 'active': isLockdown, 'alert': isVm }"></div>
+        <h1 class="scramble-text">NEXUS-SOVEREIGN // SENTINEL</h1>
+      </header>
 
-    <div class="row">
-      <a href="https://vite.dev" target="_blank">
-        <img src="/vite.svg" class="logo vite" alt="Vite logo" />
-      </a>
-      <a href="https://tauri.app" target="_blank">
-        <img src="/tauri.svg" class="logo tauri" alt="Tauri logo" />
-      </a>
-      <a href="https://vuejs.org/" target="_blank">
-        <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
-      </a>
+      <section v-if="isVm" class="violation-overlay">
+        <div class="warning-icon">⚠</div>
+        <h2>INTEGRITY BREACH</h2>
+        <p>{{ errorMsg }}</p>
+        <div class="hardware-id">ID: {{ fingerprint }}</div>
+      </section>
+
+      <section v-else class="status-panel">
+        <div class="intel-grid">
+          <div class="intel-item">
+            <label>HARDWARE ID</label>
+            <div class="value">{{ fingerprint }}</div>
+          </div>
+          <div class="intel-item">
+            <label>ENVIRONMENT</label>
+            <div class="value success">NATIVE HARDWARE</div>
+          </div>
+        </div>
+
+        <div v-if="!isLockdown" class="init-form">
+          <div class="input-group">
+            <label>VAULT ENDPOINT</label>
+            <input v-model="backendUrl" placeholder="https://..." />
+          </div>
+          <div class="input-group">
+            <label>SESSION TOKEN</label>
+            <input v-model="sessionToken" placeholder="Vault-issued token..." type="password" />
+          </div>
+          <div class="input-group">
+            <label>CONTEST ID</label>
+            <input v-model="contestId" placeholder="Target Contest ID..." />
+          </div>
+          <button @click="initiateLockdown" class="btn-lockdown">INITIATE LOCKDOWN</button>
+        </div>
+
+        <div v-else class="lockdown-status">
+          <div class="status-badge animated-border">
+            <span>SECURE SESSION ACTIVE</span>
+          </div>
+          <div class="telemetry-log">
+            <div class="log-entry">> Reaper: Monitoring background processes...</div>
+            <div class="log-entry">> Pulse: Optimizing heartbeat sync (30s)...</div>
+            <div class="log-entry">> Vault: Authenticated via hardware-signed proof.</div>
+          </div>
+        </div>
+
+        <p v-if="errorMsg" class="error-text">{{ errorMsg }}</p>
+      </section>
+
+      <footer class="hud-footer">
+        <div class="footer-intel">BULD 1.0.4-SENTINEL</div>
+        <div class="footer-intel">REAPER PROTOCOL: ENABLED</div>
+      </footer>
     </div>
-    <p>Click on the Tauri, Vite, and Vue logos to learn more.</p>
-
-    <form class="row" @submit.prevent="greet">
-      <input id="greet-input" v-model="name" placeholder="Enter a name..." />
-      <button type="submit">Greet</button>
-    </form>
-    <p>{{ greetMsg }}</p>
   </main>
 </template>
 
-<style scoped>
-.logo.vite:hover {
-  filter: drop-shadow(0 0 2em #747bff);
-}
-
-.logo.vue:hover {
-  filter: drop-shadow(0 0 2em #249b73);
-}
-
-</style>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
-
-  color: #0f0f0f;
-  background-color: #f6f6f6;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
+    --bg-onyx: #020202;
+    --accent-blue: #409EFF;
+    --accent-green: #67C23A;
+    --accent-red: #F56C6C;
+    --glass: rgba(255, 255, 255, 0.03);
+    --border: rgba(255, 255, 255, 0.08);
 }
 
-.container {
-  margin: 0;
-  padding-top: 10vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-onyx);
+    font-family: 'Inter', sans-serif;
+    color: #fff;
+    overflow: hidden;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: 0.75s;
+.sentinel-wrapper {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #111 0%, #020202 100%);
 }
 
-.logo.tauri:hover {
-  filter: drop-shadow(0 0 2em #24c8db);
+.sentinel-wrapper.lockdown {
+    background: radial-gradient(circle at center, #0a1b0a 0%, #020202 100%);
 }
 
-.row {
-  display: flex;
-  justify-content: center;
+.sentinel-wrapper.violation {
+    background: radial-gradient(circle at center, #1b0a0a 0%, #020202 100%);
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+.glass-hud {
+    width: 600px;
+    background: var(--glass);
+    backdrop-filter: blur(40px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+    position: relative;
+    z-index: 10;
 }
 
-a:hover {
-  color: #535bf2;
+.hud-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+}
+
+.pulsing-dot {
+    width: 12px;
+    height: 12px;
+    background: #555;
+    border-radius: 50%;
+    position: relative;
+}
+
+.pulsing-dot.active {
+    background: var(--accent-green);
+    box-shadow: 0 0 15px var(--accent-green);
+    animation: pulse 1.5s infinite;
+}
+
+.pulsing-dot.alert {
+    background: var(--accent-red);
+    box-shadow: 0 0 15px var(--accent-red);
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.6; }
+    100% { transform: scale(1); opacity: 1; }
 }
 
 h1 {
-  text-align: center;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    margin: 0;
+    color: rgba(255,255,255,0.9);
 }
 
-input,
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
-  transition: border-color 0.25s;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
+.intel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 30px;
 }
 
-button {
-  cursor: pointer;
+.intel-item label {
+    display: block;
+    font-size: 10px;
+    color: #666;
+    font-weight: 800;
+    margin-bottom: 5px;
 }
 
-button:hover {
-  border-color: #396cd8;
-}
-button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
+.intel-item .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #eee;
 }
 
-input,
-button {
-  outline: none;
+.value.success {
+    color: var(--accent-green);
 }
 
-#greet-input {
-  margin-right: 5px;
+.init-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
-  }
-
-  a:hover {
-    color: #24c8db;
-  }
-
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
-  }
-  button:active {
-    background-color: #0f0f0f69;
-  }
+.input-group label {
+    display: block;
+    font-size: 9px;
+    color: #444;
+    font-weight: 900;
+    margin-bottom: 4px;
 }
 
+input {
+    width: 100%;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+input:focus {
+    border-color: var(--accent-blue);
+    outline: none;
+}
+
+.btn-lockdown {
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 15px;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-lockdown:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+.lockdown-status {
+    padding: 40px 0;
+    text-align: center;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 10px 20px;
+    background: rgba(103, 194, 58, 0.1);
+    border: 1px solid var(--accent-green);
+    border-radius: 50px;
+    color: var(--accent-green);
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 30px;
+}
+
+.telemetry-log {
+    text-align: left;
+    background: rgba(0,0,0,0.2);
+    padding: 20px;
+    border-radius: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #666;
+}
+
+.log-entry {
+    margin-bottom: 6px;
+}
+
+.violation-overlay {
+    text-align: center;
+    padding: 40px 0;
+}
+
+.warning-icon {
+    font-size: 60px;
+    color: var(--accent-red);
+    margin-bottom: 20px;
+}
+
+.error-text {
+    color: var(--accent-red);
+    font-size: 11px;
+    margin-top: 20px;
+    font-weight: 700;
+}
+
+.hud-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+    padding-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: #444;
+    font-weight: 800;
+}
 </style>
