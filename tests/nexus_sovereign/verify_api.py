@@ -18,6 +18,19 @@ def test_sovereign_flow(contest_id, username, password):
         return
     print("SUCCESS: Logined.")
 
+    # Extract CSRF token from cookies
+    csrftoken = session.cookies.get("csrftoken")
+    if csrftoken:
+        session.headers.update({"X-CSRFToken": csrftoken})
+        print(f"INFO: CSRF Token identified: {csrftoken[:10]}...")
+    else:
+        # Fallback: some versions need a GET to trigger cookie
+        session.get(BASE_URL)
+        csrftoken = session.cookies.get("csrftoken")
+        if csrftoken:
+            session.headers.update({"X-CSRFToken": csrftoken})
+            print(f"INFO: CSRF Token identified (via fallback): {csrftoken[:10]}...")
+
     # 2. Handshake
     print(f"\n[2] Performing Sovereign Handshake for Contest {contest_id}...")
     handshake_url = f"{BASE_URL}/api/contest/sovereign_handshake/"
