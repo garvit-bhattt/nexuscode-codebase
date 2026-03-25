@@ -7,7 +7,7 @@ from ..views.oj import ContestRankAPI
 from ..views.oj import (ContestStartAPI, ContestStopAPI, ContestProctorAPI, 
                         ContestUserOverviewAPI, ContestUserAttemptsListAPI, 
                         ContestProctoringMonitorAPI, SovereignHandshakeAPI,
-                        SovereignHeartbeatAPI)
+                        SovereignHeartbeatAPI, SovereignDownloadAPI)
 
 urlpatterns = [
     re_path(r"^contests/?$", ContestListAPI.as_view(), name="contest_list_api"),
@@ -24,4 +24,5 @@ urlpatterns = [
     re_path(r"^contest/proctoring_monitor/?$", ContestProctoringMonitorAPI.as_view(), name="contest_proctoring_monitor_api"),
     re_path(r"^contest/sovereign_handshake/?$", SovereignHandshakeAPI.as_view(), name="contest_sovereign_handshake_api"),
     re_path(r"^contest/sovereign_heartbeat/?$", SovereignHeartbeatAPI.as_view(), name="contest_sovereign_heartbeat_api"),
+    re_path(r"^contest/sovereign_download/?$", SovereignDownloadAPI.as_view(), name="contest_sovereign_download_api"),
 ]

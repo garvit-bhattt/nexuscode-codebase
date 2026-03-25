@@ -34,10 +34,10 @@
           <p class="warning-text">Required for AI-Proctored High-Stakes Contests.</p>
           
           <div class="os-buttons">
-            <button class="download-btn mac" disabled>
+            <button class="download-btn mac" @click="downloadSentinel('mac')">
               <Icon type="logo-apple" />
               <span>macOS (Sentinel v1)</span>
-              <span class="tag">Coming Soon</span>
+              <span class="tag x64">Native arm64</span>
             </button>
             <button class="download-btn win">
               <Icon type="logo-windows" />
@@ -58,7 +58,18 @@
 
 <script>
 export default {
-  name: 'DownloadSovereign'
+  name: 'DownloadSovereign',
+  methods: {
+    downloadSentinel (os) {
+      if (os === 'mac') {
+        window.location.href = '/api/contest/sovereign_download/?os=mac&arch=arm64'
+      } else if (os === 'win') {
+        const title = 'Windows Sentinel Under Development'
+        const content = 'The high-security Windows client is currently in the final stages of security audit. Please use the macOS client or contact your proctor.'
+        this.$Notice.warning({ title, content })
+      }
+    }
+  }
 }
 </script>
 

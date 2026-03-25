@@ -10,7 +10,7 @@ pub struct Reaper {
 
 impl Reaper {
     pub fn new() -> Self {
-        let mut blacklist = vec![
+        let blacklist = vec![
             "slack".to_string(),
             "discord".to_string(),
             "teams".to_string(),
@@ -33,7 +33,7 @@ impl Reaper {
             loop {
                 {
                     let mut r = reaper.lock().unwrap();
-                    r.system.refresh_processes_specifics(ProcessesToUpdate::All, ProcessRefreshKind::new());
+                    r.system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::everything());
                     
                     for (pid, process) in r.system.processes() {
                         let name = process.name().to_string_lossy().to_lowercase();
@@ -52,8 +52,8 @@ impl Reaper {
 
     pub fn detect_vm() -> bool {
         let s = System::new_all();
-        let board_vendor = s.board_vendor().unwrap_or_default().to_lowercase();
-        let board_name = s.board_name().unwrap_or_default().to_lowercase();
+        let board_vendor = System::name().unwrap_or_default().to_lowercase();
+        let board_name = System::long_os_version().unwrap_or_default().to_lowercase();
         let cpu_brand = s.cpus().first().map(|c| c.brand().to_lowercase()).unwrap_or_default();
 
         let vm_keywords = vec!["vmware", "virtualbox", "qemu", "hyper-v", "parallels", "xen"];

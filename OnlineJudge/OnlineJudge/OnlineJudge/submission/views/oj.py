@@ -2,6 +2,7 @@ import logging
 import ipaddress
 from account.decorators import login_required, check_contest_permission
 from contest.models import ContestStatus, ContestRuleType
+from contest.utils import check_sovereign_status
 from judge.tasks import judge_task
 from options.options import SysOptions
 # from judge.dispatcher import JudgeDispatcher
@@ -50,6 +51,11 @@ class SubmissionAPI(CSRFExemptAPIView):
             if contest.allowed_ip_ranges:
                 if not any(user_ip in ipaddress.ip_network(cidr, strict=False) for cidr in contest.allowed_ip_ranges):
                     return self.error("Your IP is not allowed in this contest")
+            
+            # Sovereign Enforcement at Submission Time
+            is_valid, error_msg = check_sovereign_status(request.user, contest)
+            if not is_valid:
+                return self.error(f"Sovereign Enforcement: {error_msg}")
     @login_required
     @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
     @validate_serializer(CreateSubmissionSerializer)

@@ -151,9 +151,26 @@
           </div>
 
           <div v-if="!isSovereignClient" class="sovereign-actions">
-            <a href="/download/sovereign" class="sovereign-download-btn">
+            <!-- Handshake Token Generation -->
+            <div v-if="!sessionToken" class="token-init">
+               <button @click="generateSovereignToken" :loading="isGeneratingToken" class="sovereign-token-btn">
+                <Icon type="md-key" />
+                Generate Session Token
+              </button>
+            </div>
+            <div v-else class="token-display">
+              <label>YOUR SESSION TOKEN</label>
+              <div class="token-box" title="Click to copy" @click="copyToken">
+                <code>{{ sessionToken }}</code>
+              </div>
+              <p class="token-warning">Enter this into the Sentinel App to begin.</p>
+            </div>
+
+            <div class="action-divider"><span>OR</span></div>
+
+            <a href="/download/sovereign" class="sovereign-download-link">
               <Icon type="md-download" />
-              Download Client
+              Download Sentinel Client
             </a>
           </div>
         </div>
@@ -235,6 +252,8 @@ export default {
       rankError: null,
       isRefreshingRank: false,
       CONTEST_STATUS: CONTEST_STATUS,
+      sessionToken: null,
+      isGeneratingToken: false
     };
   },
   computed: {
@@ -557,6 +576,21 @@ export default {
       }
       return 0;
     },
+    generateSovereignToken () {
+      this.isGeneratingToken = true
+      api.sovereignHandshake({ contest_id: this.contestID }).then(res => {
+        this.sessionToken = res.data.data.token
+        this.isGeneratingToken = false
+        this.$success('Session token generated successfully')
+      }).catch(err => {
+        this.isGeneratingToken = false
+        this.$error(err.data.data || 'Failed to generate token')
+      })
+    },
+    copyToken () {
+      this.$copy(this.sessionToken)
+      this.$success('Token copied to clipboard')
+    }
   },
 };
 </script>
@@ -1069,24 +1103,98 @@ export default {
     animation: pro-pulse 2s infinite;
   }
 
-  .sovereign-download-btn {
+  .sovereign-download-link {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     width: 100%;
     padding: 12px;
-    background: #ff3e3e;
+    background: rgba(255, 62, 62, 0.1);
+    border: 1px solid rgba(255, 62, 62, 0.3);
     border-radius: 12px;
-    color: #fff;
+    color: #ff3e3e;
     font-weight: 700;
     font-size: 14px;
     transition: all 0.3s ease;
 
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 15px rgba(255, 62, 62, 0.4);
+      background: rgba(255, 62, 62, 0.2);
     }
+  }
+
+  .sovereign-token-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px;
+    background: #fff;
+    border: none;
+    border-radius: 12px;
+    color: #000;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 8px;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+    }
+  }
+
+  .token-display {
+    label {
+      display: block;
+      font-size: 10px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.4);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .token-box {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      color: #00ff88;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: rgba(0, 255, 136, 0.05);
+        border-color: #00ff88;
+      }
+    }
+    .token-warning {
+      font-size: 11px;
+      margin-top: 10px;
+      color: rgba(255, 255, 255, 0.3);
+      font-style: italic;
+    }
+  }
+
+  .action-divider {
+    display: flex;
+    align-items: center;
+    margin: 15px 0;
+    color: rgba(255, 255, 255, 0.1);
+    font-size: 10px;
+    font-weight: 900;
+
+    &::before, &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    span { padding: 0 10px; }
   }
 }
 </style>

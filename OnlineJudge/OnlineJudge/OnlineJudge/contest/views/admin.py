@@ -28,7 +28,7 @@ from ..serializers import (ContestAnnouncementSerializer, ContestAdminSerializer
                            CreateContestSerializer, CreateContestAnnouncementSerializer,
                            EditContestSerializer, EditContestAnnouncementSerializer,
                            ACMContesHelperSerializer, ContestTimeExtensionSerializer,
-                           CreateTimeExtensionSerializer)
+                           CreateTimeExtensionSerializer, ContestProctorPulseSerializer)
 
 
 def broadcast_contest_notification(contest):

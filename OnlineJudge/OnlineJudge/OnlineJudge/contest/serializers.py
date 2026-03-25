@@ -191,22 +191,4 @@ class ContestProctorPulseSerializer(serializers.ModelSerializer):
         return (now() - obj.last_heartbeat).total_seconds() < 35
 
 
-class ContestProctorPulseSerializer(serializers.ModelSerializer):
-    user = serializers.SerializerMethodField()
-    is_online = serializers.SerializerMethodField()
-
-    class Meta:
-        model = ContestAttempt
-        fields = ["id", "user", "started_at", "last_heartbeat", "sovereign_verified", 
-                  "sovereign_fingerprint", "fullscreen_exit_count", "violations", "is_online"]
-
-    def get_user(self, obj):
-        return UsernameSerializer(obj.user, need_real_name=True).data
-
-    def get_is_online(self, obj):
-        if not obj.last_heartbeat:
-            return False
-        from django.utils.timezone import now
-        # Consider online if last heartbeat was within 35 seconds (30s interval + 5s buffer)
-        return (now() - obj.last_heartbeat).total_seconds() < 35
 

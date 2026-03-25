@@ -20,6 +20,7 @@ from ..serializers import (ContestSerializer, ContestAdminSerializer,
                              ContestAnnouncementSerializer, ContestPasswordVerifySerializer,
                              OIContestRankSerializer, ACMContestRankSerializer,
                              ContestAttemptSerializer)
+from ..utils import check_sovereign_status
 class ContestAnnouncementListAPI(APIView):
     @check_contest_permission(check_type="announcements")
     def get(self, request):
@@ -52,6 +53,12 @@ class ContestAPI(APIView):
         data["now"] = datetime2str(now())
         if attempt:
             data["attempt"] = ContestAttemptSerializer(attempt).data
+            # Add sovereign status for the frontend HUD
+            is_valid, error = check_sovereign_status(request.user, contest)
+            data["sovereign_status"] = {
+                "is_valid": is_valid,
+                "error": error
+            }
         return self.success(data)
 
 
@@ -262,17 +269,19 @@ class ContestStartAPI(APIView):
         
         attempt, created = ContestAttempt.objects.get_or_create(user=request.user, contest=contest, attempt_no=attempt_no)
         if not attempt.started:
-            # Enforcement: Block start if Sovereign is required but not verified
-            if contest.requires_sovereign and not attempt.sovereign_verified:
-                return self.error('Nexus-Sovereign High-Security Client is required for this contest. Please launch the Sovereign app.')
+            # Enforcement: Block start if Sovereign is required but not valid
+            is_valid, error_msg = check_sovereign_status(request.user, contest)
+            if not is_valid:
+                return self.error(error_msg)
                 
             attempt.started = True
             attempt.started_at = now()
             attempt.save(update_fields=['started', 'started_at'])
         
-        # Handle re-entry check for Sovereign
-        if contest.requires_sovereign and not attempt.sovereign_verified:
-             return self.error('Nexus-Sovereign verification lost. Please re-authenticate via the Sovereign app.')
+        # Handle re-entry check for Sovereign (heartbeat must be active)
+        is_valid, error_msg = check_sovereign_status(request.user, contest)
+        if not is_valid:
+             return self.error(error_msg)
 
         # preload problem stats rows - optimized with bulk_create (Fix N+1)
         problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
@@ -649,3 +658,34 @@ class SovereignHeartbeatAPI(APIView):
         attempt.save(update_fields=['violations'])
         
         return self.success('Heartbeat received')
+
+
+class SovereignDownloadAPI(APIView):
+    """
+    Serves the binary installers for the Nexus-Sovereign (Sentinel) student client.
+    """
+    def get(self, request):
+        os_ext = request.GET.get("os")
+        arch = request.GET.get("arch", "x64")
+        
+        # Mapping OS to the correct filename and path
+        # In production, these should be served from a CDN or a persistent volume
+        base_path = "/app/data/sentinel/"
+        
+        if os_ext == "mac":
+            # For Apple Silicon (aarch64) or Intel (x64)
+            filename = f"nexus-sentinel_0.1.0_{'aarch64' if arch == 'arm64' else 'x64'}.dmg"
+            file_path = f"{base_path}{filename}"
+            
+            import os as py_os
+            from django.http import FileResponse
+            
+            if py_os.path.exists(file_path):
+                return FileResponse(open(file_path, "rb"), as_attachment=True, filename=filename)
+            else:
+                return self.error("macOS Sentinel installer not found. Please contact support.")
+        
+        elif os_ext == "windows":
+            return self.error("Windows version of Sentinel is currently under development.")
+            
+        return self.error("Operating system not supported.")
