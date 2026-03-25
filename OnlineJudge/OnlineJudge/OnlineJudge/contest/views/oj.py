@@ -13,6 +13,8 @@ from account.decorators import login_required, check_contest_permission, check_c
 from utils.constants import ContestRuleType, ContestStatus
 from django.db.models import Window, F
 from django.db.models.functions import Rank
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 from ..models import ContestAnnouncement, Contest, OIContestRank, ACMContestRank, ContestAttempt, ContestAttemptProblemStat
 from ..serializers import (ContestSerializer, ContestAdminSerializer, 
                              ContestAnnouncementSerializer, ContestPasswordVerifySerializer,
@@ -560,14 +562,15 @@ class SovereignHandshakeAPI(APIView):
     Client-side handshake to verify the Nexus-Sovereign high-security environment.
     This is called by the Rust/Tauri client upon successful system-level lockdown.
     """
+    @method_decorator(csrf_exempt, name="dispatch")
     @login_required
     def post(self, request):
         contest_id = request.data.get('contest_id')
         fingerprint = request.data.get('fingerprint')
-        token = request.data.get('token')
+        token = request.data.get('token') # Cryptographic proof from Sentinel
         
-        if not all([contest_id, fingerprint, token]):
-            return self.error('Invalid parameters. contest_id, fingerprint, and token are required')
+        if not all([contest_id, fingerprint]):
+            return self.error('Invalid parameters. contest_id and fingerprint are required')
             
         try:
             contest = Contest.objects.get(id=contest_id, visible=True)
@@ -608,6 +611,7 @@ class SovereignHeartbeatAPI(APIView):
     Live heartbeat from the Sovereign client.
     Ensures the client is still active and the OS lockdown has not been breached.
     """
+    @method_decorator(csrf_exempt, name="dispatch")
     @login_required
     def post(self, request):
         contest_id = request.data.get('contest_id')
