@@ -90,7 +90,9 @@
       <div class="sentinel-popup">
         <div class="popup-left">
           <div class="platform-icon sentinel-icon">
-            <i class="fa fa-shield"></i>
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+            </svg>
           </div>
           <h3>New to Sentinel?</h3>
           <p>For high-integrity contests, NexusCode requires the Sentinel Security Client.</p>
@@ -102,7 +104,9 @@
         <div class="popup-divider"></div>
         <div class="popup-right">
           <div class="platform-icon nexus-icon">
-            <i class="fa fa-rocket"></i>
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor">
+              <path d="M13.13 22.19L11.5 18.35C11.59 18.03 11.67 17.71 11.72 17.39L15.6 15.63C15.92 15.54 16.23 15.46 16.55 15.41L18.19 19.25C17.86 19.34 17.55 19.42 17.23 19.47L13.13 22.19M15.19 14.28L11.35 12.64C11.67 12.55 11.99 12.47 12.3 12.42L14.06 8.54C14.15 8.22 14.23 7.91 14.28 7.59L18.12 9.23C18.03 9.55 17.95 9.86 17.9 10.18L15.19 14.28M13 16C12.47 16 12 15.53 12 15V13C12 12.47 12.47 12 13 12H15C15.53 12 16 12.47 16 13V15C16 15.53 15.53 16 15 16H13M12.3 2L6.37 7.08C5.27 8.01 4.5 9.41 4.5 11C4.5 13.76 6.74 16 9.5 16C10.59 16 11.59 15.65 12.39 15.06L18.32 10C19.42 9.07 20.19 7.67 20.19 6.08C20.19 3.32 17.95 1.08 15.19 1.08C14.1 1.08 13.1 1.43 12.3 2M15.19 23.32C13.88 23.32 12.67 22.82 11.75 22L13.13 18.32C13.78 18.66 14.52 18.84 15.3 18.84C18.06 18.84 20.3 16.6 20.3 13.84C20.3 13.06 20.12 12.32 19.78 11.67L23.46 13.13C24.28 14.05 24.78 15.26 24.78 16.57C24.78 19.33 22.54 21.57 19.78 21.57C17.11 21.57 14.89 19.56 14.61 17L11.5 22.19C12.42 22.9 13.75 23.32 15.19 23.32Z"/>
+            </svg>
           </div>
           <h3>Launch Sentinel</h3>
           <p>If already installed, launch the secure environment to begin your mandatory 30s scrub.</p>
@@ -112,6 +116,25 @@
           <div class="security-notice">
             <Icon type="ios-lock" />
             End-to-end hardware encryption active
+          </div>
+
+          <!-- Manual Fallback Section -->
+          <div class="manual-fallback">
+            <div class="fallback-divider"><span>OR MANUAL ENTRY</span></div>
+            <div class="fallback-steps">
+              <div class="step-item">
+                <span class="step-num">1</span>
+                <span class="step-txt">Endpoint: <code>http://localhost:8080</code></span>
+              </div>
+              <div class="step-item">
+                <span class="step-num">2</span>
+                <span class="step-txt">Contest: <code>{{ contestID }}</code></span>
+              </div>
+              <div class="step-item">
+                <span class="step-num">3</span>
+                <span class="step-txt">Token: <code>{{ sessionToken }}</code></span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -145,6 +168,7 @@ export default {
     }
   },
   mounted() {
+    console.log("%c [NEXUS] Sentinel Modal Mounted v2.2 ", "background: #222; color: #bada55");
     this.contestID = this.$route.params.contestID
     this.route_name = this.$route.name
 
@@ -785,6 +809,76 @@ export default {
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+}
+
+.manual-fallback {
+  width: 100%;
+  margin-top: 30px;
+  text-align: left;
+  
+  .fallback-divider {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    
+    &::before, &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    
+    span {
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.2);
+      margin: 0 10px;
+      letter-spacing: 1px;
+    }
+  }
+  
+  .fallback-steps {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+  }
+  
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    
+    &:last-child { margin-bottom: 0; }
+    
+    .step-num {
+      width: 18px;
+      height: 18px;
+      background: #ff6b35;
+      color: #fff;
+      border-radius: 50%;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+    
+    .step-txt {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.6);
+      
+      code {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 2px 6px;
+        border-radius: 4px;
+        color: #fff;
+        font-family: monospace;
+        margin-left: 4px;
+      }
+    }
   }
 }
 </style>

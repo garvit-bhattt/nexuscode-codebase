@@ -268,24 +268,28 @@ class ContestStartAPI(APIView):
                 attempt_no = existing.attempt_no
         
         attempt, created = ContestAttempt.objects.get_or_create(user=request.user, contest=contest, attempt_no=attempt_no)
+        
+        # Generate and save session_token if missing
+        import uuid
+        if not attempt.session_token:
+            attempt.session_token = str(uuid.uuid4())
+            attempt.save(update_fields=['session_token'])
+
         if not attempt.started:
             attempt.started = True
             attempt.started_at = now()
             attempt.save(update_fields=['started', 'started_at'])
         
-        return self.success({
-            "attempt_no": attempt.attempt_no
-        })
-
         # preload problem stats rows - optimized with bulk_create (Fix N+1)
         problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
-        existing_stats = ContestAttemptProblemStat.objects.filter(attempt=attempt).values_list('problem_id', flat=True)
+        existing_stats = set(ContestAttemptProblemStat.objects.filter(attempt=attempt).values_list('problem_id', flat=True))
         new_stats = [
             ContestAttemptProblemStat(attempt=attempt, problem=p)
             for p in problems if p.id not in existing_stats
         ]
         if new_stats:
             ContestAttemptProblemStat.objects.bulk_create(new_stats)
+            
         return self.success(ContestAttemptSerializer(attempt).data)
 
 

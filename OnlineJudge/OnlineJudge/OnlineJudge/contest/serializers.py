@@ -142,7 +142,7 @@ class ContestAttemptSerializer(serializers.ModelSerializer):
         model = ContestAttempt
         fields = ['id', 'contest_id', 'contest_title', 'attempt_no', 'started', 'started_at', 'finished_at', 
                   'fullscreen_exit_count', 'violations', 'problem_stats', 'total_score', 'ac_number', 
-                  'flagged', 'flagged_reason', 'sovereign_verified']
+                  'flagged', 'flagged_reason', 'sovereign_verified', 'session_token']
 
     def get_total_score(self, obj):
         return sum(stat.score for stat in obj.problem_stats.all())
