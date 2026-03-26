@@ -269,19 +269,13 @@ class ContestStartAPI(APIView):
         
         attempt, created = ContestAttempt.objects.get_or_create(user=request.user, contest=contest, attempt_no=attempt_no)
         if not attempt.started:
-            # Enforcement: Block start if Sovereign is required but not valid
-            is_valid, error_msg = check_sovereign_status(request.user, contest)
-            if not is_valid:
-                return self.error(error_msg)
-                
             attempt.started = True
             attempt.started_at = now()
             attempt.save(update_fields=['started', 'started_at'])
         
-        # Handle re-entry check for Sovereign (heartbeat must be active)
-        is_valid, error_msg = check_sovereign_status(request.user, contest)
-        if not is_valid:
-             return self.error(error_msg)
+        return self.success({
+            "attempt_no": attempt.attempt_no
+        })
 
         # preload problem stats rows - optimized with bulk_create (Fix N+1)
         problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
