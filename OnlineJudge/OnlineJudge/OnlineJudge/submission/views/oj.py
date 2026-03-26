@@ -322,7 +322,6 @@ class CodeRunAPI(CSRFExemptAPIView):
                 import hashlib
                 from urllib.parse import urljoin
                 token = hashlib.sha256(SysOptions.judge_server_token.encode("utf-8")).hexdigest()
-                
                 judge_data = {
                     "language_config": sub_config["config"],
                     "src": code,

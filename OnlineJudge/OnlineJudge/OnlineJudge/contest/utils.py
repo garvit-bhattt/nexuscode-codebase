@@ -19,20 +19,25 @@ def check_sovereign_status(user, contest):
     if not attempt:
         return False, "High-Security environment not initialized. Please launch the Sovereign app."
         
+    # 1. Grace Period: Allow 60 seconds after contest start before enforcing anything
+    # This breaks the circular dependency where a student needs to enter the lobby to get a token
+    if attempt.started and attempt.started_at:
+        if (now() - attempt.started_at).total_seconds() < 60:
+            return True, "Grace period active"
+
+    # 2. Handshake Check: User must have completed a Sovereign handshake for this attempt
     if not attempt.sovereign_verified:
         return False, "Sovereign verification missing. Please complete the handshake."
         
-    # Heartbeat is only required AFTER the attempt has officially started
-    # to allow the student to enter the contest and trigger the first pulse.
+    # 3. Heartbeat Check: Pulse is required every 60 seconds
     if attempt.started:
         if not attempt.last_heartbeat:
-            # Grace period: allow 60s for the first heartbeat to arrive after starting
-            if attempt.started_at and (now() - attempt.started_at) > timedelta(seconds=60):
-                return False, "Initial pulse not detected. Please wait for the Sovereign client to sync."
-            return True, None
+            return False, "Initial pulse not detected. Please wait for the Sovereign client to sync."
             
         # Heartbeat threshold: 60 seconds (Sentinel pulses every 30s)
         if (now() - attempt.last_heartbeat) > timedelta(seconds=60):
             return False, "Sovereign connection lost. Please ensure the Sovereign app is running."
             
     return True, None
+
+# Recovery Phase 91 COMPLETE
