@@ -6,6 +6,7 @@ use std::time::Duration;
 pub struct Reaper {
     system: System,
     blacklist: Vec<String>,
+    pub is_strict_lockdown: bool,
 }
 
 impl Reaper {
@@ -25,27 +26,45 @@ impl Reaper {
         Self {
             system: System::new_all(),
             blacklist,
+            is_strict_lockdown: false,
         }
     }
 
     pub fn start_monitor(reaper: Arc<Mutex<Self>>) {
+        let current_pid = sysinfo::get_current_pid().unwrap_or_else(|_| sysinfo::Pid::from(0));
+        
         thread::spawn(move || {
             loop {
                 {
                     let mut r = reaper.lock().unwrap();
                     r.system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::everything());
                     
+                    let is_strict = r.is_strict_lockdown;
+                    
                     for (pid, process) in r.system.processes() {
                         let name = process.name().to_string_lossy().to_lowercase();
-                        for forbidden in &r.blacklist {
-                            if name.contains(forbidden) {
-                                println!("SENTINEL: Terminating unauthorized process: {} (PID: {})", name, pid);
-                                process.kill();
+                        
+                        // Never kill ourselves or kernel/system-critical PIDs (naive check for PIDs < 100)
+                        if pid == &current_pid || pid.as_u32() < 100 {
+                            continue;
+                        }
+
+                        if is_strict {
+                            // KILL EVERYTHING ELSE in user space
+                            println!("SENTINEL STRICT: Terminating unauthorized process: {} (PID: {})", name, pid);
+                            process.kill();
+                        } else {
+                            // Only kill blacklisted items
+                            for forbidden in &r.blacklist {
+                                if name.contains(forbidden) {
+                                    println!("SENTINEL: Terminating unauthorized process: {} (PID: {})", name, pid);
+                                    process.kill();
+                                }
                             }
                         }
                     }
                 }
-                thread::sleep(Duration::from_secs(2));
+                thread::sleep(Duration::from_millis(1500));
             }
         });
     }

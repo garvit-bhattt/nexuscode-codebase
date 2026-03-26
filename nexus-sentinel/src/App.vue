@@ -5,6 +5,8 @@ import { invoke } from "@tauri-apps/api/core";
 const fingerprint = ref("PENDING_HANDSHAKE...");
 const isVm = ref(false);
 const isLockdown = ref(false);
+const isWaiting = ref(false);
+const countdown = ref(30);
 const backendUrl = ref("http://localhost:8000"); // Default for dev
 const sessionToken = ref("");
 const contestId = ref("");
@@ -24,7 +26,31 @@ onMounted(async () => {
     } catch (e) {
         errorMsg.value = "HARDWARE ERROR: UNABLE TO GENERATE FINGERPRINT.";
     }
+
+    // 3. Listen for Deep Link Protocol
+    import("@tauri-apps/api/event").then(({ listen }) => {
+        listen("on-protocol-start", (event) => {
+            const { token, contest_id } = event.payload;
+            sessionToken.value = token;
+            contestId.value = contest_id;
+            startWaitingPeriod();
+        });
+    });
 });
+
+async function startWaitingPeriod() {
+    isWaiting.value = true;
+    countdown.value = 30;
+    
+    // Rust side already activated strict mode via on_open_url
+    const timer = setInterval(() => {
+        countdown.value--;
+        if (countdown.value <= 0) {
+            clearInterval(timer);
+            initiateLockdown();
+        }
+    }, 1000);
+}
 
 async function initiateLockdown() {
     if (!sessionToken.value || !contestId.value) {
@@ -33,13 +59,20 @@ async function initiateLockdown() {
     }
 
     try {
-        await invoke("start_lockdown", {
-            backendUrl: backendUrl.value,
-            sessionToken: sessionToken.value,
-            contestId: parseInt(contestId.value)
-        });
+        await invoke("start_lockdown");
+        
+        // Deactivate strict mode after initial scrub to allow normal app operation
+        await invoke("stop_strict_mode");
+        
         isLockdown.value = true;
+        isWaiting.value = false;
         errorMsg.value = "";
+
+        // Navigate to Contest Lobby inside the Desktop App
+        setTimeout(() => {
+            window.location.href = `${backendUrl.value}/contest/${contestId.value}/lobby`;
+        }, 1500);
+
     } catch (e) {
         errorMsg.value = `INITIATION FAILED: ${e}`;
     }
@@ -73,7 +106,7 @@ async function initiateLockdown() {
           </div>
         </div>
 
-        <div v-if="!isLockdown" class="init-form">
+        <div v-if="!isLockdown && !isWaiting" class="init-form">
           <div class="input-group">
             <label>VAULT ENDPOINT</label>
             <input v-model="backendUrl" placeholder="https://..." />
@@ -89,13 +122,24 @@ async function initiateLockdown() {
           <button @click="initiateLockdown" class="btn-lockdown">INITIATE LOCKDOWN</button>
         </div>
 
-        <div v-else class="lockdown-status">
+        <div v-if="isWaiting" class="waiting-scrubber">
+            <div class="scrub-header">
+                <span class="warning-blink">SYSTEM SCRUB IN PROGRESS</span>
+                <h2>MANDATORY WAIT: {{ countdown }}s</h2>
+                <p>Sentinel is closing all unauthorized applications. Do not attempt to open any other software.</p>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" :style="{ width: ((30 - countdown) / 30 * 100) + '%' }"></div>
+            </div>
+        </div>
+
+        <div v-else-if="isLockdown" class="lockdown-status">
           <div class="status-badge animated-border">
             <span>SECURE SESSION ACTIVE</span>
           </div>
           <div class="telemetry-log">
             <div class="log-entry">> Reaper: Monitoring background processes...</div>
-            <div class="log-entry">> Pulse: Optimizing heartbeat sync (30s)...</div>
+            <div class="log-entry">> Security: High-integrity environment established.</div>
             <div class="log-entry">> Vault: Authenticated via hardware-signed proof.</div>
           </div>
         </div>
@@ -340,5 +384,42 @@ input:focus {
     font-size: 9px;
     color: #444;
     font-weight: 800;
+}
+.waiting-scrubber {
+    padding: 40px 0;
+    text-align: center;
+}
+
+.scrub-header h2 {
+    font-size: 32px;
+    margin: 10px 0;
+    color: var(--accent-blue);
+}
+
+.warning-blink {
+    color: var(--accent-red);
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 2px;
+    animation: blink 0.5s infinite alternate;
+}
+
+@keyframes blink {
+    from { opacity: 1; }
+    to { opacity: 0.3; }
+}
+
+.progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 30px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--accent-blue);
+    transition: width 1s linear;
 }
 </style>

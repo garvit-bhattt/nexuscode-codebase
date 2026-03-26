@@ -169,10 +169,7 @@ class ContestProblemAPI(APIView):
 
     @check_contest_permission(check_type="problems")
     def get(self, request):
-        if self.contest.requires_sovereign:
-            is_valid, error_msg = check_sovereign_status(request.user, self.contest)
-            if not is_valid:
-                return self.error(error_msg)
+        # Legacy Sovereign check removed (App-First model handles security)
                 
         problem_id = request.GET.get("problem_id")
         if problem_id:

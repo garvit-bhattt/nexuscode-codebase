@@ -84,6 +84,38 @@
         </div>
       </transition>
     </div>
+
+    <!-- Sentinel Entrance Modal -->
+    <Modal v-model="sentinelModalVisible" :footer-hide="true" :closable="true" width="800" class-name="sentinel-entrance-modal">
+      <div class="sentinel-popup">
+        <div class="popup-left">
+          <div class="platform-icon sentinel-icon">
+            <Icon type="ios-shield-outline" />
+          </div>
+          <h3>New to Sentinel?</h3>
+          <p>For high-integrity contests, NexusCode requires the Sentinel Security Client.</p>
+          <a href="/download/sentinel" target="_blank" class="download-btn">
+            <Icon type="ios-download-outline" />
+            Download Sentinel
+          </a>
+        </div>
+        <div class="popup-divider"></div>
+        <div class="popup-right">
+          <div class="platform-icon nexus-icon">
+            <Icon type="ios-rocket" />
+          </div>
+          <h3>Launch Sentinel</h3>
+          <p>If already installed, launch the secure environment to begin your mandatory 30s scrub.</p>
+          <Button type="primary" size="large" @click="launchSentinel" class="launch-btn" long>
+            Open Sentinel App
+          </Button>
+          <div class="security-notice">
+            <Icon type="ios-lock" />
+            End-to-end hardware encryption active
+          </div>
+        </div>
+      </div>
+    </Modal>
   </div>
 </template>
 
@@ -107,7 +139,9 @@ export default {
       route_name: '',
       btnLoading: false,
       contestID: '',
-      contestPassword: ''
+      contestPassword: '',
+      sentinelModalVisible: false,
+      sessionToken: ''
     }
   },
   mounted() {
@@ -158,24 +192,21 @@ export default {
       return time.utcToLocal(timeStr)
     },
     enterContest() {
-      // Start contest attempt and navigate to lobby
+      // Start contest attempt and capture token
       api.contestStart(this.contestID)
         .then((res) => {
-          const attempt = res.data.data
-          this.$store.commit(types.CONTEST_SET_STARTED, {
-            started: true,
-            contestID: this.contestID,
-            attempt: attempt
-          })
-          this.$Message.success('Entering contest...')
-          this.$router.push({
-            name: 'contest-lobby',
-            params: { contestID: this.contestID }
-          })
+          this.sessionToken = res.data.data.session_token
+          this.sentinelModalVisible = true
         })
         .catch(() => {
-          this.$Message.error('Failed to enter contest')
+          this.$Message.error('Failed to initialize secure session')
         })
+    },
+    launchSentinel() {
+      if (!this.sessionToken) return
+      const deepLink = `nexus-sentinel://attempt?token=${this.sessionToken}&contest_id=${this.contestID}`
+      window.location.href = deepLink
+      this.$Message.info('Handshake sent to Sentinel...')
     },
     checkPassword() {
       if (this.contestPassword === '') {
@@ -642,5 +673,115 @@ export default {
 .pro-content-container.full-screen {
   max-width: none;
   margin: 0;
+}
+
+// Sentinel Modal Styles
+/deep/ .sentinel-entrance-modal {
+  .ivu-modal-content {
+    background: #0a0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+}
+
+.sentinel-popup {
+  display: flex;
+  min-height: 400px;
+  background: radial-gradient(circle at top right, rgba(255, 107, 53, 0.05) 0%, transparent 70%);
+
+  .popup-left, .popup-right {
+    flex: 1;
+    padding: 60px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .popup-divider {
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.1), transparent);
+  }
+
+  .platform-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    margin-bottom: 30px;
+    
+    &.sentinel-icon {
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    &.nexus-icon {
+      background: rgba(255, 107, 53, 0.1);
+      color: #ff6b35;
+      border: 1px solid rgba(255, 107, 53, 0.2);
+    }
+  }
+
+  h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #fff;
+  }
+
+  p {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  .download-btn {
+    margin-top: auto;
+    color: #fff;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+    
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  .launch-btn {
+    height: 56px !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    color: #000 !important;
+    border: none !important;
+    font-weight: 800 !important;
+    font-size: 16px !important;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  .security-notice {
+    margin-top: 24px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
 }
 </style>

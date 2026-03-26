@@ -21,6 +21,11 @@
       "csp": null
     }
   },
+  "plugins": {
+    "deep-link": {
+      "schemes": ["nexus-sentinel"]
+    }
+  },
   "bundle": {
     "active": true,
     "targets": "all",
