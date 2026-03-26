@@ -28,7 +28,7 @@ from ..serializers import (ContestAnnouncementSerializer, ContestAdminSerializer
                            CreateContestSerializer, CreateContestAnnouncementSerializer,
                            EditContestSerializer, EditContestAnnouncementSerializer,
                            ACMContesHelperSerializer, ContestTimeExtensionSerializer,
-                           CreateTimeExtensionSerializer, ContestProctorPulseSerializer)
+                           CreateTimeExtensionSerializer)
 
 
 def broadcast_contest_notification(contest):
@@ -791,21 +791,4 @@ class ContestBlackBoxAPI(APIView):
         return "\n".join(lines)
 
 
-class ContestProctorPulseAPI(APIView):
-    """
-    Real-time proctoring pulse API. 
-    Returns the current status, heartbeat, and violations for all participants.
-    """
-    @check_contest_permission(check_type="edit")
-    def get(self, request):
-        contest_id = request.GET.get("contest_id")
-        if not contest_id:
-            return self.error("Parameter error")
-        
-        # Get all attempts for this contest
-        attempts = ContestAttempt.objects.filter(
-            contest=self.contest
-        ).select_related('user', 'user__userprofile').order_by('-last_heartbeat', 'user__username')
-        
-        return self.success(self.paginate_data(request, attempts, ContestProctorPulseSerializer))
 

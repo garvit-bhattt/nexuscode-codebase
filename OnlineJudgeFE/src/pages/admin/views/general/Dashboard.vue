@@ -70,50 +70,6 @@
       </el-col>
     </el-row>
 
-    <!-- Row 3: Nexus-Sovereign Global Pulse -->
-    <el-row :gutter="20" class="row-margin" v-if="isSuperAdmin">
-      <el-col :span="24">
-        <panel>
-          <span slot="title" class="sovereign-title">
-            <i class="el-icon-fa-shield"></i> Nexus-Sovereign Live Global Pulse
-            <span class="sentinel-badge pulsing">SENTINEL ACTIVE</span>
-          </span>
-          <div slot="extra">
-            <el-button type="text" size="mini" icon="el-icon-fa-gavel" @click="$router.push('/analytics/integrity')">Integrity Center</el-button>
-          </div>
-          <el-row :gutter="20">
-            <el-col :md="6">
-              <div class="sovereign-card">
-                <div class="sov-label">Secured Contests</div>
-                <div class="sov-value primary">{{ infoData.sovereign_stats.sovereign_contest_count }}</div>
-                <div class="sov-desc">Running OS-level Lockdown</div>
-              </div>
-            </el-col>
-            <el-col :md="6">
-              <div class="sovereign-card">
-                <div class="sov-label">Verified Devices</div>
-                <div class="sov-value success">{{ infoData.sovereign_stats.active_verifications }}</div>
-                <div class="sov-desc">Hardware-Signed Sessions</div>
-              </div>
-            </el-col>
-            <el-col :md="6">
-              <div class="sovereign-card">
-                <div class="sov-label">Live Heartbeats</div>
-                <div class="sov-value warning pulse-text">{{ infoData.sovereign_stats.live_heartbeats }}</div>
-                <div class="sov-desc">Active Pulse Signals</div>
-              </div>
-            </el-col>
-            <el-col :md="6">
-              <div class="sovereign-card">
-                <div class="sov-label">High-Alert Flagged</div>
-                <div class="sov-value danger">{{ infoData.sovereign_stats.flagged_total }}</div>
-                <div class="sov-desc">Automated Integrity Violations</div>
-              </div>
-            </el-col>
-          </el-row>
-        </panel>
-      </el-col>
-    </el-row>
 
     <!-- Row 4: Main Growth Trend -->
     <el-row :gutter="20" class="row-margin">
@@ -252,12 +208,6 @@ export default {
       infoData: {
         today_submission_count: 0,
         judge_server_count: 0,
-        sovereign_stats: {
-          active_verifications: 0,
-          live_heartbeats: 0,
-          flagged_total: 0,
-          sovereign_contest_count: 0
-        },
         env: {}
       },
       session: {},
@@ -454,8 +404,6 @@ export default {
   methods: {
     updateChartData() {
       if (!this.infoData.submission_stats || !this.infoData.user_stats) return
-
-      // Update noid language ratio from Language Distribution data
       if (this.infoData.language_stats) {
         const noidColors = { 'Python3': '#3776AB', 'C++': '#00599C', 'Java': '#ED8B00', 'C': '#A8B9CC' }
         this.noidRatioChartOptions.series[0].data = this.infoData.language_stats.map(s => ({
@@ -867,81 +815,5 @@ export default {
     }
   }
 
-  .sovereign-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .sentinel-badge {
-    background: rgba(103, 194, 58, 0.1);
-    border: 1px solid #67C23A;
-    color: #67C23A;
-    font-size: 10px;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-weight: 800;
-    letter-spacing: 1px;
-
-    &.pulsing {
-      animation: sov-pulse 2s infinite;
-    }
-  }
-
-  @keyframes sov-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(103, 194, 58, 0.4); }
-    70% { box-shadow: 0 0 0 6px rgba(103, 194, 58, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(103, 194, 58, 0); }
-  }
-
-  .sovereign-card {
-    text-align: center;
-    padding: 15px;
-    background: #fcfcfc;
-    border-radius: 12px;
-    border: 1px solid #f0f2f5;
-    transition: all 0.3s ease;
-
-    &:hover {
-      background: #fff;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    }
-
-    .sov-label {
-      font-size: 12px;
-      color: #909399;
-      font-weight: 600;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .sov-value {
-      font-size: 32px;
-      font-weight: 800;
-      line-height: 1;
-      margin-bottom: 4px;
-
-      &.primary { color: #409EFF; }
-      &.success { color: #67C23A; }
-      &.warning { color: #E6A23C; }
-      &.danger { color: #F56C6C; }
-    }
-
-    .sov-desc {
-      font-size: 11px;
-      color: #c0c4cc;
-    }
-
-    .pulse-text {
-      animation: text-pulse 2s infinite;
-    }
-  }
-
-  @keyframes text-pulse {
-    0% { opacity: 1; }
-    50% { opacity: 0.6; }
-    100% { opacity: 1; }
-  }
 }
 </style>

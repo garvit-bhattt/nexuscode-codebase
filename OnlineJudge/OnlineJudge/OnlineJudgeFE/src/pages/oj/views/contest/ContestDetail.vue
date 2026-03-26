@@ -208,6 +208,13 @@ import { types } from '@/store'
 import { CONTEST_STATUS_REVERSE, CONTEST_STATUS } from '@/utils/constants'
 import time from '@/utils/time'
 import TrophyIcon from '@oj/components/TrophyIcon.vue'
+// - [ ] Fix Persistent UI & Docker Sync
+//     - [x] Identify Docker-Nginx static serving issue
+//     - [/] Build frontend with `NODE_OPTIONS=--openssl-legacy-provider`
+//     - [ ] Verify `dist/` update and container reflection
+// - [ ] Fix "Damaged App" macOS error
+//     - [x] Identify `com.apple.quarantine` as the cause
+//     - [ ] Provide `xattr` fix to user
 
 export default {
   name: 'ContestDetail',

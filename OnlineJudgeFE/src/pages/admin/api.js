@@ -483,16 +483,6 @@ export default {
       },
     });
   },
-  getSovereignPulse(contestId, offset, limit) {
-    return ajax("admin/contest/sovereign_pulse", "get", {
-      params: {
-        contest_id: contestId,
-        paging: true,
-        offset,
-        limit,
-      },
-    });
-  },
 };
 
 /**

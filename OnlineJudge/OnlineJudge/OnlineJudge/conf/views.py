@@ -264,18 +264,6 @@ class DashboardInfoAPI(APIView):
         # Language Distribution
         language_stats = Submission.objects.values('language').annotate(count=Count('id'))
 
-        # Nexus-Sovereign Global Pulse
-        now = timezone.now()
-        thirty_seconds_ago = now - timedelta(seconds=30)
-        running_contests = Contest.objects.filter(start_time__lte=now, end_time__gte=now)
-        active_attempts = ContestAttempt.objects.filter(contest__in=running_contests)
-        
-        sovereign_stats = {
-            "active_verifications": active_attempts.filter(sovereign_verified=True).count(),
-            "live_heartbeats": active_attempts.filter(last_heartbeat__gte=thirty_seconds_ago).count(),
-            "flagged_total": active_attempts.filter(flagged=True).count(),
-            "sovereign_contest_count": running_contests.filter(requires_sovereign=True).count()
-        }
 
         return self.success({
             "user_count": User.objects.count(),
@@ -286,7 +274,6 @@ class DashboardInfoAPI(APIView):
             "user_stats": get_daily_stats(User),
             "outcome_stats": list(outcome_stats),
             "language_stats": list(language_stats),
-            "sovereign_stats": sovereign_stats,
             "env": {
                 "FORCE_HTTPS": get_env("FORCE_HTTPS", default=False),
                 "STATIC_CDN_HOST": get_env("STATIC_CDN_HOST", default="")

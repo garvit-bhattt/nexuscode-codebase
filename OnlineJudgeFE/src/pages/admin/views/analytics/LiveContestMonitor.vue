@@ -164,82 +164,6 @@
             </el-col>
           </el-row>
         </el-tab-pane>
-
-        <!-- Nexus-Sovereign Live Pulse Tab -->
-        <el-tab-pane name="sovereign">
-          <span slot="label">
-            <i class="el-icon-cpu"></i> Nexus-Sovereign Live Pulse
-            <el-badge is-dot class="pulse-badge" v-if="activeTab === 'sovereign'"></el-badge>
-          </span>
-          <el-card shadow="hover">
-            <div slot="header">
-              <strong>Real-time Security Telemetry</strong>
-              <span style="float: right">
-                <el-tag type="info" size="mini">Pulse Radius: 30s</el-tag>
-              </span>
-            </div>
-            <el-table :data="pulseData" border stripe v-loading="loadingPulse">
-              <el-table-column prop="username" label="User" width="150"></el-table-column>
-              <el-table-column label="Status" width="120">
-                <template slot-scope="scope">
-                  <div class="status-container">
-                    <span :class="['pulse-dot', scope.row.is_online ? 'online' : 'offline']"></span>
-                    <el-tag :type="scope.row.is_online ? 'success' : 'info'" size="mini">
-                      {{ scope.row.is_online ? 'ONLINE' : 'OFFLINE' }}
-                    </el-tag>
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column label="Sovereign" width="130">
-                <template slot-scope="scope">
-                  <el-tooltip :content="scope.row.sovereign_verified ? 'OS-Level Lockdown Active' : 'Native Client Not Detected'" placement="top">
-                    <el-tag :type="scope.row.sovereign_verified ? 'success' : 'warning'" size="mini" effect="dark">
-                      <i :class="scope.row.sovereign_verified ? 'el-icon-check' : 'el-icon-warning'"></i>
-                      {{ scope.row.sovereign_verified ? 'VERIFIED' : 'WEB-ONLY' }}
-                    </el-tag>
-                  </el-tooltip>
-                </template>
-              </el-table-column>
-              <el-table-column label="Hardware ID" width="180">
-                <template slot-scope="scope">
-                  <code class="fingerprint">{{ scope.row.sovereign_fingerprint || 'N/A' }}</code>
-                </template>
-              </el-table-column>
-              <el-table-column label="Last Heartbeat" width="180">
-                <template slot-scope="scope">
-                  <span v-if="scope.row.last_heartbeat">
-                    {{ formatTime(scope.row.last_heartbeat) }} ({{ formatTimeAgo(scope.row.last_heartbeat) }})
-                  </span>
-                  <span v-else style="color: #909399">No pulse detected</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="Violations" width="120">
-                <template slot-scope="scope">
-                  <el-badge :value="scope.row.fullscreen_exit_count || 0" :type="(scope.row.fullscreen_exit_count || 0) > 0 ? 'danger' : 'info'">
-                    <el-button size="mini" icon="el-icon-warning-outline" circle @click="viewViolations(scope.row)"></el-button>
-                  </el-badge>
-                </template>
-              </el-table-column>
-              <el-table-column label="Remote Control" min-width="150">
-                <template slot-scope="scope">
-                  <el-button-group>
-                    <el-button size="mini" type="danger" plain icon="el-icon-close" @click="kickUser(scope.row)">Kick</el-button>
-                    <el-button size="mini" type="warning" plain icon="el-icon-refresh-left" @click="reallowUser(scope.row.user_id)">Re-allow</el-button>
-                  </el-button-group>
-                </template>
-              </el-table-column>
-            </el-table>
-            <div style="margin-top: 15px; text-align: center;">
-              <el-pagination
-                @current-change="loadSovereignPulse"
-                :current-page.sync="pulsePage"
-                :page-size="pulseLimit"
-                layout="total, prev, pager, next"
-                :total="totalPulse">
-              </el-pagination>
-            </div>
-          </el-card>
-        </el-tab-pane>
       </el-tabs>
     </Panel>
 
@@ -465,11 +389,6 @@ export default {
           data: []
         }]
       },
-      // Sovereign Pulse state
-      pulseData: [],
-      loadingPulse: false,
-      pulsePage: 1,
-      pulseLimit: 20,
       totalPulse: 0
     }
   },
@@ -505,19 +424,6 @@ export default {
       this.loadSubmissions()
       this.loadLeaderboard()
       this.loadActivityFeed()
-      this.loadSovereignPulse()
-    },
-    loadSovereignPulse() {
-      // Only show loading on initial load or if explicitly on the tab
-      if (this.activeTab !== 'sovereign' && this.pulseData.length > 0) return
-      this.loadingPulse = this.pulseData.length === 0
-      api.getSovereignPulse(this.contestId, (this.pulsePage - 1) * this.pulseLimit, this.pulseLimit).then(res => {
-        this.pulseData = res.data.data.results
-        this.totalPulse = res.data.data.total
-        this.loadingPulse = false
-      }).catch(() => {
-        this.loadingPulse = false
-      })
     },
     viewViolations(user) {
       this.$alert('Violation details logic would go here, fetching from backend logs...', `Violations: ${user.username}`)
@@ -683,8 +589,8 @@ export default {
       this.refreshInterval = setInterval(() => {
         this.loadSubmissions()
         this.updateTimeRemaining()
-        if (this.activeTab === 'sovereign' || this.activeTab === 'leaderboard') {
-          this.loadSovereignPulse()
+        if (this.activeTab === 'leaderboard') {
+          this.loadLeaderboard()
         }
       }, 5000) // Refresh every 5 seconds
     },

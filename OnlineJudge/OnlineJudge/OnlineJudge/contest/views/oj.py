@@ -20,7 +20,7 @@ from ..serializers import (ContestSerializer, ContestAdminSerializer,
                              ContestAnnouncementSerializer, ContestPasswordVerifySerializer,
                              OIContestRankSerializer, ACMContestRankSerializer,
                              ContestAttemptSerializer)
-from ..utils import check_sovereign_status
+# Sovereign status check removed
 class ContestAnnouncementListAPI(APIView):
     @check_contest_permission(check_type="announcements")
     def get(self, request):
@@ -53,12 +53,6 @@ class ContestAPI(APIView):
         data["now"] = datetime2str(now())
         if attempt:
             data["attempt"] = ContestAttemptSerializer(attempt).data
-            # Add sovereign status for the frontend HUD
-            is_valid, error = check_sovereign_status(request.user, contest)
-            data["sovereign_status"] = {
-                "is_valid": is_valid,
-                "error": error
-            }
         return self.success(data)
 
 
@@ -269,11 +263,6 @@ class ContestStartAPI(APIView):
         
         attempt, created = ContestAttempt.objects.get_or_create(user=request.user, contest=contest, attempt_no=attempt_no)
         
-        # Generate and save session_token if missing
-        import uuid
-        if not attempt.session_token:
-            attempt.session_token = str(uuid.uuid4())
-            attempt.save(update_fields=['session_token'])
 
         if not attempt.started:
             attempt.started = True
@@ -564,83 +553,3 @@ class ContestProctoringMonitorAPI(APIView):
         })
 
 
-# Legacy Sovereign API removed. Sentinel security handled via mandatory App-First lifecycle.
-
-
-class SentinelDownloadAPI(APIView):
-    """
-    Serves the binary installers for the Nexus-Sentinel student client.
-    """
-    def get(self, request):
-        os_ext = request.GET.get("os")
-        arch = request.GET.get("arch", "x64")
-        
-        # Mapping OS to the correct filename and path
-        base_path = "/app/data/sentinel/"
-        
-        if os_ext == "mac":
-            # For Apple Silicon (aarch64) or Intel (x64)
-            filename = f"nexus-sentinel_0.1.0_{'aarch64' if arch == 'arm64' else 'x64'}.dmg"
-            file_path = f"{base_path}{filename}"
-            
-            import os as py_os
-            from django.http import FileResponse
-            
-            if py_os.path.exists(file_path):
-                return FileResponse(open(file_path, "rb"), as_attachment=True, filename=filename)
-            else:
-                return self.error("macOS Sentinel installer not found. Please contact support.")
-        
-        elif os_ext == "windows":
-            return self.error("Windows version of Sentinel is currently under development.")
-            
-        return self.error("Operating system not supported.")
-        
-        # Keep only the last 50 heartbeats to prevent JSON bloat
-        # Filter out old heartbeats if there are too many
-        heartbeats = [v for v in violations if v.get('type') == 'sovereign_heartbeat']
-        if len(heartbeats) > 50:
-            violations = [v for v in violations if v.get('type') != 'sovereign_heartbeat']
-            violations.extend(heartbeats[-49:])
-            
-        violations.append({
-            'type': 'sovereign_heartbeat',
-            'timestamp': datetime2str(now()),
-            'status': request.data.get('status', 'active')
-        })
-        
-        attempt.violations = violations
-        attempt.save(update_fields=['violations'])
-        
-        return self.success('Heartbeat received')
-
-
-class SovereignDownloadAPI(APIView):
-    """
-    Serves the binary installers for the Nexus-Sovereign (Sentinel) student client.
-    """
-    def get(self, request):
-        os_ext = request.GET.get("os")
-        arch = request.GET.get("arch", "x64")
-        
-        # Mapping OS to the correct filename and path
-        # In production, these should be served from a CDN or a persistent volume
-        base_path = "/app/data/sentinel/"
-        
-        if os_ext == "mac":
-            # For Apple Silicon (aarch64) or Intel (x64)
-            filename = f"nexus-sentinel_0.1.0_{'aarch64' if arch == 'arm64' else 'x64'}.dmg"
-            file_path = f"{base_path}{filename}"
-            
-            import os as py_os
-            from django.http import FileResponse
-            
-            if py_os.path.exists(file_path):
-                return FileResponse(open(file_path, "rb"), as_attachment=True, filename=filename)
-            else:
-                return self.error("macOS Sentinel installer not found. Please contact support.")
-        
-        elif os_ext == "windows":
-            return self.error("Windows version of Sentinel is currently under development.")
-            
-        return self.error("Operating system not supported.")

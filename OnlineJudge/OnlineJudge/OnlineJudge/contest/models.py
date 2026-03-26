@@ -23,10 +23,6 @@ class ContestAttempt(models.Model):
     flagged_reason = models.TextField(null=True, blank=True)
     # Track how many times user was re-allowed
     reallow_count = models.IntegerField(default=0)
-    # Nexus-Sentinel Client Verification
-    sovereign_verified = models.BooleanField(default=False)
-    sovereign_fingerprint = models.TextField(null=True, blank=True)
-    session_token = models.CharField(max_length=64, null=True, blank=True, db_index=True)
     last_heartbeat = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -69,8 +65,6 @@ class Contest(models.Model):
     allowed_ip_ranges = JSONField(default=list)
     # Timestamp when bulk result emails were last sent (to avoid duplicates)
     results_emailed_at = models.DateTimeField(null=True, blank=True)
-    # Nexus-Sovereign Configuration
-    requires_sovereign = models.BooleanField(default=False)
 
     @property
     def status(self):

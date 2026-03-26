@@ -15,7 +15,6 @@ import {
   UserHome,
   NexusCode,
 } from "../views";
-import DownloadSentinel from "@oj/views/general/DownloadSentinel.vue";
 
 const ContestProblem = () => import(/* webpackChunkName: "problem-contest" */ "@oj/views/problem/ContestProblem.vue");
 
@@ -27,12 +26,6 @@ export default [
   {
     path: "/",
     redirect: "/problem",
-  },
-  {
-    name: "download-sentinel",
-    path: "/download/sentinel",
-    meta: { title: "Download Sentinel" },
-    component: DownloadSentinel,
   },
   {
     name: "discussion-list",

@@ -133,47 +133,6 @@
           </div>
         </div>
 
-        <!-- Sovereign Security Card -->
-        <div v-if="contest.requires_sovereign" class="pro-glass-sheet stat-sheet sovereign-status-card" :class="{ 'secure': isSovereignClient && isHandshakeVerified, 'unauthorized': !isSovereignClient }">
-          <div class="stat-header">
-            <span class="stat-label">Nexus-Sovereign Security</span>
-            <div class="secure-pulse" v-if="isSovereignClient && isHandshakeVerified"></div>
-          </div>
-          
-          <div class="sovereign-status-main">
-            <div class="status-brand">
-              <Icon type="md-shield" />
-              <span>{{ isSovereignClient ? (isHandshakeVerified ? 'SECURE' : 'PENDING') : 'UNAUTHORIZED' }}</span>
-            </div>
-            <p v-if="!isSovereignClient" class="status-hint">High-security client required for participation.</p>
-            <p v-else-if="!isHandshakeVerified" class="status-hint">Handshake processing... Please wait.</p>
-            <p v-else class="status-hint">OS Lockdown & Anti-VM Active.</p>
-          </div>
-
-          <div v-if="!isSovereignClient" class="sovereign-actions">
-            <!-- Handshake Token Generation -->
-            <div v-if="!sessionToken" class="token-init">
-               <button @click="generateSovereignToken" :loading="isGeneratingToken" class="sovereign-token-btn">
-                <Icon type="md-key" />
-                Generate Session Token
-              </button>
-            </div>
-            <div v-else class="token-display">
-              <label>YOUR SESSION TOKEN</label>
-              <div class="token-box" title="Click to copy" @click="copyToken">
-                <code>{{ sessionToken }}</code>
-              </div>
-              <p class="token-warning">Enter this into the Sentinel App to begin.</p>
-            </div>
-
-            <div class="action-divider"><span>OR</span></div>
-
-            <a href="/download/sovereign" class="sovereign-download-link">
-              <Icon type="md-download" />
-              Download Sentinel Client
-            </a>
-          </div>
-        </div>
 
         <!-- Terminal Actions -->
         <div class="pro-action-stack">
@@ -251,9 +210,7 @@ export default {
       loadingOverview: false,
       rankError: null,
       isRefreshingRank: false,
-      CONTEST_STATUS: CONTEST_STATUS,
-      sessionToken: null,
-      isGeneratingToken: false
+      CONTEST_STATUS: CONTEST_STATUS
     };
   },
   computed: {
@@ -303,13 +260,6 @@ export default {
     totalPossibleScore() {
       if (!this.problems || this.problems.length === 0) return 0;
       return this.problems.reduce((prev, curr) => prev + (curr.total_score || 100), 0);
-    },
-    isSovereignClient() {
-      return !!(window.__NEXUS_SOVEREIGN__ || (window.process && window.process.type === 'renderer'))
-    },
-    isHandshakeVerified() {
-      const attempt = this.$store.getters.contestAttempt(this.contestID)
-      return attempt && attempt.sovereign_verified
     },
     countdown() {
       if (!this.contest || !this.now) return '00:00:00';
@@ -576,29 +526,6 @@ export default {
       }
       return 0;
     },
-    generateSovereignToken () {
-      this.isGeneratingToken = true
-      // Generate a temporary web fingerprint for the handshake
-      const fingerprint = 'WEB_JS_' + Math.random().toString(36).substring(2, 10).toUpperCase()
-      api.sovereignHandshake({ 
-        contest_id: this.contestID,
-        fingerprint: fingerprint
-      }).then(res => {
-        // Correctly access the token from the standard response structure
-        this.sessionToken = res.data.data.token
-        this.isGeneratingToken = false
-        this.$success('Session token generated successfully')
-      }).catch(err => {
-        this.isGeneratingToken = false
-        // Error message handling
-        const errorMsg = err.data && err.data.data ? err.data.data : 'Failed to generate token'
-        this.$error(errorMsg)
-      })
-    },
-    copyToken () {
-      this.$copy(this.sessionToken)
-      this.$success('Token copied to clipboard')
-    }
   },
 };
 </script>
@@ -1064,145 +991,4 @@ export default {
   50% { transform: scale(1.01); }
 }
 
-.sovereign-status-card {
-  border-left: 4px solid #ff3e3e;
-  
-  &.secure {
-    border-left-color: #00ff88;
-    background: rgba(0, 255, 136, 0.03);
-  }
-  
-  &.unauthorized {
-    background: rgba(255, 62, 62, 0.03);
-  }
-
-  .status-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    margin-bottom: 8px;
-    color: #fff;
-
-    i {
-      color: #ff3e3e;
-    }
-  }
-
-  &.secure .status-brand i {
-    color: #00ff88;
-  }
-
-  .status-hint {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.5);
-    margin-bottom: 20px;
-    line-height: 1.4;
-  }
-
-  .secure-pulse {
-    width: 10px;
-    height: 10px;
-    background: #00ff88;
-    border-radius: 50%;
-    box-shadow: 0 0 10px #00ff88;
-    animation: pro-pulse 2s infinite;
-  }
-
-  .sovereign-download-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    padding: 12px;
-    background: rgba(255, 62, 62, 0.1);
-    border: 1px solid rgba(255, 62, 62, 0.3);
-    border-radius: 12px;
-    color: #ff3e3e;
-    font-weight: 700;
-    font-size: 14px;
-    transition: all 0.3s ease;
-
-    &:hover {
-      background: rgba(255, 62, 62, 0.2);
-    }
-  }
-
-  .sovereign-token-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    padding: 14px;
-    background: #fff;
-    border: none;
-    border-radius: 12px;
-    color: #000;
-    font-weight: 800;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-bottom: 8px;
-
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
-    }
-  }
-
-  .token-display {
-    label {
-      display: block;
-      font-size: 10px;
-      font-weight: 900;
-      color: rgba(255, 255, 255, 0.4);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
-    .token-box {
-      background: rgba(0, 0, 0, 0.3);
-      padding: 15px;
-      border-radius: 10px;
-      border: 1px dashed rgba(255, 255, 255, 0.2);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 16px;
-      color: #00ff88;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.2s ease;
-
-      &:hover {
-        background: rgba(0, 255, 136, 0.05);
-        border-color: #00ff88;
-      }
-    }
-    .token-warning {
-      font-size: 11px;
-      margin-top: 10px;
-      color: rgba(255, 255, 255, 0.3);
-      font-style: italic;
-    }
-  }
-
-  .action-divider {
-    display: flex;
-    align-items: center;
-    margin: 15px 0;
-    color: rgba(255, 255, 255, 0.1);
-    font-size: 10px;
-    font-weight: 900;
-
-    &::before, &::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: rgba(255, 255, 255, 0.05);
-    }
-    span { padding: 0 10px; }
-  }
-}
 </style>
