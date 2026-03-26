@@ -90,7 +90,7 @@
       <div class="sentinel-popup">
         <div class="popup-left">
           <div class="platform-icon sentinel-icon">
-            <Icon type="md-shield" />
+            <i class="fa fa-shield"></i>
           </div>
           <h3>New to Sentinel?</h3>
           <p>For high-integrity contests, NexusCode requires the Sentinel Security Client.</p>
@@ -102,7 +102,7 @@
         <div class="popup-divider"></div>
         <div class="popup-right">
           <div class="platform-icon nexus-icon">
-            <Icon type="md-rocket" />
+            <i class="fa fa-rocket"></i>
           </div>
           <h3>Launch Sentinel</h3>
           <p>If already installed, launch the secure environment to begin your mandatory 30s scrub.</p>
@@ -204,7 +204,7 @@ export default {
     },
     launchSentinel() {
       if (!this.sessionToken) return
-      const deepLink = `nexus-sentinel://attempt?token=${this.sessionToken}&contest_id=${this.contestID}`
+      const deepLink = `nexus-sentinel:///attempt?token=${this.sessionToken}&contest_id=${this.contestID}`
       window.location.href = deepLink
       this.$Message.info('Handshake sent to Sentinel...')
     },
@@ -678,8 +678,9 @@ export default {
 // Sentinel Modal Styles
 /deep/ .sentinel-entrance-modal {
   .ivu-modal-content {
-    background: rgba(10, 10, 10, 0.6);
+    background: rgba(13, 13, 13, 0.7);
     backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 20px;
     overflow: hidden;
