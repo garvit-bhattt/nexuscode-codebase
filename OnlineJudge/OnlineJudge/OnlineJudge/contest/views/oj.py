@@ -602,6 +602,7 @@ class SovereignHandshakeAPI(APIView):
         # For MVP: We accept the handshake if the fingerprint is present
         attempt.sovereign_verified = True
         attempt.sovereign_fingerprint = fingerprint
+        attempt.last_heartbeat = now()
         
         # Log the secure entry
         violations = attempt.violations if attempt.violations else []
