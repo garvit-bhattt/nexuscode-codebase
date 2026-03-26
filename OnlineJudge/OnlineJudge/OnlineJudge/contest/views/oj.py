@@ -481,14 +481,14 @@ class ContestUserOverviewAPI(APIView):
         profile = request.user.userprofile
         if contest.rule_type == ContestRuleType.ACM:
             problems_status = profile.acm_problems_status.get("contest_problems", {})
-            for pid, ps in stats_map.items():
-                problems_status[str(pid)] = {"status": ps.best_result, "_id": ps.problem._id}
+            for ps in attempt.problem_stats.all().select_related("problem"):
+                problems_status[str(ps.problem_id)] = {"status": ps.best_result, "_id": ps.problem._id}
             profile.acm_problems_status["contest_problems"] = problems_status
             profile.save(update_fields=["acm_problems_status"])
         else:
             problems_status = profile.oi_problems_status.get("contest_problems", {})
-            for pid, ps in stats_map.items():
-                problems_status[str(pid)] = {"status": ps.best_result, "_id": ps.problem._id, "score": ps.score}
+            for ps in attempt.problem_stats.all().select_related("problem"):
+                problems_status[str(ps.problem_id)] = {"status": ps.best_result, "_id": ps.problem._id, "score": ps.score}
             profile.oi_problems_status["contest_problems"] = problems_status
             profile.save(update_fields=["oi_problems_status"])
             
