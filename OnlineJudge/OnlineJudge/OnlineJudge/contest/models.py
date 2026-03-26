@@ -24,6 +24,10 @@ class ContestAttempt(models.Model):
     # Track how many times user was re-allowed
     reallow_count = models.IntegerField(default=0)
     last_heartbeat = models.DateTimeField(null=True, blank=True)
+    # Fields restored with null=True to bridge schema drift following decommissioning
+    sovereign_verified = models.BooleanField(default=False, null=True)
+    sovereign_fingerprint = models.TextField(null=True, blank=True)
+    session_token = models.TextField(null=True, blank=True)
 
     class Meta:
         db_table = 'contest_attempt'
@@ -65,6 +69,8 @@ class Contest(models.Model):
     allowed_ip_ranges = JSONField(default=list)
     # Timestamp when bulk result emails were last sent (to avoid duplicates)
     results_emailed_at = models.DateTimeField(null=True, blank=True)
+    # Field restored with null=True to bridge schema drift following decommissioning
+    requires_sovereign = models.BooleanField(default=False, null=True)
 
     @property
     def status(self):
