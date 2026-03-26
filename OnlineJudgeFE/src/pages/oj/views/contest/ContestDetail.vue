@@ -342,11 +342,14 @@ export default {
 .pro-hero-header {
   margin-bottom: 60px;
   text-align: left;
+  padding-top: 20px;
 
   .pro-hero-meta {
     display: flex;
-    gap: 12px;
-    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
   }
 
   .pro-main-title {
