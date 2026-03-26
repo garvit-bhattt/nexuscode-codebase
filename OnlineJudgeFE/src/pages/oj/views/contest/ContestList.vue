@@ -372,7 +372,7 @@ export default {
 /* ========== Hero Section ========== */
 .hero-section {
   text-align: center;
-  padding: 60px 0 40px;
+  padding: 100px 0 40px;
 
   .hero-trophy {
     margin-bottom: 20px;

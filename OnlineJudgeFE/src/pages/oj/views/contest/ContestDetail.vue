@@ -28,7 +28,7 @@
       <!-- Main Layout Grid -->
       <transition name="fade" mode="out-in">
         <router-view v-if="route_name !== 'contest-details'"></router-view>
-        
+
         <div v-else class="pro-layout-grid">
           <!-- Primary Content: The Description Sheet -->
           <div class="pro-content-main">
@@ -342,7 +342,7 @@ export default {
 .pro-hero-header {
   margin-bottom: 60px;
   text-align: left;
-  padding-top: 20px;
+  padding-top: 40px;
 
   .pro-hero-meta {
     display: flex;
@@ -506,7 +506,7 @@ export default {
     height: 52px;
     font-size: 16px;
     text-align: center;
-    
+
     &:focus {
       border-color: #ff6b35;
       box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.2);
@@ -536,7 +536,7 @@ export default {
     background: #fff;
     color: #000;
     border: none;
-    
+
     &:hover:not(:disabled) {
       transform: scale(1.02);
       filter: brightness(0.9);
@@ -577,7 +577,7 @@ export default {
 
   .spec-row {
     padding: 12px 0;
-    
+
     .spec-label {
       font-size: 12px;
       font-weight: 700;
@@ -586,7 +586,7 @@ export default {
       letter-spacing: 0.5px;
       margin-bottom: 4px;
     }
-    
+
     .spec-value {
       font-size: 15px;
       font-weight: 600;
