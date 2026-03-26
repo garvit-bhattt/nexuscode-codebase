@@ -66,7 +66,11 @@ pub fn run() {
                 app.deep_link().on_open_url(move |event| {
                     for url_str in event.urls() {
                         if let Ok(url) = url::Url::parse(&url_str) {
-                            if url.scheme() == "nexus-sentinel" && url.path() == "/attempt" {
+                            // Catch both nexus-sentinel://attempt and nexus-sentinel:///attempt
+                            let is_protocol_match = url.scheme() == "nexus-sentinel" && 
+                                (url.host_str() == Some("attempt") || url.path() == "/attempt" || url.path() == "attempt");
+                            
+                            if is_protocol_match {
                                 // Extract params: nexus-sentinel://attempt?token=...&contest_id=...
                                 let token = url.query_pairs().find(|(k, _)| k == "token").map(|(_, v)| v.to_string());
                                 let contest_id = url.query_pairs().find(|(k, _)| k == "contest_id").map(|(_, v)| v.to_string());

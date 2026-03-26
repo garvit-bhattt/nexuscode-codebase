@@ -90,7 +90,7 @@
       <div class="sentinel-popup">
         <div class="popup-left">
           <div class="platform-icon sentinel-icon">
-            <Icon type="ios-shield-outline" />
+            <Icon type="md-shield" />
           </div>
           <h3>New to Sentinel?</h3>
           <p>For high-integrity contests, NexusCode requires the Sentinel Security Client.</p>
@@ -102,7 +102,7 @@
         <div class="popup-divider"></div>
         <div class="popup-right">
           <div class="platform-icon nexus-icon">
-            <Icon type="ios-rocket" />
+            <Icon type="md-rocket" />
           </div>
           <h3>Launch Sentinel</h3>
           <p>If already installed, launch the secure environment to begin your mandatory 30s scrub.</p>
@@ -678,10 +678,12 @@ export default {
 // Sentinel Modal Styles
 /deep/ .sentinel-entrance-modal {
   .ivu-modal-content {
-    background: #0a0a0a;
+    background: rgba(10, 10, 10, 0.6);
+    backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 20px;
     overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   }
 }
 
