@@ -561,6 +561,36 @@ class ContestProctoringMonitorAPI(APIView):
 
 
 # Legacy Sovereign API removed. Sentinel security handled via mandatory App-First lifecycle.
+
+
+class SentinelDownloadAPI(APIView):
+    """
+    Serves the binary installers for the Nexus-Sentinel student client.
+    """
+    def get(self, request):
+        os_ext = request.GET.get("os")
+        arch = request.GET.get("arch", "x64")
+        
+        # Mapping OS to the correct filename and path
+        base_path = "/app/data/sentinel/"
+        
+        if os_ext == "mac":
+            # For Apple Silicon (aarch64) or Intel (x64)
+            filename = f"nexus-sentinel_0.1.0_{'aarch64' if arch == 'arm64' else 'x64'}.dmg"
+            file_path = f"{base_path}{filename}"
+            
+            import os as py_os
+            from django.http import FileResponse
+            
+            if py_os.path.exists(file_path):
+                return FileResponse(open(file_path, "rb"), as_attachment=True, filename=filename)
+            else:
+                return self.error("macOS Sentinel installer not found. Please contact support.")
+        
+        elif os_ext == "windows":
+            return self.error("Windows version of Sentinel is currently under development.")
+            
+        return self.error("Operating system not supported.")
         
         # Keep only the last 50 heartbeats to prevent JSON bloat
         # Filter out old heartbeats if there are too many

@@ -15,7 +15,7 @@ import {
   UserHome,
   NexusCode,
 } from "../views";
-import DownloadSovereign from "@oj/views/general/DownloadSovereign.vue";
+import DownloadSentinel from "@oj/views/general/DownloadSentinel.vue";
 
 const ContestProblem = () => import(/* webpackChunkName: "problem-contest" */ "@oj/views/problem/ContestProblem.vue");
 
@@ -29,10 +29,10 @@ export default [
     redirect: "/problem",
   },
   {
-    name: "download-sovereign",
-    path: "/download/sovereign",
-    meta: { title: "Download Nexus-Sovereign" },
-    component: DownloadSovereign,
+    name: "download-sentinel",
+    path: "/download/sentinel",
+    meta: { title: "Download Sentinel" },
+    component: DownloadSentinel,
   },
   {
     name: "discussion-list",
