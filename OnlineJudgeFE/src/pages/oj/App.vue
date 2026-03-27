@@ -255,7 +255,7 @@ a {
 }
 
 .content-app {
-  padding-top: 140px;
+  padding-top: 90px;
   padding-left: 0;
   padding-right: 0;
   width: 100%;
