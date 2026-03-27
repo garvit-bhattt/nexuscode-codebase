@@ -69,8 +69,6 @@ class Contest(models.Model):
     allowed_ip_ranges = JSONField(default=list)
     # Timestamp when bulk result emails were last sent (to avoid duplicates)
     results_emailed_at = models.DateTimeField(null=True, blank=True)
-    # Field restored with null=True to bridge schema drift following decommissioning
-    requires_sovereign = models.BooleanField(default=False, null=True)
 
     @property
     def status(self):
