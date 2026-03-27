@@ -457,7 +457,7 @@ export default {
 @nexus-accent-hover: var(--nexus-primary);
 
 .discussion-container {
-  padding: 40px 20px 20px;
+  padding: 100px 20px 20px;
   min-height: 100vh;
   background: transparent;
 }

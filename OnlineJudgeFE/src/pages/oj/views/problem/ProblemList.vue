@@ -760,11 +760,14 @@ export default {
 
 .main-column {
   flex: 1;
+  margin-top: 82px;
   min-width: 0;
 }
 
 /* Glass Card Base */
 .nexus-glass-card {
+  // padding-top:;
+  // margin-top: 82px;
   background: var(--pro-bg-card);
   border: 1px solid var(--pro-border);
   border-radius: 16px;

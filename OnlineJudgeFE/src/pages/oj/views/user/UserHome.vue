@@ -161,8 +161,8 @@
                     <div class="shield-outline"></div>
                     <div class="rank-number">{{ scrambledRank || 'R#' + (profile.rank || '???') }}</div>
                   </div>
-                  <div v-if="profile.rank !== undefined && profile.rank_delta !== undefined && profile.rank_delta !== 0" 
-                       class="rank-delta" 
+                  <div v-if="profile.rank !== undefined && profile.rank_delta !== undefined && profile.rank_delta !== 0"
+                       class="rank-delta"
                        :class="profile.rank_delta > 0 ? 'positive' : 'negative'">
                     {{ profile.rank_delta > 0 ? '+' : '' }}{{ profile.rank_delta }} Δ
                   </div>
@@ -451,13 +451,13 @@ export default {
         this.changeDomTitle({ title: res.data.data.user.username })
         this.profile = res.data.data
         this.username = res.data.data.user.username // Ensure username is set from profile
-        
+
         // Decryption Animation Triggers
         this.scrambleText('scrambledUsername', this.username)
         this.scrambleText('scrambledRank', 'R#' + (this.profile.rank || '???'))
-        
+
         this.heatmapEndDate = time.utcToLocal(new Date(), 'YYYY-MM-DD')
-        
+
         this.getSolvedProblems()
         this.getRecentSubmissions()
         this.getProblemStats()
@@ -485,15 +485,15 @@ export default {
       if (!finalString) return;
       const chars = '01&?$#@!%*^X_';
       let iterations = 0;
-      const maxIterations = duration / 50; 
+      const maxIterations = duration / 50;
       const length = finalString.length;
-      
+
       const interval = setInterval(() => {
         this[dataKey] = finalString.split('').map((char, index) => {
           if (index < iterations / (maxIterations / length)) return char;
           return chars[Math.floor(Math.random() * chars.length)];
         }).join('');
-        
+
         iterations++;
         if (iterations >= maxIterations) {
           clearInterval(interval);
@@ -697,7 +697,7 @@ export default {
 
 .dashboard-container {
   width: 100%;
-  margin-top: 0;
+  // margin-top: 82;
   font-family: 'Inter', 'Consolas', monospace;
   color: var(--nexus-text-primary);
   background-color: transparent;
@@ -903,6 +903,7 @@ but focusing on layout structure primarily */
 // MAIN GRID
 // -------------------
 .nexus-main {
+  margin-top: 85px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1991,7 +1992,7 @@ body.nexus-modal-open {
       opacity: 0.6;
     }
   }
-  
+
   // Custom Rank Delta & Hex Map CSS
   .rank-delta {
     display: inline-flex;
@@ -2004,13 +2005,13 @@ body.nexus-modal-open {
     font-weight: 800;
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.05);
-    
+
     &.positive {
       color: #00f2ff;
       background: rgba(0, 242, 255, 0.1);
       box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
     }
-    
+
     &.negative {
       color: #ff2e63;
       background: rgba(255, 46, 99, 0.1);
