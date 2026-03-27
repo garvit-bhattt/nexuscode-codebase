@@ -77,9 +77,9 @@
                   <div class="pro-download-area">
                     <p>Don't have the app yet?</p>
                     <div class="pro-download-links">
-                      <a href="https://download.nexuscode.codes/NexusCode-Proctor.dmg" target="_blank">macOS</a>
+                      <a href="https://github.com/AVPthegreat/nexuscode-codebase/releases" target="_blank">macOS</a>
                       <span class="dot"></span>
-                      <a href="https://download.nexuscode.codes/NexusCode-Proctor.exe" target="_blank">Windows</a>
+                      <a href="https://github.com/AVPthegreat/nexuscode-codebase/releases" target="_blank">Windows</a>
                     </div>
                   </div>
                 </template>

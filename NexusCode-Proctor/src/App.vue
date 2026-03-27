@@ -1,212 +1,424 @@
 <script setup>
-import { onMounted, ref } from 'vue'
-import { onOpenUrl } from '@tauri-apps/plugin-deep-link'
-import { fetch } from '@tauri-apps/plugin-http'
+import { ref, onMounted } from 'vue'
+import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
 import ContestDashboard from './components/ContestDashboard.vue'
 
-const launchStatus = ref('Waiting for NexusCode Launch Signal...')
-const proctorToken = ref(null)
-const contestId = ref(null)
+// App states: 'login' | 'contests' | 'dashboard'
+const appState = ref('login')
 const isLoading = ref(false)
-const showDashboard = ref(false)
+const errorMsg = ref('')
+
+// Login
+const username = ref('')
+const password = ref('')
+
+// Contests
+const contests = ref([])
+const selectedContest = ref(null)
+
+// Dashboard
+const contestId = ref(null)
+const sessionToken = ref(null)
 
 const API_BASE = 'http://localhost:8000/api'
 
-async function performHandshake(token) {
+async function login() {
+  if (!username.value || !password.value) {
+    errorMsg.value = 'Enter your username and password'
+    return
+  }
+
   isLoading.value = true
-  launchStatus.value = 'Exchanging Secure Launch Token...'
-  
+  errorMsg.value = ''
+
   try {
-    const response = await fetch(`${API_BASE}/login/token/`, {
+    const res = await tauriFetch(`${API_BASE}/login`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ token })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: username.value,
+        password: password.value
+      })
     })
-    
-    if (response.ok) {
-      launchStatus.value = 'Authentication Successful. Preparing Secure Environment...'
-      setTimeout(() => {
-        showDashboard.value = true
-      }, 1000)
-    } else {
-      const result = await response.json()
-      launchStatus.value = `Authentication Failed: ${result.data || 'Invalid Token'}`
-      proctorToken.value = null
+
+    const data = await res.json()
+    if (data.error) {
+      errorMsg.value = data.data || 'Invalid credentials'
+      isLoading.value = false
+      return
     }
+
+    // Login success — fetch desktop-only contests
+    sessionToken.value = 'authenticated'
+    await fetchContests()
+    appState.value = 'contests'
   } catch (e) {
-    console.error('Handshake error:', e)
-    launchStatus.value = 'Network Error: Unable to reach NexusCode servers.'
+    errorMsg.value = 'Cannot reach NexusCode servers. Is the backend running?'
   } finally {
     isLoading.value = false
   }
 }
 
-onMounted(async () => {
-  await onOpenUrl((urls) => {
-    console.log('Received deep link:', urls)
-    if (!urls || urls.length === 0) return
-    
-    try {
-      const url = new URL(urls[0])
-      if (url.protocol === 'nexuscode:' && url.hostname === 'launch') {
-        const token = url.searchParams.get('token')
-        const cid = url.searchParams.get('contest_id')
-        
-        if (token && cid) {
-          proctorToken.value = token
-          contestId.value = cid
-          performHandshake(token)
-        }
-      }
-    } catch (e) {
-      console.error('Failed to parse deep link URL', e)
+async function fetchContests() {
+  try {
+    const res = await tauriFetch(`${API_BASE}/contests?limit=50`)
+    const data = await res.json()
+    if (!data.error && data.data) {
+      // Filter to only Desktop Only contests that are running (0) or upcoming (1)
+      contests.value = data.data.results.filter(c => 
+        c.platform_type === 'Desktop Only' && c.status >= 0
+      )
     }
-  })
-})
+  } catch (e) {
+    console.error('Failed to fetch contests:', e)
+  }
+}
+
+function selectContest(contest) {
+  selectedContest.value = contest
+}
+
+function launchContest() {
+  if (!selectedContest.value) return
+  contestId.value = String(selectedContest.value.id)
+  appState.value = 'dashboard'
+}
+
+function logout() {
+  appState.value = 'login'
+  username.value = ''
+  password.value = ''
+  errorMsg.value = ''
+  contests.value = []
+  selectedContest.value = null
+  contestId.value = null
+  sessionToken.value = null
+}
 </script>
 
 <template>
-  <div class="proctor-stage">
+  <div class="proctor-app">
     <div class="bg-glow"></div>
-    <main class="content">
-      <transition name="fade" mode="out-in">
-        <ContestDashboard 
-          v-if="showDashboard" 
-          :contestId="contestId" 
-          :proctorToken="proctorToken" 
-        />
-        
-        <div v-else class="handshake-card glass-panel">
-          <div class="logo">NEXUSCODE PROCTOR</div>
-          <div class="status-box">
-            <div class="pulse-ring" :class="{ 'active': !!proctorToken }"></div>
-            <div class="status-text">{{ launchStatus }}</div>
+
+    <transition name="fade" mode="out-in">
+      <!-- DASHBOARD -->
+      <ContestDashboard
+        v-if="appState === 'dashboard'"
+        :contestId="contestId"
+        :proctorToken="sessionToken"
+        key="dashboard"
+      />
+
+      <!-- CONTEST SELECTION -->
+      <div v-else-if="appState === 'contests'" class="panel-wrapper" key="contests">
+        <div class="panel glass-panel">
+          <div class="panel-logo">NEXUSCODE PROCTOR</div>
+          <div class="panel-title">Select Contest</div>
+          <div class="panel-subtitle">Showing Desktop Only contests</div>
+
+          <div class="contest-list" v-if="contests.length > 0">
+            <div
+              v-for="c in contests"
+              :key="c.id"
+              class="contest-card"
+              :class="{ selected: selectedContest && selectedContest.id === c.id }"
+              @click="selectContest(c)"
+            >
+              <div class="contest-status" :class="c.status === 0 ? 'live' : 'upcoming'">
+                {{ c.status === 0 ? 'LIVE' : 'UPCOMING' }}
+              </div>
+              <div class="contest-title">{{ c.title }}</div>
+              <div class="contest-rule">{{ c.rule_type }}</div>
+            </div>
           </div>
-          <div v-if="!proctorToken" class="hint">
-            Please launch a contest from the NexusCode portal to begin.
+
+          <div v-else class="empty-state">
+            No Desktop Only contests available right now.
           </div>
-          <div v-else class="action-footer">
-            <button class="btn-primary" disabled>Initializing Secure Environment...</button>
+
+          <button
+            class="btn-primary"
+            :disabled="!selectedContest"
+            @click="launchContest"
+          >
+            Enter Secure Environment →
+          </button>
+
+          <button class="btn-text" @click="logout">← Sign Out</button>
+        </div>
+      </div>
+
+      <!-- LOGIN -->
+      <div v-else class="panel-wrapper" key="login">
+        <div class="panel glass-panel">
+          <div class="panel-logo">NEXUSCODE PROCTOR</div>
+          <div class="panel-title">Secure Login</div>
+          <div class="panel-subtitle">Sign in with your NexusCode account</div>
+
+          <div class="form-group">
+            <input
+              v-model="username"
+              type="text"
+              placeholder="Username"
+              class="form-input"
+              @keyup.enter="$refs.passInput?.focus()"
+            />
+            <input
+              ref="passInput"
+              v-model="password"
+              type="password"
+              placeholder="Password"
+              class="form-input"
+              @keyup.enter="login"
+            />
+          </div>
+
+          <div v-if="errorMsg" class="form-error">{{ errorMsg }}</div>
+
+          <button class="btn-primary" @click="login" :disabled="isLoading">
+            {{ isLoading ? 'Authenticating...' : 'Sign In' }}
+          </button>
+
+          <div class="panel-footer">
+            Proctored environment for high-stakes contests
           </div>
         </div>
-      </transition>
-    </main>
+      </div>
+    </transition>
   </div>
 </template>
 
 <style scoped>
 .fade-enter-active, .fade-leave-active {
-  transition: opacity 0.5s ease;
+  transition: opacity 0.4s ease, transform 0.4s ease;
 }
-.fade-enter-from, .fade-leave-to {
+.fade-enter-from {
   opacity: 0;
+  transform: translateY(12px);
+}
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(-12px);
 }
 
-.proctor-stage {
-  flex: 1;
+.proctor-app {
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  background: #000;
   height: 100vh;
   width: 100vw;
+  background: #0a0a0a;
+  position: relative;
   overflow: hidden;
-}
-
-.content {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .bg-glow {
   position: absolute;
-  top: -20%;
+  top: -30%;
   left: 50%;
   transform: translateX(-50%);
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at 50% 0%, rgba(0, 242, 255, 0.15) 0%, transparent 70%);
+  width: 120%;
+  height: 120%;
+  background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.12) 0%, transparent 60%);
   pointer-events: none;
 }
 
-.handshake-card {
-  padding: 48px;
-  text-align: center;
-  width: 440px;
-  z-index: 10;
+.panel-wrapper {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.logo {
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: 4px;
-  color: var(--nexus-primary);
-  text-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
-}
-
-.status-box {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 16px;
-}
-
-.status-text {
-  font-size: 14px;
-  font-weight: 600;
-  color: #fff;
-}
-
-.pulse-ring {
-  width: 12px;
-  height: 12px;
-  background: #333;
-  border-radius: 50%;
-  position: relative;
-}
-
-.pulse-ring.active {
-  background: var(--nexus-primary);
-}
-
-.pulse-ring.active::after {
-  content: '';
-  position: absolute;
+  justify-content: center;
   width: 100%;
   height: 100%;
-  border: 4px solid var(--nexus-primary);
-  border-radius: 50%;
-  animation: pulse 2s infinite;
-  opacity: 0;
+  z-index: 10;
 }
 
-@keyframes pulse {
-  0% { transform: scale(1); opacity: 0.5; }
-  100% { transform: scale(3); opacity: 0; }
+.panel {
+  width: 420px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 48px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: center;
 }
 
-.hint {
+.glass-panel {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  backdrop-filter: blur(40px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+}
+
+.panel-logo {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: #6366f1;
+  text-shadow: 0 0 30px rgba(99, 102, 241, 0.4);
+}
+
+.panel-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.panel-subtitle {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-top: -8px;
+}
+
+/* Form */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.form-error {
+  color: #ef4444;
   font-size: 13px;
-  color: var(--nexus-text-secondary);
-  line-height: 1.6;
+  font-weight: 500;
+  background: rgba(239, 68, 68, 0.1);
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 68, 68, 0.2);
 }
 
-.action-footer {
-  margin-top: 10px;
+/* Buttons */
+.btn-primary {
+  width: 100%;
+  padding: 16px;
+  background: #6366f1;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #5558e6;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
 }
 
 .btn-primary:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
-  box-shadow: none;
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 8px;
+  transition: color 0.2s;
+}
+
+.btn-text:hover {
+  color: #fff;
+}
+
+.panel-footer {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.2);
+  margin-top: 4px;
+}
+
+/* Contest List */
+.contest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.contest-card {
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.contest-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.contest-card.selected {
+  border-color: #6366f1;
+  background: rgba(99, 102, 241, 0.1);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+.contest-status {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+
+.contest-status.live {
+  color: #4ade80;
+}
+
+.contest-status.upcoming {
+  color: #818cf8;
+}
+
+.contest-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.contest-rule {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.empty-state {
+  padding: 30px 0;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 14px;
 }
 </style>
