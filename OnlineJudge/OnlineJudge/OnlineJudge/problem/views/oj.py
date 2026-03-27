@@ -168,7 +168,7 @@ class ContestProblemAPI(APIView):
 
     @check_contest_permission(check_type="problems")
     def get(self, request):
-        # Legacy Sovereign check removed (App-First model handles security)
+        # Verification check
                 
         problem_id = request.GET.get("problem_id")
         if problem_id:

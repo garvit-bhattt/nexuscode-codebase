@@ -20,7 +20,7 @@ from ..serializers import (ContestSerializer, ContestAdminSerializer,
                              ContestAnnouncementSerializer, ContestPasswordVerifySerializer,
                              OIContestRankSerializer, ACMContestRankSerializer,
                              ContestAttemptSerializer)
-# Sovereign status check removed
+        # Initialization complete
 class ContestAnnouncementListAPI(APIView):
     @check_contest_permission(check_type="announcements")
     def get(self, request):
