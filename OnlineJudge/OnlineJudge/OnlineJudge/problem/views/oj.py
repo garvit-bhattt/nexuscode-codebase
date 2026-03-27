@@ -3,18 +3,29 @@ from django.db.models import Q, Count
 from utils.api import APIView
 from account.decorators import check_contest_permission
 from ..models import ProblemTag, Problem, ProblemRuleType
-from ..serializers import ProblemSerializer, TagSerializer, ProblemSafeSerializer
+from ..serializers import ProblemSerializer, ProblemListSerializer, TagSerializer, ProblemSafeSerializer
 from contest.models import ContestRuleType
 
 
 class ProblemTagAPI(APIView):
     def get(self, request):
-        qs = ProblemTag.objects
+        from django.core.cache import cache
+        cache_key = "problem_tags_with_count"
         keyword = request.GET.get("keyword")
+        if keyword:
+            cache_key += f"_{keyword}"
+
+        data = cache.get(cache_key)
+        if data:
+            return self.success(data)
+
+        qs = ProblemTag.objects
         if keyword:
             qs = ProblemTag.objects.filter(name__icontains=keyword)
         tags = qs.annotate(problem_count=Count("problem")).filter(problem_count__gt=0)
-        return self.success(TagSerializer(tags, many=True).data)
+        data = TagSerializer(tags, many=True).data
+        cache.set(cache_key, data, 300)  # Cache for 5 minutes
+        return self.success(data)
 
 
 class PickOneAPI(APIView):
@@ -118,7 +129,7 @@ class ProblemAPI(APIView):
             if data:
                 return self.success(data)
 
-        problems = Problem.objects.select_related("created_by").filter(contest_id__isnull=True)
+        problems = Problem.objects.select_related("created_by").prefetch_related("tags").filter(contest_id__isnull=True)
         if request.user.is_authenticated:
             # Include visible problems OR problems the user has solved (even if hidden)
             profile = request.user.userprofile
@@ -143,7 +154,7 @@ class ProblemAPI(APIView):
             problems = problems.filter(difficulty=difficulty)
         
         # 根据profile 为做过的题目添加标记
-        data = self.paginate_data(request, problems, ProblemSerializer)
+        data = self.paginate_data(request, problems, ProblemListSerializer)
         
         # Cache result if it's a standard page
         if not request.user.is_authenticated:

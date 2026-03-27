@@ -143,6 +143,15 @@ class ProblemSerializer(BaseProblemSerializer):
                    "spj_code", "spj_version", "spj_compile_ok")
 
 
+class ProblemListSerializer(BaseProblemSerializer):
+    """Lightweight serializer for problem list views — excludes heavy text fields."""
+    class Meta:
+        model = Problem
+        fields = ("id", "_id", "title", "difficulty", "tags", "created_by",
+                  "submission_number", "accepted_number", "statistic_info",
+                  "rule_type", "source")
+
+
 class ProblemSafeSerializer(BaseProblemSerializer):
     template = serializers.SerializerMethodField("get_public_template")
 
