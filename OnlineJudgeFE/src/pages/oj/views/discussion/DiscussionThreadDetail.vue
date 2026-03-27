@@ -555,18 +555,18 @@ export default {
 </script>
 
 <style scoped lang="less">
-// Dark mode color palette
-@nexus-bg: #0a0f1a;
-@nexus-card-bg: rgba(20, 30, 50, 0.8);
-@nexus-border: rgba(100, 150, 255, 0.1);
-@nexus-text: #e0e6f0;
-@nexus-text-muted: rgba(200, 210, 230, 0.7);
-@nexus-accent: #409eff;
-@nexus-accent-hover: #66b1ff;
+@nexus-bg: transparent;
+@nexus-card-bg: var(--pro-bg-card);
+@nexus-border: var(--pro-border);
+@nexus-text: var(--nexus-text-primary);
+@nexus-text-muted: rgba(255, 255, 255, 0.6);
+@nexus-accent: var(--nexus-primary);
+@nexus-accent-hover: var(--nexus-primary);
 
 .discussion-detail-container {
-  padding: 100px 20px 20px;
-  min-height: calc(100vh - 80px);
+  padding: 24px 20px 20px;
+  min-height: 100vh;
+  background: transparent;
 }
 
 .page-content {
@@ -579,6 +579,12 @@ export default {
 .main-column {
   flex: 1;
   min-width: 0;
+  &.nexus-glass-card {
+    background: var(--pro-bg-card);
+    backdrop-filter: blur(var(--nexus-blur));
+    border: 1px solid var(--pro-border);
+    border-radius: 20px;
+  }
 }
 
 .sidebar-column {

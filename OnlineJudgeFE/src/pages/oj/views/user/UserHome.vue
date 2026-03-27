@@ -686,22 +686,21 @@ export default {
 @neon-green: var(--nexus-primary);
 @neon-purple: rgba(255, 255, 255, 0.05);
 /* Soft glass border */
-@glass-bg: rgba(13, 17, 23, 0.5);
+@glass-bg: var(--pro-bg-card);
 /* Premium Glass from Notifications */
-@border-glass: rgba(255, 255, 255, 0.08);
+@border-glass: var(--pro-border);
 @nexus-danger: var(--nexus-danger);
 @nexus-warning: var(--nexus-warning);
-@nexus-shadow-premium: 0 10px 40px rgba(0, 0, 0, 0.5);
+@nexus-shadow-premium: var(--nexus-shadow);
 @nexus-inset: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
-@glass-blur: blur(24px) saturate(180%);
+@glass-blur: blur(var(--nexus-blur));
 
 .dashboard-container {
   width: 100%;
   margin-top: 0;
-  /* Removed negative margin to prevent overlap */
   font-family: 'Inter', 'Consolas', monospace;
-  color: @nexus-text-primary;
-  background-color: #000;
+  color: var(--nexus-text-primary);
+  background-color: transparent;
   min-height: 100vh;
 }
 
@@ -710,8 +709,7 @@ export default {
   gap: 24px;
   max-width: 1500px;
   margin: 0 auto;
-  padding: 120px 24px 60px;
-  /* Increased top padding to 120px to clear navbar */
+  padding: 24px 24px 60px; /* App.vue handles top 100px */
 }
 
 // -------------------

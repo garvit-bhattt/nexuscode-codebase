@@ -1200,6 +1200,15 @@ export default {
   color: @nexus-text-primary;
   min-height: 100vh;
   width: 100vw;
+  .nexus-pro-stage {
+  min-height: 100vh;
+  padding: 20px 40px 80px;
+  background: transparent;
+  color: var(--nexus-text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  position: relative;
+  z-index: 2;
+}
   margin-left: calc(-50vw + 50%);
   margin-top: 0;
   overflow-x: hidden;
@@ -2242,6 +2251,23 @@ footer.landing-footer {
   max-width: 450px;
 }
 
+// Glass Sheet Component
+.pro-glass-sheet {
+  height: 100%; // Fill the container height
+  background: var(--pro-bg-card);
+  backdrop-filter: blur(var(--nexus-blur));
+  border: 1px solid var(--pro-border);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: var(--nexus-shadow);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--nexus-primary);
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+  }
+}
 .showcase-btn {
   background: #4ADE80;
   color: black;
@@ -2435,6 +2461,18 @@ footer.landing-footer {
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
 }
 
+.cursor-label.pro-status-pill, .pro-timer-pill, .pro-timeline-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(var(--nexus-blur));
+  background: var(--pro-bg-card);
+  border: 1px solid var(--pro-border);
+}
 .cursor-label {
   background: #E11D48;
   color: white;

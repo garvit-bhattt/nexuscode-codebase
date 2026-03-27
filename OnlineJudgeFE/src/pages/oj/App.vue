@@ -278,7 +278,7 @@ a {
   }
 
   &.content-app-home {
-    padding-top: 0;
+    /* Respect global padding for navbar clearance */
   }
 
   &.no-navbar {

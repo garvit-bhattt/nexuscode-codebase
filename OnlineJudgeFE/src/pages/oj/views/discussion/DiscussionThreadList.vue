@@ -445,18 +445,21 @@ export default {
 <style scoped lang="less">
 @import '../../../../styles/theme.less';
 
-// Dark mode color palette
-@nexus-bg: #0a0f1a;
-@nexus-card-bg: rgba(20, 30, 50, 0.8);
-@nexus-border: rgba(100, 150, 255, 0.1);
-@nexus-text: #e0e6f0;
-@nexus-text-muted: rgba(200, 210, 230, 0.7);
-@nexus-accent: #409eff;
-@nexus-accent-hover: #66b1ff;
+@neon-blue: var(--nexus-primary);
+@neon-green: var(--nexus-primary);
+@neon-purple: rgba(255, 255, 255, 0.05);
+@nexus-bg: transparent;
+@nexus-card-bg: var(--pro-bg-card);
+@nexus-border: var(--pro-border);
+@nexus-text: var(--nexus-text-primary);
+@nexus-text-muted: rgba(255, 255, 255, 0.6);
+@nexus-accent: var(--nexus-primary);
+@nexus-accent-hover: var(--nexus-primary);
 
 .discussion-container {
-  padding: 100px 20px 20px;
-  min-height: calc(100vh - 80px);
+  padding: 24px 20px 20px;
+  min-height: 100vh;
+  background: transparent;
 }
 
 .page-content {
@@ -483,19 +486,18 @@ export default {
 
   // "Crystal Glass" Design for Sidebar Cards
   .nexus-glass-card {
-    border-radius: 30px;
-    background: rgba(255, 255, 255, 0.03) !important;
-    backdrop-filter: blur(@nexus-blur) !important;
-    -webkit-backdrop-filter: blur(@nexus-blur) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border-radius: 20px;
+    background: var(--pro-bg-card) !important;
+    backdrop-filter: blur(var(--nexus-blur)) !important;
+    -webkit-backdrop-filter: blur(var(--nexus-blur)) !important;
+    border: 1px solid var(--pro-border) !important;
+    box-shadow: var(--nexus-shadow);
     transition: all 0.3s ease;
 
     &:hover {
-      transform: translateY(-1.5px); // Lift effect
-      background: rgba(255, 255, 255, 0.04) !important; // Slight light-up
-      border-color: rgba(255, 255, 255, 0.15) !important;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
     }
   }
 }

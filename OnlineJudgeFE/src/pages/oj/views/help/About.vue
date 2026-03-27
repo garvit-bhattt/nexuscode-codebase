@@ -1,11 +1,11 @@
 <template>
-  <div>
+  <div class="help-container">
     <panel class="container">
       <div slot="title">{{$t('m.Compiler')}} & {{$t('m.Judger')}}</div>
       <div class="content markdown-body">
         <ul>
           <li v-for="lang in languages">{{lang.name}} ( {{lang.description}} )
-            <pre>{{lang.config.compile.compile_command}}</pre>
+            <pre class="help-pre">{{lang.config.compile.compile_command}}</pre>
           </li>
         </ul>
       </div>
@@ -33,7 +33,6 @@
         </ul>
       </div>
     </panel>
-
   </div>
 </template>
 
@@ -57,12 +56,18 @@
 </script>
 
 <style scoped lang="less">
+  .help-container {
+    padding: 20px 40px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
   .container {
-    margin-bottom: 20px;
+    margin-bottom: 30px;
 
     .content {
       font-size: 16px;
-      margin: 0 50px 20px 50px;
+      margin: 10px 20px;
+      color: rgba(255, 255, 255, 0.85);
       > ul {
         list-style: disc;
         li {
@@ -73,5 +78,13 @@
         }
       }
     }
+  }
+  .help-pre {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 12px;
+    border-radius: 8px;
+    color: var(--nexus-primary);
+    border: 1px solid var(--pro-border);
+    margin: 10px 0;
   }
 </style>

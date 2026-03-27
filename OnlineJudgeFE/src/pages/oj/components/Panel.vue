@@ -43,6 +43,30 @@
 <style lang="less">
   @import (reference) '../../../styles/common.less';
 
+  // Globally modernize all Panels with Nexus Glass
+  .ivu-card {
+    background: var(--pro-bg-card) !important;
+    backdrop-filter: blur(var(--nexus-blur)) !important;
+    -webkit-backdrop-filter: blur(var(--nexus-blur)) !important;
+    border: 1px solid var(--pro-border) !important;
+    border-radius: 20px !important;
+    color: var(--nexus-text-primary) !important;
+    
+    .ivu-card-head {
+      border-bottom: 1px solid var(--pro-border);
+      padding: 14px 16px;
+      p {
+        color: #fff !important;
+        font-weight: 700;
+        font-family: 'Inter', sans-serif;
+      }
+    }
+    
+    .ivu-card-body {
+      padding: 16px;
+    }
+  }
+
   .panel-title {
     .section-title;
     padding: 5px 15px;

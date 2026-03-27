@@ -1,42 +1,53 @@
 <template>
-  <Row type="flex" justify="space-around">
-    <Col :span="20" id="status">
-    <Alert :type="status.type" showIcon>
-      <span class="title">{{ $t('m.' + status.statusName.replace(/ /g, "_")) }}</span>
-      <div slot="desc" class="content">
-        <template v-if="isCE">
-          <pre>{{ submission.statistic_info.err_info }}</pre>
-        </template>
-        <template v-else>
-          <span>{{ $t('m.Time') }}: {{ (submission.algorithm_time !== undefined ? submission.algorithm_time : submission.statistic_info.time_cost) | submissionTime }}</span>
-          <span>{{ $t('m.Memory') }}: {{ submission.statistic_info.memory_cost | submissionMemory }}</span>
-          <span>{{ $t('m.Lang') }}: {{ submission.language }}</span>
-          <span>{{ $t('m.Author') }}: {{ submission.username }}</span>
-        </template>
+  <div class="submission-detail-container">
+    <div class="pro-glass-sheet status-header" :class="status.type">
+      <div class="status-left">
+        <div class="verdict-icon">
+          <Icon :type="status.type === 'success' ? 'checkmark-circled' : 'close-circled'"></Icon>
+        </div>
+        <div class="status-info">
+          <div class="status-name">{{ $t('m.' + status.statusName.replace(/ /g, "_")) }}</div>
+          <div class="status-meta">
+            <template v-if="!isCE">
+              <span><Icon type="ios-timer-outline"></Icon> {{ (submission.algorithm_time !== undefined ? submission.algorithm_time : submission.statistic_info.time_cost) | submissionTime }}</span>
+              <span><Icon type="cube"></Icon> {{ submission.statistic_info.memory_cost | submissionMemory }}</span>
+              <span><Icon type="code-working"></Icon> {{ submission.language }}</span>
+              <span><Icon type="person"></Icon> {{ submission.username }}</span>
+            </template>
+            <template v-else>
+              <span>COMPILE_ERROR_DETECTED</span>
+            </template>
+          </div>
+        </div>
       </div>
-    </Alert>
-    </Col>
-
-    <!--后台返info就显示出来， 权限控制放后台 -->
-    <Col v-if="submission.info && !isCE" :span="20">
-    <Table stripe :loading="loading" :disabled-hover="true" :columns="columns" :data="submission.info.data"></Table>
-    </Col>
-
-    <Col :span="20">
-    <Highlight :code="submission.code" :language="submission.language" :border-color="status.color"></Highlight>
-    </Col>
-    <Col v-if="submission.can_unshare" :span="20">
-    <div id="share-btn">
-      <Button v-if="submission.shared" type="warning" size="large" @click="shareSubmission(false)">
-        {{ $t('m.UnShare') }}
-      </Button>
-      <Button v-else type="primary" size="large" @click="shareSubmission(true)">
-        {{ $t('m.Share') }}
-      </Button>
+      <div class="status-right" v-if="submission.can_unshare">
+        <Button v-if="submission.shared" type="warning" @click="shareSubmission(false)" class="nexus-btn">
+          {{ $t('m.UnShare') }}
+        </Button>
+        <Button v-else type="primary" @click="shareSubmission(true)" class="nexus-btn">
+          {{ $t('m.Share') }}
+        </Button>
+      </div>
     </div>
-    </Col>
-  </Row>
 
+    <!-- Error Info if CE -->
+    <div v-if="isCE" class="pro-glass-sheet error-info">
+      <div class="section-title">DIAGNOSTIC_LOG</div>
+      <pre class="error-log">{{ submission.statistic_info.err_info }}</pre>
+    </div>
+
+    <!-- Testcase Table (OI) -->
+    <div v-if="submission.info && !isCE" class="pro-glass-sheet table-section">
+      <div class="section-title">TESTCASE_TRACE</div>
+      <Table stripe :loading="loading" :disabled-hover="true" :columns="columns" :data="submission.info.data" class="nexus-glass-table"></Table>
+    </div>
+
+    <!-- Code Highlight -->
+    <div class="pro-glass-sheet code-section">
+      <div class="section-title">SOURCE_BLOB</div>
+      <Highlight :code="submission.code" :language="submission.language" :border-color="status.color"></Highlight>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -196,44 +207,90 @@ export default {
 </script>
 
 <style scoped lang="less">
-#status {
-  .title {
-    font-size: 20px;
-  }
+.submission-detail-container {
+  padding: 20px 40px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
 
-  .content {
-    margin-top: 10px;
-    font-size: 14px;
+.pro-glass-sheet {
+  background: var(--pro-bg-card);
+  backdrop-filter: blur(var(--nexus-blur));
+  -webkit-backdrop-filter: blur(var(--nexus-blur));
+  border: 1px solid var(--pro-border);
+  border-radius: 20px;
+  padding: 24px;
+}
 
-    span {
-      margin-right: 10px;
+.status-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 6px solid #808695;
+  
+  &.success { border-left-color: #19be6b; }
+  &.error { border-left-color: #ed4014; }
+  &.warning { border-left-color: #ff9900; }
+  
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    
+    .verdict-icon {
+      font-size: 32px;
+      color: inherit;
     }
-
-    pre {
-      white-space: pre-wrap;
-      word-wrap: break-word;
-      word-break: break-all;
+    
+    .status-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .status-meta {
+      display: flex;
+      gap: 16px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 13px;
+      margin-top: 4px;
+      
+      span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
     }
   }
 }
 
-.admin-info {
-  margin: 5px 0;
-
-  &-content {
-    font-size: 16px;
-    padding: 10px;
-  }
+.section-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--nexus-primary);
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  opacity: 0.8;
 }
 
-#share-btn {
-  float: right;
-  margin-top: 5px;
-  margin-right: 10px;
+.error-log {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 16px;
+  border-radius: 12px;
+  color: #ff9999;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 
-pre {
-  border: none;
-  background: none;
+.nexus-btn {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 8px 24px;
 }
 </style>

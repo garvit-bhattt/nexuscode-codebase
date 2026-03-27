@@ -743,7 +743,7 @@ export default {
 .problem-list-container {
   width: 100%;
   min-height: 100vh;
-  padding: 90px 40px 40px; /* 90px top padding = (16px top + 64px height) navbar + 10px gap */
+  padding: 20px 40px 40px; /* App.vue handles top 100px */
   background: transparent !important;
   /* Nexus Void */
   color: #f8fafc;
@@ -765,11 +765,11 @@ export default {
 
 /* Glass Card Base */
 .nexus-glass-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--pro-bg-card);
+  border: 1px solid var(--pro-border);
   border-radius: 16px;
-  backdrop-filter: blur(@nexus-blur);
-  -webkit-backdrop-filter: blur(@nexus-blur);
+  backdrop-filter: blur(var(--nexus-blur));
+  -webkit-backdrop-filter: blur(var(--nexus-blur));
 }
 
 .glass-inner-padding {
@@ -915,9 +915,9 @@ export default {
 .nexus-grid-header {
   display: grid;
   grid-template-columns: 80px 1fr 120px 120px;
-  background: #111;
-  backdrop-filter: blur(4px);
-  border-bottom: 1px solid @nexus-border;
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(var(--nexus-blur));
+  border-bottom: 1px solid var(--pro-border);
   padding: 16px;
 
   div {

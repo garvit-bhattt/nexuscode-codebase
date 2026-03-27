@@ -1,52 +1,57 @@
 <template>
-  <div class="flex-container">
+  <div class="submission-container">
     <div id="main">
-      <Panel shadow>
-        <div slot="title">{{ title }}</div>
-        <div slot="extra">
-          <ul class="filter">
-            <li>
-              <Dropdown @on-click="handleResultChange">
-                <span>{{ status }}
-                  <Icon type="arrow-down-b"></Icon>
-                </span>
-                <Dropdown-menu slot="list">
-                  <Dropdown-item name="">{{ $t('m.All') }}</Dropdown-item>
-                  <Dropdown-item v-for="status in Object.keys(JUDGE_STATUS)" :key="status" :name="status">
-                    {{ $t('m.' + JUDGE_STATUS[status].name.replace(/ /g, "_")) }}
-                  </Dropdown-item>
-                </Dropdown-menu>
-              </Dropdown>
-            </li>
+      <div class="pro-glass-sheet">
+        <div class="panel-header">
+          <div class="panel-title">{{ title }}</div>
+          <div class="panel-extra">
+            <ul class="filter">
+              <li>
+                <Dropdown @on-click="handleResultChange">
+                  <span class="dropdown-trigger">{{ status }}
+                    <Icon type="arrow-down-b"></Icon>
+                  </span>
+                  <Dropdown-menu slot="list">
+                    <Dropdown-item name="">{{ $t('m.All') }}</Dropdown-item>
+                    <Dropdown-item v-for="status in Object.keys(JUDGE_STATUS)" :key="status" :name="status">
+                      {{ $t('m.' + JUDGE_STATUS[status].name.replace(/ /g, "_")) }}
+                    </Dropdown-item>
+                  </Dropdown-menu>
+                </Dropdown>
+              </li>
 
+              <li>
+                <i-switch size="large" v-model="formFilter.myself" @on-change="handleQueryChange">
+                  <span slot="open">{{ $t('m.Mine') }}</span>
+                  <span slot="close">{{ $t('m.All') }}</span>
+                </i-switch>
+              </li>
+              <li>
+                <Input v-model="formFilter.username" :placeholder="$t('m.Search_Author')" @on-enter="handleQueryChange" class="nexus-input" />
+              </li>
 
-            <li>
-              <i-switch size="large" v-model="formFilter.myself" @on-change="handleQueryChange">
-                <span slot="open">{{ $t('m.Mine') }}</span>
-                <span slot="close">{{ $t('m.All') }}</span>
-              </i-switch>
-            </li>
-            <li>
-              <Input v-model="formFilter.username" :placeholder="$t('m.Search_Author')" @on-enter="handleQueryChange" />
-            </li>
-
-            <li>
-              <Button type="info" icon="refresh" @click="getSubmissions">{{ $t('m.Refresh') }}</Button>
-            </li>
-            <li v-if="pendingRequeueVisible">
-              <Button type="warning" icon="ios-loop-strong" :loading="pendingRequeueLoading" @click="handleRequeuePending">
-                Requeue Pending
-              </Button>
-            </li>
-          </ul>
+              <li>
+                <Button type="info" icon="refresh" @click="getSubmissions" class="refresh-btn">{{ $t('m.Refresh') }}</Button>
+              </li>
+              <li v-if="pendingRequeueVisible">
+                <Button type="warning" icon="ios-loop-strong" :loading="pendingRequeueLoading" @click="handleRequeuePending">
+                  Requeue Pending
+                </Button>
+              </li>
+            </ul>
+          </div>
         </div>
-        <Table stripe :disabled-hover="true" :columns="columns" :data="submissions" :loading="loadingTable"></Table>
+        
+        <div class="table-wrapper">
+          <Table stripe :disabled-hover="true" :columns="columns" :data="submissions" :loading="loadingTable" class="nexus-glass-table"></Table>
+        </div>
+
         <div class="pagination-wrapper" v-if="total > limit">
           <Button type="primary" @click="handleNextPage" :disabled="(page * limit) >= total" class="next-page-btn">
             Next Page <Icon type="chevron-right"></Icon>
           </Button>
         </div>
-      </Panel>
+      </div>
     </div>
   </div>
 </template>
@@ -372,29 +377,82 @@ export default {
 </script>
 
 <style scoped lang="less">
-.ivu-btn-text {
-  color: #57a3f3;
+.submission-container {
+  padding: 20px 40px 40px;
+  max-width: 1500px;
+  margin: 0 auto;
 }
 
-.flex-container {
-  #main {
-    flex: auto;
-    margin-right: 18px;
+.pro-glass-sheet {
+  background: var(--pro-bg-card);
+  backdrop-filter: blur(var(--nexus-blur));
+  -webkit-backdrop-filter: blur(var(--nexus-blur));
+  border: 1px solid var(--pro-border);
+  border-radius: 20px;
+  padding: 24px;
+}
 
-    .filter {
-      margin-right: -10px;
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.panel-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  list-style: none;
+  
+  .dropdown-trigger {
+    color: var(--nexus-primary);
+    cursor: pointer;
+    font-weight: 600;
+    &:hover {
+      filter: brightness(1.2);
     }
   }
+}
 
-  #contest-menu {
-    flex: none;
-    width: 210px;
-  }
+.table-wrapper {
+  margin: 16px 0;
+  overflow: hidden;
+  border-radius: 12px;
 }
 
 .pagination-wrapper {
-  margin-top: 20px;
+  margin-top: 30px;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
+}
+
+.next-page-btn {
+  background: var(--nexus-primary);
+  border: none;
+  color: #000;
+  font-weight: 700;
+  padding: 10px 30px;
+  border-radius: 12px;
+  &:hover {
+    filter: brightness(1.2);
+  }
+}
+
+.refresh-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--pro-border);
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
 }
 </style>

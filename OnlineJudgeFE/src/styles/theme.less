@@ -33,7 +33,10 @@
   --nexus-radius: 6px;
   --nexus-radius-lg: 12px;
   --nexus-transition: all 0.2s ease-out;
-  --nexus-blur: 10px;
+  --nexus-blur: 15px;
+  --pro-bg-card: rgba(255, 255, 255, 0.03);
+  --pro-border: rgba(255, 255, 255, 0.08);
+  --pro-glow: rgba(255, 107, 53, 0.15);
 }
 
 [data-theme="slate-deep"] {
@@ -297,17 +300,99 @@ body {
   background: var(--nexus-primary);
 }
 
-/* === MINIMAL BACKGROUND === */
+/* === PREMIUM BACKGROUND AESTHETICS === */
 .bg-grid {
-  display: none; /* Removed for minimalism */
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
 }
 
 .bg-orbs {
-  display: none; /* Removed for minimalism */
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+
+  /* The "Hero Glow" from Contest 30 - Top Center Aura */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -20vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100vw;
+    height: 80vh;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 107, 53, 0.12) 0%, transparent 70%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    will-change: transform, opacity;
+    animation: orb-pulse 8s infinite ease-in-out;
+  }
+
+  .orb-1 {
+    display: none;
+  }
+
+  .orb-2 {
+    bottom: -150px;
+    left: -150px;
+    width: 600px;
+    height: 600px;
+    background: rgba(255, 107, 53, 0.035);
+    animation-delay: -1s;
+  }
+
+  .orb-3 {
+    top: 40%;
+    left: -100px;
+    width: 400px;
+    height: 400px;
+    background: rgba(139, 92, 246, 0.06);
+    animation-delay: -2s;
+  }
+
+  .orb-4 {
+    display: none;
+  }
+}
+
+@keyframes orb-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.1); opacity: 0.9; }
 }
 
 .noise-overlay {
-  display: none; /* Removed for minimalism */
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.02;
+  pointer-events: none;
+  z-index: 1;
 }
 
 /* Base Body Style */

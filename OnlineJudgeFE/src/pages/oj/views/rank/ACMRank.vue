@@ -1,20 +1,26 @@
 <template>
-  <Row type="flex" justify="space-around">
-    <Col :span="22">
-    <Panel :padding="10">
-      <div slot="title">{{ $t('m.ACM_Ranklist') }}</div>
-      <div class="echarts">
-        <ECharts :options="options" ref="chart" auto-resize></ECharts>
+  <div class="rank-container">
+    <Row type="flex" justify="center">
+      <Col :span="22">
+      <div class="pro-glass-sheet echarts-panel">
+        <div class="panel-title">{{ $t('m.ACM_Ranklist') }}</div>
+        <div class="echarts">
+          <ECharts :options="options" ref="chart" auto-resize></ECharts>
+        </div>
       </div>
-    </Panel>
-    <Table :data="dataRank" :columns="columns" :loading="loadingTable" size="large"></Table>
-    <div class="pagination-wrapper" v-if="total > limit">
-      <Button type="primary" @click="handleNextPage" :disabled="(page * limit) >= total" class="next-page-btn">
-        Next Page <Icon type="chevron-right"></Icon>
-      </Button>
-    </div>
-    </Col>
-  </Row>
+
+      <div class="pro-glass-sheet table-panel" style="margin-top: 30px;">
+        <Table :data="dataRank" :columns="columns" :loading="loadingTable" size="large" class="nexus-glass-table"></Table>
+      </div>
+
+      <div class="pagination-wrapper" v-if="total > limit">
+        <Button type="primary" @click="handleNextPage" :disabled="(page * limit) >= total" class="next-page-btn">
+          Next Page <Icon type="chevron-right"></Icon>
+        </Button>
+      </div>
+      </Col>
+    </Row>
+  </div>
 </template>
 
 <script>
@@ -195,9 +201,46 @@ export default {
 </script>
 
 <style scoped lang="less">
+.rank-container {
+  padding: 20px 0 40px;
+}
+
+.pro-glass-sheet {
+  background: var(--pro-bg-card);
+  backdrop-filter: blur(var(--nexus-blur));
+  border: 1px solid var(--pro-border);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.panel-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 20px;
+  font-family: 'Inter', sans-serif;
+}
+
 .echarts {
   margin: 0 auto;
   width: 95%;
   height: 400px;
+}
+
+.pagination-wrapper {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.next-page-btn {
+  background: var(--nexus-primary);
+  border: none;
+  color: #000;
+  font-weight: 700;
+  padding: 10px 30px;
+  border-radius: 12px;
+  &:hover {
+    filter: brightness(1.2);
+  }
 }
 </style>
