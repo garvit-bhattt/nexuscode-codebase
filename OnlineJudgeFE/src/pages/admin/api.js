@@ -483,6 +483,11 @@ export default {
       },
     });
   },
+  getProctorLogs(params) {
+    return ajax("admin/analytics/proctor_logs", "get", {
+      params,
+    });
+  },
 };
 
 /**

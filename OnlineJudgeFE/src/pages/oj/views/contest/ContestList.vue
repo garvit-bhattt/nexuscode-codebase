@@ -29,6 +29,9 @@
               <span v-else class="countdown-badge">
                 <Icon type="ios-time-outline" /> {{ getCountdown(contest.start_time) }}
               </span>
+              <span v-if="contest.platform_type === 'Desktop Only'" class="platform-badge desktop">
+                <Icon type="md-desktop" /> App Only
+              </span>
             </div>
 
             <!-- Contest Info -->
@@ -111,6 +114,8 @@
               <h4 class="contest-name">
                 {{ contest.title }}
                 <Icon v-if="contest.contest_type !== 'Public'" type="ios-lock" class="lock-icon" />
+                <Icon v-if="contest.platform_type === 'Desktop Only'" type="md-desktop" class="desktop-icon"
+                  title="Desktop App Only" />
               </h4>
               <div class="contest-meta">
                 <span class="meta-item">
@@ -532,14 +537,33 @@ export default {
 
 @keyframes pulse {
 
-  0%,
-  100% {
-    opacity: 1;
-  }
-
   50% {
     opacity: 0.4;
   }
+}
+
+.platform-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 8px;
+
+  &.desktop {
+    background: rgba(99, 102, 241, 0.2);
+    color: #818cf8;
+    border: 1px solid rgba(99, 102, 241, 0.3);
+  }
+}
+
+.desktop-icon {
+  margin-left: 8px;
+  color: #818cf8;
+  font-size: 18px;
+  vertical-align: middle;
 }
 
 .card-title {

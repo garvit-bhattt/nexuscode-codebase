@@ -22,6 +22,7 @@ import {
   ContestDetail,
   LiveContestMonitor,
   ReportCard,
+  ProctorLogs,
 } from "./views";
 Vue.use(VueRouter);
 
@@ -158,6 +159,11 @@ export default new VueRouter({
           path: "/report-card/:username?",
           name: "student-report-card",
           component: ReportCard,
+        },
+        {
+          path: "/contest/:contestId/proctor-logs",
+          name: "proctor-logs",
+          component: ProctorLogs,
         },
       ],
     },

@@ -1074,3 +1074,23 @@ class NoidProblemIdMapAPI(APIView):
             "by_id": by_id,
             "by_display_id": by_display_id
         })
+
+class ProctorInfoAPI(APIView):
+    @admin_role_required
+    def get(self, request):
+        contest_id = request.GET.get("contest_id")
+        user_id = request.GET.get("user_id")
+        if not contest_id:
+            return self.error("contest_id is required")
+
+        logs = AdminActivityLog.objects.filter(
+            action='PROCTOR_HEARTBEAT',
+            resource_id=str(contest_id)
+        )
+        if user_id:
+            logs = logs.filter(details__user_id=int(user_id))
+        
+        # Sort by most recent
+        logs = logs.order_by('-timestamp')
+
+        return self.success(self.paginate_data(request, logs))

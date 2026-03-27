@@ -18,6 +18,7 @@ import ContestAnalysis from "./analytics/ContestAnalysis.vue";
 import ContestDetail from "./analytics/ContestDetail.vue";
 import LiveContestMonitor from "./analytics/LiveContestMonitor.vue";
 import ReportCard from "./reports/ReportCard.vue";
+import ProctorLogs from "./contest/ProctorLogs.vue";
 
 export {
   Announcement,
@@ -40,4 +41,5 @@ export {
   ContestDetail,
   LiveContestMonitor,
   ReportCard,
+  ProctorLogs,
 };

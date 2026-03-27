@@ -211,6 +211,16 @@ export default {
   getContestUserAttempts() {
     return ajax("contest/user_attempts", "get");
   },
+  getContestLaunchToken(contestID) {
+    return ajax("contest/launch_token", "post", {
+      data: { contest_id: contestID },
+    });
+  },
+  tokenLogin(token) {
+    return ajax("login/token", "post", {
+      data: { token },
+    });
+  },
   getContestProctoringMonitor(contestID = null) {
     const params = {};
     if (contestID) {

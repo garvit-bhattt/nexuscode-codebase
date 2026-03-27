@@ -2,7 +2,8 @@ from django.urls import include, re_path
 from ..views.admin import (UserAdminAPI, GenerateUserAPI, UserMasteryStatsAPI, ClassHealthAPI, 
                              IntegrityDashboardAPI, SimilarityCheckAPI, ContestStatsAPI, 
                              ContestDetailAPI, ContestStatsBatchAPI, AuditLogsAPI,
-                             NoidConfigAPI, NoidAccountOverrideAPI, NoidListAPI, NoidProblemIdMapAPI
+                             NoidConfigAPI, NoidAccountOverrideAPI, NoidListAPI, NoidProblemIdMapAPI,
+                             ProctorInfoAPI
 )
 from ..views.report_card import StudentReportCardAPI, StudentSearchAPI, AcknowledgeAlertAPI
 from ..views.report_card_pdf import export_report_card_pdf
@@ -30,4 +31,5 @@ urlpatterns = [
     re_path(r"^noid/overrides/?$", NoidAccountOverrideAPI.as_view(), name="noid_account_override_api"),
     re_path(r"^noid/list/?$", NoidListAPI.as_view(), name="noid_list_api"),
     re_path(r"^noid/problem-id-map/?$", NoidProblemIdMapAPI.as_view(), name="noid_problem_id_map_api"),
+    re_path(r"^analytics/proctor_logs/?$", ProctorInfoAPI.as_view(), name="proctor_logs_api"),
 ]

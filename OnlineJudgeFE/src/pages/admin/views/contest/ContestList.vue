@@ -54,6 +54,8 @@
               @click.native="openDownloadOptions(scope.row.id)"></icon-btn>
             <icon-btn v-if="scope.row.status === '0'" icon="dashboard" name="Live Monitor"
               @click.native="goLiveMonitor(scope.row.id)"></icon-btn>
+            <icon-btn icon="shield" name="Proctoring Logs"
+              @click.native="goProctorLogs(scope.row.id)"></icon-btn>
           </div>
         </el-table-column>
       </el-table>
@@ -136,6 +138,9 @@ export default {
     },
     goLiveMonitor(contestId) {
       this.$router.push({ name: 'live-contest-monitor', params: { contestId } })
+    },
+    goProctorLogs(contestId) {
+      this.$router.push({ name: 'proctor-logs', params: { contestId } })
     },
     handleVisibleSwitch(row) {
       api.editContest(row)

@@ -1,0 +1,94 @@
+// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+use serde::Serialize;
+use sysinfo::{System, Disks, Networks};
+
+#[derive(Serialize)]
+struct HardwareAudit {
+    uuid: String,
+    cpu_cores: usize,
+    memory_total: u64,
+    os_name: String,
+    is_vm: bool,
+    vm_indicators: Vec<String>,
+}
+
+#[tauri::command]
+fn get_hardware_audit() -> HardwareAudit {
+    let mut s = System::new_all();
+    s.refresh_all();
+    
+    let mut vm_indicators = Vec::new();
+    let cpu_brand = s.cpus().get(0).map(|c| c.brand()).unwrap_or("").to_lowercase();
+    
+    // Heuristic VM Checks
+    if cpu_brand.contains("virtual") || cpu_brand.contains("qemu") || cpu_brand.contains("kvm") {
+        vm_indicators.push(format!("CPU Brand: {}", cpu_brand));
+    }
+    
+    // Check Disks (often contains VM names)
+    let disks = Disks::new_with_refreshed_list();
+    for disk in &disks {
+        let name = format!("{:?}", disk.name()).to_lowercase();
+        if name.contains("vbox") || name.contains("vmware") || name.contains("virtio") {
+            vm_indicators.push(format!("Disk Name: {}", name));
+        }
+    }
+
+    let uuid = machine_uid::get().unwrap_or_else(|_| "HW-UNDETECTABLE".to_string());
+
+    HardwareAudit {
+        uuid,
+        cpu_cores: s.cpus().len(),
+        memory_total: s.total_memory(),
+        os_name: System::name().unwrap_or_else(|| "Unknown".into()),
+        is_vm: !vm_indicators.is_empty(),
+        vm_indicators,
+    }
+}
+
+#[derive(Serialize)]
+struct ProcessAudit {
+    flagged: Vec<String>,
+    total_count: usize,
+}
+
+#[tauri::command]
+fn get_process_audit() -> ProcessAudit {
+    let mut s = System::new_all();
+    s.refresh_processes(sysinfo::ProcessesToRefresh::All);
+    
+    let blacklist = vec![
+        "discord", "obs", "anydesk", "teamviewer", "zoom", "skype", 
+        "slack", "telegram", "whatsapp", "wireshark", "fiddler",
+        "snippingtool", "screencapture", "record"
+    ];
+    
+    let mut flagged = Vec::new();
+    for process in s.processes().values() {
+        let name = process.name().to_str().unwrap_or("").to_lowercase();
+        for &forbidden in &blacklist {
+            if name.contains(forbidden) {
+                flagged.push(name.clone());
+                break;
+            }
+        }
+    }
+    
+    ProcessAudit {
+        flagged,
+        total_count: s.processes().len(),
+    }
+}
+
+// ... existing command handlers ...
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_http::init())
+        .invoke_handler(tauri::generate_handler![get_hardware_audit, get_process_audit])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}

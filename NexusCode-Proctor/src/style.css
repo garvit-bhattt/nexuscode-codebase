@@ -1,0 +1,56 @@
+:root {
+  /* NexusCode Core Tokens - Extracted from Web Frontend */
+  --nexus-bg: #020202;
+  --nexus-surface: #0a0a0a;
+  --nexus-surface-hover: #111111;
+  --nexus-primary: #00f2ff; /* Neon Cyan */
+  --nexus-primary-rgb: 0, 242, 255;
+  --nexus-text-primary: #ffffff;
+  --nexus-text-secondary: #a3a3a3;
+  --nexus-border: #1a1a1a;
+  --nexus-radius: 8px;
+  --nexus-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--nexus-bg);
+  color: var(--nexus-text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+#app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--nexus-border);
+  border-radius: var(--nexus-radius);
+}
+
+.btn-primary {
+  background: var(--nexus-primary);
+  color: #000;
+  border: none;
+  padding: 10px 20px;
+  border-radius: var(--nexus-radius);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 0 15px var(--nexus-primary);
+}

@@ -4,6 +4,7 @@ from importlib import import_module
 
 import qrcode
 from django.conf import settings
+from django.core.cache import cache
 from django.contrib import auth
 from django.template.loader import render_to_string
 from django.utils.decorators import method_decorator
@@ -227,6 +228,55 @@ class UserLoginAPI(CSRFExemptAPIView):
             AdminActivityLog.log(request, 'LOGIN_FAILED', '', '', data.get('username', 'Unknown'), {'reason': 'Invalid credentials'})
             auth_throttle.on_login_failed()
             return self.error("Invalid username or password")
+
+
+class TokenLoginAPI(CSRFExemptAPIView):
+    def post(self, request):
+        token = request.data.get("token")
+        if not token:
+            return self.error("Token required")
+        
+        cache_key = f"contest_launch_token:{token}"
+        data = cache.get(cache_key)
+        if not data:
+            return self.error("Invalid or expired token")
+        
+        user_id = data.get("user_id")
+        contest_id = data.get("contest_id")
+        
+        try:
+            user = User.objects.get(id=user_id, is_disabled=False)
+        except User.DoesNotExist:
+            return self.error("User not found or disabled")
+            
+        # Authentication successful via token
+        auth.login(request, user)
+        # Clear token after use (one-time use)
+        cache.delete(cache_key)
+        
+        AdminActivityLog.log(request, 'LOGIN_TOKEN', 'User', user.id, user.username, {'contest_id': contest_id})
+        
+        return self.success(UserProfileSerializer(user.userprofile, show_real_name=True).data)
+
+
+class ProctorHeartbeatAPI(APIView):
+    @login_required
+    def post(self, request):
+        data = request.data
+        contest_id = data.get("contest_id")
+        if not contest_id:
+            return self.error("Contest ID required")
+            
+        AdminActivityLog.log(request, 'PROCTOR_HEARTBEAT', 'Contest', contest_id, request.user.username, {
+            'contest_id': contest_id,
+            'user_id': request.user.id,
+            'is_vm': data.get('is_vm'),
+            'flagged_apps': data.get('flagged_apps'),
+            'switch_count': data.get('switch_count'),
+            'os': data.get('os')
+        })
+        
+        return self.success("Heartbeat recorded")
 
 
 class UserLogoutAPI(APIView):

@@ -7,7 +7,7 @@ from problem.models import Problem
 from submission.models import Submission
 from utils.api import APIView, validate_serializer
 from utils.constants import CacheKey, CONTEST_PASSWORD_SESSION_KEY
-from utils.shortcuts import datetime2str, check_is_id
+from utils.shortcuts import datetime2str, check_is_id, rand_str
 from account.models import AdminType
 from account.decorators import login_required, check_contest_permission, check_contest_password
 from utils.constants import ContestRuleType, ContestStatus
@@ -553,3 +553,23 @@ class ContestProctoringMonitorAPI(APIView):
         })
 
 
+
+class ContestLaunchTokenAPI(APIView):
+    @login_required
+    def post(self, request):
+        contest_id = request.data.get("contest_id")
+        if not contest_id:
+            return self.error("contest_id required")
+        
+        try:
+            contest = Contest.objects.get(id=contest_id, visible=True)
+        except Contest.DoesNotExist:
+            return self.error("Contest not found")
+            
+        # Short-lived token (5 minutes)
+        token = rand_str(32)
+        cache_key = f"contest_launch_token:{token}"
+        # Store user_id and contest_id for the handshake
+        cache.set(cache_key, {"user_id": request.user.id, "contest_id": contest.id}, timeout=300)
+        
+        return self.success({"token": token})

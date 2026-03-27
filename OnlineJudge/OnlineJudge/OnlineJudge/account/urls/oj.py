@@ -5,12 +5,15 @@ from ..views.oj import (ApplyResetPasswordAPI, ResetPasswordAPI,
                         UserLoginAPI, UserLogoutAPI, UsernameOrEmailCheck,
                         AvatarUploadAPI, TwoFactorAuthAPI, UserProfileAPI,
                         UserRankAPI, CheckTFARequiredAPI, SessionManagementAPI,
-                        ProfileProblemDisplayIDRefreshAPI, OpenAPIAppkeyAPI, SSOAPI, VerifyEmailAPI, UserSubmissionHeatmapAPI)
+                        ProfileProblemDisplayIDRefreshAPI, OpenAPIAppkeyAPI, SSOAPI, VerifyEmailAPI, UserSubmissionHeatmapAPI,
+                        TokenLoginAPI, ProctorHeartbeatAPI)
 
 from utils.captcha.views import CaptchaAPIView
 
 urlpatterns = [
     re_path(r"^login/?$", UserLoginAPI.as_view(), name="user_login_api"),
+    re_path(r"^login/token/?$", TokenLoginAPI.as_view(), name="token_login_api"),
+    re_path(r"^proctor/heartbeat/?$", ProctorHeartbeatAPI.as_view(), name="proctor_heartbeat_api"),
     re_path(r"^logout/?$", UserLogoutAPI.as_view(), name="user_logout_api"),
     re_path(r"^register/?$", UserRegisterAPI.as_view(), name="user_register_api"),
     re_path(r"^change_password/?$", UserChangePasswordAPI.as_view(), name="user_change_password_api"),

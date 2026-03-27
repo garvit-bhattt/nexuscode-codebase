@@ -63,7 +63,29 @@
 
               <!-- Standard Action Stack -->
               <div v-else class="pro-action-stack">
-                <Button v-if="!isContestEnded" type="primary" size="large" class="pro-btn primary-pro"
+                <!-- Desktop Only Gatekeeper -->
+                <template v-if="contest.platform_type === 'Desktop Only' && !isContestEnded">
+                  <div class="pro-desktop-warning">
+                    <Icon type="md-information-circle" />
+                    <span>Secure Desktop Environment Required</span>
+                  </div>
+                  <Button type="primary" size="large" class="pro-btn primary-pro launch-btn"
+                    :disabled="contestStatus === CONTEST_STATUS.NOT_START" @click="launchDesktopApp" :loading="btnLoading" block>
+                    <Icon type="md-rocket" />
+                    <span>{{ contestStatus === CONTEST_STATUS.NOT_START ? 'Coming Soon' : 'Launch Desktop App' }}</span>
+                  </Button>
+                  <div class="pro-download-area">
+                    <p>Don't have the app yet?</p>
+                    <div class="pro-download-links">
+                      <a href="https://download.nexuscode.codes/NexusCode-Proctor.dmg" target="_blank">macOS</a>
+                      <span class="dot"></span>
+                      <a href="https://download.nexuscode.codes/NexusCode-Proctor.exe" target="_blank">Windows</a>
+                    </div>
+                  </div>
+                </template>
+
+                <!-- Web Based Contest -->
+                <Button v-else-if="!isContestEnded" type="primary" size="large" class="pro-btn primary-pro"
                   :disabled="contestStatus === CONTEST_STATUS.NOT_START" @click="enterContest" block>
                   <span>{{ contestStatus === CONTEST_STATUS.NOT_START ? 'Coming Soon' : 'Enter Contest' }}</span>
                 </Button>
@@ -170,6 +192,23 @@ export default {
         .catch(() => {
           this.$Message.error('Failed to initialize session')
         })
+    },
+    launchDesktopApp() {
+      this.btnLoading = true
+      api.getContestLaunchToken(this.contestID).then(res => {
+        const token = res.data.data.token
+        const protocolUrl = `nexuscode://launch?token=${token}&contest_id=${this.contestID}`
+        // Attempt to launch the app via custom protocol
+        window.location.href = protocolUrl
+        this.$Notice.success({
+          title: 'Attempting to launch Desktop App',
+          desc: 'If the application does not open, please download and install it from the links below.'
+        })
+        this.btnLoading = false
+      }).catch(() => {
+        this.btnLoading = false
+        this.$Message.error('Unable to generate secure launch token')
+      })
     },
     checkPassword() {
       if (this.contestPassword === '') {
@@ -598,6 +637,77 @@ export default {
     height: 1px;
     background: rgba(255, 255, 255, 0.05);
     margin: 8px 0;
+  }
+}
+
+// Gatekeeper Styles
+.pro-desktop-warning {
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 12px;
+  padding: 12px;
+  color: #818cf8;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 8px;
+
+  i {
+    font-size: 16px;
+  }
+}
+
+.pro-download-area {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+
+  p {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: 8px;
+  }
+}
+
+.pro-download-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
+  a {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 1;
+      color: #ff6b35;
+    }
+  }
+
+  .dot {
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+  }
+}
+
+.launch-btn {
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+  color: #fff !important;
+  border: none !important;
+
+  &:hover {
+    filter: brightness(1.2) !important;
+    transform: translateY(-2px) scale(1.02);
   }
 }
 

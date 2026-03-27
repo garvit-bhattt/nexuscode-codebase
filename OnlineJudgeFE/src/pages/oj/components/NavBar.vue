@@ -14,6 +14,9 @@
             <Menu-item name="/contest">
               <TrophyIcon :size="22" style="vertical-align: middle; margin-right: 4px;" /> {{ $t('m.Contests') }}
             </Menu-item>
+            <Menu-item name="downloads">
+              <Icon type="md-download" :size="18" style="vertical-align: middle; margin-right: 2px;" /> Apps
+            </Menu-item>
             <Menu-item v-if="isSuperAdmin" name="/status" :disabled="contestLocked">
               <Icon type="ios-pulse-strong"></Icon> {{ $t('m.NavStatus') }}
             </Menu-item>
@@ -146,6 +149,10 @@ export default {
     handleRoute(route) {
       if (route === 'landing') {
         this.goToLanding()
+        return
+      }
+      if (route === 'downloads') {
+        window.open('https://download.nexuscode.codes/', '_blank')
         return
       }
       const contest = this.$store.state.contest && this.$store.state.contest.contest
