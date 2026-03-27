@@ -157,7 +157,6 @@ export default {
       return [
         'problem-details',
         'contest-problem-details',
-        'problem-list',
         'contest-list',
         'submission-list',
         'acm-rank',
