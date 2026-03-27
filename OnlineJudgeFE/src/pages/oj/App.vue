@@ -156,14 +156,7 @@ export default {
       const name = this.$route.name
       return [
         'problem-details',
-        'contest-problem-details',
-        'contest-list',
-        'submission-list',
-        'acm-rank',
-        'oi-rank',
-        'user-home',
-        'discussion-list',
-        'contest-details'
+        'contest-problem-details'
       ].includes(name)
     },
 
