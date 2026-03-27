@@ -10,6 +10,11 @@ class ContestType:
     PASSWORD_PROTECTED_CONTEST = "Password Protected"
 
 
+class ContestPlatformType(Choices):
+    WEB = "Web"
+    DESKTOP_ONLY = "Desktop Only"
+
+
 class ContestStatus:
     CONTEST_NOT_START = "1"
     CONTEST_ENDED = "-1"

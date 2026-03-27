@@ -37,6 +37,12 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
+            <el-form-item label="Platform Type">
+              <el-radio class="radio" v-model="contest.platform_type" label="Web">Web</el-radio>
+              <el-radio class="radio" v-model="contest.platform_type" label="Desktop Only">Desktop Only</el-radio>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
             <el-form-item :label="$t('m.Real_Time_Rank')">
               <el-switch v-model="contest.real_time_rank" active-color="#13ce66" inactive-color="#ff4949">
               </el-switch>
@@ -92,6 +98,7 @@ export default {
         password: '',
         real_time_rank: true,
         visible: true,
+        platform_type: 'Web',
         allowed_ip_ranges: [{
           value: ''
         }]

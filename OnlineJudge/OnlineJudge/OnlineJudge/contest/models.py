@@ -3,7 +3,7 @@ from django.db import models
 from django.utils.timezone import now
 from utils.models import JSONField
 
-from utils.constants import ContestStatus, ContestType
+from utils.constants import ContestStatus, ContestType, ContestPlatformType
 from account.models import User
 from utils.models import RichTextField
 
@@ -63,6 +63,8 @@ class Contest(models.Model):
     # 是否可见 false的话相当于删除
     visible = models.BooleanField(default=True)
     allowed_ip_ranges = JSONField(default=list)
+    # Platform type: "Web" for browser-based, "Desktop Only" for Tauri app contests
+    platform_type = models.TextField(default="Web")
     # Timestamp when bulk result emails were last sent (to avoid duplicates)
     results_emailed_at = models.DateTimeField(null=True, blank=True)
 

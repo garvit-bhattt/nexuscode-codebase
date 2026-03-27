@@ -1,6 +1,7 @@
 from utils.api import UsernameSerializer, serializers
 from django.db.models import Q
 from account.models import AdminType, User
+from utils.constants import ContestPlatformType
 from .models import Contest, ContestAnnouncement, ContestRuleType, ContestUserTimeExtension
 from .models import ContestAttempt, ContestAttemptProblemStat
 from .models import ACMContestRank, OIContestRank
@@ -16,6 +17,7 @@ class CreateContestSerializer(serializers.Serializer):
     visible = serializers.BooleanField()
     real_time_rank = serializers.BooleanField()
     allowed_ip_ranges = serializers.ListField(child=serializers.CharField(max_length=32), allow_empty=True)
+    platform_type = serializers.ChoiceField(choices=ContestPlatformType.choices(), default="Web")
 
 
 class EditContestSerializer(serializers.Serializer):
@@ -29,6 +31,7 @@ class EditContestSerializer(serializers.Serializer):
     visible = serializers.BooleanField()
     real_time_rank = serializers.BooleanField()
     allowed_ip_ranges = serializers.ListField(child=serializers.CharField(max_length=32))
+    platform_type = serializers.ChoiceField(choices=ContestPlatformType.choices(), required=False)
 
 
 class ContestAdminSerializer(serializers.ModelSerializer):
