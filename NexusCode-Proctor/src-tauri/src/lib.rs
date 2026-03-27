@@ -1,6 +1,6 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 use serde::Serialize;
-use sysinfo::{System, Disks, Networks};
+use sysinfo::{System, Disks};
 
 #[derive(Serialize)]
 struct HardwareAudit {
@@ -55,7 +55,7 @@ struct ProcessAudit {
 #[tauri::command]
 fn get_process_audit() -> ProcessAudit {
     let mut s = System::new_all();
-    s.refresh_processes(sysinfo::ProcessesToRefresh::All);
+    s.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
     
     let blacklist = vec![
         "discord", "obs", "anydesk", "teamviewer", "zoom", "skype", 
