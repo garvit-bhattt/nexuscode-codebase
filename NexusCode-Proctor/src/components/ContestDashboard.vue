@@ -59,6 +59,18 @@ const props = defineProps({
 
 const currentView = ref('lobby')
 const currentProblemId = ref(null)
+const attemptId = ref(null)
+const isSyncing = ref(false)
+
+async function fetchAttemptId() {
+  try {
+    const res = await api.getContestUserOverview(props.contestId)
+    attemptId.value = res.data.data.id
+    logProctor(`Session sync initialized (ID: ${attemptId.value})`)
+  } catch (e) {
+    logProctor(`Failed to initialize session sync: ${e.data || 'Network error'}`, '#ef4444')
+  }
+}
 const contestData = ref({})
 const isFullscreen = ref(false)
 const switchCount = ref(0)
@@ -100,6 +112,21 @@ function saveState() {
   }))
 }
 
+async function syncProctorData(source) {
+  if (!attemptId.value) return
+  isSyncing.value = true
+  try {
+    await api.contestProctor(attemptId.value, {
+      switch_count: switchCount.value,
+      last_breach_details: `Source: ${source} | Time: ${new Date().toLocaleTimeString()}`
+    })
+  } catch (e) {
+    console.error('Proctor sync failed:', e)
+  } finally {
+    isSyncing.value = false
+  }
+}
+
 // ===== CORE DETECTION ENGINE =====
 function registerSwitch(source) {
   if (isSwitchLocked) return
@@ -113,6 +140,9 @@ function registerSwitch(source) {
   proctorStatus.value = 'breach'
   saveState()
   logProctor(`BREACH DETECTED (${source}). Total: ${switchCount.value}`, '#ef4444')
+  
+  // Sync to database for Admin Panel
+  syncProctorData(source)
 
   // Auto-enforce fullscreen if lost during a breach
   setTimeout(async () => {
@@ -227,6 +257,7 @@ function openProblem(problemId) {
 
 async function initDashboard() {
   loadState()
+  fetchAttemptId()
   try {
     const res = await api.getContest(props.contestId)
     contestData.value = res.data.data
