@@ -130,8 +130,14 @@ function startHeartbeat() {
   heartbeatTimer = setInterval(async () => {
     if (!attemptId.value || isQuitting.value) return
     try {
-      await api.contestHeartbeat(attemptId.value)
-    } catch (e) { console.error('Heartbeat failed')}
+      const report = await invoke('get_process_audit')
+      await api.contestHeartbeat(props.contestId, {
+        is_vm: report.is_vm,
+        flagged_apps: report.flagged,
+        switch_count: switchCount.value,
+        os: report.os_version
+      })
+    } catch (e) { console.error('Heartbeat failed') }
   }, 30000) // 30s heartbeat
 }
 
@@ -209,6 +215,10 @@ const isFullscreen = ref(false)
 const switchCount = ref(0)
 const proctorStatus = ref('secure')
 const flaggedProcesses = ref([])
+const totalAwaySeconds = ref(0)
+let awayStartedAt = null
+let breachHistory = ref([])
+let currentBreach = null
 
 // ===== PROCTORING ENGINE STATE =====
 const STORAGE_KEY = `proctor_switches_v5_${props.username}_${props.contestId}`
@@ -230,10 +240,12 @@ function loadState() {
   if (saved) {
     const data = JSON.parse(saved)
     switchCount.value = data.count || 0
+    breachHistory.value = data.history || []
     if (switchCount.value > 0) proctorStatus.value = 'breach'
   } else {
     // Fresh start for this user/contest
     switchCount.value = 0
+    breachHistory.value = []
     proctorStatus.value = 'secure'
   }
 }
@@ -241,6 +253,7 @@ function loadState() {
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
     count: switchCount.value,
+    history: breachHistory.value,
     lastUpdate: new Date().toISOString()
   }))
 }
@@ -251,6 +264,7 @@ async function syncProctorData(source) {
   try {
     await api.contestProctor(attemptId.value, {
       switch_count: switchCount.value,
+      breach_history: breachHistory.value,
       last_breach_details: `Source: ${source} | Time: ${new Date().toLocaleTimeString()}`
     })
   } catch (e) {
@@ -271,6 +285,13 @@ function registerSwitch(source) {
   isSwitchLocked = true
   switchCount.value++
   proctorStatus.value = 'breach'
+  
+  // Start tracking individual duration
+  currentBreach = {
+    type: source,
+    startTime: Date.now(),
+  }
+
   saveState()
   logProctor(`BREACH DETECTED (${source}). Total: ${switchCount.value}`, '#ef4444')
   
@@ -340,6 +361,21 @@ async function setupNativeListeners() {
 // ===== BROWSER LISTENERS =====
 function onFocus() {
   logProctor('Window focused')
+  if (currentBreach) {
+    const duration = Math.round((Date.now() - currentBreach.startTime) / 1000)
+    totalAwaySeconds.value += duration
+    
+    breachHistory.value.push({
+      ...currentBreach,
+      endTime: Date.now(),
+      duration: duration // in seconds
+    })
+    
+    logProctor(`Finished breach: ${currentBreach.type} for ${duration}s. Total history: ${breachHistory.value.length}`)
+    currentBreach = null
+    saveState()
+    syncProctorData('focus-regained')
+  }
   isCurrentlyAway = false
 }
 
@@ -396,12 +432,17 @@ function openProblem(problemId) {
 
 async function initDashboard() {
   loadState()
-  fetchAttemptId()
   try {
     const res = await api.getContest(props.contestId)
     contestData.value = res.data.data
+    // 1. CREATE the session first
     await api.contestStart(props.contestId)
-  } catch (e) { console.error('Dashboard init failed:', e) }
+    // 2. ONLY THEN fetch the session ID and start heartbeats
+    await fetchAttemptId()
+  } catch (e) { 
+    console.error('Dashboard init failed:', e)
+    initError.value = `Dashboard Initialization Failed: ${typeof e === 'string' ? e : (e.data || e.message || 'Unknown server error')}`
+  }
 }
 
 onMounted(async () => {

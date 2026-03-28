@@ -10,7 +10,7 @@ from django.contrib.auth.hashers import make_password
 from submission.models import Submission, JudgeStatus
 from problem.models import Problem, ProblemTag, ProblemDifficulty
 from utils.api import APIView, validate_serializer
-from utils.shortcuts import rand_str
+from utils.shortcuts import rand_str, datetime2str
 
 from ..decorators import admin_role_required
 from ..models import AdminType, ProblemPermission, User, UserProfile, NoidGlobalConfig, NoidUserOverride
@@ -1079,18 +1079,67 @@ class ProctorInfoAPI(APIView):
     @admin_role_required
     def get(self, request):
         contest_id = request.GET.get("contest_id")
-        user_id = request.GET.get("user_id")
+        user_keyword = request.GET.get("user_id") # named keyword in FE
         if not contest_id:
             return self.error("contest_id is required")
 
-        logs = AdminActivityLog.objects.filter(
-            action='PROCTOR_HEARTBEAT',
-            resource_id=str(contest_id)
-        )
-        if user_id:
-            logs = logs.filter(details__user_id=int(user_id))
+        from contest.models import ContestAttempt
+        from django.db.models import Max
         
-        # Sort by most recent
-        logs = logs.order_by('-timestamp')
+        # Get the latest attempt ID for each user in this contest
+        latest_attempt_ids = ContestAttempt.objects.filter(
+            contest_id=contest_id
+        ).values('user_id').annotate(
+            latest_id=Max('id')
+        ).values_list('latest_id', flat=True)
+        
+        attempts = ContestAttempt.objects.filter(id__in=latest_attempt_ids).select_related('user')
+        
+        if user_keyword:
+            from django.db.models import Q
+            attempts = attempts.filter(Q(user__username__icontains=user_keyword) | Q(user__id__icontains=user_keyword))
+        
+        # Sort by those with most violations or most recent activity
+        attempts = attempts.order_by('-fullscreen_exit_count', '-last_heartbeat')
 
-        return self.success(self.paginate_data(request, logs))
+        data = self.paginate_data(request, attempts)
+        results = []
+        for attempt in data["results"]:
+            # Aggregate VM detection and extract actual breach history
+            is_vm = False
+            vm_indicators = []
+            actual_breaches = []
+            
+            for v in attempt.violations:
+                if isinstance(v, dict):
+                    # 1. VM Tracking
+                    if v.get('is_vm') is True:
+                        is_vm = True
+                        indicators = v.get('vm_indicators')
+                        if indicators:
+                            vm_indicators.extend(indicators)
+                    
+                    # 2. Extract Tauri Cumulative Breach History
+                    if 'breach_history' in v and isinstance(v['breach_history'], list):
+                        # The Tauri app sends cumulative history; take the longest one as the source of truth
+                        if len(v['breach_history']) > len(actual_breaches):
+                            actual_breaches = v['breach_history']
+            
+            results.append({
+                "id": attempt.id,
+                "last_active": datetime2str(attempt.last_heartbeat) if attempt.last_heartbeat else None,
+                "user": attempt.user.username,
+                "user_id": attempt.user_id,
+                "details": {
+                    "user_id": attempt.user_id,
+                    "switch_count": attempt.fullscreen_exit_count,
+                    "breach_history": actual_breaches,
+                    "is_vm": is_vm,
+                    "vm_indicators": list(set(vm_indicators)), # Deduplicate indicators
+                    "flagged": attempt.flagged,
+                    "flagged_reason": attempt.flagged_reason
+                }
+            })
+            
+        data["results"] = results
+        return self.success(data)

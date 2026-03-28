@@ -20,7 +20,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - ./OnlineJudge/data/postgres:/var/lib/postgresql/data
+      - ./data/postgres:/var/lib/postgresql/data
     networks:
       - oj-network
     healthcheck:
@@ -47,6 +47,7 @@ services:
       - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
       - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
       - TRUSTED_ORIGINS=${TRUSTED_ORIGINS}
+      - SECRET_KEY=${SECRET_KEY}
     ports:
       - "8000:8000"
     volumes:
@@ -94,6 +95,7 @@ services:
       - SERVICE_URL=http://judge-server:8080
       - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
       - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
+      - SECRET_KEY=${SECRET_KEY}
     ports:
       - "5050:8080"
     volumes:
@@ -127,6 +129,7 @@ services:
       - JUDGE_SERVER_TOKEN=my_token
       - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
       - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
+      - SECRET_KEY=${SECRET_KEY}
     volumes:
       - ./OnlineJudge/OnlineJudge:/app
       - ./OnlineJudge/data:/app/data
@@ -154,74 +157,26 @@ services:
       - oj-network
 
   judge0:
-    image: judge0/judge0:latest
-    platform: linux/amd64
+    image: judge0/judge0:1.13.0
     restart: unless-stopped
     environment:
-      REDIS_HOST: judge0-redis
-      REDIS_PORT: 6379
-      POSTGRES_HOST: judge0-db
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: judge0
-      POSTGRES_USER: judge0
-      POSTGRES_PASSWORD: judge0-password-dev
-      RAILS_SERVER_PROCESSES: 1
+      JUDGE0_REDIS_HOST: judge0-redis
+      JUDGE0_REDIS_PORT: 6379
+      JUDGE0_POSTGRES_HOST: judge0-db
+      JUDGE0_POSTGRES_PORT: 5432
+      JUDGE0_POSTGRES_DB: judge0
+      JUDGE0_POSTGRES_USER: judge0
+      JUDGE0_POSTGRES_PASSWORD: judge0-password-dev
     depends_on:
       - judge0-db
       - judge0-redis
-    privileged: true
     networks:
       - oj-network
-    deploy:
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 256M
-
-  judge0-worker:
-    image: judge0/judge0:latest
-    platform: linux/amd64
-    restart: unless-stopped
-    command: ["./scripts/workers"]
-    environment:
-      REDIS_HOST: judge0-redis
-      REDIS_PORT: 6379
-      POSTGRES_HOST: judge0-db
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: judge0
-      POSTGRES_USER: judge0
-      POSTGRES_PASSWORD: judge0-password-dev
-      COUNT: 1
-    depends_on:
-      - judge0-db
-      - judge0-redis
-    privileged: true
-    networks:
-      - oj-network
-    deploy:
-      resources:
-        limits:
-          cpus: "1.0"
-          memory: 1G
-
-  # Dozzle - Real-time log viewer
-  dozzle:
-    image: amir20/dozzle:latest
-    # container_name: oj-dev-dozzle
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:9999:8080"
-    environment:
-      DOZZLE_FILTER: "name=v2-oj-*"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    networks:
-      - oj-network
-
-volumes:
-  redis_data_dev:
-  judge_log_dev:
 
 networks:
   oj-network:
     driver: bridge
+
+volumes:
+  redis_data_dev:
+  judge_log_dev:

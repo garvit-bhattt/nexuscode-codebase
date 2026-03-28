@@ -5,7 +5,7 @@ from django.utils.timezone import now
 from django.core.cache import cache
 from problem.models import Problem
 from submission.models import Submission
-from utils.api import APIView, validate_serializer
+from utils.api import APIView, validate_serializer, CSRFExemptAPIView
 from utils.constants import CacheKey, CONTEST_PASSWORD_SESSION_KEY
 from utils.shortcuts import datetime2str, check_is_id, rand_str
 from account.models import AdminType
@@ -13,6 +13,7 @@ from account.decorators import login_required, check_contest_permission, check_c
 from utils.constants import ContestRuleType, ContestStatus
 from django.db.models import Window, F
 from django.db.models.functions import Rank
+from account.models_activity import AdminActivityLog
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from ..models import ContestAnnouncement, Contest, OIContestRank, ACMContestRank, ContestAttempt, ContestAttemptProblemStat
@@ -214,7 +215,7 @@ class ContestRankAPI(APIView):
         return self.success(page_qs)
 
 
-class ContestStartAPI(APIView):
+class ContestStartAPI(CSRFExemptAPIView):
     @login_required
     def post(self, request):
         contest_id = request.data.get('contest_id')
@@ -282,7 +283,7 @@ class ContestStartAPI(APIView):
         return self.success(ContestAttemptSerializer(attempt).data)
 
 
-class ContestStopAPI(APIView):
+class ContestStopAPI(CSRFExemptAPIView):
     @login_required
     def post(self, request):
         attempt_id = request.data.get('attempt_id')
@@ -322,7 +323,7 @@ class ContestStopAPI(APIView):
         return self.success(ContestAttemptSerializer(attempt).data)
 
 
-class ContestProctorAPI(APIView):
+class ContestProctorAPI(CSRFExemptAPIView):
     @login_required
     def post(self, request):
         attempt_id = request.data.get('attempt_id')
@@ -336,6 +337,7 @@ class ContestProctorAPI(APIView):
         action = request.data.get('action')
         violation_count = request.data.get('violation_count', 0)
         timestamp = request.data.get('timestamp', datetime2str(now()))
+        breach_history = request.data.get('breach_history')
         
         if action == 'fullscreen_exit':
             # Increment count
@@ -353,7 +355,8 @@ class ContestProctorAPI(APIView):
                     'type': 'fullscreen_exit',
                     'timestamp': timestamp,
                     'violation_number': attempt.fullscreen_exit_count,
-                    'action': 'auto_flagged'
+                    'action': 'auto_flagged',
+                    'breach_history': breach_history
                 })
                 attempt.violations = violations
                 attempt.save(update_fields=['fullscreen_exit_count', 'violations', 'flagged', 'flagged_reason', 'finished_at'])
@@ -371,25 +374,52 @@ class ContestProctorAPI(APIView):
                 'type': 'fullscreen_exit',
                 'timestamp': timestamp,
                 'violation_number': attempt.fullscreen_exit_count,
+                'breach_history': breach_history
             })
             attempt.violations = violations
             attempt.save(update_fields=['fullscreen_exit_count', 'violations'])
+
+            # Log to Admin Activity Log for Proctoring Dashboard
+            AdminActivityLog.log(request, 'PROCTOR_BREACH', 'Contest', attempt.contest_id, request.user.username, {
+                'type': 'fullscreen_exit',
+                'violation_number': attempt.fullscreen_exit_count,
+                'user_id': request.user.id,
+                'breach_history': breach_history
+            })
         
-        # Handle other violation types
-        violation_type = request.data.get('violation_type')
-        violation_details = request.data.get('violation_details')
+        # Handle other violation types (or general sync from frontend)
+        violation_type = request.data.get('violation_type', 'breach_sync')
+        violation_details = request.data.get('violation_details') or request.data.get('last_breach_details')
+        switch_count = request.data.get('switch_count')
+        
+        if switch_count is not None and int(switch_count) > attempt.fullscreen_exit_count:
+            attempt.fullscreen_exit_count = int(switch_count)
+            
         # Log violation if any
-        if violation_type:
+        if violation_type or breach_history or switch_count is not None:
             violations = attempt.violations if attempt.violations else []
-            violations.append({
+            sync_entry = {
                 "type": violation_type,
                 "details": violation_details,
                 "timestamp": str(now()),
                 'user_id': request.user.id,
-                'username': request.user.username
-            })
+                'username': request.user.username,
+            }
+            if breach_history:
+                sync_entry['breach_history'] = breach_history
+            violations.append(sync_entry)
+            
             attempt.violations = violations
-            attempt.save(update_fields=['violations'])
+            attempt.save(update_fields=['violations', 'fullscreen_exit_count'])
+
+            # Log to Admin Activity Log for Proctoring Dashboard
+            AdminActivityLog.log(request, 'PROCTOR_BREACH', 'Contest', attempt.contest_id, request.user.username, {
+                'type': violation_type,
+                'details': violation_details,
+                'switch_count': switch_count,
+                'user_id': request.user.id,
+                'breach_history': breach_history
+            })
         
         attempt.last_heartbeat = now()
         attempt.save(update_fields=['last_heartbeat'])
@@ -397,11 +427,11 @@ class ContestProctorAPI(APIView):
         return self.success({
             'fullscreen_exit_count': attempt.fullscreen_exit_count,
             'violations': attempt.violations,
-            'message': f'Violation recorded. Count: {attempt.fullscreen_exit_count}/5'
+            'message': f'Violation recorded.'
         })
 
 
-class ContestUserOverviewAPI(APIView):
+class ContestUserOverviewAPI(CSRFExemptAPIView):
     @login_required
     def get(self, request):
         contest_id = request.GET.get('contest_id')

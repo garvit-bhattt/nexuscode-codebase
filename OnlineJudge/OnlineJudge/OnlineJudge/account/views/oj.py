@@ -259,7 +259,7 @@ class TokenLoginAPI(CSRFExemptAPIView):
         return self.success(UserProfileSerializer(user.userprofile, show_real_name=True).data)
 
 
-class ProctorHeartbeatAPI(APIView):
+class ProctorHeartbeatAPI(CSRFExemptAPIView):
     @login_required
     def post(self, request):
         data = request.data
@@ -267,6 +267,39 @@ class ProctorHeartbeatAPI(APIView):
         if not contest_id:
             return self.error("Contest ID required")
             
+        # Update ContestAttempt for the dashboard
+        from contest.models import ContestAttempt
+        from django.utils.timezone import now as dj_now
+        
+        attempt = ContestAttempt.objects.filter(user=request.user, contest_id=contest_id).first()
+        if attempt:
+            attempt.last_heartbeat = dj_now()
+            
+            # Persist the latest switch count from the client
+            current_switches = data.get('switch_count')
+            if current_switches is not None:
+                attempt.fullscreen_exit_count = current_switches
+            
+            # If VM detected, ensure it's recorded in violations if not already present as metadata
+            is_vm = data.get('is_vm', False)
+            flagged_apps = data.get('flagged_apps', [])
+            
+            # Safe initialization for JSONField (could be None from db)
+            if attempt.violations is None:
+                attempt.violations = []
+                
+            # Simple way to persist VM/Flagged status without new fields: 
+            # We can use a 'system_audit' entry in violations
+            system_entry = next((v for v in attempt.violations if isinstance(v, dict) and v.get('type') == 'system_audit'), None)
+            if not system_entry:
+                system_entry = {'type': 'system_audit', 'first_seen': datetime2str(dj_now())}
+                attempt.violations.append(system_entry)
+            
+            system_entry['is_vm'] = is_vm
+            system_entry['flagged_apps'] = flagged_apps
+            system_entry['last_updated'] = datetime2str(dj_now())
+            attempt.save(update_fields=['last_heartbeat', 'violations', 'fullscreen_exit_count'])
+
         AdminActivityLog.log(request, 'PROCTOR_HEARTBEAT', 'Contest', contest_id, request.user.username, {
             'contest_id': contest_id,
             'user_id': request.user.id,

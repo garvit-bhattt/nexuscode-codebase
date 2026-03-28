@@ -52,24 +52,37 @@ fn get_hardware_audit() -> HardwareAudit {
 struct ProcessAudit {
     flagged: Vec<String>,
     total_count: usize,
+    is_vm: bool,
+    vm_indicators: Vec<String>,
 }
 
 #[tauri::command]
 fn get_process_audit() -> ProcessAudit {
     let mut s = System::new_all();
-    s.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+    s.refresh_all();
     
+    // Heuristic VM Checks (Integrated from hardware audit)
+    let mut vm_indicators = Vec::new();
+    let cpu_brand = s.cpus().get(0).map(|c| c.brand()).unwrap_or("").to_lowercase();
+    if cpu_brand.contains("virtual") || cpu_brand.contains("qemu") || cpu_brand.contains("kvm") {
+        vm_indicators.push(format!("CPU Brand: {}", cpu_brand));
+    }
+    
+    let disks = Disks::new_with_refreshed_list();
+    for disk in &disks {
+        let name = format!("{:?}", disk.name()).to_lowercase();
+        if name.contains("vbox") || name.contains("vmware") || name.contains("virtio") {
+            vm_indicators.push(format!("Disk Name: {}", name));
+        }
+    }
+
     let blacklist = vec![
         "discord", "obs", "anydesk", "teamviewer", "zoom", "skype", 
         "slack", "telegram", "whatsapp", "wireshark", "fiddler",
         "snippingtool", "screencapture", "record",
-        // macOS overlays
         "chatgpt", "spotlight", "alfred", "raycast",
-        // Screen sharing / remote
         "vnc", "rustdesk", "parsec", "chrome remote",
-        // AI assistants
         "copilot", "cursor",
-        // Clipboard managers
         "clipy", "paste", "maccy"
     ];
     
@@ -87,6 +100,8 @@ fn get_process_audit() -> ProcessAudit {
     ProcessAudit {
         flagged,
         total_count: s.processes().len(),
+        is_vm: !vm_indicators.is_empty(),
+        vm_indicators,
     }
 }
 
