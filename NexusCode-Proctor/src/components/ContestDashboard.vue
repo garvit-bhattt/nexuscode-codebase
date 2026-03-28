@@ -200,6 +200,11 @@ async function confirmExitAndSubmit() {
     console.error('Final submission failed or timed out:', e)
   }
   
+  // 3. CRITICAL: Invalidate session + clear local state BEFORE exit
+  //    This prevents cross-user contamination when another user logs in next
+  try { await api.logout() } catch (_) {}
+  localStorage.clear()
+  
   // Close the app regardless of API success
   logProctor('Terminating process...', '#ef4444')
   try {

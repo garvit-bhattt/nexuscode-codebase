@@ -29,6 +29,9 @@ async function login() {
   errorMsg.value = ''
 
   try {
+    // Clear any stale session from a previous user before logging in
+    try { await api.logout() } catch (_) {}
+
     await api.login(username.value, password.value)
     await fetchContests()
     appState.value = 'contests'
@@ -60,7 +63,14 @@ function launchContest() {
   appState.value = 'dashboard'
 }
 
-function logout() {
+async function logout() {
+  // 1. Invalidate the server-side Django session
+  try { await api.logout() } catch (_) {}
+
+  // 2. Clear ALL localStorage to remove proctor state from previous user
+  localStorage.clear()
+
+  // 3. Reset all Vue state
   appState.value = 'login'
   username.value = ''
   password.value = ''
