@@ -41,6 +41,28 @@
         />
       </transition>
     </div>
+
+    <!-- EXIT PREVENTION OVERLAY -->
+    <transition name="fade">
+      <div class="exit-overlay" v-if="isExitOverlayVisible">
+        <div class="exit-modal glass-panel">
+          <div class="exit-icon">⚠</div>
+          <h2 class="exit-title">Secure Session Active</h2>
+          <p class="exit-msg">
+            Quitting now will <strong>automatically submit</strong> your contest 
+            and terminate the session. You will not be able to re-enter.
+          </p>
+          <div class="exit-actions">
+            <button class="btn-cancel" @click="isExitOverlayVisible = false" :disabled="isQuitting">
+              Back to Contest
+            </button>
+            <button class="btn-exit" @click="confirmExitAndSubmit" :disabled="isQuitting">
+              {{ isQuitting ? 'Submitting...' : 'Submit & Exit' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 <script setup>
@@ -61,16 +83,70 @@ const currentView = ref('lobby')
 const currentProblemId = ref(null)
 const attemptId = ref(null)
 const isSyncing = ref(false)
+const isExitOverlayVisible = ref(false)
+const isQuitting = ref(false)
 
 async function fetchAttemptId() {
   try {
     const res = await api.getContestUserOverview(props.contestId)
     attemptId.value = res.data.data.id
     logProctor(`Session sync initialized (ID: ${attemptId.value})`)
+    startHeartbeat()
+    preventSleep()
   } catch (e) {
     logProctor(`Failed to initialize session sync: ${e.data || 'Network error'}`, '#ef4444')
   }
 }
+
+// ===== HEARTBEAT & POWER =====
+let heartbeatTimer = null
+function startHeartbeat() {
+  if (heartbeatTimer) clearInterval(heartbeatTimer)
+  heartbeatTimer = setInterval(async () => {
+    if (!attemptId.value) return
+    try {
+      await api.contestHeartbeat(attemptId.value)
+    } catch (e) { console.error('Heartbeat failed')}
+  }, 30000) // 30s heartbeat
+}
+
+async function preventSleep() {
+  try {
+    const win = getCurrentWindow()
+    await win.setAlwaysOnTop(true)
+    logProctor('Always-on-top enforced (Sleep Prevention)')
+  } catch (e) {}
+}
+
+// ===== EXIT PREVENTION =====
+async function setupExitInterceptor() {
+  const win = getCurrentWindow()
+  unlistenTauri.push(await win.onCloseRequested((event) => {
+    event.preventDefault() // Stop immediate close
+    isExitOverlayVisible.value = true
+  }))
+}
+
+async function confirmExitAndSubmit() {
+  if (isQuitting.value) return
+  isQuitting.value = true
+  
+  logProctor('Exit requested. Performing final submission...', '#ef4444')
+  
+  try {
+    if (attemptId.value) {
+      await api.contestStop(attemptId.value)
+      logProctor('Final submission successful.')
+    }
+  } catch (e) {
+    console.error('Final submission failed during exit:', e)
+  }
+  
+  // Close the app regardless of API success (user must be able to leave)
+  const win = getCurrentWindow()
+  await win.destroy()
+}
+
 const contestData = ref({})
 const isFullscreen = ref(false)
 const switchCount = ref(0)
@@ -298,6 +374,7 @@ onMounted(async () => {
 
   // 4. Native listeners
   await setupNativeListeners()
+  await setupExitInterceptor()
   
   // 5. Browser listeners
   window.addEventListener('focus', onFocus)
@@ -314,6 +391,7 @@ onUnmounted(() => {
   clearInterval(focusPollTimer)
   clearInterval(processTimer)
   clearInterval(fullscreenEnforceTimer)
+  if (heartbeatTimer) clearInterval(heartbeatTimer)
   unlistenTauri.forEach(fn => fn())
 })
 </script>
@@ -405,4 +483,99 @@ onUnmounted(() => {
 }
 .slide-enter-from { opacity: 0; transform: translateX(20px); }
 .slide-leave-to { opacity: 0; transform: translateX(-20px); }
+
+/* Exit Overlay Styles */
+.exit-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(20px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.exit-modal {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px;
+  text-align: center;
+  border-color: rgba(245, 158, 11, 0.3);
+  background: rgba(26, 26, 26, 0.95);
+  box-shadow: 0 0 50px rgba(245, 158, 11, 0.1);
+  animation: modal-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modal-pop {
+  from { opacity: 0; transform: scale(0.9) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.exit-icon {
+  font-size: 48px;
+  margin-bottom: 20px;
+  color: #f59e0b;
+  text-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+}
+
+.exit-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.exit-msg {
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 30px;
+}
+
+.exit-msg strong {
+  color: #ef4444;
+}
+
+.exit-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-cancel, .btn-exit {
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-cancel {
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.btn-cancel:hover:not(:disabled) {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.2);
+}
+
+.btn-exit {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+}
+.btn-exit:hover:not(:disabled) {
+  background: #dc2626;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+}
+
+.btn-cancel:disabled, .btn-exit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 </style>

@@ -52,6 +52,10 @@ export default {
     return http.post('contest/proctor', { attempt_id: attemptId, ...payload })
   },
 
+  contestHeartbeat(attemptId) {
+    return http.post('contest/proctor', { attempt_id: attemptId, heartbeat: true })
+  },
+
   getContestUserOverview(contestId) {
     return http.get('contest/user_overview', { params: { contest_id: contestId } })
   },
