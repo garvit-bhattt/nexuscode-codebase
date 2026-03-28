@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard" :class="{ 'fullscreen-mode': isFullscreen }">
-    <!-- Proctor Bar -->
+    <!-- PROCTOR HUD: This bar is always visible during contest -->
     <div class="proctor-bar">
       <div class="proctor-left">
         <span class="proctor-badge" :class="proctorStatus">
@@ -19,7 +19,7 @@
       </div>
     </div>
 
-    <!-- Content Area -->
+    <!-- MAIN VIEW AREA -->
     <div class="dashboard-content">
       <transition name="slide" mode="out-in">
         <ProblemView
@@ -61,141 +61,125 @@ const switchCount = ref(0)
 const proctorStatus = ref('secure')
 const flaggedProcesses = ref([])
 
+// ===== PROCTORING ENGINE STATE =====
+const STORAGE_KEY = `proctor_switches_v3_${props.contestId}` // V3 for fresh start
+let isSwitchLocked = false // Hard lock to prevent multi-counting
+let graceWindowUntil = 0   // Grace period for window transitions (fullscreen, green button)
 let processTimer = null
 let focusPollTimer = null
-let unlistenFocus = null
+let unlistenTauri = []     // Store unlisten functions
 
-// ===== PERSISTENCE =====
-// Switch count survives re-login — stored per contest
-const STORAGE_KEY = `proctor_switches_${props.contestId}`
-
-function loadSwitchCount() {
-  const saved = localStorage.getItem(STORAGE_KEY)
-  if (saved) switchCount.value = parseInt(saved, 10) || 0
+function logProctor(msg, color = '#4ade80') {
+  console.log(`%c[PROCTOR] ${msg}`, `color: ${color}; font-weight: bold;`)
 }
 
-function saveSwitchCount() {
+// ===== PERSISTENCE =====
+function loadState() {
+  const saved = localStorage.getItem(STORAGE_KEY)
+  if (saved) switchCount.value = parseInt(saved, 10) || 0
+  logProctor(`Loaded state: ${switchCount.value} switches`)
+}
+
+function saveState() {
   localStorage.setItem(STORAGE_KEY, String(switchCount.value))
 }
 
-// ===== DEBOUNCE =====
-// Multiple detection layers fire for the same event (blur + visibility + tauri + poll).
-// Only count once per 1.5s window.
-let lastSwitchTime = 0
-const DEBOUNCE_MS = 1500
-
-// Grace period: suppress switch detection during fullscreen transition or green button click
-let graceUntil = 0
-
+// ===== CORE DETECTION GATEWAY =====
 function registerSwitch(source = 'unknown') {
   const now = Date.now()
 
-  // Skip if in grace period (fullscreen transition)
-  if (now < graceUntil) return
+  // 1. Check Grace Window (Full-screen transitions / macOS green button)
+  if (now < graceWindowUntil) {
+    logProctor(`Ignored switch (${source}) — inside grace window`, '#f59e0b')
+    return
+  }
 
-  // Skip if within debounce window
-  if (now - lastSwitchTime < DEBOUNCE_MS) return
+  // 2. Check Hard Lock (Prevents parallel layers from multi-counting the same flip)
+  if (isSwitchLocked) return
 
-  lastSwitchTime = now
+  // 3. Register Breach
+  isSwitchLocked = true
   switchCount.value++
   proctorStatus.value = 'breach'
-  saveSwitchCount()
-  console.warn(`[PROCTOR] Switch detected (${source}). Total: ${switchCount.value}`)
+  saveState()
+  logProctor(`BREACH DETECTED (${source}). Total: ${switchCount.value}`, '#ef4444')
 
-  // Auto-recover after 2s if refocused
+  // Auto-unlock and recover after 2.5 seconds if refocused
   setTimeout(() => {
-    if (document.hasFocus()) proctorStatus.value = 'secure'
-  }, 2000)
+    isSwitchLocked = false
+    if (document.hasFocus()) {
+      proctorStatus.value = 'secure'
+      logProctor('Proctoring recovered', '#4ade80')
+    }
+  }, 2500)
 }
 
-// ===== NAVIGATION =====
-
-function openProblem(problemId) {
-  currentProblemId.value = String(problemId)
-  currentView.value = 'problem'
-}
-
-async function fetchContest() {
-  try {
-    const res = await api.getContest(props.contestId)
-    contestData.value = res.data.data
-  } catch (e) { console.error('Failed to fetch contest:', e) }
-}
-
-async function startContest() {
-  try {
-    await api.contestStart(props.contestId)
-  } catch (e) { /* Already started or error */ }
-}
-
-// ===== FULLSCREEN =====
-// Grant a 2s grace period so the animation doesn't trigger switch detection
+// ===== FULLSCREEN & NATIVE EVENTS =====
 
 async function toggleFullscreen() {
-  // Set grace period BEFORE going fullscreen — the transition causes blur events
-  graceUntil = Date.now() + 2000
-
+  logProctor('Initiating Secure Fullscreen...')
+  // Set a 3.0s grace window to handle the macOS animation and focus flip
+  graceWindowUntil = Date.now() + 3000
+  
   try {
     const win = getCurrentWindow()
-    // Try native fullscreen first
     await win.setFullscreen(true)
     isFullscreen.value = true
+    logProctor('Native Fullscreen applied')
   } catch (e) {
-    console.error('Fullscreen failed, trying maximize:', e)
-    try {
-      const win = getCurrentWindow()
-      await win.maximize()
-      isFullscreen.value = true
-    } catch (e2) { console.error('Maximize also failed:', e2) }
+    logProctor('Fullscreen failed, falling back to Maximize', '#ef4444')
+    const win = getCurrentWindow()
+    await win.maximize()
+    isFullscreen.value = true
   }
 }
 
-// ===== DETECTION LAYERS =====
+async function setupNativeListeners() {
+  try {
+    const win = getCurrentWindow()
 
-// 1. Browser blur/focus
-function onBrowserBlur() {
+    // Detect when window size changes (includes native Fullscreen / Green Button)
+    const unsubResize = await win.onResized(() => {
+      logProctor('Native resize detected — applying 3s grace period', '#f59e0b')
+      graceWindowUntil = Date.now() + 3000 
+    })
+    
+    // High-level window focus tracking
+    const unsubFocus = await win.onFocusChanged(({ payload: focused }) => {
+      if (!focused) {
+        registerSwitch('tauri-window-unfocus')
+      } else {
+        if (!isSwitchLocked) proctorStatus.value = 'secure'
+      }
+    })
+
+    unlistenTauri.push(unsubResize, unsubFocus)
+  } catch (e) { console.error('Native listeners setup failed:', e) }
+}
+
+// ===== BROWSER LAYERS =====
+
+function onFocus() {
+  if (!isSwitchLocked) proctorStatus.value = 'secure'
+}
+
+function onBlur() {
   registerSwitch('browser-blur')
 }
-function onBrowserFocus() {
-  proctorStatus.value = 'secure'
-}
 
-// 2. visibilitychange — macOS Spaces, desktop switching
 function onVisibilityChange() {
   if (document.hidden) {
     registerSwitch('visibility-hidden')
-  } else {
-    proctorStatus.value = 'secure'
   }
 }
 
-// 3. Tauri window-level focus — overlays (Spotlight, ChatGPT, etc.)
-async function setupTauriFocusTracking() {
-  try {
-    const win = getCurrentWindow()
-    unlistenFocus = await win.onFocusChanged(({ payload: focused }) => {
-      if (!focused) {
-        registerSwitch('window-unfocus')
-      } else {
-        proctorStatus.value = 'secure'
-      }
-    })
-  } catch (e) { console.error('Tauri focus tracking failed:', e) }
-}
-
-// 4. Polling — catches rapid switches that events might miss
-let lastFocusState = true
-function pollFocusState() {
-  const currentlyFocused = document.hasFocus()
-  if (lastFocusState && !currentlyFocused) {
+function pollFocus() {
+  if (!document.hasFocus() && !isSwitchLocked) {
     registerSwitch('poll-detect')
   }
-  lastFocusState = currentlyFocused
-  if (currentlyFocused) proctorStatus.value = 'secure'
 }
 
-// 5. Process scanning
-async function runProcessScan() {
+async function scanProcesses() {
   try {
     const report = await invoke('get_process_audit')
     if (report.flagged && report.flagged.length > 0) {
@@ -203,33 +187,47 @@ async function runProcessScan() {
       proctorStatus.value = 'breach'
     } else {
       flaggedProcesses.value = []
-      if (document.hasFocus()) proctorStatus.value = 'secure'
     }
-  } catch (e) { /* May fail in some environments */ }
+  } catch (e) { /* Dev mode fallback */ }
 }
 
-// ===== LIFECYCLE =====
+// ===== NAVIGATION =====
+function openProblem(problemId) {
+  currentProblemId.value = String(problemId)
+  currentView.value = 'problem'
+}
+
+async function initDashboard() {
+  loadState()
+  try {
+    const res = await api.getContest(props.contestId)
+    contestData.value = res.data.data
+    await api.contestStart(props.contestId)
+  } catch (e) { console.error('Dashboard init failed:', e) }
+}
 
 onMounted(async () => {
-  loadSwitchCount()
-  await fetchContest()
-  await startContest()
-
-  window.addEventListener('focus', onBrowserFocus)
-  window.addEventListener('blur', onBrowserBlur)
+  await initDashboard()
+  
+  // 1. Native listeners
+  await setupNativeListeners()
+  
+  // 2. Browser listeners
+  window.addEventListener('focus', onFocus)
+  window.addEventListener('blur', onBlur)
   document.addEventListener('visibilitychange', onVisibilityChange)
-  await setupTauriFocusTracking()
-
-  focusPollTimer = setInterval(pollFocusState, 500)
-  runProcessScan()
-  processTimer = setInterval(runProcessScan, 10000)
+  
+  // 3. Timers
+  focusPollTimer = setInterval(pollFocus, 500)
+  processTimer = setInterval(scanProcesses, 10000)
+  scanProcesses()
 })
 
 onUnmounted(() => {
-  window.removeEventListener('focus', onBrowserFocus)
-  window.removeEventListener('blur', onBrowserBlur)
+  window.removeEventListener('focus', onFocus)
+  window.removeEventListener('blur', onBlur)
   document.removeEventListener('visibilitychange', onVisibilityChange)
-  if (unlistenFocus) unlistenFocus()
+  unlistenTauri.forEach(u => typeof u === 'function' && u())
   clearInterval(focusPollTimer)
   clearInterval(processTimer)
 })
@@ -257,74 +255,95 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 16px;
-  background: rgba(0,0,0,0.5);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 10px 20px;
+  background: rgba(13, 13, 13, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
-  z-index: 100;
+  z-index: 1000;
 }
 
-.proctor-left { display: flex; align-items: center; gap: 12px; }
+.proctor-left { display: flex; align-items: center; gap: 16px; }
 
 .proctor-badge {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  font-weight: 700;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
   letter-spacing: 1.5px;
-  padding: 4px 12px;
-  border-radius: 12px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  text-transform: uppercase;
 }
 
 .proctor-badge.secure {
-  background: rgba(74,222,128,0.1);
+  background: rgba(74, 222, 128, 0.1);
   color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.2);
 }
 .proctor-badge.breach {
-  background: rgba(239,68,68,0.1);
+  background: rgba(239, 68, 68, 0.1);
   color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  animation: border-pulse 1.5s infinite;
+}
+
+@keyframes border-pulse {
+  0%, 100% { border-color: rgba(239, 68, 68, 0.2); }
+  50% { border-color: rgba(239, 68, 68, 0.6); }
 }
 
 .proctor-dot {
-  width: 6px; height: 6px;
+  width: 8px; height: 8px;
   border-radius: 50%;
   background: currentColor;
-  animation: pulse 2s infinite;
+  animation: glow 2s infinite;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+@keyframes glow {
+  0%, 100% { opacity: 1; filter: blur(0); }
+  50% { opacity: 0.4; filter: blur(2px); }
 }
 
 .switch-count {
-  font-size: 11px;
+  font-size: 12px;
   color: #f59e0b;
-  font-weight: 600;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.1);
+  padding: 4px 10px;
+  border-radius: 6px;
 }
 
 .flagged-info {
-  font-size: 11px;
+  font-size: 12px;
   color: #ef4444;
-  font-weight: 600;
+  font-weight: 700;
+  background: rgba(239, 68, 68, 0.1);
+  padding: 4px 10px;
+  border-radius: 6px;
 }
 
-.proctor-right { display: flex; gap: 8px; }
+.proctor-right { display: flex; gap: 12px; }
 
 .fullscreen-btn {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: #22c55e;
+  border: none;
   border-radius: 8px;
-  color: rgba(255,255,255,0.5);
+  color: #fff;
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  padding: 6px 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 8px 18px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
 }
-.fullscreen-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+.fullscreen-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+}
+.fullscreen-btn:active { transform: translateY(0); }
 
 .dashboard-content {
   flex: 1;
