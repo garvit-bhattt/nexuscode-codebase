@@ -98,19 +98,26 @@ fn force_exit() {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_http::init())
         .invoke_handler(tauri::generate_handler![get_hardware_audit, get_process_audit, force_exit])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                // Prevent window from closing immediately.
-                // The frontend will call destroy() to truly exit after submission.
+                // Prevent window close directly, notify frontend.
                 api.prevent_close();
                 let _ = window.emit("app-exit-attempted", ());
             }
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    app.run(|_app_handle, event| {
+        if let tauri::RunEvent::ExitRequested { api, .. } = event {
+            // This catches macOS Menubar "Quit" and Cmd+Q if not caught by window.
+            // We prevent the exit here as well to force the submission flow.
+            api.prevent_exit();
+        }
+    });
 }

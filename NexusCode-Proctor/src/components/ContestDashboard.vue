@@ -20,6 +20,16 @@
       </div>
     </div>
 
+    <!-- INITIALIZATION ERROR OVERLAY -->
+    <div class="error-overlay" v-if="initError">
+      <div class="error-modal glass-panel">
+        <div class="error-icon">🔒</div>
+        <h2 class="error-title">Security Initialization Failed</h2>
+        <p class="error-msg">{{ initError }}</p>
+        <button class="btn-exit" @click="confirmExitAndSubmit">Restart App</button>
+      </div>
+    </div>
+
     <!-- MAIN VIEW AREA -->
     <div class="dashboard-content">
       <transition name="slide" mode="out-in">
@@ -86,15 +96,22 @@ const isSyncing = ref(false)
 const isExitOverlayVisible = ref(false)
 const isQuitting = ref(false)
 
+const initError = ref(null)
+
 async function fetchAttemptId() {
   try {
     const res = await api.getContestUserOverview(props.contestId)
+    if (!res.data.data || !res.data.data.id) throw new Error('No active session found')
+    
     attemptId.value = res.data.data.id
     logProctor(`Session sync initialized (ID: ${attemptId.value})`)
+    initError.value = null
     startHeartbeat()
     preventSleep()
   } catch (e) {
-    logProctor(`Failed to initialize session sync: ${e.data || 'Network error'}`, '#ef4444')
+    const errorMsg = e.data?.message || e.message || 'Network error'
+    logProctor(`Failed to initialize session sync: ${errorMsg}`, '#ef4444')
+    initError.value = `Identity Verification Failed: ${errorMsg}. Please restart the app.`
   }
 }
 
@@ -103,7 +120,7 @@ let heartbeatTimer = null
 function startHeartbeat() {
   if (heartbeatTimer) clearInterval(heartbeatTimer)
   heartbeatTimer = setInterval(async () => {
-    if (!attemptId.value) return
+    if (!attemptId.value || isQuitting.value) return
     try {
       await api.contestHeartbeat(attemptId.value)
     } catch (e) { console.error('Heartbeat failed')}
@@ -146,16 +163,18 @@ async function confirmExitAndSubmit() {
   if (isQuitting.value) return
   isQuitting.value = true
   
-  logProctor('Exit requested. Performing final submission (5s timeout)...', '#ef4444')
+  logProctor('Exit requested. Flushing proctor logs...', '#ef4444')
   
   try {
     if (attemptId.value) {
-      // Create a timeout promise to prevent hanging
+      // 1. Mandatory Flush
+      await syncProctorData('Final Flush on Exit')
+      
+      // 2. contestStop with Timeout
       const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Submission Timeout')), 5000)
+        setTimeout(() => reject(new Error('Submission Timeout')), 4000)
       )
       
-      // Race the API call against the timeout
       await Promise.race([
         api.contestStop(attemptId.value),
         timeoutPromise
@@ -164,8 +183,7 @@ async function confirmExitAndSubmit() {
       logProctor('Final submission successful.')
     }
   } catch (e) {
-    console.error('Final submission failed or timed out during exit:', e)
-    logProctor(`Submission failed: ${e.message}`, '#ef4444')
+    console.error('Final submission failed or timed out:', e)
   }
   
   // Close the app regardless of API success
@@ -173,7 +191,6 @@ async function confirmExitAndSubmit() {
   try {
     await invoke('force_exit')
   } catch (e) {
-    // Fallback if invoke fails
     const win = getCurrentWindow()
     await win.destroy()
   }
@@ -608,6 +625,36 @@ onUnmounted(() => {
 .btn-cancel:disabled, .btn-exit:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Error Overlay */
+.error-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.error-modal {
+  border-color: rgba(239, 68, 68, 0.3);
+  box-shadow: 0 0 100px rgba(239, 68, 68, 0.2);
+  max-width: 500px;
+}
+
+.error-icon {
+  font-size: 64px;
+  margin-bottom: 24px;
+  filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.5));
+}
+
+.error-title {
+  color: #ef4444;
+  font-size: 28px;
+  margin-bottom: 16px;
 }
 
 </style>
