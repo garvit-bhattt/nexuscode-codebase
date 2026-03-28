@@ -1,5 +1,6 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 use serde::Serialize;
+use tauri::Emitter;
 use sysinfo::{System, Disks};
 
 #[derive(Serialize)]
@@ -97,6 +98,14 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_http::init())
         .invoke_handler(tauri::generate_handler![get_hardware_audit, get_process_audit])
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                // Prevent window from closing immediately.
+                // The frontend will call destroy() to truly exit after submission.
+                api.prevent_close();
+                let _ = window.emit("app-exit-attempted", ());
+            }
+        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

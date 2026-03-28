@@ -121,25 +121,51 @@ async function preventSleep() {
 // ===== EXIT PREVENTION =====
 async function setupExitInterceptor() {
   const win = getCurrentWindow()
+  
+  // 1. Native Window Close (includes Close Button)
   unlistenTauri.push(await win.onCloseRequested((event) => {
-    event.preventDefault() // Stop immediate close
+    event.preventDefault()
     isExitOverlayVisible.value = true
   }))
+
+  // 2. Rust-level Intercept (Backup for macOS Cmd+Q)
+  unlistenTauri.push(await win.listen('app-exit-attempted', () => {
+    isExitOverlayVisible.value = true
+  }))
+
+  // 3. Browser-level hotkeys
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'q') {
+      e.preventDefault()
+      isExitOverlayVisible.value = true
+    }
+  })
 }
 
 async function confirmExitAndSubmit() {
   if (isQuitting.value) return
   isQuitting.value = true
   
-  logProctor('Exit requested. Performing final submission...', '#ef4444')
+  logProctor('Exit requested. Performing final submission (5s timeout)...', '#ef4444')
   
   try {
     if (attemptId.value) {
-      await api.contestStop(attemptId.value)
+      // Create a timeout promise to prevent hanging
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Submission Timeout')), 5000)
+      )
+      
+      // Race the API call against the timeout
+      await Promise.race([
+        api.contestStop(attemptId.value),
+        timeoutPromise
+      ])
+      
       logProctor('Final submission successful.')
     }
   } catch (e) {
-    console.error('Final submission failed during exit:', e)
+    console.error('Final submission failed or timed out during exit:', e)
+    logProctor(`Submission failed: ${e.message}`, '#ef4444')
   }
   
   // Close the app regardless of API success (user must be able to leave)
