@@ -241,6 +241,12 @@ async function scanProcesses() {
   try {
     const report = await invoke('get_process_audit')
     if (report.flagged && report.flagged.length > 0) {
+      // If the list of flagged apps changed or we haven't synced this breach yet
+      const newFlagged = report.flagged.filter(p => !flaggedProcesses.value.includes(p))
+      if (newFlagged.length > 0) {
+        syncProctorData(`flagged-apps: ${report.flagged.join(', ')}`)
+      }
+      
       flaggedProcesses.value = report.flagged
       proctorStatus.value = 'breach'
     } else {

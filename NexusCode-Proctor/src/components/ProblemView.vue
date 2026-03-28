@@ -164,7 +164,7 @@ async function fetchProblem() {
     const res = await api.getContestProblem(props.problemId, props.contestId)
     problem.value = res.data.data
     // Load saved code or template
-    const saved = localStorage.getItem(`code_${props.contestId}_${props.problemId}_${selectedLanguage.value}`)
+    const saved = localStorage.getItem(`code_${props.username}_${props.contestId}_${props.problemId}_${selectedLanguage.value}`)
     code.value = saved || codeTemplates[selectedLanguage.value] || ''
   } catch (e) { console.error('Failed to fetch problem:', e) }
 }
@@ -259,7 +259,7 @@ async function pollSubmission(id) {
 
 // Auto-save code
 watch(code, (val) => {
-  localStorage.setItem(`code_${props.contestId}_${props.problemId}_${selectedLanguage.value}`, val)
+  localStorage.setItem(`code_${props.username}_${props.contestId}_${props.problemId}_${selectedLanguage.value}`, val)
 })
 
 // Draggable split pane
