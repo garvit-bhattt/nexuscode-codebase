@@ -80,6 +80,7 @@ function logout() {
       <ContestDashboard
         v-if="appState === 'dashboard'"
         :contestId="contestId"
+        :username="username"
         @logout="logout"
         key="dashboard"
       />
