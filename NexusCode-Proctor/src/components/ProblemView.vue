@@ -187,7 +187,7 @@ async function runCode() {
   try {
     const input = problem.value?.samples?.[0]?.input || ''
     const res = await api.runCode({
-      problem_id: problem.value._id,
+      problem_id: problem.value.id,
       language: selectedLanguage.value,
       code: code.value,
       input: input,
@@ -216,7 +216,7 @@ async function submitCode() {
   result.value = { verdict: 'Judging...', output: '' }
   try {
     const res = await api.submitCode({
-      problem_id: problem.value._id,
+      problem_id: problem.value.id,
       language: selectedLanguage.value,
       code: code.value,
       contest_id: props.contestId
