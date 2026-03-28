@@ -13,9 +13,9 @@
         </span>
       </div>
       <div class="proctor-right">
-        <button class="fullscreen-btn" @click="toggleFullscreen" v-if="!isFullscreen">
-          ⛶ SECURE FULLSCREEN
-        </button>
+        <span class="secure-badge">
+          🛡️ ENFORCED ENVIRONMENT
+        </span>
       </div>
     </div>
 
@@ -119,23 +119,27 @@ function registerSwitch(source = 'unknown') {
   }, 1500)
 }
 
-// ===== FULLSCREEN & NATIVE EVENTS =====
+// ===== FULLSCREEN ENFORCEMENT =====
 
-async function toggleFullscreen() {
-  logProctor('Initiating Secure Fullscreen...')
-  // Tight grace window for the transition animation
-  graceWindowUntil = Date.now() + 800
+async function enterForceFullscreen(attempts = 3) {
+  logProctor(`Forceful Fullscreen attempt... (${attempts} remaining)`)
+  graceWindowUntil = Date.now() + 3000 // 3s grace for the heavy OS transition
   
   try {
     const win = getCurrentWindow()
     await win.setFullscreen(true)
     isFullscreen.value = true
-    logProctor('Native Fullscreen applied')
+    logProctor('Native Fullscreen achieved automatically')
   } catch (e) {
-    logProctor('Fullscreen failed, falling back to Maximize', '#ef4444')
-    const win = getCurrentWindow()
-    await win.maximize()
-    isFullscreen.value = true
+    logProctor(`Automatic fullscreen failed: ${e}`, '#ef4444')
+    if (attempts > 0) {
+      setTimeout(() => enterForceFullscreen(attempts - 1), 1000)
+    } else {
+      logProctor('Falling back to Maximize after multiple failures', '#f59e0b')
+      const win = getCurrentWindow()
+      await win.maximize()
+      isFullscreen.value = true
+    }
   }
 }
 
@@ -143,13 +147,25 @@ async function setupNativeListeners() {
   try {
     const win = getCurrentWindow()
 
-    // Detect when window size changes (includes native Fullscreen / Green Button)
-    const unsubResize = await win.onResized(() => {
-      logProctor('Native resize detected — applying 800ms grace period', '#f59e0b')
-      graceWindowUntil = Date.now() + 800 
+    // 1. Resize listener (handles native green button and manual exits)
+    const unsubResize = await win.onResized(async () => {
+      const isWindowFullscreen = await win.isFullscreen()
+      
+      // If the user manually EXITS fullscreen (e.g. via Esc key), count as breach
+      if (isFullscreen.value && !isWindowFullscreen) {
+        logProctor('CRITICAL: Manual Fullscreen Exit detected!', '#ef4444')
+        registerSwitch('manual-fullscreen-exit')
+        isFullscreen.value = false
+        // Option: we could call enterForceFullscreen() again here to be REALLY forceful
+      } else if (!isFullscreen.value && isWindowFullscreen) {
+        isFullscreen.value = true
+      }
+
+      logProctor('Window transition detected — applying grace window', '#f59e0b')
+      graceWindowUntil = Date.now() + 2000 
     })
     
-    // High-level window focus tracking
+    // 2. High-level focus tracking
     const unsubFocus = await win.onFocusChanged(({ payload: focused }) => {
       if (!focused) {
         registerSwitch('tauri-window-unfocus')
@@ -208,6 +224,9 @@ async function initDashboard() {
     const res = await api.getContest(props.contestId)
     contestData.value = res.data.data
     await api.contestStart(props.contestId)
+    
+    // AUTO-FULLSCREEN: Trigger immediately after contest init
+    await enterForceFullscreen()
   } catch (e) { console.error('Dashboard init failed:', e) }
 }
 
@@ -329,26 +348,19 @@ onUnmounted(() => {
   border-radius: 6px;
 }
 
-.proctor-right { display: flex; gap: 12px; }
+.proctor-right { display: flex; gap: 12px; align-items: center; }
 
-.fullscreen-btn {
-  background: #22c55e;
-  border: none;
-  border-radius: 8px;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  padding: 8px 18px;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+.secure-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 1px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
 }
-.fullscreen-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
-}
-.fullscreen-btn:active { transform: translateY(0); }
 
 .dashboard-content {
   flex: 1;
