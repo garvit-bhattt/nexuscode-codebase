@@ -7,6 +7,7 @@
         <span class="problem-id-badge">{{ problem?.title || 'Loading...' }}</span>
       </div>
       <div class="topbar-right">
+        <span class="user-badge-mini">👤 {{ username }}</span>
         <select v-model="selectedLanguage" class="lang-select" @change="onLanguageChange">
           <option v-for="lang in languages" :key="lang.name" :value="lang.name">{{ lang.name }}</option>
         </select>
@@ -108,7 +109,8 @@ import MonacoEditor from './MonacoEditor.vue'
 
 const props = defineProps({
   contestId: { type: String, required: true },
-  problemId: { type: String, required: true }
+  problemId: { type: String, required: true },
+  username: { type: String, required: true }
 })
 
 const emit = defineEmits(['back'])
@@ -337,6 +339,16 @@ onMounted(() => {
   cursor: pointer;
 }
 .lang-select option { background: #111; color: #fff; }
+
+.user-badge-mini {
+  font-size: 12px;
+  font-weight: 700;
+  color: #a855f7;
+  background: rgba(168, 85, 247, 0.1);
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-right: 12px;
+}
 
 /* Split Pane */
 .split-pane {

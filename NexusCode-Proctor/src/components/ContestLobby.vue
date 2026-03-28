@@ -14,6 +14,7 @@
           <span class="mono">{{ countdown }}</span>
         </div>
       </div>
+      <div class="user-welcome">Welcome, <span class="user-name-highlight">{{ username }}</span></div>
       <h1 class="contest-title">{{ contestData.title }}</h1>
     </div>
 
@@ -130,6 +131,7 @@ import api from '../api'
 
 const props = defineProps({
   contestId: { type: String, required: true },
+  username: { type: String, required: true },
   contestData: { type: Object, default: () => ({}) }
 })
 
@@ -310,6 +312,18 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
   background: linear-gradient(to bottom, #fff, rgba(255,255,255,0.6));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+.user-welcome {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 4px;
+}
+
+.user-name-highlight {
+  color: #a855f7;
+  font-weight: 700;
 }
 
 /* Grid */

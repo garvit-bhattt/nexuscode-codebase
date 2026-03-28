@@ -13,6 +13,7 @@
         </span>
       </div>
       <div class="proctor-right">
+        <span class="user-id">👤 {{ username }}</span>
         <span class="secure-badge">
           🛡️ ENFORCED ENVIRONMENT
         </span>
@@ -25,6 +26,7 @@
         <ProblemView
           v-if="currentView === 'problem'"
           :contestId="contestId"
+          :username="username"
           :problemId="currentProblemId"
           @back="currentView = 'lobby'"
           key="problem"
@@ -32,6 +34,7 @@
         <ContestLobby
           v-else
           :contestId="contestId"
+          :username="username"
           :contestData="contestData"
           @openProblem="openProblem"
           key="lobby"
@@ -342,6 +345,15 @@ onUnmounted(() => {
   color: rgba(255,255,255,0.4);
   font-size: 11px;
   letter-spacing: 0.5px;
+}
+
+.user-id {
+  color: #a855f7;
+  font-weight: 700;
+  margin-right: 12px;
+  background: rgba(168, 85, 247, 0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
 }
 
 .dashboard-content {
