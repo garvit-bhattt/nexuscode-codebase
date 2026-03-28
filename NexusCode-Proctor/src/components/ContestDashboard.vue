@@ -15,7 +15,7 @@
       <div class="proctor-right">
         <span class="user-id">👤 {{ username }}</span>
         <span class="secure-badge">
-          🛡️ ENFORCED ENVIRONMENT
+          ENFORCED ENVIRONMENT
         </span>
       </div>
     </div>
@@ -43,8 +43,8 @@
     </div>
   </div>
 </template>
-
 <script setup>
+
 import { ref, onMounted, onUnmounted } from 'vue'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
