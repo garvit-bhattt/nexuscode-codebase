@@ -1,6 +1,7 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 use serde::Serialize;
 use tauri::Emitter;
+use tauri::menu::{Menu, Submenu, PredefinedMenuItem};
 use sysinfo::{System, Disks};
 
 #[derive(Serialize)]
@@ -102,6 +103,26 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_http::init())
+        .setup(|app| {
+            // macOS Lockdown: Create a custom menu WITHOUT the Quit item.
+            let pkg_info = app.package_info();
+            let app_name = &pkg_info.name;
+            
+            // App Menu (The one with the app name)
+            let app_menu = Submenu::with_id(app, "app", app_name, true)?;
+            
+            app_menu.append(&PredefinedMenuItem::about(app, None, None)?)?;
+            app_menu.append(&PredefinedMenuItem::separator(app)?)?;
+            app_menu.append(&PredefinedMenuItem::hide(app, None)?)?;
+            app_menu.append(&PredefinedMenuItem::hide_others(app, None)?)?;
+            app_menu.append(&PredefinedMenuItem::show_all(app, None)?)?;
+            // NOTICE: No "Quit" item here!
+
+            let menu = Menu::with_items(app, &[&app_menu])?;
+            app.set_menu(menu)?;
+            
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![get_hardware_audit, get_process_audit, force_exit])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {

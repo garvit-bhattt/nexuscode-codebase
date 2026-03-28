@@ -20,13 +20,21 @@
       </div>
     </div>
 
-    <!-- INITIALIZATION ERROR OVERLAY -->
+    <!-- INITIALIZATION ERROR / COMPLETION OVERLAY -->
     <div class="error-overlay" v-if="initError">
-      <div class="error-modal glass-panel">
-        <div class="error-icon">🔒</div>
-        <h2 class="error-title">Security Initialization Failed</h2>
-        <p class="error-msg">{{ initError }}</p>
-        <button class="btn-exit" @click="confirmExitAndSubmit">Restart App</button>
+      <div class="error-modal glass-panel" :class="{ 'completion-card': initError.includes('No active session') }">
+        <div class="error-icon">{{ initError.includes('No active session') ? '✅' : '🔒' }}</div>
+        <h2 class="error-title">{{ initError.includes('No active session') ? 'Contest Completed' : 'Security Initialization Failed' }}</h2>
+        <div class="error-msg">
+          <p v-if="initError.includes('No active session')">
+            Great job, <strong>{{ username }}</strong>! Your contest has been successfully submitted and finalized. 
+            You cannot re-enter this session.
+          </p>
+          <p v-else>{{ initError }}</p>
+        </div>
+        <button class="btn-exit" @click="confirmExitAndSubmit">
+          {{ initError.includes('No active session') ? 'Close Application' : 'Restart App' }}
+        </button>
       </div>
     </div>
 
@@ -655,6 +663,20 @@ onUnmounted(() => {
   color: #ef4444;
   font-size: 28px;
   margin-bottom: 16px;
+}
+
+.completion-card .error-title {
+  color: #4ade80;
+}
+
+.completion-card {
+  border-color: rgba(74, 222, 128, 0.3);
+  box-shadow: 0 0 100px rgba(74, 222, 128, 0.15);
+}
+
+.error-msg strong {
+  color: #fff;
+  font-weight: 700;
 }
 
 </style>
