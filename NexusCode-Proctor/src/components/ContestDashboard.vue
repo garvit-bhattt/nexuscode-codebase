@@ -59,9 +59,12 @@ const contestData = ref({})
 const isFullscreen = ref(false)
 const switchCount = ref(0)
 const proctorStatus = ref('secure') // 'secure' | 'breach'
-let heartbeatTimer = null
-let focusHandler = null
-let blurHandler = null
+const flaggedProcesses = ref([])
+
+let processTimer = null
+let focusPollTimer = null
+let unlistenFocus = null
+let unlistenBlur = null
 
 function openProblem(problemId) {
   currentProblemId.value = String(problemId)
@@ -89,48 +92,107 @@ async function toggleFullscreen() {
   } catch (e) { console.error('Fullscreen error:', e) }
 }
 
-// Proctoring: Focus tracking
-function onFocus() {
+// ===== PROCTORING ENGINE =====
+
+function registerSwitch(source = 'unknown') {
+  switchCount.value++
+  proctorStatus.value = 'breach'
+  console.warn(`[PROCTOR] Switch detected (${source}). Total: ${switchCount.value}`)
+  // Auto-recover after 2s if refocused
+  setTimeout(() => {
+    if (document.hasFocus()) proctorStatus.value = 'secure'
+  }, 2000)
+}
+
+// 1. Browser focus/blur — catches tab switches & some app switches
+function onBrowserBlur() {
+  registerSwitch('browser-blur')
+}
+function onBrowserFocus() {
   proctorStatus.value = 'secure'
 }
 
-function onBlur() {
-  switchCount.value++
-  proctorStatus.value = 'breach'
-  // Auto-recover after 3s
-  setTimeout(() => {
-    if (document.hasFocus()) proctorStatus.value = 'secure'
-  }, 3000)
+// 2. visibilitychange — catches macOS Spaces, desktop switching
+function onVisibilityChange() {
+  if (document.hidden) {
+    registerSwitch('visibility-hidden')
+  } else {
+    proctorStatus.value = 'secure'
+  }
 }
 
-// Proctoring: Process scan
-async function runSecurityScan() {
+// 3. Tauri window-level focus events — catches overlays (Spotlight, ChatGPT, etc.)
+async function setupTauriFocusTracking() {
   try {
-    const report = await invoke('security_audit')
-    if (report.includes('BREACH')) {
+    const win = getCurrentWindow()
+    unlistenFocus = await win.onFocusChanged(({ payload: focused }) => {
+      if (!focused) {
+        registerSwitch('window-unfocus')
+      } else {
+        proctorStatus.value = 'secure'
+      }
+    })
+  } catch (e) { console.error('Tauri focus tracking failed:', e) }
+}
+
+// 4. High-frequency polling — catches rapid desktop switches that events might miss
+let lastFocusState = true
+function pollFocusState() {
+  const currentlyFocused = document.hasFocus()
+  if (lastFocusState && !currentlyFocused) {
+    // Was focused, now isn't — this catches very rapid switches
+    registerSwitch('poll-detect')
+  }
+  lastFocusState = currentlyFocused
+  if (currentlyFocused) proctorStatus.value = 'secure'
+}
+
+// 5. Process scanning — detects blacklisted apps
+async function runProcessScan() {
+  try {
+    const report = await invoke('get_process_audit')
+    if (report.flagged && report.flagged.length > 0) {
+      flaggedProcesses.value = report.flagged
       proctorStatus.value = 'breach'
+      console.warn('[PROCTOR] Flagged processes:', report.flagged)
+    } else {
+      flaggedProcesses.value = []
+      // Only reset if focus is ok
+      if (document.hasFocus()) proctorStatus.value = 'secure'
     }
-  } catch (e) { /* Security audit command may not exist in dev */ }
+  } catch (e) { /* get_process_audit may fail in some envs */ }
 }
 
 onMounted(async () => {
   await fetchContest()
   await startContest()
 
-  // Focus tracking
-  focusHandler = onFocus
-  blurHandler = onBlur
-  window.addEventListener('focus', focusHandler)
-  window.addEventListener('blur', blurHandler)
+  // 1. Browser events
+  window.addEventListener('focus', onBrowserFocus)
+  window.addEventListener('blur', onBrowserBlur)
 
-  // Heartbeat security scan every 15s
-  heartbeatTimer = setInterval(runSecurityScan, 15000)
+  // 2. Visibility change (macOS Spaces / desktop switching)
+  document.addEventListener('visibilitychange', onVisibilityChange)
+
+  // 3. Tauri window-level focus (overlays, Spotlight, ChatGPT)
+  await setupTauriFocusTracking()
+
+  // 4. High-frequency focus polling (every 500ms) — catches rapid switches
+  focusPollTimer = setInterval(pollFocusState, 500)
+
+  // 5. Process scan every 10s
+  runProcessScan() // Initial scan
+  processTimer = setInterval(runProcessScan, 10000)
 })
 
 onUnmounted(() => {
-  window.removeEventListener('focus', focusHandler)
-  window.removeEventListener('blur', blurHandler)
-  clearInterval(heartbeatTimer)
+  window.removeEventListener('focus', onBrowserFocus)
+  window.removeEventListener('blur', onBrowserBlur)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  if (unlistenFocus) unlistenFocus()
+  if (unlistenBlur) unlistenBlur()
+  clearInterval(focusPollTimer)
+  clearInterval(processTimer)
 })
 </script>
 

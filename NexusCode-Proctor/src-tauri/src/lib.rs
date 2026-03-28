@@ -60,7 +60,15 @@ fn get_process_audit() -> ProcessAudit {
     let blacklist = vec![
         "discord", "obs", "anydesk", "teamviewer", "zoom", "skype", 
         "slack", "telegram", "whatsapp", "wireshark", "fiddler",
-        "snippingtool", "screencapture", "record"
+        "snippingtool", "screencapture", "record",
+        // macOS overlays
+        "chatgpt", "spotlight", "alfred", "raycast",
+        // Screen sharing / remote
+        "vnc", "rustdesk", "parsec", "chrome remote",
+        // AI assistants
+        "copilot", "cursor",
+        // Clipboard managers
+        "clipy", "paste", "maccy"
     ];
     
     let mut flagged = Vec::new();
