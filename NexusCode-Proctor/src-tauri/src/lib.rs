@@ -89,6 +89,11 @@ fn get_process_audit() -> ProcessAudit {
     }
 }
 
+#[tauri::command]
+fn force_exit() {
+    std::process::exit(0);
+}
+
 // ... existing command handlers ...
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -97,7 +102,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_http::init())
-        .invoke_handler(tauri::generate_handler![get_hardware_audit, get_process_audit])
+        .invoke_handler(tauri::generate_handler![get_hardware_audit, get_process_audit, force_exit])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 // Prevent window from closing immediately.

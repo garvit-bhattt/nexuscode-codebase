@@ -168,9 +168,15 @@ async function confirmExitAndSubmit() {
     logProctor(`Submission failed: ${e.message}`, '#ef4444')
   }
   
-  // Close the app regardless of API success (user must be able to leave)
-  const win = getCurrentWindow()
-  await win.destroy()
+  // Close the app regardless of API success
+  logProctor('Terminating process...', '#ef4444')
+  try {
+    await invoke('force_exit')
+  } catch (e) {
+    // Fallback if invoke fails
+    const win = getCurrentWindow()
+    await win.destroy()
+  }
 }
 
 const contestData = ref({})
