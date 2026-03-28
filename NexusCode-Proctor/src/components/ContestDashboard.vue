@@ -62,8 +62,8 @@ const proctorStatus = ref('secure')
 const flaggedProcesses = ref([])
 
 // ===== PROCTORING ENGINE STATE =====
-const STORAGE_KEY = `proctor_switches_v3_${props.contestId}` // V3 for fresh start
-let isSwitchLocked = false // Hard lock to prevent multi-counting
+const STORAGE_KEY = `proctor_switches_v4_${props.contestId}` // V4 for fresh start
+let isSwitchLocked = false // Coalesce event burst (single action)
 let graceWindowUntil = 0   // Grace period for window transitions (fullscreen, green button)
 let processTimer = null
 let focusPollTimer = null
@@ -94,7 +94,7 @@ function registerSwitch(source = 'unknown') {
     return
   }
 
-  // 2. Check Hard Lock (Prevents parallel layers from multi-counting the same flip)
+  // 2. Check Coalescing Lock (Prevents event burst from counting twice for 1 action)
   if (isSwitchLocked) return
 
   // 3. Register Breach
@@ -104,22 +104,27 @@ function registerSwitch(source = 'unknown') {
   saveState()
   logProctor(`BREACH DETECTED (${source}). Total: ${switchCount.value}`, '#ef4444')
 
-  // Auto-unlock and recover after 2.5 seconds if refocused
+  // Release lock very quickly (400ms) to allow rapid sequence detection
   setTimeout(() => {
     isSwitchLocked = false
+    logProctor('Detection lock released', '#6366f1')
+  }, 400)
+
+  // Recover UI status after 1.5s
+  setTimeout(() => {
     if (document.hasFocus()) {
       proctorStatus.value = 'secure'
       logProctor('Proctoring recovered', '#4ade80')
     }
-  }, 2500)
+  }, 1500)
 }
 
 // ===== FULLSCREEN & NATIVE EVENTS =====
 
 async function toggleFullscreen() {
   logProctor('Initiating Secure Fullscreen...')
-  // Set a 3.0s grace window to handle the macOS animation and focus flip
-  graceWindowUntil = Date.now() + 3000
+  // Tight grace window for the transition animation
+  graceWindowUntil = Date.now() + 800
   
   try {
     const win = getCurrentWindow()
@@ -140,8 +145,8 @@ async function setupNativeListeners() {
 
     // Detect when window size changes (includes native Fullscreen / Green Button)
     const unsubResize = await win.onResized(() => {
-      logProctor('Native resize detected — applying 3s grace period', '#f59e0b')
-      graceWindowUntil = Date.now() + 3000 
+      logProctor('Native resize detected — applying 800ms grace period', '#f59e0b')
+      graceWindowUntil = Date.now() + 800 
     })
     
     // High-level window focus tracking
