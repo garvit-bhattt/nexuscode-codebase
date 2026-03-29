@@ -53,6 +53,7 @@
           v-else-if="currentView === 'leaderboard' || isSubmitted"
           :contestId="contestId"
           :username="username"
+          :attemptId="attemptId"
           :ruleType="contestData.rule_type"
           @exit="confirmExitAndSubmit"
           key="leaderboard"

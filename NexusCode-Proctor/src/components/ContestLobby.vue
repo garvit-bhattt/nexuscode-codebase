@@ -16,32 +16,7 @@
       </div>
       <div class="user-welcome">Welcome, <span class="user-name-highlight">{{ username }}</span></div>
       <h1 class="contest-title">{{ contestData.title }}</h1>
-      
-      <!-- SUBMIT BUTTON IN HEADER (FOR RELIABILITY) -->
-      <div v-if="!isFinished" class="header-action">
-        <button v-if="!confirming" class="btn-primary btn-danger btn-huge" @click="confirming = true" :disabled="submitting">
-          {{ submitting ? 'FINALIZING...' : 'SUBMIT CONTEST' }}
-        </button>
-        <div v-else class="confirm-box">
-          <span class="confirm-msg">Finalize your answers?</span>
-          <button 
-            class="btn-confirm debug-target" 
-            @click="handleFinalSubmit" 
-            @click.capture="console.log('CAPTURE CLICK')"
-            @mousedown="console.log('MOUSEDOWN')"
-            :disabled="submitting"
-            style="position: relative; z-index: 10000 !important; cursor: pointer !important; pointer-events: auto !important;"
-          >
-            {{ submitting ? 'WAIT...' : 'YES, SUBMIT' }}
-          </button>
-          <button class="btn-cancel" @click="confirming = false" :disabled="submitting" style="position: relative; z-index: 10000 !important;">CANCEL</button>
-          <div v-show="submitting || true" class="force-link" @click="emit('submitted')" style="margin-left: 10px; font-size: 10px; color: #6366f1; text-decoration: underline; cursor: pointer; position: relative; z-index: 10000 !important; pointer-events: auto !important;">
-            FORCE FINISH (Click this if buttons fail)
-          </div>
-        </div>
-      </div>
     </div>
-
 
     <!-- Layout Grid -->
     <div class="layout-grid">
@@ -102,6 +77,28 @@
           </div>
         </div>
 
+        <!-- Finalize Action -->
+        <div class="action-stack" v-if="!isFinished">
+          <div v-if="!confirming">
+            <button class="btn-primary btn-danger" @click="confirming = true" :disabled="submitting">
+              {{ submitting ? 'FINALIZING...' : 'SUBMIT CONTEST' }}
+            </button>
+            <div class="action-hint">This will lock your session.</div>
+          </div>
+          
+          <div v-else class="confirm-stack">
+             <div class="confirm-label">Confirm Final Submission?</div>
+             <div class="confirm-buttons">
+                <button class="btn-confirm" @click="handleFinalSubmit" :disabled="submitting">
+                   {{ submitting ? '...' : 'YES' }}
+                </button>
+                <button class="btn-cancel-small" @click="confirming = false" :disabled="submitting">NO</button>
+             </div>
+             <div class="force-finish-hint" @click="emit('submitted')">
+                If submit button hangs, <u>click here to force finish</u>.
+             </div>
+          </div>
+        </div>
 
         <!-- Metrics Card -->
         <div class="glass-sheet stat-card">
@@ -201,14 +198,11 @@ async function fetchProblems() {
 }
 
 async function fetchOverview() {
-  console.log('[LOBBY] Fetching overview for contest:', props.contestId)
   try {
     const res = await api.getContestUserOverview(props.contestId)
-    console.log('[LOBBY] Overview API Response:', res.data.data)
     overview.value = res.data.data
   } catch (e) { 
     console.error('[LOBBY] Failed to fetch overview:', e)
-    alert('Error loading session data. Please try the Refresh Link.')
   }
 }
 
@@ -219,7 +213,6 @@ async function fetchRank() {
       contest_id: props.contestId, offset: 0, limit: 1,
       rule: (props.contestData.rule_type || 'ACM').toLowerCase()
     })
-    // For now just show the total, rank search needs username
     userRank.value = { total: totalRes.data.data.total, rank: null }
   } catch (e) { console.error('Rank fetch failed:', e) }
   loadingRank.value = false
@@ -241,38 +234,24 @@ function updateCountdown() {
 }
 
 async function handleFinalSubmit() {
-  alert('ACTION TRIGGERED! Trying API...')
-  console.log('[LOBBY] Final submit triggered.')
   if (!overview.value?.id) {
-    alert('Session missing. Attempting refresh...')
     await fetchOverview()
-    if (!overview.value?.id) {
-      alert('Could not find session. Please refresh the app.')
-      return
-    }
   }
   
   submitting.value = true
   try {
-    console.log('[LOBBY] Calling API STOP for:', overview.value.id)
-    await api.contestStop(overview.value.id)
-    alert('API SUCCESS! Transitioning to leaderboard...')
+    await api.contestStop(overview.value?.id)
     emit('submitted') 
   } catch (e) {
     console.error('[LOBBY] Submit failed:', e)
-    alert('Submit failed: ' + (e.data?.error || e.message || 'Check network tab'))
-    confirming.value = false
+    if (!submitting.value) return 
+    alert('Submission failed. You can use the "force finish" link if needed.')
   } finally {
     submitting.value = false
   }
 }
 
 onMounted(() => {
-  window.addEventListener('mousedown', (e) => {
-    if (e.target.closest('.debug-target') || e.target.closest('.force-link')) {
-      alert('HARDWARE CLICK DETECTED ON: ' + e.target.innerText)
-    }
-  })
   fetchProblems()
   fetchOverview()
   fetchRank()
@@ -286,7 +265,6 @@ onUnmounted(() => {
   clearInterval(rankTimer)
 })
 
-// Expose refresh for parent
 defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 </script>
 
@@ -375,7 +353,6 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
   font-weight: 700;
 }
 
-/* Grid & Spacing */
 .layout-grid {
   display: grid;
   grid-template-columns: 1fr 340px;
@@ -386,12 +363,8 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 }
 
 @media (max-width: 1100px) {
-  .layout-grid {
-    grid-template-columns: 1fr;
-  }
-  .side-col {
-    order: -1; /* Sidebar above problematic list on small windows */
-  }
+  .layout-grid { grid-template-columns: 1fr; }
+  .side-col { order: -1; }
 }
 
 .glass-sheet {
@@ -400,12 +373,9 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
   border: 1px solid rgba(255, 255, 255, 0.03);
   border-radius: 20px;
   padding: 32px;
-  box-shadow: 
-    0 4px 20px rgba(0,0,0,0.4),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
 }
 
-/* Problem Table */
 .problem-table {
   width: 100%;
   border-collapse: separate;
@@ -428,27 +398,12 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
   transition: background 0.2s;
 }
 
-.problem-row:hover {
-  background: rgba(255,255,255,0.04);
-}
-
-.problem-row:hover .problem-title {
-  color: #6366f1;
-}
+.problem-row:hover { background: rgba(255,255,255,0.04); }
+.problem-row:hover .problem-title { color: #6366f1; }
 
 .problem-row td {
   padding: 24px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.02);
-  transition: all 0.2s ease;
-}
-
-.problem-row:hover td {
-  background: rgba(99, 102, 241, 0.03);
-  border-bottom-color: rgba(99, 102, 241, 0.1);
-}
-
-.problem-row:last-child td {
-  border-bottom: none;
 }
 
 .status-icon {
@@ -462,40 +417,16 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 }
 .status-icon.success { background: rgba(74,222,128,0.15); color: #4ade80; }
 .status-icon.error { background: rgba(239,68,68,0.15); color: #ef4444; }
-.status-icon.idle .dot {
-  width: 5px; height: 5px;
-  background: rgba(255,255,255,0.15);
-  border-radius: 50%;
-}
+.status-icon.idle .dot { width: 5px; height: 5px; background: rgba(255,255,255,0.15); border-radius: 50%; }
 
-.problem-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
-  transition: color 0.2s;
-}
-
-.level-tag {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  padding: 3px 10px;
-  border-radius: 12px;
-  text-transform: uppercase;
-}
+.problem-title { font-size: 15px; font-weight: 600; color: #fff; transition: color 0.2s; }
+.level-tag { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 12px; text-transform: uppercase; }
 .level-tag.diff-easy { color: #4ade80; background: rgba(74,222,128,0.1); }
 .level-tag.diff-medium { color: #f59e0b; background: rgba(245,158,11,0.1); }
 .level-tag.diff-hard { color: #ef4444; background: rgba(239,68,68,0.1); }
 
 .score-val { font-size: 14px; color: rgba(255,255,255,0.7); }
 
-.empty-state {
-  text-align: center;
-  padding: 40px;
-  color: rgba(255,255,255,0.3);
-}
-
-/* Side Column */
 .side-col {
   display: flex;
   flex-direction: column;
@@ -503,20 +434,8 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 }
 
 .stat-card { text-align: center; }
-
-.stat-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.stat-label {
-  font-size: 10px;
-  font-weight: 700;
-  color: rgba(255,255,255,0.3);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
+.stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.stat-label { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; }
 
 .refresh-btn {
   background: rgba(255,255,255,0.06);
@@ -525,207 +444,51 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
   color: rgba(255,255,255,0.5);
   width: 28px; height: 28px;
   cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s;
 }
-.refresh-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
 
-.stat-hero {
-  font-size: 48px;
-  font-weight: 800;
-  letter-spacing: -2px;
-  margin: 8px 0;
-  color: #fff;
-}
+.stat-hero { font-size: 48px; font-weight: 800; letter-spacing: -2px; margin: 8px 0; color: #fff; }
 .stat-hero.dim { color: rgba(255,255,255,0.15); }
-.stat-hero .unit {
-  font-size: 20px;
-  color: rgba(255,255,255,0.2);
-  margin-right: 2px;
-}
+.stat-hero .unit { font-size: 20px; color: rgba(255,255,255,0.2); margin-right: 2px; }
+.stat-footer { font-size: 12px; color: rgba(255,255,255,0.3); }
 
-.stat-footer {
-  font-size: 12px;
-  color: rgba(255,255,255,0.3);
-}
+.action-stack { display: flex; flex-direction: column; gap: 12px; }
 
-.missing-id-link {
-  margin-top: 8px;
-  color: #6366f1;
-  text-decoration: underline;
-  cursor: pointer;
-  font-weight: 600;
-}
-.missing-id-link:hover {
-  color: #818cf8;
-}
-
-.metrics-row {
-  display: flex;
-  justify-content: center;
-  gap: 24px;
-  align-items: center;
-}
-
-.metric { text-align: center; }
-.m-label {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  color: rgba(255,255,255,0.25);
-  letter-spacing: 1px;
-  margin-bottom: 4px;
-}
-.m-value {
-  font-size: 20px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.metric-divider {
-  width: 1px;
-  height: 40px;
-  background: rgba(255,255,255,0.08);
-}
-
-/* Actions */
-.action-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.btn-primary {
-  width: 100%;
-  padding: 14px;
-  background: #6366f1;
-  color: #fff;
-  border: none;
+.confirm-stack {
+  background: rgba(239, 68, 68, 0.05);
+  border: 1px solid rgba(239, 68, 68, 0.1);
   border-radius: 12px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.btn-primary:hover:not(:disabled) {
-  background: #5558e6;
-  transform: translateY(-1px);
-}
-.btn-primary.btn-danger {
-  background: #ef4444;
-}
-.btn-primary.btn-danger:hover:not(:disabled) {
-  background: #dc2626;
-  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+  padding: 16px;
+  text-align: center;
 }
 
-.btn-huge {
-  font-size: 18px;
-  padding: 16px 32px;
-  width: auto;
-  min-width: 240px;
-}
+.confirm-label { font-size: 11px; font-weight: 700; color: #ef4444; margin-bottom: 12px; }
+.confirm-buttons { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
 
-.header-action {
-  margin-top: 24px;
-}
+.btn-confirm { background: #ef4444; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; flex: 1; }
+.btn-cancel-small { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; flex: 1; }
 
-.confirm-box {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: rgba(239, 68, 68, 0.1);
-  padding: 12px 24px;
-  border-radius: 12px;
-  border: 1px solid rgba(239, 68, 68, 0.2);
-}
+.force-finish-hint { font-size: 10px; color: rgba(255,255,255,0.2); cursor: pointer; margin-top: 8px; }
+.force-finish-hint:hover { color: #6366f1; text-decoration: underline; }
 
-.confirm-msg {
-  color: #ef4444;
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.btn-confirm {
-  background: #ef4444;
-  color: #fff;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.btn-cancel {
-  background: rgba(255,255,255,0.1);
-  color: #fff;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-weight: 600;
-  cursor: pointer;
-}
+.btn-primary { width: 100%; padding: 14px; background: #6366f1; color: #fff; border: none; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.btn-primary.btn-danger { background: #ef4444; }
 .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.action-hint {
-  font-size: 10px;
-  color: rgba(255,255,255,0.2);
-  text-align: center;
-  margin-top: 4px;
-}
+.action-hint { font-size: 10px; color: rgba(255,255,255,0.2); text-align: center; margin-top: 4px; }
 
-/* Finished Overlay */
-.finished-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,0.9);
-  backdrop-filter: blur(20px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  border-radius: 16px;
-}
+.metrics-row { display: flex; justify-content: center; gap: 24px; align-items: center; }
+.metric { text-align: center; }
+.m-label { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.25); margin-bottom: 4px; }
+.m-value { font-size: 20px; font-weight: 700; color: #fff; }
+.metric-divider { width: 1px; height: 40px; background: rgba(255,255,255,0.08); }
 
-.finished-content {
-  text-align: center;
-  max-width: 400px;
-}
-
-.check-icon {
-  width: 64px; height: 64px;
-  background: rgba(74,222,128,0.15);
-  color: #4ade80;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32px;
-  margin: 0 auto 24px;
-}
-
-.finished-content h2 {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  margin-bottom: 12px;
-}
-
-.finished-content p {
-  font-size: 14px;
-  color: rgba(255,255,255,0.5);
-  line-height: 1.6;
-  margin-bottom: 24px;
-}
-
-.finished-stats {
-  display: flex;
-  justify-content: center;
-  gap: 40px;
-}
-
+.finished-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; z-index: 100; border-radius: 16px; }
+.finished-content { text-align: center; max-width: 400px; }
+.check-icon { width: 64px; height: 64px; background: rgba(74,222,128,0.15); color: #4ade80; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 24px; }
+.finished-content h2 { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+.finished-content p { font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 24px; }
+.finished-stats { display: flex; justify-content: center; gap: 40px; }
 .f-stat { text-align: center; }
-.f-label { display: block; font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 1px; margin-bottom: 4px; }
+.f-label { font-size: 10px; color: rgba(255,255,255,0.3); margin-bottom: 4px; }
 .f-value { font-size: 28px; font-weight: 800; color: #fff; }
 </style>

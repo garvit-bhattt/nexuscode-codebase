@@ -89,6 +89,7 @@ import api from '../api'
 const props = defineProps({
   contestId: { type: String, required: true },
   username: { type: String, required: true },
+  attemptId: { type: Number, default: null },
   ruleType: { type: String, default: 'ACM' }
 })
 
@@ -129,6 +130,14 @@ async function fetchRanks() {
 onMounted(() => {
   fetchRanks()
   pollTimer = setInterval(fetchRanks, 30000) // Poll every 30s
+  
+  // LATE SYNC: Ensure contest is finalized on backend
+  if (props.attemptId) {
+    console.log('[LEADERBOARD] Background finalizing attempt:', props.attemptId)
+    api.contestStop(props.attemptId).catch(e => {
+       console.log('[LEADERBOARD] Attempt already finalized or failed:', e.message)
+    })
+  }
 })
 
 onUnmounted(() => {
