@@ -222,12 +222,14 @@ async function submitCode() {
       contest_id: props.contestId
     })
     const submissionId = res.data.data.submission_id
-    // Poll for result
-    await pollSubmission(submissionId)
+    // Set submitting to false immediately so button reappears
+    submitting.value = false
+    // Poll for result in background
+    pollSubmission(submissionId)
   } catch (e) {
     result.value = { verdict: 'Error', error: e.data || 'Submission failed' }
+    submitting.value = false
   }
-  submitting.value = false
 }
 
 async function pollSubmission(id) {

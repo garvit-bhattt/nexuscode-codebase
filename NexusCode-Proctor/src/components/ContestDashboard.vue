@@ -39,7 +39,7 @@
     </div>
 
     <!-- MAIN VIEW AREA -->
-    <div class="dashboard-content">
+    <div class="dashboard-content" v-if="!isInitializing && !initError">
       <transition name="slide" mode="out-in">
         <ProblemView
           v-if="currentView === 'problem'"
@@ -58,6 +58,15 @@
           key="lobby"
         />
       </transition>
+    </div>
+
+    <!-- LOADING OVERLAY -->
+    <div class="error-overlay loading-overlay" v-if="isInitializing && !initError">
+      <div class="loading-modal glass-panel">
+        <div class="loader"></div>
+        <div class="loading-title">Verifying Identity</div>
+        <div class="loading-msg">Entering secure environment...</div>
+      </div>
     </div>
 
     <!-- EXIT PREVENTION OVERLAY -->
@@ -103,23 +112,56 @@ const attemptId = ref(null)
 const isSyncing = ref(false)
 const isExitOverlayVisible = ref(false)
 const isQuitting = ref(false)
-
+const isInitializing = ref(true)
 const initError = ref(null)
 
-async function fetchAttemptId() {
+// ===== ATOMIC INITIALIZATION =====
+async function initDashboard(retryCount = 0) {
+  isInitializing.value = true
   try {
-    const res = await api.getContestUserOverview(props.contestId)
-    if (!res.data.data || !res.data.data.id) throw new Error('No active session found')
+    // 1. Fetch Basic Contest Info
+    const contestRes = await api.getContest(props.contestId)
+    contestData.value = contestRes.data.data
+
+    // 2. Start/Resume Session (Returns full ContestAttempt data)
+    const sessionRes = await api.contestStart(props.contestId)
+    const data = sessionRes.data.data
+
+    if (!data || !data.id) throw new Error('Failed to establish secure session')
+
+    attemptId.value = data.id
     
-    attemptId.value = res.data.data.id
-    logProctor(`Session sync initialized (ID: ${attemptId.value})`)
+    // 3. SYNC SERVER -> CLIENT (Atomic)
+    // Resume switch count and breach history from existing session
+    logProctor(`Session initialized (ID: ${attemptId.value}) | Server Switches: ${data.fullscreen_exit_count}`, '#a855f7')
+    
+    switchCount.value = data.fullscreen_exit_count || 0
+    if (switchCount.value > 0) proctorStatus.value = 'breach'
+    
+    breachHistory.value = data.violations || []
+    if (data.flagged) {
+      logProctor('CRITICAL: Account is flagged on server!', '#ef4444')
+    }
+
+    // 4. Finalize
     initError.value = null
+    isInitializing.value = false
+    
     startHeartbeat()
     preventSleep()
   } catch (e) {
     const errorMsg = e.data?.message || e.message || 'Network error'
-    logProctor(`Failed to initialize session sync: ${errorMsg}`, '#ef4444')
+    
+    // Retry Logic for Identity/Network transients
+    if ((errorMsg.includes('Network error') || errorMsg.includes('timeout')) && retryCount < 3) {
+      logProctor(`Security check unstable (Attempt ${retryCount + 1}). Retrying in 2s...`, '#f59e0b')
+      await new Promise(r => setTimeout(r, 2000))
+      return initDashboard(retryCount + 1)
+    }
+
+    logProctor(`Initialization failed: ${errorMsg}`, '#ef4444')
     initError.value = `Identity Verification Failed: ${errorMsg}. Please restart the app.`
+    isInitializing.value = false
   }
 }
 
@@ -435,20 +477,8 @@ function openProblem(problemId) {
   currentView.value = 'problem'
 }
 
-async function initDashboard() {
-  loadState()
-  try {
-    const res = await api.getContest(props.contestId)
-    contestData.value = res.data.data
-    // 1. CREATE the session first
-    await api.contestStart(props.contestId)
-    // 2. ONLY THEN fetch the session ID and start heartbeats
-    await fetchAttemptId()
-  } catch (e) { 
-    console.error('Dashboard init failed:', e)
-    initError.value = `Dashboard Initialization Failed: ${typeof e === 'string' ? e : (e.data || e.message || 'Unknown server error')}`
-  }
-}
+// Dashboard initialization is now handled by the atomic initDashboard function above.
+// It is called in onMounted to ensure all refs are ready.
 
 onMounted(async () => {
   initDashboard()
@@ -735,4 +765,54 @@ onUnmounted(() => {
   font-weight: 700;
 }
 
+/* Loading Overlay */
+.loading-overlay {
+  background: #0a0a0a;
+}
+.loading-modal {
+  padding: 60px;
+  max-width: 400px;
+  border-color: rgba(99, 102, 241, 0.3);
+  box-shadow: 0 0 80px rgba(99, 102, 241, 0.1);
+}
+.loading-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  margin: 24px 0 8px;
+}
+.loading-msg {
+  color: rgba(255,255,255,0.4);
+  font-size: 14px;
+}
+
+.loader {
+  width: 48px;
+  height: 48px;
+  border: 3px solid rgba(99, 102, 241, 0.2);
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+  box-sizing: border-box;
+  animation: rotation 1s linear infinite;
+  margin: 0 auto;
+}
+.loader::after {
+  content: '';  
+  box-sizing: border-box;
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: #6366f1;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  box-shadow: 0 0 15px #6366f1;
+}
+
+@keyframes rotation {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
 </style>
