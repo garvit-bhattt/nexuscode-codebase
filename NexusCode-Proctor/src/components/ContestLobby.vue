@@ -74,6 +74,9 @@
           <div class="stat-hero dim" v-else>—</div>
           <div class="stat-footer">
             {{ userRank && userRank.total ? `out of ${userRank.total} users` : 'Awaiting participation' }}
+            <div v-if="!overview?.id" class="missing-id-link" @click="fetchOverview">
+              Refresh data
+            </div>
           </div>
         </div>
 
@@ -217,15 +220,32 @@ function updateCountdown() {
 }
 
 async function confirmSubmit() {
-  if (!overview.value?.id) return
-  if (!confirm('Are you sure you want to submit? You cannot re-enter after this.')) return
+  console.log('[LOBBY] Submit sequence initiated. Overview ID:', overview.value?.id)
+  if (!overview.value?.id) {
+    alert('Critical: Session ID missing. Please refresh the data.')
+    fetchOverview()
+    return
+  }
+  
+  if (!confirm('Are you sure you want to submit? This action is IRREVERSIBLE. You will not be able to re-enter or modify your answers.')) {
+    console.log('[LOBBY] User cancelled submission dialog.')
+    return
+  }
+  
   submitting.value = true
   try {
-    await api.contestStop(overview.value.id)
+    console.log('[LOBBY] Calling api.contestStop for ID:', overview.value.id)
+    const res = await api.contestStop(overview.value.id)
+    console.log('[LOBBY] API.contestStop Success:', res.data)
     await fetchOverview()
     emit('submitted') // Trigger transition to leaderboard in parent
-  } catch (e) { console.error('Submit failed:', e) }
-  submitting.value = false
+  } catch (e) { 
+    console.error('[LOBBY] API.contestStop Failed:', e)
+    const errObj = e.data || e
+    alert(`Submission Failed: ${errObj.error || errObj.message || 'Network error'}. Please try again.`)
+  } finally {
+    submitting.value = false
+  }
 }
 
 onMounted(() => {
@@ -503,6 +523,17 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 .stat-footer {
   font-size: 12px;
   color: rgba(255,255,255,0.3);
+}
+
+.missing-id-link {
+  margin-top: 8px;
+  color: #6366f1;
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 600;
+}
+.missing-id-link:hover {
+  color: #818cf8;
 }
 
 .metrics-row {
