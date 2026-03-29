@@ -228,29 +228,27 @@ class ContestStartAPI(CSRFExemptAPIView):
         existing = ContestAttempt.objects.filter(user=request.user, contest=contest).order_by('-attempt_no').first()
         
         if existing:
-            # Block re-entry if user left without finishing (suspicious behavior)
-            # ONLY apply this lock if the contest is still active
+            # Active attempt (started but not finished) during live contest → RESUME it
+            # This handles WebView reloads, app crashes, reconnections gracefully
             if existing.started and not existing.finished_at and contest.status == ContestStatus.CONTEST_UNDERWAY:
-                # They left without submitting - flag and block
-                existing.flagged = True
-                existing.flagged_reason = 'Attempted re-entry after leaving without submission'
-                existing.finished_at = now()  # Auto-close their attempt
+                # Log the re-entry for admin monitoring (not a block, just a record)
                 violations = existing.violations if existing.violations else []
                 violations.append({
-                    'type': 'suspicious_reentry',
+                    'type': 'session_resume',
                     'timestamp': datetime2str(now()),
-                    'details': 'User tried to re-enter contest after leaving without proper submission.'
+                    'details': 'User reconnected to active session (reload/crash/reconnect).'
                 })
                 existing.violations = violations
-                existing.save(update_fields=['flagged', 'flagged_reason', 'finished_at', 'violations'])
-                return self.error('Your previous attempt was not properly submitted. It has been flagged for review.')
+                existing.save(update_fields=['violations'])
+                # Return the existing attempt so the dashboard resumes
+                return self.success(ContestAttemptSerializer(existing).data)
             
             # If contest ended, silently close the previous open attempt to allow a new one
             if existing.started and not existing.finished_at and contest.status == ContestStatus.CONTEST_ENDED:
                 existing.finished_at = now()
                 existing.save(update_fields=['finished_at'])
             
-            # Block if already finished (no re-entry allowed during active contest)
+            # Block if already finished (submitted) — no re-entry allowed during active contest
             if existing.finished_at and contest.status == ContestStatus.CONTEST_UNDERWAY:
                 return self.error('You have already submitted this contest. Re-entry is not allowed.')
         

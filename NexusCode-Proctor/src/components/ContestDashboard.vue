@@ -485,6 +485,16 @@ onMounted(async () => {
   document.addEventListener('visibilitychange', onVisibilityChange)
   focusPollTimer = setInterval(pollFocus, 800)
   processTimer = setInterval(scanProcesses, 3000)
+
+  // 6. Disable right-click context menu & reload shortcuts (prevent accidental reloads)
+  document.addEventListener('contextmenu', (e) => e.preventDefault())
+  window.addEventListener('keydown', (e) => {
+    // Block Ctrl+R / Cmd+R / F5 (reload)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'r') e.preventDefault()
+    if (e.key === 'F5') e.preventDefault()
+    // Block Ctrl+Shift+I / Cmd+Opt+I (DevTools)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'I') e.preventDefault()
+  })
 })
 
 onUnmounted(() => {
