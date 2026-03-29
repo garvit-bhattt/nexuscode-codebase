@@ -18,12 +18,17 @@
       <h1 class="contest-title">{{ contestData.title }}</h1>
     </div>
 
+    <!-- DEBUG OVERLAY (ALWAYS ON TOP) -->
+    <div style="position: fixed; bottom: 20px; left: 20px; background: rgba(255,0,0,0.9); color: white; padding: 10px; z-index: 999999; border-radius: 8px; font-family: monospace;">
+      LAST CLICK: {{ debugMsg || 'None' }}
+    </div>
+
     <!-- Actions (FOR DEBUG: MOVED OUT OF SIDEBAR) -->
     <div class="action-stack debug-btn-container" v-if="!isFinished" style="position: sticky; top: 0; z-index: 99999; margin-bottom: 20px;">
-      <button class="btn-primary btn-danger" @click.stop.prevent="confirmSubmit" :disabled="submitting" style="box-shadow: 0 0 30px #ef4444; border: 2px solid #fff;">
-        {{ submitting ? 'FINALIZING...' : 'SUBMIT CONTEST (DRY RUN DEBUG)' }}
+      <button class="btn-primary btn-danger" @click.stop.prevent="confirmSubmit" :disabled="submitting" style="box-shadow: 0 0 30px #ef4444; border: 4px solid #fff; font-size: 24px; padding: 30px;">
+        {{ clickStatus || 'Submit Contest (DEBUG)' }}
       </button>
-      <div class="action-hint">If this doesn't alert "Submit Clicked", click anything else to see what's blocking</div>
+      <div class="action-hint">CLICK STATUS: {{ clickStatus }}</div>
     </div>
 
     <!-- Layout Grid -->
@@ -148,6 +153,8 @@ const userRank = ref(null)
 const loadingRank = ref(false)
 const submitting = ref(false)
 const countdown = ref('')
+const debugMsg = ref('')
+const clickStatus = ref('')
 let countdownTimer = null
 let rankTimer = null
 
@@ -226,8 +233,8 @@ function updateCountdown() {
 }
 
 async function confirmSubmit() {
-  // IMMEDIATE FEEDBACK
-  alert('DEBUG: Submit Clicked!')
+  clickStatus.value = 'CLICK DETECTED - PROCESSING...'
+  console.log('[LOBBY] Submit Clicked. ID:', overview.value?.id)
   console.log('[LOBBY] Submit sequence initiated. Overview state:', JSON.stringify(overview.value))
   
   if (!overview.value || !overview.value.id) {
@@ -255,8 +262,10 @@ async function confirmSubmit() {
 
 onMounted(() => {
   // GLOBAL CLICK DEBUG
-  window.addEventListener('click', (e) => {
-    console.log('[DEBUG-CLICK] Target:', e.target.tagName, '.', e.target.className)
+  window.addEventListener('mousedown', (e) => {
+    const target = e.target
+    debugMsg.value = `${target.tagName}.${target.className} | Z:${window.getComputedStyle(target).zIndex}`
+    console.log('[DEBUG-MOUSE] Target:', debugMsg.value)
   })
   fetchProblems()
   fetchOverview()
