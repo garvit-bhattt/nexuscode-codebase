@@ -306,10 +306,12 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px;
-  background: rgba(255,255,255,0.03);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 12px 20px;
+  background: rgba(15, 15, 15, 0.4);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
   flex-shrink: 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
 }
 
 .back-btn {
@@ -361,17 +363,24 @@ onMounted(() => {
 
 .pane-left {
   overflow-y: auto;
-  border-right: 1px solid rgba(255,255,255,0.06);
+  min-width: 320px;
+  border-right: 1px solid rgba(255, 255, 255, 0.02);
+  background: #080808;
 }
 
 .pane-divider {
-  width: 4px;
+  width: 2px;
   cursor: col-resize;
-  background: transparent;
-  transition: background 0.2s;
+  background: rgba(255, 255, 255, 0.05);
+  transition: all 0.2s;
   flex-shrink: 0;
+  position: relative;
 }
-.pane-divider:hover { background: #6366f1; }
+.pane-divider:hover, .pane-divider:active { 
+  background: #6366f1;
+  width: 4px;
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+}
 
 .pane-right {
   display: flex;
@@ -518,9 +527,14 @@ onMounted(() => {
 
 .btn-submit {
   background: #4ade80;
-  color: #000;
+  color: #050505;
+  box-shadow: 0 4px 15px rgba(74, 222, 128, 0.2);
 }
-.btn-submit:hover:not(:disabled) { background: #22c55e; }
+.btn-submit:hover:not(:disabled) { 
+  background: #22c55e;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(74, 222, 128, 0.3);
+}
 
 .btn-run:disabled, .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
 

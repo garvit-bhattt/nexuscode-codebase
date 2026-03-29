@@ -543,7 +543,7 @@ onUnmounted(() => {
 .dashboard {
   width: 100vw;
   height: 100vh;
-  background: #0d0d0d;
+  background: #050505;
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -551,16 +551,18 @@ onUnmounted(() => {
 }
 
 .proctor-bar {
-  height: 44px;
-  background: #1a1a1a;
-  border-bottom: 1px solid #333;
+  height: 48px;
+  background: rgba(15, 15, 15, 0.6);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
+  padding: 0 24px;
   font-size: 13px;
   font-weight: 600;
   z-index: 1000;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
 }
 
 .proctor-left {
@@ -697,8 +699,10 @@ onUnmounted(() => {
 }
 
 .btn-cancel {
-  background: rgba(255,255,255,0.06);
-  color: #fff;
+  background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.5) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   border: 1px solid rgba(255,255,255,0.1);
 }
 .btn-cancel:hover:not(:disabled) {

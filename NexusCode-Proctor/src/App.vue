@@ -168,19 +168,29 @@ async function logout() {
   justify-content: center;
   height: 100vh;
   width: 100vw;
-  background: #0a0a0a;
+  background: #050505;
   position: relative;
   overflow: hidden;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #fff;
 }
 
 .bg-glow {
   position: absolute;
-  top: -30%; left: 50%;
-  transform: translateX(-50%);
-  width: 120%; height: 120%;
-  background: radial-gradient(circle at 50% 0%, rgba(99,102,241,0.12) 0%, transparent 60%);
+  top: -10%; left: 10%;
+  width: 80%; height: 80%;
+  background: radial-gradient(circle at 50% 0%, rgba(99,102,241,0.08) 0%, transparent 70%);
   pointer-events: none;
+  filter: blur(80px);
+}
+
+.bg-glow::after {
+  content: '';
+  position: absolute;
+  bottom: -20%; right: -10%;
+  width: 60%; height: 60%;
+  background: radial-gradient(circle at 50% 100%, rgba(168,85,247,0.05) 0%, transparent 60%);
+  filter: blur(60px);
 }
 
 .panel-wrapper {
@@ -203,11 +213,14 @@ async function logout() {
 }
 
 .glass-panel {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 20px;
-  backdrop-filter: blur(40px);
-  box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+  background: rgba(15, 15, 15, 0.4);
+  border: 1px solid rgba(255,255,255,0.03);
+  border-radius: 24px;
+  backdrop-filter: blur(30px);
+  box-shadow: 
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
 }
 
 .panel-logo {

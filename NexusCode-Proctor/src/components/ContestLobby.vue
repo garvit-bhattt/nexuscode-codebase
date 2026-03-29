@@ -305,11 +305,13 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 .mono { font-family: 'JetBrains Mono', monospace; }
 
 .contest-title {
-  font-size: 42px;
-  font-weight: 800;
-  letter-spacing: -1.5px;
-  line-height: 1.1;
-  background: linear-gradient(to bottom, #fff, rgba(255,255,255,0.6));
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-top: 8px;
+  background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.5) 100%);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -326,19 +328,34 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
   font-weight: 700;
 }
 
-/* Grid */
+/* Grid & Spacing */
 .layout-grid {
   display: grid;
-  grid-template-columns: 1fr 300px;
+  grid-template-columns: 1fr 340px;
   gap: 32px;
   align-items: start;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1100px) {
+  .layout-grid {
+    grid-template-columns: 1fr;
+  }
+  .side-col {
+    order: -1; /* Sidebar above problematic list on small windows */
+  }
 }
 
 .glass-sheet {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 16px;
-  padding: 24px;
+  background: rgba(15, 15, 15, 0.4);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 
+    0 4px 20px rgba(0,0,0,0.4),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
 }
 
 /* Problem Table */
@@ -373,8 +390,18 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 }
 
 .problem-row td {
-  padding: 18px 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.03);
+  padding: 24px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+  transition: all 0.2s ease;
+}
+
+.problem-row:hover td {
+  background: rgba(99, 102, 241, 0.03);
+  border-bottom-color: rgba(99, 102, 241, 0.1);
+}
+
+.problem-row:last-child td {
+  border-bottom: none;
 }
 
 .status-icon {
