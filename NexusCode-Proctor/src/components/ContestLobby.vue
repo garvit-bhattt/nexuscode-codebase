@@ -241,12 +241,13 @@ async function handleFinalSubmit() {
   
   submitting.value = true
   try {
+    console.log('[LOBBY] Calling API STOP for:', overview.value.id)
     await api.contestStop(overview.value.id)
-    await fetchOverview()
+    alert('API SUCCESS! Transitioning to leaderboard...')
     emit('submitted') 
   } catch (e) {
     console.error('[LOBBY] Submit failed:', e)
-    alert('Submit failed: ' + (e.data?.error || e.message))
+    alert('Submit failed: ' + (e.data?.error || e.message || 'Check network tab'))
     confirming.value = false
   } finally {
     submitting.value = false
