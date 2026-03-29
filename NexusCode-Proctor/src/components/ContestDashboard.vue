@@ -162,7 +162,8 @@ async function initDashboard(retryCount = 0) {
     startHeartbeat()
     preventSleep()
   } catch (e) {
-    const errorMsg = e.data?.message || e.message || 'Network error'
+    const rawError = e.data || e.msg || e.message || e.error || 'Network error'
+    const errorMsg = typeof rawError === 'string' ? rawError : (rawError.message || 'Network error')
     
     // Retry Logic for Identity/Network transients
     if ((errorMsg.includes('Network error') || errorMsg.includes('timeout')) && retryCount < 3) {
@@ -175,7 +176,7 @@ async function initDashboard(retryCount = 0) {
 
     // SPECIAL CASE: User already submitted. 
     // We still want to let them in (to see leaderboard) but keep proctoring active.
-    if (errorMsg.toLowerCase().includes('already submitted')) {
+    if (errorMsg.toString().toLowerCase().includes('already submitted')) {
       logProctor('User has already submitted. Establishing restricted session...', '#6366f1')
       try {
         const overviewRes = await api.getContestUserOverview(props.contestId)
