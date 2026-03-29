@@ -77,6 +77,14 @@
           </div>
         </div>
 
+        <!-- Actions -->
+        <div class="action-stack" v-if="!isFinished && contestData.status === 0">
+          <button class="btn-primary btn-danger" @click="confirmSubmit" :disabled="submitting">
+            {{ submitting ? 'FINALIZING...' : 'SUBMIT CONTEST' }}
+          </button>
+          <div class="action-hint">You cannot re-submit or re-enter after this</div>
+        </div>
+
         <!-- Metrics Card -->
         <div class="glass-sheet stat-card">
           <div class="stat-header">
@@ -93,13 +101,6 @@
               <span class="m-value">{{ attemptedCount }} / {{ problems.length }}</span>
             </div>
           </div>
-        </div>
-
-        <!-- Actions -->
-        <div class="action-stack">
-          <button class="btn-primary" v-if="!isFinished && contestData.status === 0" @click="confirmSubmit" :disabled="submitting">
-            {{ submitting ? 'PROCESSING...' : 'SUBMIT CONTEST' }}
-          </button>
         </div>
       </div>
     </div>
@@ -135,7 +136,7 @@ const props = defineProps({
   contestData: { type: Object, default: () => ({}) }
 })
 
-const emit = defineEmits(['openProblem'])
+const emit = defineEmits(['openProblem', 'submitted'])
 
 const problems = ref([])
 const overview = ref(null)
@@ -222,6 +223,7 @@ async function confirmSubmit() {
   try {
     await api.contestStop(overview.value.id)
     await fetchOverview()
+    emit('submitted') // Trigger transition to leaderboard in parent
   } catch (e) { console.error('Submit failed:', e) }
   submitting.value = false
 }
@@ -555,7 +557,21 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
   background: #5558e6;
   transform: translateY(-1px);
 }
+.btn-primary.btn-danger {
+  background: #ef4444;
+}
+.btn-primary.btn-danger:hover:not(:disabled) {
+  background: #dc2626;
+  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+}
 .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.action-hint {
+  font-size: 10px;
+  color: rgba(255,255,255,0.2);
+  text-align: center;
+  margin-top: 4px;
+}
 
 /* Finished Overlay */
 .finished-overlay {

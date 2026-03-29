@@ -49,12 +49,21 @@
           @back="currentView = 'lobby'"
           key="problem"
         />
+        <LeaderboardView
+          v-else-if="currentView === 'leaderboard' || isSubmitted"
+          :contestId="contestId"
+          :username="username"
+          :ruleType="contestData.rule_type"
+          @exit="confirmExitAndSubmit"
+          key="leaderboard"
+        />
         <ContestLobby
           v-else
           :contestId="contestId"
           :username="username"
           :contestData="contestData"
           @openProblem="openProblem"
+          @submitted="isSubmitted = true"
           key="lobby"
         />
       </transition>
@@ -99,6 +108,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import ContestLobby from './ContestLobby.vue'
 import ProblemView from './ProblemView.vue'
+import LeaderboardView from './LeaderboardView.vue'
 import api from '../api'
 
 const props = defineProps({
@@ -114,6 +124,7 @@ const isExitOverlayVisible = ref(false)
 const isQuitting = ref(false)
 const isInitializing = ref(true)
 const initError = ref(null)
+const isSubmitted = ref(false)
 
 // ===== ATOMIC INITIALIZATION =====
 async function initDashboard(retryCount = 0) {
@@ -130,6 +141,7 @@ async function initDashboard(retryCount = 0) {
     if (!data || !data.id) throw new Error('Failed to establish secure session')
 
     attemptId.value = data.id
+    isSubmitted.value = !!data.finished_at
     
     // 3. SYNC SERVER -> CLIENT (Atomic)
     // Resume switch count and breach history from existing session
@@ -160,6 +172,26 @@ async function initDashboard(retryCount = 0) {
     }
 
     logProctor(`Initialization failed: ${errorMsg}`, '#ef4444')
+
+    // SPECIAL CASE: User already submitted. 
+    // We still want to let them in (to see leaderboard) but keep proctoring active.
+    if (errorMsg.toLowerCase().includes('already submitted')) {
+      logProctor('User has already submitted. Establishing restricted session...', '#6366f1')
+      try {
+        const overviewRes = await api.getContestUserOverview(props.contestId)
+        if (overviewRes.data.data) {
+          attemptId.value = overviewRes.data.data.id
+          isSubmitted.value = true
+          initError.value = null
+          isInitializing.value = false
+          startHeartbeat()
+          return
+        }
+      } catch (inner) {
+        logProctor(`Fallback overview fetch failed: ${inner.message}`)
+      }
+    }
+
     initError.value = `Identity Verification Failed: ${errorMsg}. Please restart the app.`
     isInitializing.value = false
   }
