@@ -18,18 +18,6 @@
       <h1 class="contest-title">{{ contestData.title }}</h1>
     </div>
 
-    <!-- DEBUG OVERLAY (ALWAYS ON TOP) -->
-    <div style="position: fixed; bottom: 20px; left: 20px; background: rgba(255,0,0,0.9); color: white; padding: 10px; z-index: 999999; border-radius: 8px; font-family: monospace;">
-      LAST CLICK: {{ debugMsg || 'None' }}
-    </div>
-
-    <!-- Actions (FOR DEBUG: MOVED OUT OF SIDEBAR) -->
-    <div class="action-stack debug-btn-container" v-if="!isFinished" style="position: sticky; top: 0; z-index: 99999; margin-bottom: 20px;">
-      <button class="btn-primary btn-danger" @click.stop.prevent="confirmSubmit" :disabled="submitting" style="box-shadow: 0 0 30px #ef4444; border: 4px solid #fff; font-size: 24px; padding: 30px;">
-        {{ clickStatus || 'Submit Contest (DEBUG)' }}
-      </button>
-      <div class="action-hint">CLICK STATUS: {{ clickStatus }}</div>
-    </div>
 
     <!-- Layout Grid -->
     <div class="layout-grid">
@@ -87,12 +75,16 @@
           <div class="stat-hero dim" v-else>—</div>
           <div class="stat-footer">
             {{ userRank && userRank.total ? `out of ${userRank.total} users` : 'Awaiting participation' }}
-            <div v-if="!overview?.id" class="missing-id-link" @click="fetchOverview">
-              Refresh data
-            </div>
           </div>
         </div>
 
+        <!-- Actions -->
+        <div class="action-stack" v-if="!isFinished">
+          <button class="btn-primary btn-danger" @click="confirmSubmit" :disabled="submitting">
+            {{ submitting ? 'FINALIZING...' : 'SUBMIT CONTEST' }}
+          </button>
+          <div class="action-hint">You cannot re-submit or re-enter after this</div>
+        </div>
 
         <!-- Metrics Card -->
         <div class="glass-sheet stat-card">
@@ -153,8 +145,6 @@ const userRank = ref(null)
 const loadingRank = ref(false)
 const submitting = ref(false)
 const countdown = ref('')
-const debugMsg = ref('')
-const clickStatus = ref('')
 let countdownTimer = null
 let rankTimer = null
 
@@ -233,40 +223,34 @@ function updateCountdown() {
 }
 
 async function confirmSubmit() {
-  clickStatus.value = 'CLICK DETECTED - PROCESSING...'
-  console.log('[LOBBY] Submit Clicked. ID:', overview.value?.id)
-  console.log('[LOBBY] Submit sequence initiated. Overview state:', JSON.stringify(overview.value))
+  console.log('[LOBBY] Submit sequence initiated. Overview ID:', overview.value?.id)
   
-  if (!overview.value || !overview.value.id) {
-    alert('Critical: Session ID missing in overview data. Data: ' + JSON.stringify(overview.value))
-    fetchOverview()
-    return
+  if (!overview.value?.id) {
+    alert('Critical: Session data missing. Attempting to refresh...')
+    await fetchOverview()
+    if (!overview.value?.id) {
+      alert('Failed to establish session. Please try reloading the entire app.')
+      return
+    }
   }
   
-  // Skip confirm() for debug to rule it out as a blocker
+  if (!confirm('Are you sure you want to submit? This will finalize your results and lock your session.')) return
+  
   submitting.value = true
   try {
-    console.log('[LOBBY] Calling api.contestStop for ID:', overview.value.id)
-    const res = await api.contestStop(overview.value.id)
-    console.log('[LOBBY] API.contestStop Success:', res.data)
+    await api.contestStop(overview.value.id)
     await fetchOverview()
     emit('submitted') 
   } catch (e) { 
-    console.error('[LOBBY] API.contestStop Failed:', e)
+    console.error('[LOBBY] Submit failed:', e)
     const errObj = e.data || e
-    alert(`Submission Failed: ${errObj.error || errObj.message || 'Check terminal logs'}`)
+    alert(`Submission Failed: ${errObj.error || errObj.message || 'Network error'}`)
   } finally {
     submitting.value = false
   }
 }
 
 onMounted(() => {
-  // GLOBAL CLICK DEBUG
-  window.addEventListener('mousedown', (e) => {
-    const target = e.target
-    debugMsg.value = `${target.tagName}.${target.className} | Z:${window.getComputedStyle(target).zIndex}`
-    console.log('[DEBUG-MOUSE] Target:', debugMsg.value)
-  })
   fetchProblems()
   fetchOverview()
   fetchRank()
