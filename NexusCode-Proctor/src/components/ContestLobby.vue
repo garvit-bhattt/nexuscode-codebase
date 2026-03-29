@@ -18,6 +18,14 @@
       <h1 class="contest-title">{{ contestData.title }}</h1>
     </div>
 
+    <!-- Actions (FOR DEBUG: MOVED OUT OF SIDEBAR) -->
+    <div class="action-stack debug-btn-container" v-if="!isFinished" style="position: sticky; top: 0; z-index: 99999; margin-bottom: 20px;">
+      <button class="btn-primary btn-danger" @click.stop.prevent="confirmSubmit" :disabled="submitting" style="box-shadow: 0 0 30px #ef4444; border: 2px solid #fff;">
+        {{ submitting ? 'FINALIZING...' : 'SUBMIT CONTEST (DRY RUN DEBUG)' }}
+      </button>
+      <div class="action-hint">If this doesn't alert "Submit Clicked", click anything else to see what's blocking</div>
+    </div>
+
     <!-- Layout Grid -->
     <div class="layout-grid">
       <!-- Problem Table -->
@@ -80,13 +88,6 @@
           </div>
         </div>
 
-        <!-- Actions -->
-        <div class="action-stack" v-if="!isFinished">
-          <button class="btn-primary btn-danger" @click="confirmSubmit" :disabled="submitting">
-            {{ submitting ? 'FINALIZING...' : 'SUBMIT CONTEST' }}
-          </button>
-          <div class="action-hint">You cannot re-submit or re-enter after this</div>
-        </div>
 
         <!-- Metrics Card -->
         <div class="glass-sheet stat-card">
@@ -253,6 +254,10 @@ async function confirmSubmit() {
 }
 
 onMounted(() => {
+  // GLOBAL CLICK DEBUG
+  window.addEventListener('click', (e) => {
+    console.log('[DEBUG-CLICK] Target:', e.target.tagName, '.', e.target.className)
+  })
   fetchProblems()
   fetchOverview()
   fetchRank()
