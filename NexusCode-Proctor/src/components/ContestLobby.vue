@@ -16,6 +16,18 @@
       </div>
       <div class="user-welcome">Welcome, <span class="user-name-highlight">{{ username }}</span></div>
       <h1 class="contest-title">{{ contestData.title }}</h1>
+      
+      <!-- SUBMIT BUTTON IN HEADER (FOR RELIABILITY) -->
+      <div v-if="!isFinished" class="header-action">
+        <button v-if="!confirming" class="btn-primary btn-danger btn-huge" @click="confirming = true">
+          SUBMIT CONTEST
+        </button>
+        <div v-else class="confirm-box">
+          <span class="confirm-msg">Finalize your answers?</span>
+          <button class="btn-confirm" @click="handleFinalSubmit" :disabled="submitting">YES, SUBMIT</button>
+          <button class="btn-cancel" @click="confirming = false" :disabled="submitting">CANCEL</button>
+        </div>
+      </div>
     </div>
 
 
@@ -78,13 +90,6 @@
           </div>
         </div>
 
-        <!-- Actions -->
-        <div class="action-stack" v-if="!isFinished">
-          <button class="btn-primary btn-danger" @click="confirmSubmit" :disabled="submitting">
-            {{ submitting ? 'FINALIZING...' : 'SUBMIT CONTEST' }}
-          </button>
-          <div class="action-hint">You cannot re-submit or re-enter after this</div>
-        </div>
 
         <!-- Metrics Card -->
         <div class="glass-sheet stat-card">
@@ -145,6 +150,7 @@ const userRank = ref(null)
 const loadingRank = ref(false)
 const submitting = ref(false)
 const countdown = ref('')
+const confirming = ref(false)
 let countdownTimer = null
 let rankTimer = null
 
@@ -222,29 +228,26 @@ function updateCountdown() {
   countdown.value = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-async function confirmSubmit() {
-  console.log('[LOBBY] Submit sequence initiated. Overview ID:', overview.value?.id)
-  
+async function handleFinalSubmit() {
+  console.log('[LOBBY] Final submit triggered.')
   if (!overview.value?.id) {
-    alert('Critical: Session data missing. Attempting to refresh...')
+    alert('Session missing. Attempting refresh...')
     await fetchOverview()
     if (!overview.value?.id) {
-      alert('Failed to establish session. Please try reloading the entire app.')
+      alert('Could not find session. Please refresh the app.')
       return
     }
   }
-  
-  if (!confirm('Are you sure you want to submit? This will finalize your results and lock your session.')) return
   
   submitting.value = true
   try {
     await api.contestStop(overview.value.id)
     await fetchOverview()
     emit('submitted') 
-  } catch (e) { 
+  } catch (e) {
     console.error('[LOBBY] Submit failed:', e)
-    const errObj = e.data || e
-    alert(`Submission Failed: ${errObj.error || errObj.message || 'Network error'}`)
+    alert('Submit failed: ' + (e.data?.error || e.message))
+    confirming.value = false
   } finally {
     submitting.value = false
   }
@@ -596,6 +599,53 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 .btn-primary.btn-danger:hover:not(:disabled) {
   background: #dc2626;
   box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+}
+
+.btn-huge {
+  font-size: 18px;
+  padding: 16px 32px;
+  width: auto;
+  min-width: 240px;
+}
+
+.header-action {
+  margin-top: 24px;
+}
+
+.confirm-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(239, 68, 68, 0.1);
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.confirm-msg {
+  color: #ef4444;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.btn-confirm {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-cancel {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
 }
 .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
 
