@@ -24,12 +24,19 @@
         </button>
         <div v-else class="confirm-box">
           <span class="confirm-msg">Finalize your answers?</span>
-          <button class="btn-confirm" @click="handleFinalSubmit" :disabled="submitting">
+          <button 
+            class="btn-confirm debug-target" 
+            @click="handleFinalSubmit" 
+            @click.capture="console.log('CAPTURE CLICK')"
+            @mousedown="console.log('MOUSEDOWN')"
+            :disabled="submitting"
+            style="position: relative; z-index: 10000 !important; cursor: pointer !important; pointer-events: auto !important;"
+          >
             {{ submitting ? 'WAIT...' : 'YES, SUBMIT' }}
           </button>
-          <button class="btn-cancel" @click="confirming = false" :disabled="submitting">CANCEL</button>
-          <div v-if="submitting" class="force-link" @click="emit('submitted')" style="margin-left: 10px; font-size: 10px; color: #6366f1; text-decoration: underline; cursor: pointer;">
-            Force close if stuck
+          <button class="btn-cancel" @click="confirming = false" :disabled="submitting" style="position: relative; z-index: 10000 !important;">CANCEL</button>
+          <div v-show="submitting || true" class="force-link" @click="emit('submitted')" style="margin-left: 10px; font-size: 10px; color: #6366f1; text-decoration: underline; cursor: pointer; position: relative; z-index: 10000 !important; pointer-events: auto !important;">
+            FORCE FINISH (Click this if buttons fail)
           </div>
         </div>
       </div>
@@ -234,6 +241,7 @@ function updateCountdown() {
 }
 
 async function handleFinalSubmit() {
+  alert('ACTION TRIGGERED! Trying API...')
   console.log('[LOBBY] Final submit triggered.')
   if (!overview.value?.id) {
     alert('Session missing. Attempting refresh...')
@@ -260,6 +268,11 @@ async function handleFinalSubmit() {
 }
 
 onMounted(() => {
+  window.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.debug-target') || e.target.closest('.force-link')) {
+      alert('HARDWARE CLICK DETECTED ON: ' + e.target.innerText)
+    }
+  })
   fetchProblems()
   fetchOverview()
   fetchRank()
