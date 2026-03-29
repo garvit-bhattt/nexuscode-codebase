@@ -19,13 +19,18 @@
       
       <!-- SUBMIT BUTTON IN HEADER (FOR RELIABILITY) -->
       <div v-if="!isFinished" class="header-action">
-        <button v-if="!confirming" class="btn-primary btn-danger btn-huge" @click="confirming = true">
-          SUBMIT CONTEST
+        <button v-if="!confirming" class="btn-primary btn-danger btn-huge" @click="confirming = true" :disabled="submitting">
+          {{ submitting ? 'FINALIZING...' : 'SUBMIT CONTEST' }}
         </button>
         <div v-else class="confirm-box">
           <span class="confirm-msg">Finalize your answers?</span>
-          <button class="btn-confirm" @click="handleFinalSubmit" :disabled="submitting">YES, SUBMIT</button>
+          <button class="btn-confirm" @click="handleFinalSubmit" :disabled="submitting">
+            {{ submitting ? 'WAIT...' : 'YES, SUBMIT' }}
+          </button>
           <button class="btn-cancel" @click="confirming = false" :disabled="submitting">CANCEL</button>
+          <div v-if="submitting" class="force-link" @click="emit('submitted')" style="margin-left: 10px; font-size: 10px; color: #6366f1; text-decoration: underline; cursor: pointer;">
+            Force close if stuck
+          </div>
         </div>
       </div>
     </div>
