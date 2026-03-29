@@ -179,6 +179,12 @@ async function initDashboard(retryCount = 0) {
     if (errorMsg.toString().toLowerCase().includes('already submitted')) {
       logProctor('User has already submitted. Establishing restricted session...', '#6366f1')
       try {
+        // Ensure contestData is fetched if it hasn't been yet (or if previous top-level fetch failed)
+        if (!contestData.value?.id) {
+          const res = await api.getContest(props.contestId)
+          contestData.value = res.data.data
+        }
+        
         const overviewRes = await api.getContestUserOverview(props.contestId)
         if (overviewRes.data.data) {
           attemptId.value = overviewRes.data.data.id

@@ -48,7 +48,10 @@
               </div>
             </td>
             <td class="col-score">
-              <span class="score-pill">{{ row.total_score }}</span>
+              <span class="score-pill">
+                {{ (ruleType || 'ACM').toLowerCase() === 'acm' ? row.accepted_number : row.total_score }}
+              </span>
+              <span class="score-label" v-if="(ruleType || 'ACM').toLowerCase() === 'acm'"> AC</span>
             </td>
             <td class="col-problems">
               <div class="problem-dots">
@@ -105,7 +108,7 @@ async function fetchRanks() {
       contest_id: props.contestId,
       offset: 0,
       limit: 50,
-      rule: props.ruleType.toLowerCase()
+      rule: (props.ruleType || 'ACM').toLowerCase()
     })
     
     if (res.data.data) {
