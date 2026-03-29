@@ -63,6 +63,7 @@
           :contestId="contestId"
           :username="username"
           :contestData="contestData"
+          :attemptId="attemptId"
           @openProblem="openProblem"
           @submitted="isSubmitted = true"
           key="lobby"

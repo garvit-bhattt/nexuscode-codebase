@@ -8,7 +8,7 @@
       <div class="header-right">
         <div class="refresh-status" :class="{ 'syncing': loading }">
           <span class="refresh-icon">↻</span>
-          {{ loading ? 'Updating...' : 'Auto-sync active' }}
+          {{ loading ? 'Updating...' : `Synced at ${lastSynced || 'pending'}` }}
         </div>
       </div>
     </div>
@@ -99,6 +99,7 @@ const ranks = ref([])
 const totalUsers = ref(0)
 const userRank = ref(null)
 const loading = ref(false)
+const lastSynced = ref(null)
 let pollTimer = null
 
 async function fetchRanks() {
@@ -112,14 +113,34 @@ async function fetchRanks() {
       rule: (props.ruleType || 'ACM').toLowerCase()
     })
     
-    if (res.data.data) {
+    if (res.data.data && res.data.data.results) {
+      // PROPER ALGORITHM: If the server returns a results list, use it.
+      // This allows seeing other participants (Admins/Students) in a unified standings.
       ranks.value = res.data.data.results
       totalUsers.value = res.data.data.total
       
-      // Find current user's rank
       const me = ranks.value.find(r => r.user.username === props.username)
       if (me) userRank.value = me.rank
     }
+    
+    // HARD FALLBACK: Only create synthetic row if the list is TRULY empty and user has an overview
+    if (ranks.value.length === 0) {
+      console.log('[LEADERBOARD] Empty rank list, checking overview fallback...')
+      const overviewRes = await api.getContestUserOverview(props.contestId)
+      const ov = overviewRes.data.data
+      if (ov) {
+        totalUsers.value = Math.max(totalUsers.value, 1)
+        ranks.value = [{
+          rank: 1,
+          user: { username: props.username, id: ov.user_id || ov.id },
+          accepted_number: ov.accepted_number || 0,
+          total_score: ov.total_score || 0,
+          submission_info: ov.submission_info || {}
+        }]
+        userRank.value = 1
+      }
+    }
+    lastSynced.value = new Date().toLocaleTimeString()
   } catch (e) {
     console.error('Failed to fetch ranks:', e)
   } finally {
@@ -129,7 +150,7 @@ async function fetchRanks() {
 
 onMounted(() => {
   fetchRanks()
-  pollTimer = setInterval(fetchRanks, 30000) // Poll every 30s
+  pollTimer = setInterval(fetchRanks, 15000) // POLLING INCREASED: 15s for high-stakes live updates
   
   // LATE SYNC: Ensure contest is finalized on backend
   if (props.attemptId) {

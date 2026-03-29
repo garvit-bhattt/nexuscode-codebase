@@ -94,7 +94,7 @@
                 </button>
                 <button class="btn-cancel-small" @click="confirming = false" :disabled="submitting">NO</button>
              </div>
-             <div class="force-finish-hint" @click="emit('submitted')">
+             <div class="force-finish-hint" @click="handleForceFinish">
                 If submit button hangs, <u>click here to force finish</u>.
              </div>
           </div>
@@ -126,6 +126,9 @@
         <div class="check-icon">✓</div>
         <h2>CONTEST COMPLETED</h2>
         <p>Your performance has been recorded. Final standings will update once scoring is finalized.</p>
+        <div class="submission-receipt" v-if="overview?.finished_at">
+           Verified Submission: <span class="receipt-time">{{ formatTime(overview.finished_at) }}</span>
+        </div>
         <div class="finished-stats">
           <div class="f-stat">
             <span class="f-label">SCORE</span>
@@ -148,6 +151,7 @@ import api from '../api'
 const props = defineProps({
   contestId: { type: String, required: true },
   username: { type: String, required: true },
+  attemptId: { type: [Number, String], default: null },
   contestData: { type: Object, default: () => ({}) }
 })
 
@@ -233,22 +237,38 @@ function updateCountdown() {
   countdown.value = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
+async function formatTime(time) {
+  if (!time) return ''
+  return new Date(time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+}
+
 async function handleFinalSubmit() {
-  if (!overview.value?.id) {
-    await fetchOverview()
+  const targetId = props.attemptId || overview.value?.id
+  if (!targetId) {
+    console.error('[LOBBY] No attempt ID found for submission')
+    alert('Security session lost. Please restart the app.')
+    return
   }
   
   submitting.value = true
   try {
-    await api.contestStop(overview.value?.id)
+    await api.contestStop(targetId)
     emit('submitted') 
   } catch (e) {
     console.error('[LOBBY] Submit failed:', e)
-    if (!submitting.value) return 
     alert('Submission failed. You can use the "force finish" link if needed.')
   } finally {
     submitting.value = false
   }
+}
+
+async function handleForceFinish() {
+  const targetId = props.attemptId || overview.value?.id
+  console.log('[LOBBY] Force finishing attempt:', targetId)
+  if (targetId) {
+    api.contestStop(targetId).catch(e => console.error('[LOBBY] Background stop failed:', e))
+  }
+  emit('submitted')
 }
 
 onMounted(() => {
@@ -491,4 +511,21 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 .f-stat { text-align: center; }
 .f-label { font-size: 10px; color: rgba(255,255,255,0.3); margin-bottom: 4px; }
 .f-value { font-size: 28px; font-weight: 800; color: #fff; }
+
+.submission-receipt {
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 32px;
+  background: rgba(255,255,255,0.03);
+  padding: 8px 16px;
+  border-radius: 20px;
+  display: inline-block;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.receipt-time {
+  color: #4ade80;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  margin-left: 4px;
+}
 </style>

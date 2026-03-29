@@ -115,21 +115,32 @@ class ContestAccessAPI(APIView):
 
 class ContestRankAPI(APIView):
     def get_rank(self):
+        # SELF-HEALING: Ensure all participants with an active attempt have a rank record.
+        # This prevents fragmented leaderboards where users only see themselves.
+        base_qs = {
+            ContestRuleType.ACM: ACMContestRank.objects,
+            ContestRuleType.OI: OIContestRank.objects
+        }[self.contest.rule_type]
+
+        participant_ids = ContestAttempt.objects.filter(contest=self.contest).values_list("user_id", flat=True)
+        existing_rank_user_ids = set(base_qs.filter(contest=self.contest).values_list("user_id", flat=True))
+        
+        missing_user_ids = [uid for uid in participant_ids if uid not in existing_rank_user_ids]
+        if missing_user_ids:
+            new_ranks = [base_qs.model(user_id=uid, contest=self.contest) for uid in missing_user_ids]
+            base_qs.bulk_create(new_ranks, ignore_conflicts=True)
+
+        qs = base_qs.filter(contest=self.contest, user__is_disabled=False).select_related("user")
+
         if self.contest.rule_type == ContestRuleType.ACM:
-            return ACMContestRank.objects.filter(contest=self.contest,
-                                                 user__admin_type=AdminType.REGULAR_USER,
-                                                 user__is_disabled=False).\
-                select_related("user").annotate(
-                    rank=Window(expression=Rank(), 
-                               order_by=[F("accepted_number").desc(), F("total_time").asc()])
-                ).order_by("-accepted_number", "total_time")
+            return qs.annotate(
+                rank=Window(expression=Rank(), 
+                           order_by=[F("accepted_number").desc(), F("total_time").asc()])
+            ).order_by("-accepted_number", "total_time")
         else:
-            return OIContestRank.objects.filter(contest=self.contest,
-                                                user__admin_type=AdminType.REGULAR_USER,
-                                                user__is_disabled=False). \
-                select_related("user").annotate(
-                    rank=Window(expression=Rank(), order_by=F("total_score").desc())
-                ).order_by("-total_score")
+            return qs.annotate(
+                rank=Window(expression=Rank(), order_by=F("total_score").desc())
+            ).order_by("-total_score")
 
     def column_string(self, n):
         string = ""
@@ -268,6 +279,12 @@ class ContestStartAPI(CSRFExemptAPIView):
             attempt.started_at = now()
             attempt.save(update_fields=['started', 'started_at'])
         
+        # PROPER SOLID ALGORITHM: Initialize Rank records immediately so user appears in leaderboard
+        if contest.rule_type == ContestRuleType.ACM:
+            ACMContestRank.objects.get_or_create(user=request.user, contest=contest)
+        else:
+            OIContestRank.objects.get_or_create(user=request.user, contest=contest)
+
         # preload problem stats rows - optimized with bulk_create (Fix N+1)
         problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
         existing_stats = set(ContestAttemptProblemStat.objects.filter(attempt=attempt).values_list('problem_id', flat=True))
@@ -277,6 +294,9 @@ class ContestStartAPI(CSRFExemptAPIView):
         ]
         if new_stats:
             ContestAttemptProblemStat.objects.bulk_create(new_stats)
+        
+        # Invalidate rank cache to show new participant immediately
+        cache.delete(f"{CacheKey.contest_rank_cache}:{contest_id}")
             
         return self.success(ContestAttemptSerializer(attempt).data)
 
@@ -317,6 +337,8 @@ class ContestStopAPI(CSRFExemptAPIView):
         
         if update_fields:
             attempt.save(update_fields=update_fields)
+            # Invalidate rank cache for Final Standings
+            cache.delete(f"{CacheKey.contest_rank_cache}:{attempt.contest_id}")
         
         return self.success(ContestAttemptSerializer(attempt).data)
 
@@ -421,6 +443,10 @@ class ContestProctorAPI(CSRFExemptAPIView):
         
         attempt.last_heartbeat = now()
         attempt.save(update_fields=['last_heartbeat'])
+
+        # Periodically invalidate cache during proctoring to keep live standings updated
+        if int(time.time()) % 2 == 0: 
+            cache.delete(f"{CacheKey.contest_rank_cache}:{attempt.contest_id}")
         
         return self.success({
             'fullscreen_exit_count': attempt.fullscreen_exit_count,

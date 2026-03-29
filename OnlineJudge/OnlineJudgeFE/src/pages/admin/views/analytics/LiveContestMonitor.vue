@@ -106,6 +106,17 @@
               <el-table-column prop="username" label="User" width="150"></el-table-column>
               <el-table-column prop="score" label="Score" width="100"></el-table-column>
               <el-table-column prop="solved" label="Solved" width="100"></el-table-column>
+              <el-table-column label="Status" width="160">
+                <template slot-scope="scope">
+                  <span v-if="scope.row.finished_at" style="color: #67C23A; font-weight: bold;">
+                    <i class="el-icon-circle-check"></i> Finished
+                    <div style="font-size: 11px; color: #909399; font-weight: normal;">
+                      {{ formatTime(scope.row.finished_at) }}
+                    </div>
+                  </span>
+                  <el-tag v-else type="primary" size="mini" effect="plain" style="border-radius: 4px;">In Progress</el-tag>
+                </template>
+              </el-table-column>
               <el-table-column prop="fullscreen_exit_count" label="Violations" width="100">
                 <template slot-scope="scope">
                   <el-tag :type="scope.row.fullscreen_exit_count > 0 ? 'danger' : 'info'" size="mini">

@@ -711,10 +711,8 @@ class ContestDetailAPI(APIView):
             })
         
         # 3. PARTICIPANT LEADERBOARD
-        # Get flagging data for all participants in this contest
-        from contest.models import ContestAttempt
-        attempts = ContestAttempt.objects.filter(contest_id=contest_id).values('user_id', 'flagged', 'flagged_reason')
-        flagged_map = {a['user_id']: {'flagged': a['flagged'], 'reason': a['flagged_reason']} for a in attempts}
+        attempts = ContestAttempt.objects.filter(contest_id=contest_id).values('user_id', 'flagged', 'flagged_reason', 'finished_at')
+        flagged_map = {a['user_id']: {'flagged': a['flagged'], 'reason': a['flagged_reason'], 'finished_at': a['finished_at'].isoformat() if a['finished_at'] else None} for a in attempts}
 
         leaderboard = []
         for idx, user in enumerate(user_stats, 1):
@@ -769,6 +767,7 @@ class ContestDetailAPI(APIView):
                 "solved": user['solved_count'],
                 "flagged": flag_info['flagged'],
                 "flagged_reason": flag_info['reason'],
+                "finished_at": flag_info['finished_at'],
                 "problems": user_problems
             })
         
