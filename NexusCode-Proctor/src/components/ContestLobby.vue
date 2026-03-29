@@ -185,10 +185,15 @@ async function fetchProblems() {
 }
 
 async function fetchOverview() {
+  console.log('[LOBBY] Fetching overview for contest:', props.contestId)
   try {
     const res = await api.getContestUserOverview(props.contestId)
+    console.log('[LOBBY] Overview API Response:', res.data.data)
     overview.value = res.data.data
-  } catch (e) { console.error('Failed to fetch overview:', e) }
+  } catch (e) { 
+    console.error('[LOBBY] Failed to fetch overview:', e)
+    alert('Error loading session data. Please try the Refresh Link.')
+  }
 }
 
 async function fetchRank() {
@@ -220,29 +225,28 @@ function updateCountdown() {
 }
 
 async function confirmSubmit() {
-  console.log('[LOBBY] Submit sequence initiated. Overview ID:', overview.value?.id)
-  if (!overview.value?.id) {
-    alert('Critical: Session ID missing. Please refresh the data.')
+  // IMMEDIATE FEEDBACK
+  alert('DEBUG: Submit Clicked!')
+  console.log('[LOBBY] Submit sequence initiated. Overview state:', JSON.stringify(overview.value))
+  
+  if (!overview.value || !overview.value.id) {
+    alert('Critical: Session ID missing in overview data. Data: ' + JSON.stringify(overview.value))
     fetchOverview()
     return
   }
   
-  if (!confirm('Are you sure you want to submit? This action is IRREVERSIBLE. You will not be able to re-enter or modify your answers.')) {
-    console.log('[LOBBY] User cancelled submission dialog.')
-    return
-  }
-  
+  // Skip confirm() for debug to rule it out as a blocker
   submitting.value = true
   try {
     console.log('[LOBBY] Calling api.contestStop for ID:', overview.value.id)
     const res = await api.contestStop(overview.value.id)
     console.log('[LOBBY] API.contestStop Success:', res.data)
     await fetchOverview()
-    emit('submitted') // Trigger transition to leaderboard in parent
+    emit('submitted') 
   } catch (e) { 
     console.error('[LOBBY] API.contestStop Failed:', e)
     const errObj = e.data || e
-    alert(`Submission Failed: ${errObj.error || errObj.message || 'Network error'}. Please try again.`)
+    alert(`Submission Failed: ${errObj.error || errObj.message || 'Check terminal logs'}`)
   } finally {
     submitting.value = false
   }
