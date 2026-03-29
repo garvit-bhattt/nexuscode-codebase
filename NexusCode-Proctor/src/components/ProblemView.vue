@@ -299,6 +299,7 @@ onMounted(() => {
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  background: #050505;
 }
 
 /* Top Bar */

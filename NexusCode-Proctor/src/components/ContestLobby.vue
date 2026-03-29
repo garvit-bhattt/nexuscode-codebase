@@ -246,9 +246,10 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 
 <style scoped>
 .contest-lobby {
-  padding: 24px;
+  padding: 40px;
   min-height: 100%;
-  position: relative;
+  overflow-y: auto;
+  background: #050505;
 }
 
 .lobby-header {
