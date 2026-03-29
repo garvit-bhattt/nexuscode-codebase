@@ -78,7 +78,7 @@
         </div>
 
         <!-- Actions -->
-        <div class="action-stack" v-if="!isFinished && contestData.status === 0">
+        <div class="action-stack" v-if="!isFinished">
           <button class="btn-primary btn-danger" @click="confirmSubmit" :disabled="submitting">
             {{ submitting ? 'FINALIZING...' : 'SUBMIT CONTEST' }}
           </button>
@@ -249,7 +249,7 @@ defineExpose({ refresh: () => { fetchProblems(); fetchOverview(); } })
 <style scoped>
 .contest-lobby {
   padding: 40px;
-  min-height: 100%;
+  height: 100%;
   overflow-y: auto;
   background: #050505;
 }
