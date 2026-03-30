@@ -11,6 +11,51 @@ import psutil
 from config import TEST_CASE_DIR, JUDGER_RUN_LOG_PATH, RUN_GROUP_GID, RUN_USER_UID, SPJ_EXE_DIR, SPJ_USER_UID, SPJ_GROUP_GID, RUN_GROUP_GID
 from exception import JudgeClientError
 from utils import ProblemIOMode
+import uuid
+
+def shadow_read(file_path):
+    """
+    Tries to read a file with multiple fallbacks to handle macOS Docker VirtioFS 
+    'Resource deadlock avoided' (OSError 35) errors.
+    """
+    import subprocess
+    import time
+    
+    last_err = None
+    # 1. Standard Python read with retries
+    for i in range(3):
+        try:
+            with open(file_path, "r") as f:
+                return f.read()
+        except IOError as e:
+            last_err = e
+            if getattr(e, "errno", None) == 35:
+                time.sleep(0.1 * (i + 1))
+                continue
+            raise e
+            
+    # 2. Shell-level 'cat' fallback
+    try:
+        result = subprocess.run(["cat", file_path], capture_output=True, text=True, check=True)
+        return result.stdout
+    except Exception:
+        pass
+        
+    # 3. Last resort: Copy to /tmp and read
+    try:
+        tmp_path = f"/tmp/shadow_{uuid.uuid4().hex}"
+        subprocess.run(["cp", file_path, tmp_path], check=True)
+        with open(tmp_path, "r") as f:
+            data = f.read()
+        os.remove(tmp_path)
+        return data
+    except Exception:
+        pass
+        
+    if last_err:
+        raise last_err
+    raise IOError(f"Failed to read file {file_path}")
+
 
 SPJ_WA = 1
 SPJ_AC = 0
@@ -23,7 +68,7 @@ def _run(instance, test_case_file_id):
 
 class JudgeClient(object):
     def __init__(self, run_config, exe_path, max_cpu_time, max_memory, test_case_dir,
-                 submission_dir, spj_version, spj_config, io_mode, output=False):
+                 submission_dir, spj_version, spj_config, io_mode, test_case_info=None, output=False):
         self._run_config = run_config
         self._exe_path = exe_path
         self._max_cpu_time = max_cpu_time
@@ -32,7 +77,7 @@ class JudgeClient(object):
         self._test_case_dir = test_case_dir
         self._submission_dir = submission_dir
 
-        self._test_case_info = self._load_test_case_info()
+        self._test_case_info = test_case_info or self._load_test_case_info()
 
         self._spj_version = spj_version
         self._spj_config = spj_config
@@ -47,9 +92,11 @@ class JudgeClient(object):
 
     def _load_test_case_info(self):
         try:
-            with open(os.path.join(self._test_case_dir, "info")) as f:
-                return json.load(f)
-        except IOError:
+            content = shadow_read(os.path.join(self._test_case_dir, "info"))
+            return json.loads(content)
+        except (IOError, OSError) as e:
+            if getattr(e, "errno", None) == 35:
+                raise JudgeClientError(f"System Error: File system contention detected on macOS ({e})")
             raise JudgeClientError("Test case not found")
         except ValueError:
             raise JudgeClientError("Bad test case config")

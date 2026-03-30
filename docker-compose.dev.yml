@@ -121,7 +121,7 @@ services:
       - "5050:8080"
     volumes:
       - judge_log_dev:/var/log/judge_server
-      - ./OnlineJudge/data/test_case:/test_case:ro
+      - v2-oj-test-cases-native:/test_case:ro
       - ./JudgeServer/server:/app
       - /app/.venv
     depends_on:
@@ -167,6 +167,36 @@ services:
       POSTGRES_DB: judge0
       POSTGRES_USER: judge0
       POSTGRES_PASSWORD: judge0-password-dev
+    networks:
+      - oj-network
+
+  # Helper service to copy test cases from host to native Docker volume (macOS stability fix)
+  test-case-seeder:
+    image: busybox
+    volumes:
+      - ./OnlineJudge/data/test_case:/src_test_case:ro
+      - v2-oj-test-cases-native:/dst_test_case
+    command: >
+      sh -c "
+      set -eu;
+      mkdir -p /dst_test_case;
+      staging=/tmp/test_case_seed_staging;
+      success=0;
+      for attempt in 1 2 3 4 5; do
+        rm -rf $$staging;
+        mkdir -p $$staging;
+        if (cd /src_test_case && tar -cf - .) | (cd $$staging && tar -xf -); then
+          rm -rf /dst_test_case/*;
+          (cd $$staging && tar -cf - .) | (cd /dst_test_case && tar -xf -);
+          success=1;
+          break;
+        fi;
+        echo \"[test-case-seeder] attempt $$attempt failed, retrying...\";
+        sleep 2;
+      done;
+      rm -rf $$staging;
+      [ \"$$success\" -eq 1 ]
+      "
     networks:
       - oj-network
 
@@ -261,6 +291,7 @@ services:
 
 volumes:
   redis_data_dev:
+  v2-oj-test-cases-native:
   judge_log_dev:
 
 networks:

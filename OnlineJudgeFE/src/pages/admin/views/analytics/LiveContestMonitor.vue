@@ -105,7 +105,15 @@
               <el-table-column prop="rank" label="Rank" width="80"></el-table-column>
               <el-table-column prop="username" label="User" width="150"></el-table-column>
               <el-table-column prop="score" label="Score" width="100"></el-table-column>
-              <el-table-column prop="solved" label="Solved" width="100"></el-table-column>
+              <el-table-column prop="solved" label="Solved" width="80"></el-table-column>
+              <el-table-column label="Finished At" width="160">
+                <template slot-scope="scope">
+                  <span v-if="scope.row.finished_at" style="color: #67c23a; font-weight: bold;">
+                     <i class="el-icon-circle-check"></i> {{ formatTime(scope.row.finished_at) }}
+                  </span>
+                  <el-tag v-else type="info" size="mini">In Progress</el-tag>
+                </template>
+              </el-table-column>
               <el-table-column prop="fullscreen_exit_count" label="Violations" width="100">
                 <template slot-scope="scope">
                   <el-tag :type="scope.row.fullscreen_exit_count > 0 ? 'danger' : 'info'" size="mini">

@@ -73,6 +73,17 @@ if [ $RETRY_COUNT -eq 3 ]; then
     exit 1
 fi
 
+echo -e "${BLUE}Seeding native testcase volume (host-side, macOS-safe)...${NC}"
+docker run --rm -v v2-oj_v2-oj-test-cases-native:/dst busybox sh -c 'rm -rf /dst/*' >/dev/null 2>&1 || true
+if tar -C ./OnlineJudge/data/test_case -cf - . | docker run --rm -i -v v2-oj_v2-oj-test-cases-native:/dst busybox sh -c 'mkdir -p /dst && tar -xf - -C /dst'; then
+    echo -e "${GREEN}✅ Native testcase volume seeded successfully.${NC}"
+else
+    echo -e "${YELLOW}⚠️ Native testcase volume seeding failed. Judge may hit System Error on some problems.${NC}"
+fi
+
+echo -e "${BLUE}Restarting judge-server to ensure fresh testcase handles...${NC}"
+docker-compose -p v2-oj -f docker-compose.dev.yml restart judge-server >/dev/null 2>&1 || true
+
 # Wait for services to be ready
 echo -e "${YELLOW}Waiting for services to start...${NC}"
 sleep 5
