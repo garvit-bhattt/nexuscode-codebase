@@ -457,100 +457,112 @@ class ContestProctorAPI(CSRFExemptAPIView):
 
 class ContestUserOverviewAPI(CSRFExemptAPIView):
     @login_required
+    @login_required
     def get(self, request):
         contest_id = request.GET.get('contest_id')
         if not contest_id:
             return self.error('contest_id required')
+        
         try:
-            contest = Contest.objects.get(id=contest_id)
-        except Contest.DoesNotExist:
-            return self.error('Contest not found')
-        attempt = ContestAttempt.objects.filter(user=request.user, contest=contest).order_by('-attempt_no').first()
-        if not attempt:
-            return self.success(None)
+            from contest.models import Contest, ContestAttempt, ContestAttemptProblemStat
+            from problem.models import Problem
+            from submission.models import Submission, JudgeStatus
+            from contest.serializers import ContestAttemptSerializer
+            from utils.constants import ContestRuleType
+            import logging
+            logger = logging.getLogger(__name__)
 
-        # Performance Optimization: If already submitted, skip expensive re-calculation
-        if attempt.finished_at:
-            return self.success(ContestAttemptSerializer(attempt).data)
-
-        # Self-healing: Ensure all visible problems have a stat row
-        # This handles cases where problems were added after contest start
-        problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
-        existing_stats = set(attempt.problem_stats.values_list('problem_id', flat=True))
-        new_stats = []
-        for p in problems:
-            if p.id not in existing_stats:
-                new_stats.append(ContestAttemptProblemStat(attempt=attempt, problem=p))
-        if new_stats:
-            ContestAttemptProblemStat.objects.bulk_create(new_stats)
+            try:
+                contest = Contest.objects.get(id=contest_id)
+            except Contest.DoesNotExist:
+                return self.error('Contest not found')
             
-        # Refresh stats map
-        stats_map = {ps.problem_id: ps for ps in attempt.problem_stats.all()}
-        
-        # Reset stats in memory to avoid stale accumulation if re-calculating
-        for ps in stats_map.values():
-            ps.attempts = 0
-            ps.best_result = -10 # Reset to NA/-10
-            ps.passed_cases = 0
-            ps.total_cases = 0
-            ps.score = 0
-            
-        submissions = Submission.objects.filter(user_id=request.user.id, contest=contest).order_by('create_time')
-        for sub in submissions:
-            ps = stats_map.get(sub.problem_id)
-            if not ps:
-                continue
-            ps.attempts += 1
-            # derive passed cases/total cases
-            testcase_list = []
-            if sub.info and isinstance(sub.info.get('data'), list):
-                testcase_list = sub.info['data']
-            total_cases = len(testcase_list)
-            passed_cases = sum(1 for tc in testcase_list if tc.get('result') == 0)
-            # choose best result & score
-            ps.total_cases = max(ps.total_cases, total_cases)
-            ps.passed_cases = max(ps.passed_cases, passed_cases)
-            # status result mapping: prefer AC (0), else PARTIALLY_ACCEPTED (8), else keep previous
-            if sub.result == 0:
-                ps.best_result = 0
-            elif passed_cases > 0 and passed_cases < total_cases:
-                if ps.best_result != 0:  # don't overwrite AC
-                    ps.best_result = 8
-            else:
-                if ps.best_result not in (0, 8):
-                    ps.best_result = sub.result
-            # score compute
-            score = 0
-            if total_cases > 0:
-                score = int(100 * passed_cases / total_cases)
-            ps.score = max(ps.score, score)
-        
-        # Bulk update for performance
-        ContestAttemptProblemStat.objects.bulk_update(
-            stats_map.values(), 
-            ['attempts', 'best_result', 'passed_cases', 'total_cases', 'score']
-        )
+            attempt = ContestAttempt.objects.filter(user=request.user, contest=contest).order_by('-attempt_no').first()
+            if not attempt:
+                return self.success(None)
 
-        # Sync to UserProfile to ensure lobby ticks show up correctly
-        profile = request.user.userprofile
-        if contest.rule_type == ContestRuleType.ACM:
-            problems_status = profile.acm_problems_status.get("contest_problems", {})
-            for ps in attempt.problem_stats.all().select_related("problem"):
-                problems_status[str(ps.problem_id)] = {
-                    "status": ps.best_result, 
-                    "_id": ps.problem._id,
-                    "score": ps.score
-                }
-            profile.acm_problems_status["contest_problems"] = problems_status
-            profile.save(update_fields=["acm_problems_status"])
-        else:
-            problems_status = profile.oi_problems_status.get("contest_problems", {})
+            # Performance Optimization: If already submitted, skip expensive re-calculation
+            if attempt.finished_at:
+                return self.success(ContestAttemptSerializer(attempt).data)
+
+            # 1. ENSURE ALL STAT ROWS EXIST (Self-healing)
+            problems = Problem.objects.filter(contest=contest, visible=True).order_by('_id')
+            existing_stats = set(attempt.problem_stats.values_list('problem_id', flat=True))
+            new_stats = [ContestAttemptProblemStat(attempt=attempt, problem=p) for p in problems if p.id not in existing_stats]
+            if new_stats:
+                ContestAttemptProblemStat.objects.bulk_create(new_stats)
+                
+            stats_map = {ps.problem_id: ps for ps in attempt.problem_stats.all()}
+            
+            # Reset memory stats
+            for ps in stats_map.values():
+                ps.attempts = 0
+                ps.best_result = -10
+                ps.passed_cases = 0
+                ps.total_cases = 0
+                ps.score = 0
+                
+            # 2. AGGREGATE SUBMISSIONS
+            submissions = Submission.objects.filter(user_id=request.user.id, contest=contest).order_by('create_time')
+            for sub in submissions:
+                ps = stats_map.get(sub.problem_id)
+                if not ps: continue
+                
+                ps.attempts += 1
+                
+                # Robust testcase extraction
+                testcase_list = []
+                if sub.info and isinstance(sub.info, dict) and isinstance(sub.info.get('data'), list):
+                    testcase_list = sub.info['data']
+                
+                total_cases = len(testcase_list)
+                passed_cases = sum(1 for tc in testcase_list if isinstance(tc, dict) and tc.get('result') == 0)
+                
+                ps.total_cases = max(ps.total_cases, total_cases)
+                ps.passed_cases = max(ps.passed_cases, passed_cases)
+                
+                # Status mapping
+                if sub.result == 0:
+                    ps.best_result = 0
+                elif passed_cases > 0 and (total_cases == 0 or passed_cases < total_cases):
+                    if ps.best_result != 0: ps.best_result = 8 # Partially Accepted
+                else:
+                    if ps.best_result not in (0, 8): ps.best_result = sub.result
+                
+                # Score compute
+                score = int(100 * passed_cases / total_cases) if total_cases > 0 else 0
+                ps.score = max(ps.score, score)
+            
+            # 3. SAVE AND SYNC
+            ContestAttemptProblemStat.objects.bulk_update(stats_map.values(), ['attempts', 'best_result', 'passed_cases', 'total_cases', 'score'])
+
+            # Sync to profile for lobby UI
+            profile = request.user.userprofile
+            is_acm = contest.rule_type == ContestRuleType.ACM
+            field_name = "acm_problems_status" if is_acm else "oi_problems_status"
+            
+            current_status = getattr(profile, field_name)
+            if not isinstance(current_status, dict): current_status = {}
+            
+            problems_status = current_status.get("contest_problems", {})
             for ps in attempt.problem_stats.all().select_related("problem"):
                 problems_status[str(ps.problem_id)] = {"status": ps.best_result, "_id": ps.problem._id, "score": ps.score}
-            profile.oi_problems_status["contest_problems"] = problems_status
-            profile.save(update_fields=["oi_problems_status"])
             
-        return self.success(ContestAttemptSerializer(attempt).data)
+            current_status["contest_problems"] = problems_status
+            setattr(profile, field_name, current_status)
+            profile.save(update_fields=[field_name])
+                
+            return self.success(ContestAttemptSerializer(attempt).data)
+
+        except Exception as e:
+            import traceback
+            logging.getLogger(__name__).error(f"Error in ContestAttemptDetailAPI: {str(e)}\n{traceback.format_exc()}")
+            # Return current state even if re-calculation fails partially
+            try:
+                attempt = ContestAttempt.objects.filter(user=request.user, contest_id=contest_id).order_by('-attempt_no').first()
+                if attempt: return self.success(ContestAttemptSerializer(attempt).data)
+            except: pass
+            return self.error("Failed to synchronize contest statistics.")
 
 
 class ContestUserAttemptsListAPI(APIView):

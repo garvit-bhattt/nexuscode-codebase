@@ -275,9 +275,13 @@ class ProctorHeartbeatAPI(CSRFExemptAPIView):
         if attempt:
             attempt.last_heartbeat = dj_now()
             
-            # Persist the latest switch count from the client
-            current_switches = data.get('switch_count')
-            if current_switches is not None:
+            # Persist the latest switch count from the client (Strictly non-decreasing to prevent cheat resets)
+            try:
+                current_switches = int(data.get('switch_count')) if data.get('switch_count') is not None else None
+            except (ValueError, TypeError):
+                current_switches = None
+                
+            if current_switches is not None and current_switches > attempt.fullscreen_exit_count:
                 attempt.fullscreen_exit_count = current_switches
             
             # If VM detected, ensure it's recorded in violations if not already present as metadata

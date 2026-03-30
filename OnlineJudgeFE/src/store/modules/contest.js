@@ -272,6 +272,10 @@ const mutations = {
     }
     if (payload.attempt) {
       state.attempt = payload.attempt;
+      // Sync from server state if resuming
+      if (payload.attempt.fullscreen_exit_count !== undefined) {
+        state.fullscreenExitCount = payload.attempt.fullscreen_exit_count || 0;
+      }
     }
     // Save to localStorage
     if (payload.contestID) {

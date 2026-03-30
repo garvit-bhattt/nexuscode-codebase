@@ -559,237 +559,179 @@ class ContestDetailAPI(APIView):
             return self.error("Contest ID is required")
         
         try:
-            from contest.models import Contest
+            from contest.models import Contest, ContestAttempt
             from problem.models import Problem
-            contest = Contest.objects.get(id=contest_id)
-        except Contest.DoesNotExist:
-            return self.error("Contest not found")
-        
-        # Get all contest problems
-        problems = Problem.objects.filter(contest_id=contest_id, visible=True).order_by("_id")
-        problem_ids = [p.id for p in problems]
-        
-        # Get all submissions for this contest
-        all_submissions = Submission.objects.filter(contest_id=contest_id)
-        
-        # Get all users who started the contest
-        from contest.models import ContestAttempt
-        attempts_all = ContestAttempt.objects.filter(contest_id=contest_id).select_related('user')
-        user_data = {}
-        for attempt in attempts_all:
-            user_data[attempt.user_id] = {
-                'user_id': attempt.user_id,
-                'username': attempt.user.username,
-                'total_score': 0,
-                'attempt_count': 0,
-                'solved_count': 0
-            }
+            from submission.models import Submission, JudgeStatus
+            from django.utils import timezone
+            import logging
+            logger = logging.getLogger(__name__)
 
-        # 1. SUMMARY STATISTICS
-        participants = attempts_all.count()
-        total_submissions = all_submissions.count()
-        
-        # Overlay submission data
-        # Track best score and solve status per user/problem to avoid double counting
-        # user_problem_data[user_id][problem_id] = {'score': max_score, 'solved': boolean}
-        user_problem_data = {}
-        
-        for sub in all_submissions:
-            if sub.user_id not in user_data:
-                user_data[sub.user_id] = {
-                    'user_id': sub.user_id,
-                    'username': sub.username,
+            try:
+                contest = Contest.objects.get(id=contest_id)
+            except Contest.DoesNotExist:
+                return self.error("Contest not found")
+            
+            # 1. FETCH ALL RAW DATA (Fewest queries possible)
+            problems = Problem.objects.filter(contest_id=contest_id, visible=True).order_by("_id")
+            problem_map = {p.id: p for p in problems}
+            
+            all_submissions = Submission.objects.filter(contest_id=contest_id).order_by('create_time')
+            attempts_all = ContestAttempt.objects.filter(contest_id=contest_id).select_related('user')
+            
+            # 2. PRE-PROCESS & GROUP DATA
+            # Group submissions by user and problem: user_id -> problem_id -> [submissions]
+            sub_groups = {}
+            user_data = {}
+            for attempt in attempts_all:
+                user_data[attempt.user_id] = {
+                    'user_id': attempt.user_id,
+                    'username': attempt.user.username,
                     'total_score': 0,
                     'attempt_count': 0,
-                    'solved_count': 0
+                    'solved_count': 0,
+                    'flagged': attempt.flagged,
+                    'flagged_reason': attempt.flagged_reason,
+                    'finished_at': attempt.finished_at.isoformat() if attempt.finished_at else None
                 }
-            user_data[sub.user_id]['attempt_count'] += 1
-            
-            uid = sub.user_id
-            pid = sub.problem_id
-            
-            if uid not in user_problem_data:
-                user_problem_data[uid] = {}
-            if pid not in user_problem_data[uid]:
-                user_problem_data[uid][pid] = {'score': 0, 'solved': False}
-                
-            # Update solve status
-            if sub.result == JudgeStatus.ACCEPTED:
-                user_problem_data[uid][pid]['solved'] = True
-                
-            # Update best score for this problem
-            score = 0
-            if hasattr(sub, 'statistic_info') and sub.statistic_info:
-                if isinstance(sub.statistic_info, dict) and 'score' in sub.statistic_info:
-                    score = sub.statistic_info.get('score', 0)
-            
-            # Fallback for ACM submissions without score in statistic_info
-            if score == 0 and sub.info and isinstance(sub.info.get('data'), list):
-                testcases = sub.info.get('data')
-                total_cases = len(testcases)
-                if total_cases > 0:
-                    passed = sum(1 for tc in testcases if tc.get('result') == 0)
-                    score = int(100 * passed / total_cases)
-            
-            if score > user_problem_data[uid][pid]['score']:
-                user_problem_data[uid][pid]['score'] = score
 
-        # Aggregate unique problem data into user_data
-        for uid, problems_data in user_problem_data.items():
-            if uid in user_data:
-                for pid, pdata in problems_data.items():
-                    if pdata['solved']:
-                        user_data[uid]['solved_count'] += 1
-                    user_data[uid]['total_score'] += pdata['score']
-
-        user_stats = sorted(user_data.values(), key=lambda x: x['total_score'], reverse=True)
-        
-        top_scorer = user_stats[0] if user_stats else None
-        most_active = max(user_stats, key=lambda x: x['attempt_count']) if user_stats else None
-        
-        avg_score = sum(u['total_score'] for u in user_stats) / len(user_stats) if user_stats else 0
-        users_with_solution = sum(1 for u in user_stats if u['solved_count'] > 0)
-        completion_rate = (users_with_solution / participants * 100) if participants > 0 else 0
-        
-        summary = {
-            "total_participants": participants,
-            "total_submissions": total_submissions,
-            "top_scorer": {
-                "username": top_scorer['username'],
-                "score": top_scorer['total_score'] or 0
-            } if top_scorer else None,
-            "most_active": {
-                "username": most_active['username'],
-                "attempts": most_active['attempt_count']
-            } if most_active else None,
-            "average_score": round(avg_score, 2),
-            "completion_rate": round(completion_rate, 2)
-        }
-        
-        # 2. PROBLEM-LEVEL STATISTICS
-        problem_stats = []
-        for problem in problems:
-            prob_subs = all_submissions.filter(problem_id=problem.id)
-            total = prob_subs.count()
-            ac_count = prob_subs.filter(result=JudgeStatus.ACCEPTED).count()
-            ac_rate = (ac_count / total * 100) if total > 0 else 0
-            
-            # First blood (first AC)
-            first_ac = prob_subs.filter(result=JudgeStatus.ACCEPTED).order_by('create_time').first()
-            first_blood = None
-            if first_ac:
-                time_diff = (first_ac.create_time - contest.start_time).total_seconds() / 60
-                first_blood = {
-                    "username": first_ac.username,
-                    "time_minutes": round(time_diff, 1)
-                }
-            
-            # Average attempts before AC
-            ac_users = prob_subs.filter(result=JudgeStatus.ACCEPTED).values('user_id').distinct()
-            avg_attempts = 0
-            if ac_users:
-                attempt_counts = []
-                for user_data in ac_users:
-                    user_attempts = prob_subs.filter(
-                        user_id=user_data['user_id']
-                    ).order_by('create_time').count()
-                    attempt_counts.append(user_attempts)
-                avg_attempts = sum(attempt_counts) / len(attempt_counts) if attempt_counts else 0
-            
-            # Submission breakdown
-            wa_count = prob_subs.filter(result=JudgeStatus.WRONG_ANSWER).count()
-            tle_count = prob_subs.filter(result=JudgeStatus.CPU_TIME_LIMIT_EXCEEDED).count()
-            mle_count = prob_subs.filter(result=JudgeStatus.MEMORY_LIMIT_EXCEEDED).count()
-            re_count = prob_subs.filter(result=JudgeStatus.RUNTIME_ERROR).count()
-            
-            problem_stats.append({
-                "problem_id": problem._id,
-                "title": problem.title,
-                "ac_rate": round(ac_rate, 2),
-                "first_blood": first_blood,
-                "avg_attempts": round(avg_attempts, 2),
-                "breakdown": {
-                    "AC": ac_count,
-                    "WA": wa_count,
-                    "TLE": tle_count,
-                    "MLE": mle_count,
-                    "RE": re_count,
-                    "total": total
-                }
-            })
-        
-        # 3. PARTICIPANT LEADERBOARD
-        attempts = ContestAttempt.objects.filter(contest_id=contest_id).values('user_id', 'flagged', 'flagged_reason', 'finished_at')
-        flagged_map = {a['user_id']: {'flagged': a['flagged'], 'reason': a['flagged_reason'], 'finished_at': a['finished_at'].isoformat() if a['finished_at'] else None} for a in attempts}
-
-        leaderboard = []
-        for idx, user in enumerate(user_stats, 1):
-            user_id = user['user_id']
-            flag_info = flagged_map.get(user_id, {'flagged': False, 'reason': None, 'finished_at': None})
-            
-            user_problems = []
-            
-            for problem in problems:
-                user_prob_subs = all_submissions.filter(
-                    user_id=user['user_id'],
-                    problem_id=problem.id
-                ).order_by('create_time')
+            for sub in all_submissions:
+                uid, pid = sub.user_id, sub.problem_id
+                if uid not in sub_groups: sub_groups[uid] = {}
+                if pid not in sub_groups[uid]: sub_groups[uid][pid] = []
+                sub_groups[uid][pid].append(sub)
                 
-                total_attempts = user_prob_subs.count()
-                
-                if total_attempts == 0:
-                    status = "skipped"
-                    attempts = 0
-                    time_spent = 0
-                else:
-                    first_sub = user_prob_subs.first()
-                    ac_sub = user_prob_subs.filter(result=JudgeStatus.ACCEPTED).first()
-                    if ac_sub:
-                        status = "solved"
-                        attempts = user_prob_subs.filter(
-                            create_time__lte=ac_sub.create_time
-                        ).count()
-                        # Time from first attempt to AC
-                        time_diff = (ac_sub.create_time - first_sub.create_time).total_seconds() / 60
-                        time_spent = round(time_diff, 1)
+                if uid not in user_data:
+                    user_data[uid] = {
+                        'user_id': uid, 'username': sub.username, 'total_score': 0,
+                        'attempt_count': 0, 'solved_count': 0, 'flagged': False,
+                        'flagged_reason': None, 'finished_at': None
+                    }
+                user_data[uid]['attempt_count'] += 1
+
+            # 3. CALCULATE METRICS IN-MEMORY
+            # user_id -> problem_id -> {score, solved, attempts, time_spent}
+            user_problem_results = {}
+            
+            for uid, problems_dict in sub_groups.items():
+                user_problem_results[uid] = {}
+                for pid, subs in problems_dict.items():
+                    first_sub = subs[0]
+                    ac_sub = next((s for s in subs if s.result == JudgeStatus.ACCEPTED), None)
+                    
+                    score = 0
+                    solved = ac_sub is not None
+                    
+                    # Safe score extraction
+                    for s in subs:
+                        s_score = 0
+                        if s.statistic_info and isinstance(s.statistic_info, dict):
+                            s_score = s.statistic_info.get('score', 0)
+                        
+                        # Fallback for ACM
+                        if s_score == 0 and s.info and isinstance(s.info, dict) and isinstance(s.info.get('data'), list):
+                            tc_data = s.info.get('data')
+                            if tc_data:
+                                passed = sum(1 for tc in tc_data if isinstance(tc, dict) and tc.get('result') == 0)
+                                s_score = int(100 * passed / len(tc_data))
+                        
+                        if s_score > score: score = s_score
+                    
+                    # Attempts until AC or total
+                    if solved:
+                        attempts = len([s for s in subs if s.create_time <= ac_sub.create_time])
+                        time_spent = round((ac_sub.create_time - first_sub.create_time).total_seconds() / 60, 1)
                     else:
-                        status = "attempted"
-                        attempts = total_attempts
-                        last_sub = user_prob_subs.last()
-                        # Time from first attempt to last attempt
-                        time_diff = (last_sub.create_time - first_sub.create_time).total_seconds() / 60
-                        time_spent = round(time_diff, 1)
-                
-                user_problems.append({
-                    "problem_id": problem._id,
-                    "status": status,
-                    "attempts": attempts,
-                    "time_spent": time_spent
-                })
+                        attempts = len(subs)
+                        time_spent = round((subs[-1].create_time - first_sub.create_time).total_seconds() / 60, 1)
+                    
+                    user_problem_results[uid][pid] = {
+                        'score': score, 'solved': solved, 'attempts': attempts, 'time_spent': time_spent
+                    }
+                    
+                    user_data[uid]['total_score'] += score
+                    if solved: user_data[uid]['solved_count'] += 1
+
+            # 4. FINALIZE SUMMARY
+            user_stats = sorted(user_data.values(), key=lambda x: x['total_score'], reverse=True)
+            ten_mins_ago = timezone.now() - timezone.timedelta(minutes=10)
+            active_count = attempts_all.filter(last_heartbeat__gte=ten_mins_ago).count()
             
-            leaderboard.append({
-                "rank": idx,
-                "username": user['username'],
-                "user_id": user['user_id'],
-                "score": user['total_score'] or 0,
-                "solved": user['solved_count'],
-                "flagged": flag_info['flagged'],
-                "flagged_reason": flag_info['reason'],
-                "finished_at": flag_info['finished_at'],
-                "problems": user_problems
+            summary = {
+                "total_participants": len(user_data),
+                "active_participants": active_count,
+                "total_submissions": len(all_submissions),
+                "average_score": round(sum(u['total_score'] for u in user_stats) / len(user_stats), 2) if user_stats else 0,
+                "completion_rate": round(sum(1 for u in user_stats if u['solved_count'] > 0) / len(user_data) * 100, 2) if user_data else 0,
+                "top_scorer": {"username": user_stats[0]['username'], "score": user_stats[0]['total_score']} if user_stats else None,
+                "most_active": {"username": max(user_data.values(), key=lambda x: x['attempt_count'])['username'], 
+                                "attempts": max(user_data.values(), key=lambda x: x['attempt_count'])['attempt_count']} if user_data else None
+            }
+
+            # 5. PROBLEM STATS
+            problem_stats = []
+            for prob in problems:
+                # Optimized problem stats
+                p_subs = [s for sub_dict in sub_groups.values() for s in sub_dict.get(prob.id, [])]
+                total = len(p_subs)
+                ac_subs = sorted([s for s in p_subs if s.result == JudgeStatus.ACCEPTED], key=lambda x: x.create_time)
+                
+                first_ac = ac_subs[0] if ac_subs else None
+                breakdown = { "AC": len(ac_subs), "total": total,
+                    "WA": len([s for s in p_subs if s.result == JudgeStatus.WRONG_ANSWER]),
+                    "TLE": len([s for s in p_subs if s.result == JudgeStatus.CPU_TIME_LIMIT_EXCEEDED]),
+                    "MLE": len([s for s in p_subs if s.result == JudgeStatus.MEMORY_LIMIT_EXCEEDED]),
+                    "RE": len([s for s in p_subs if s.result == JudgeStatus.RUNTIME_ERROR])
+                }
+                
+                # Average attempts for people who AC'd
+                ac_uids = set(s.user_id for s in ac_subs)
+                avg_att = 0
+                if ac_uids:
+                    att_list = []
+                    for uid in ac_uids:
+                        u_p_subs = sub_groups[uid][prob.id]
+                        u_ac_time = next(s.create_time for s in u_p_subs if s.result == JudgeStatus.ACCEPTED)
+                        att_list.append(len([s for s in u_p_subs if s.create_time <= u_ac_time]))
+                    avg_att = sum(att_list) / len(att_list)
+
+                problem_stats.append({
+                    "problem_id": prob._id, "title": prob.title, "ac_rate": round(len(ac_subs)/total*100, 2) if total else 0,
+                    "avg_attempts": round(avg_att, 2), "breakdown": breakdown,
+                    "first_blood": {"username": first_ac.username, "time_minutes": round((first_ac.create_time-contest.start_time).total_seconds()/60, 1)} if first_ac else None
+                })
+
+            # 6. LEADERBOARD
+            leaderboard = []
+            for idx, u in enumerate(user_stats, 1):
+                p_res = []
+                for prob in problems:
+                    res = user_problem_results.get(u['user_id'], {}).get(prob.id)
+                    if not res:
+                        p_res.append({"problem_id": prob._id, "status": "skipped", "attempts": 0, "time_spent": 0})
+                    else:
+                        p_res.append({
+                            "problem_id": prob._id,
+                            "status": "solved" if res['solved'] else "attempted",
+                            "attempts": res['attempts'],
+                            "time_spent": res['time_spent']
+                        })
+                
+                leaderboard.append({
+                    "rank": idx, "username": u['username'], "user_id": u['user_id'],
+                    "score": u['total_score'], "solved": u['solved_count'],
+                    "flagged": u['flagged'], "flagged_reason": u['flagged_reason'], "finished_at": u['finished_at'],
+                    "problems": p_res
+                })
+
+            return self.success({
+                "contest": {"id": contest.id, "title": contest.title, "start_time": contest.start_time.isoformat(), "end_time": contest.end_time.isoformat()},
+                "summary": summary, "problem_stats": problem_stats, "leaderboard": leaderboard
             })
-        
-        return self.success({
-            "contest": {
-                "id": contest.id,
-                "title": contest.title,
-                "start_time": contest.start_time.isoformat(),
-                "end_time": contest.end_time.isoformat()
-            },
-            "summary": summary,
-            "problem_stats": problem_stats,
-            "leaderboard": leaderboard
-        })
+
+        except Exception as e:
+            import traceback
+            logging.getLogger(__name__).error(f"Catastrophic failure in ContestDetailAPI: {str(e)}\n{traceback.format_exc()}")
+            return self.error("An internal error occurred while generating analytics. Our engineers have been notified.")
 from django.db.models import Count, Q
 from utils.api import APIView
 from account.decorators import super_admin_required
