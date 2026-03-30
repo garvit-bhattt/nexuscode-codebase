@@ -446,6 +446,12 @@ class JudgeDispatcher(DispatcherBase):
                 self.submission.statistic_info["score"] = 0
                 return
             self.submission.statistic_info["score"] = score
+        else:
+            # Universal Score generation for ACM mode (For Proctor UI & Leaderboard)
+            passed_cases = sum(1 for x in resp_data if x.get("result") == JudgeStatus.ACCEPTED)
+            total_cases = len(resp_data)
+            score = int(100 * passed_cases / total_cases) if total_cases > 0 else 0
+            self.submission.statistic_info["score"] = score
 
     def judge(self):
         language = self.submission.language

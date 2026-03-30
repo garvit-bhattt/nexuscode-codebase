@@ -536,7 +536,11 @@ class ContestUserOverviewAPI(CSRFExemptAPIView):
         if contest.rule_type == ContestRuleType.ACM:
             problems_status = profile.acm_problems_status.get("contest_problems", {})
             for ps in attempt.problem_stats.all().select_related("problem"):
-                problems_status[str(ps.problem_id)] = {"status": ps.best_result, "_id": ps.problem._id}
+                problems_status[str(ps.problem_id)] = {
+                    "status": ps.best_result, 
+                    "_id": ps.problem._id,
+                    "score": ps.score
+                }
             profile.acm_problems_status["contest_problems"] = problems_status
             profile.save(update_fields=["acm_problems_status"])
         else:

@@ -623,6 +623,14 @@ class ContestDetailAPI(APIView):
                 if isinstance(sub.statistic_info, dict) and 'score' in sub.statistic_info:
                     score = sub.statistic_info.get('score', 0)
             
+            # Fallback for ACM submissions without score in statistic_info
+            if score == 0 and sub.info and isinstance(sub.info.get('data'), list):
+                testcases = sub.info.get('data')
+                total_cases = len(testcases)
+                if total_cases > 0:
+                    passed = sum(1 for tc in testcases if tc.get('result') == 0)
+                    score = int(100 * passed / total_cases)
+            
             if score > user_problem_data[uid][pid]['score']:
                 user_problem_data[uid][pid]['score'] = score
 
@@ -717,7 +725,7 @@ class ContestDetailAPI(APIView):
         leaderboard = []
         for idx, user in enumerate(user_stats, 1):
             user_id = user['user_id']
-            flag_info = flagged_map.get(user_id, {'flagged': False, 'reason': None})
+            flag_info = flagged_map.get(user_id, {'flagged': False, 'reason': None, 'finished_at': None})
             
             user_problems = []
             

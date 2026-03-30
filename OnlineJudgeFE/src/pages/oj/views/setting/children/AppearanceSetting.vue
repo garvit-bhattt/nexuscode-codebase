@@ -71,6 +71,15 @@ export default {
           primary: '#ef4444',
           secondary: '#fef2f2',
           accent: '#7f1d1d'
+        },
+        {
+          id: 'nexus-desktop-black',
+          name: 'Nexus Desktop Premium',
+          desc: 'Pure Black & Monolith App Aesthetic',
+          bg: '#000000',
+          primary: '#ffffff',
+          secondary: '#86868b',
+          accent: '#ffffff'
         }
       ]
     }

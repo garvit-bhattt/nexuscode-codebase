@@ -140,7 +140,8 @@ export default {
     buildStaticItems () {
       const themes = [
         { name: 'Onyx Stealth', description: 'Deep noir, high contrast (Default)', icon: 'ios-moon', action: () => this.changeTheme('onyx-stealth') },
-        { name: 'Solar Forge', description: 'Classic professional palette', icon: 'ios-sunny', action: () => this.changeTheme('solar-forge') }
+        { name: 'Solar Forge', description: 'Classic professional palette', icon: 'ios-sunny', action: () => this.changeTheme('solar-forge') },
+        { name: 'Nexus Desktop Premium', description: 'Pure Black & Monolith App Aesthetic', icon: 'ios-desktop', action: () => this.changeTheme('nexus-desktop-black') }
       ]
       
       const actions = [

@@ -145,18 +145,28 @@ const diffClass = computed(() => {
 const resultClass = computed(() => {
   if (!result.value) return ''
   if (result.value.verdict === 'Accepted') return 'accepted'
-  if (result.value.verdict === 'Running' || result.value.verdict === 'Judging') return 'running'
+  if (result.value.verdict === 'Running' || result.value.verdict === 'Judging...') return 'running'
   return 'rejected'
 })
 
+function getTemplateForLang(lang) {
+  if (problem.value?.template && problem.value.template[lang]) {
+    return problem.value.template[lang]
+  }
+  return codeTemplates[lang] || ''
+}
+
 function onLanguageChange() {
-  if (!code.value || code.value === codeTemplates[selectedLanguage.value]) {
-    code.value = codeTemplates[selectedLanguage.value] || ''
+  const saved = localStorage.getItem(`code_${props.username}_${props.contestId}_${props.problemId}_${selectedLanguage.value}`)
+  if (saved) {
+    code.value = saved
+  } else {
+    code.value = getTemplateForLang(selectedLanguage.value)
   }
 }
 
 function resetCode() {
-  code.value = codeTemplates[selectedLanguage.value] || ''
+  code.value = getTemplateForLang(selectedLanguage.value)
 }
 
 async function fetchProblem() {
@@ -165,7 +175,11 @@ async function fetchProblem() {
     problem.value = res.data.data
     // Load saved code or template
     const saved = localStorage.getItem(`code_${props.username}_${props.contestId}_${props.problemId}_${selectedLanguage.value}`)
-    code.value = saved || codeTemplates[selectedLanguage.value] || ''
+    if (saved) {
+      code.value = saved
+    } else {
+      code.value = getTemplateForLang(selectedLanguage.value)
+    }
   } catch (e) { console.error('Failed to fetch problem:', e) }
 }
 
@@ -194,18 +208,22 @@ async function runCode() {
       contest_id: props.contestId
     })
     const data = res.data.data
-    if (data.err) {
-      result.value = { verdict: 'Error', error: data.err }
+    if (data.status === 'error' || data.err) {
+      result.value = { verdict: 'Error', error: data.error || data.err }
+    } else if (data.result === -2) {
+      result.value = { verdict: 'Compile Error', error: data.error }
     } else {
+      const memoryMB = data.memory ? (data.memory / 1048576).toFixed(1) : 0
       result.value = {
         verdict: data.result === 0 ? 'Accepted' : 'Wrong Answer',
-        output: data.output || data.data?.output || '',
-        time: data.time || data.data?.time,
-        memory: data.memory || data.data?.memory
+        output: data.output || '',
+        error: data.error || '',
+        time: data.cpu_time || 0,
+        memory: memoryMB
       }
     }
   } catch (e) {
-    result.value = { verdict: 'Error', error: e.data || 'Run failed' }
+    result.value = { verdict: 'Error', error: e.data?.error || e.data?.data || 'Run failed' }
   }
   running.value = false
 }
@@ -227,25 +245,37 @@ async function submitCode() {
     // Poll for result in background
     pollSubmission(submissionId)
   } catch (e) {
-    result.value = { verdict: 'Error', error: e.data || 'Submission failed' }
+    result.value = { verdict: 'Error', error: e.data?.error || e.data?.data || 'Submission failed' }
     submitting.value = false
   }
 }
 
 async function pollSubmission(id) {
   const verdictMap = {
-    0: 'Accepted', 1: 'Time Limit Exceeded', 2: 'Time Limit Exceeded',
-    3: 'Memory Limit Exceeded', 4: 'Wrong Answer', 5: 'Runtime Error',
-    6: 'Output Limit Exceeded', 7: 'Compile Error', 8: 'System Error',
-    '-1': 'Waiting', '-2': 'Judging'
+    '-2': 'Compile Error',
+    '-1': 'Wrong Answer',
+    0: 'Accepted',
+    1: 'Time Limit Exceeded',
+    2: 'Time Limit Exceeded',
+    3: 'Memory Limit Exceeded',
+    4: 'Runtime Error',
+    5: 'System Error',
+    6: 'Pending',
+    7: 'Judging',
+    8: 'Partially Accepted'
   }
 
+  let errorCount = 0
   for (let i = 0; i < 30; i++) {
     await new Promise(r => setTimeout(r, 1500))
     try {
       const res = await api.getSubmission(id)
       const sub = res.data.data
-      if (sub.result >= 0) {
+      
+      // 6 is Pending, 7 is Judging. All other statuses are final execution results.
+      const isFinished = sub.result !== 6 && sub.result !== 7
+      
+      if (isFinished) {
         result.value = {
           verdict: verdictMap[sub.result] || `Result ${sub.result}`,
           time: sub.statistic_info?.time_cost,
@@ -255,7 +285,13 @@ async function pollSubmission(id) {
         return
       }
       result.value = { verdict: verdictMap[sub.result] || 'Judging...' }
-    } catch (e) { break }
+    } catch (e) {
+      errorCount++
+      if (errorCount > 3) {
+        result.value = { verdict: 'Error', error: 'Failed to fetch status from server.' }
+        break
+      }
+    }
   }
 }
 

@@ -359,8 +359,9 @@ class RemoveContestUserAPI(APIView):
         # Delete attempts
         ContestAttempt.objects.filter(contest=self.contest, user=user).delete()
         
-        # We don't delete submissions by default as they might be needed for record
-        # but the user will no longer appear in the leaderboard
+        # Unlink submissions from this contest so they no longer count for the Live Leaderboard
+        # They will effectively become normal practice submissions
+        Submission.objects.filter(contest=self.contest, user=user).update(contest=None)
         
         return self.success()
 
