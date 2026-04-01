@@ -57,7 +57,11 @@ class UserProfileAPI(APIView):
             # Lazy Rank Snapshot for Delta
             from django.utils.timezone import now as dj_now
             current_now = dj_now()
-            if not profile.rank_updated_at or profile.rank_updated_at.date() < current_now.date():
+            # Cache rank for 1 hour to prevent constant recalculation if user refreshes profile
+            cache_key = f"user_rank_{user.id}"
+            current_rank = cache.get(cache_key)
+            
+            if current_rank is None or not profile.rank_updated_at or profile.rank_updated_at.date() < current_now.date():
                 from account.models import AdminType
                 from django.db.models import Q
                 current_rank = UserProfile.objects.filter(
@@ -71,6 +75,7 @@ class UserProfileAPI(APIView):
                 profile.previous_rank = current_rank
                 profile.rank_updated_at = current_now
                 profile.save(update_fields=['previous_rank', 'rank_updated_at'])
+                cache.set(cache_key, current_rank, 3600)
                 
         except UserProfile.DoesNotExist:
             return self.success()

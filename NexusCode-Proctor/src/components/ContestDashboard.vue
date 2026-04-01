@@ -431,11 +431,31 @@ async function setupNativeListeners() {
     unlistenTauri.push(unsubResize)
 
     // 2. Focus changed (Native level)
-    const unsubFocus = await win.onFocusChanged(({ isFocused }) => {
-      if (!isFocused) {
+    const unsubFocus = await win.onFocusChanged((event) => {
+      // Handle different Tauri argument signatures safely
+      const focused = event?.payload !== undefined ? event.payload : (event?.isFocused !== undefined ? event.isFocused : event);
+      
+      if (!focused) {
         if (!isCurrentlyAway) {
           isCurrentlyAway = true
           registerSwitch('native-focus-lost')
+          
+          // BRUTAL FORCE FOCUS SNAP-BACK (Anti-Space-Swipe / Anti-Alt-Tab)
+          logProctor('CRITICAL: Space shift detected. Snapping back!', '#ef4444')
+          let forcePullCount = 0
+          const aggressivePulls = setInterval(async () => {
+            if (forcePullCount > 10) {
+              clearInterval(aggressivePulls)
+              return
+            }
+            try {
+              await win.unminimize()
+              await win.show()
+              await win.setAlwaysOnTop(true)
+              await win.setFocus()
+            } catch(e) {}
+            forcePullCount++
+          }, 80) // 80ms bursts over ~800ms
         }
       } else {
         isCurrentlyAway = false
@@ -471,6 +491,23 @@ function onBlur() {
   if (!isCurrentlyAway) {
     isCurrentlyAway = true
     registerSwitch('browser-blur')
+    
+    // BRUTAL FORCE FOCUS SNAP-BACK (Fallback)
+    let forcePullCount = 0
+    const aggressivePulls = setInterval(async () => {
+      if (forcePullCount > 10) {
+        clearInterval(aggressivePulls)
+        return
+      }
+      try {
+        const win = getCurrentWindow()
+        await win.unminimize()
+        await win.show()
+        await win.setAlwaysOnTop(true)
+        await win.setFocus()
+      } catch(e) {}
+      forcePullCount++
+    }, 80)
   }
 }
 

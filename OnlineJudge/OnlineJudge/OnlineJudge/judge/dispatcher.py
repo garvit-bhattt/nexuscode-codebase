@@ -40,7 +40,7 @@ class ChooseJudgeServer:
             healthy_since = timezone.now() - timezone.timedelta(seconds=30)
             servers = list(
                 JudgeServer.objects
-                .select_for_update(skip_locked=True)
+                .select_for_update()
                 .filter(is_disabled=False, last_heartbeat__gte=healthy_since)
                 .order_by("task_number", "id")
             )

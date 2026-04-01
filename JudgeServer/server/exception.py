@@ -1,24 +1,14 @@
-class JudgeServerException(Exception):
-    def __init__(self, message="Internal Server Error"):
-        super().__init__(message)
-        self.message = message
-
-
-class CompileError(JudgeServerException):
+class TokenVerificationFailed(Exception):
     pass
 
-
-class SPJCompileError(JudgeServerException):
+class CompileError(Exception):
     pass
 
-
-class TokenVerificationFailed(JudgeServerException):
+class SPJCompileError(Exception):
     pass
 
-
-class JudgeClientError(JudgeServerException):
+class JudgeClientError(Exception):
     pass
 
-
-class JudgeServiceError(JudgeServerException):
+class JudgeServiceError(Exception):
     pass

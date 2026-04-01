@@ -1,299 +1,224 @@
 services:
-  # Redis cache & message broker
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "127.0.0.1:6379:6379"
-    volumes:
-      - redis_data_dev:/data
-    command: redis-server --appendonly yes
-    networks:
-      - oj-network
-
-  # PostgreSQL Database
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16
+    platform: linux/arm64/v8
+    restart: always
     environment:
-      POSTGRES_DB: onlinejudge
-      POSTGRES_USER: onlinejudge
-      POSTGRES_PASSWORD: onlinejudge
-    command:
-      - postgres
-      - -c
-      - max_connections=300
-    ports:
-      - "127.0.0.1:5432:5432"
+      - POSTGRES_DB=onlinejudge
+      - POSTGRES_USER=onlinejudge
+      - POSTGRES_PASSWORD=onlinejudge
     volumes:
       - ./OnlineJudge/data/postgres:/var/lib/postgresql/data
     networks:
       - oj-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U onlinejudge -d onlinejudge"]
+      test: ["CMD-SHELL", "pg_isready -U onlinejudge"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 45s
+
+  redis:
+    image: redis:6.2-alpine
+    platform: linux/arm64/v8
+    restart: always
+    volumes:
+      - redis_data_dev:/data
+    networks:
+      - oj-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 20
 
-  # Connection Pooler
   pgbouncer:
-    image: edoburu/pgbouncer:latest
+    image: edoburu/pgbouncer
+    platform: linux/amd64
     environment:
-      DATABASE_URL: postgres://onlinejudge:onlinejudge@postgres:5432/onlinejudge
-    volumes:
-      - ./OnlineJudge/deploy/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
-      - ./OnlineJudge/deploy/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
+      - DATABASE_URL=postgres://onlinejudge:onlinejudge@postgres:5432/onlinejudge
+      - MAX_CLIENT_CONN=1000
+      - DEFAULT_POOL_SIZE=20
+      - MIN_POOL_SIZE=10
+      - POOL_MODE=transaction
+      - AUTH_TYPE=any
+      - LISTEN_PORT=6432
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - oj-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 6432 -U onlinejudge"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
 
-  # Backend Django Development Server
   backend:
     build:
       context: ./OnlineJudge/OnlineJudge/OnlineJudge
       dockerfile: Dockerfile.dev
-    command: python manage.py runserver 0.0.0.0:8000
+    command: >
+      /bin/sh -c "
+      python3 manage.py check &
+      python3 manage.py runserver 0.0.0.0:8000 &
+      tail -f /dev/null
+      "
     environment:
       - DEBUG=True
       - ALLOWED_HOSTS=*
-      - DATABASE_URL=postgres://onlinejudge:onlinejudge@pgbouncer:6432/onlinejudge
-      - REDIS_URL=redis://redis:6379/0
+      - DATABASE_URL=postgres://onlinejudge:onlinejudge@postgres:5432/onlinejudge
       - REDIS_HOST=redis
-      - REDIS_PORT=6379
+      - REDIS_URL=redis://redis:6379/0
       - PYTHONUNBUFFERED=1
-      - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN:-token123}
-      - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
-      - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
-      - TRUSTED_ORIGINS=${TRUSTED_ORIGINS}
+      - PYTHONDONTWRITEBYTECODE=1
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - ./OnlineJudge/data:/app/data
     ports:
       - "8000:8000"
-    volumes:
-      - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
-      - ./OnlineJudge/data:/app/data
-      - /app/node_modules
+    tty: true
+    stdin_open: true
     depends_on:
-      pgbouncer:
+      postgres:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     networks:
       - oj-network
 
-  # Frontend Vue Development Server (Hot Module Reload)
   frontend:
     build:
       context: ./OnlineJudgeFE
       dockerfile: Dockerfile.dev
-    command: npm run dev
+    command: /bin/sh -c "npm run dev -- --host 0.0.0.0 & tail -f /dev/null"
     environment:
       - NODE_ENV=development
-      - VUE_APP_API_HOST=http://localhost:8000
-      - TARGET=http://backend:8000
-      - CHOKIDAR_USEPOLLING=true
     ports:
       - "8080:8080"
-    volumes:
-      - ./OnlineJudgeFE:/app
-      - /app/node_modules
+    tty: true
+    stdin_open: true
     depends_on:
       - backend
     networks:
       - oj-network
 
-  # Judge Server (can be restarted separately if needed)
-  judge-server:
-    build:
-      context: .
-      dockerfile: JudgeServer/Dockerfile
-    environment:
-      - SERVER_LOG_PATH=/var/log/judge_server
-      - BACKEND_URL=http://backend:8000/api/judge_server_heartbeat/
-      - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN:-token123}
-      - SERVICE_URL=http://judge-server:8080
-      - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
-      - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
-    ports:
-      - "5050:8080"
-    volumes:
-      - judge_log_dev:/var/log/judge_server
-      - v2-oj-test-cases-native:/test_case:ro
-      - ./JudgeServer/server:/app
-      - /app/.venv
-    depends_on:
-      - redis
-    networks:
-      - oj-network
-    deploy:
-      resources:
-        limits:
-          cpus: "1.0"
-          memory: 512M
-
-  # Dramatiq Worker for async tasks
-  worker:
-    build:
-      context: ./OnlineJudge/OnlineJudge/OnlineJudge
-      dockerfile: Dockerfile.dev
-    command: python manage.py rundramatiq
-    environment:
-      - DEBUG=True
-      - DATABASE_URL=postgres://onlinejudge:onlinejudge@pgbouncer:6432/onlinejudge
-      - REDIS_URL=redis://redis:6379/0
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - PYTHONUNBUFFERED=1
-      - JUDGE_SERVER_TOKEN=my_token
-      - JUDGE_ENGINE=${JUDGE_ENGINE:-INTERNAL}
-      - JUDGE0_URL=${JUDGE0_URL:-http://judge0:2358}
-    volumes:
-      - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
-      - ./OnlineJudge/data:/app/data
-    depends_on:
-      - redis
-      - pgbouncer
-    networks:
-      - oj-network
-
-  # --- Judge0 Services (Development) ---
-  judge0-db:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: judge0
-      POSTGRES_USER: judge0
-      POSTGRES_PASSWORD: judge0-password-dev
-    networks:
-      - oj-network
-
-  # Helper service to copy test cases from host to native Docker volume (macOS stability fix)
-  test-case-seeder:
-    image: busybox
-    volumes:
-      - ./OnlineJudge/data/test_case:/src_test_case:ro
-      - v2-oj-test-cases-native:/dst_test_case
-    command: >
-      sh -c "
-      set -eu;
-      mkdir -p /dst_test_case;
-      staging=/tmp/test_case_seed_staging;
-      success=0;
-      for attempt in 1 2 3 4 5; do
-        rm -rf $$staging;
-        mkdir -p $$staging;
-        if (cd /src_test_case && tar -cf - .) | (cd $$staging && tar -xf -); then
-          rm -rf /dst_test_case/*;
-          (cd $$staging && tar -cf - .) | (cd /dst_test_case && tar -xf -);
-          success=1;
-          break;
-        fi;
-        echo \"[test-case-seeder] attempt $$attempt failed, retrying...\";
-        sleep 2;
-      done;
-      rm -rf $$staging;
-      [ \"$$success\" -eq 1 ]
-      "
-    networks:
-      - oj-network
-
-  judge0-redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    networks:
-      - oj-network
-
-  judge0:
-    image: judge0/judge0:latest
-    platform: linux/amd64
-    restart: unless-stopped
-    environment:
-      REDIS_HOST: judge0-redis
-      REDIS_PORT: 6379
-      POSTGRES_HOST: judge0-db
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: judge0
-      POSTGRES_USER: judge0
-      POSTGRES_PASSWORD: judge0-password-dev
-      RAILS_SERVER_PROCESSES: 1
-    depends_on:
-      - judge0-db
-      - judge0-redis
-    privileged: true
-    networks:
-      - oj-network
-    deploy:
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 256M
-
-  judge0-worker:
-    image: judge0/judge0:latest
-    platform: linux/amd64
-    restart: unless-stopped
-    command: ["./scripts/workers"]
-    environment:
-      REDIS_HOST: judge0-redis
-      REDIS_PORT: 6379
-      POSTGRES_HOST: judge0-db
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: judge0
-      POSTGRES_USER: judge0
-      POSTGRES_PASSWORD: judge0-password-dev
-      COUNT: 1
-    depends_on:
-      - judge0-db
-      - judge0-redis
-    privileged: true
-    networks:
-      - oj-network
-    deploy:
-      resources:
-        limits:
-          cpus: "1.0"
-          memory: 1G
-
-  # Dozzle - Real-time log viewer
-  dozzle:
-    image: amir20/dozzle:latest
-    # container_name: oj-dev-dozzle
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:9999:8080"
-    environment:
-      DOZZLE_FILTER: "name=v2-oj-*"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    networks:
-      - oj-network
-
-  # Noid (Bot) Engine
   noids:
     build:
       context: ./noids
       dockerfile: Dockerfile
-    command: npm run dev
+    command: /bin/sh -c "(npm run build && npm start) & tail -f /dev/null"
     environment:
       - API_BASE_URL=http://backend:8000/api
       - ADMIN_API_BASE=http://backend:8000/api/admin/noid
       - NOID_TOKEN=nexuscode-noid-secret-123
-    volumes:
-      - ./noids:/app
-      - /app/node_modules
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+    # volumes:
+    #   - ./noids:/app
+    tty: true
+    stdin_open: true
     depends_on:
       - backend
     networks:
       - oj-network
 
-volumes:
-  redis_data_dev:
-  v2-oj-test-cases-native:
-  judge_log_dev:
+  worker:
+    build:
+      context: ./OnlineJudge/OnlineJudge/OnlineJudge
+      dockerfile: Dockerfile.dev
+    command: /bin/sh -c "python3 manage.py rundramatiq & tail -f /dev/null"
+    environment:
+      - DATABASE_URL=postgres://onlinejudge:onlinejudge@postgres:5432/onlinejudge
+      - REDIS_HOST=redis
+      - REDIS_URL=redis://redis:6379/0
+      - CHOKIDAR_USEPOLLING=true
+      - PYTHONDONTWRITEBYTECODE=1
+    volumes:
+      - ./OnlineJudge/data:/app/data
+    tty: true
+    stdin_open: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - oj-network
+
+  judge-server:
+    build:
+      context: .
+      dockerfile: ./JudgeServer/Dockerfile
+    command: >
+      /bin/sh -c "
+      touch /app/__init__.py;
+      /app/entrypoint.sh &
+      tail -f /dev/null
+      "
+    environment:
+      - SERVICE_URL=http://judge-server:8080
+      - BACKEND_URL=http://backend:8000/api/judge_server_heartbeat/
+      - TOKEN=nexuscode-judge-secret-token-123
+      - PATH=/app/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      - PYTHONPATH=/app
+      - PYTHONDONTWRITEBYTECODE=1
+    volumes:
+      - judge_log_dev:/log
+      - ./OnlineJudge/data/test_case:/test_case:ro
+    networks:
+      - oj-network
+
+#  judge0:
+#    image: judge0/judge0:latest
+#    platform: linux/amd64
+#    volumes:
+#      - ./OnlineJudge/OnlineJudge/OnlineJudge/data/test_case:/test_case:ro
+#    depends_on:
+#      judge0-db:
+#        condition: service_healthy
+#    networks:
+#      - oj-network
+#
+#  judge0-worker:
+#    image: judge0/judge0:latest
+#    platform: linux/amd64
+#    command: ["./scripts/workers"]
+#    depends_on:
+#      judge0-db:
+#        condition: service_healthy
+#    networks:
+#      - oj-network
+#
+#  judge0-db:
+#    image: postgres:13
+#    platform: linux/arm64/v8
+#    environment:
+#      - POSTGRES_DB=judge0
+#      - POSTGRES_USER=judge0
+#      - POSTGRES_PASSWORD=judge0
+#    networks:
+#      - oj-network
+#    healthcheck:
+#      test: ["CMD-SHELL", "pg_isready -U judge0"]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 15
+#
+#  judge0-redis:
+#    image: redis:6.0-alpine
+#    platform: linux/arm64/v8
+#    networks:
+#      - oj-network
+
+
+  dozzle:
+    image: amir20/dozzle:latest
+    platform: linux/arm64/v8
+    ports:
+      - "8888:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - oj-network
 
 networks:
   oj-network:
-    driver: bridge
+    name: oj-network
+
+volumes:
+  redis_data_dev:
+  judge_log_dev:

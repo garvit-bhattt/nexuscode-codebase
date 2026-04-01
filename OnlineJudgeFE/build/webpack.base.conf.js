@@ -79,7 +79,25 @@ module.exports = {
       },
       {
         test: /\.js$/,
-        loader: 'babel-loader?cacheDirectory=true',
+        loader: 'babel-loader',
+        options: {
+          cacheDirectory: true,
+          babelrc: false,
+          presets: [
+            ["env", {
+              "modules": false,
+              "targets": {
+                "browsers": ["> 1%", "last 2 versions", "not ie <= 9"]
+              },
+              "useBuiltIns": true
+            }],
+            "stage-2"
+          ],
+          plugins: [
+            "transform-runtime",
+            "syntax-dynamic-import"
+          ]
+        },
         exclude: /node_modules/,
         include: [resolve('src'), resolve('test')]
       },

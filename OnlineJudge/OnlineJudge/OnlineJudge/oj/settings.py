@@ -21,8 +21,18 @@ else:
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
-    with open(os.path.join(DATA_DIR, "config", "secret.key"), "r") as f:
-        SECRET_KEY = f.read()
+    import time
+    secret_path = os.path.join(DATA_DIR, "config", "secret.key")
+    for attempt in range(6):
+        try:
+            with open(secret_path, "r") as f:
+                SECRET_KEY = f.read()
+            break
+        except OSError as e:
+            if getattr(e, "errno", None) == 35:
+                time.sleep(0.5 * (attempt + 1))
+                continue
+            raise
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

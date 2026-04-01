@@ -407,7 +407,8 @@ def server(path):
             ret = {"err": None, "data": getattr(JudgeServer, path)(**data)}
         except (CompileError, TokenVerificationFailed, SPJCompileError, JudgeClientError) as e:
             logger.exception(e)
-            ret = {"err": e.__class__.__name__, "data": e.message}
+            data = getattr(e, "message", str(e))
+            ret = {"err": e.__class__.__name__, "data": data}
         except Exception as e:
             logger.exception(e)
             ret = {"err": "JudgeClientError", "data": e.__class__.__name__ + " :" + str(e)}

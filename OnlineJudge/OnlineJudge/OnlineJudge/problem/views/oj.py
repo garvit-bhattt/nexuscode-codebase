@@ -19,12 +19,17 @@ class ProblemTagAPI(APIView):
         if data:
             return self.success(data)
 
-        qs = ProblemTag.objects
+        # Optimized tag query: only count visible problems
+        qs = ProblemTag.objects.all()
         if keyword:
-            qs = ProblemTag.objects.filter(name__icontains=keyword)
-        tags = qs.annotate(problem_count=Count("problem")).filter(problem_count__gt=0)
+            qs = qs.filter(name__icontains=keyword)
+        
+        tags = qs.annotate(problem_count=Count("problem", filter=Q(problem__visible=True, problem__contest_id__isnull=True))) \
+                 .filter(problem_count__gt=0).order_by("-problem_count")
+        
         data = TagSerializer(tags, many=True).data
-        cache.set(cache_key, data, 300)  # Cache for 5 minutes
+        cache.set(cache_key, data, 600)  # Cache for 10 minutes
+        return self.success(data)
         return self.success(data)
 
 

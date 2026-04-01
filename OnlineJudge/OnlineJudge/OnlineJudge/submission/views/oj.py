@@ -5,7 +5,7 @@ from contest.models import ContestStatus, ContestRuleType
 # Submission processing
 from judge.tasks import judge_task
 from options.options import SysOptions
-# from judge.dispatcher import JudgeDispatcher
+# from judge.dispatcher import JudgeDispatcher 
 from problem.models import Problem, ProblemRuleType
 from utils.api import APIView, validate_serializer, CSRFExemptAPIView
 from utils.cache import cache
@@ -107,7 +107,7 @@ class SubmissionAPI(CSRFExemptAPIView):
             return self.success({"submission_id": submission.id})
     @login_required
     def get(self, request):
-        submission_id = request.GET.get("id")
+        submission_id = request.GET.get("id") or request.GET.get("submission_id")
         if not submission_id:
             return self.error("Parameter id doesn't exist")
         try:

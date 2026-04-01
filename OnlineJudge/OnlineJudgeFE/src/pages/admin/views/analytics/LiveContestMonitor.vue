@@ -444,7 +444,6 @@ export default {
       }).then(res => {
         this.submissions = res.data.data.results
         this.totalSubmissions = res.data.data.total
-        this.calculateActiveParticipants()
         this.computeChartData()
         this.loadingSubmissions = false
       }).catch(() => {
@@ -455,6 +454,9 @@ export default {
       this.loadingLeaderboard = true
       api.getContestDetail(this.contestId).then(res => {
         this.leaderboard = res.data.data.leaderboard
+        if (res.data.data.summary) {
+          this.activeParticipants = res.data.data.summary.active_participants || 0
+        }
         if (this.leaderboard && this.leaderboard.length > 0) {
           this.currentLeader = this.leaderboard[0].username
         }

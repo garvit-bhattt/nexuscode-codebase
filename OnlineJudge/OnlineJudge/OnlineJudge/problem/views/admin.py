@@ -38,10 +38,14 @@ class TestCaseZipProcessor(object):
             zip_file = zipfile.ZipFile(uploaded_zip_file, "r")
         except zipfile.BadZipFile:
             raise APIError("Bad zip file")
+            
         name_list = zip_file.namelist()
-        test_case_list = self.filter_name_list(name_list, spj=spj, dir=dir)
-        if not test_case_list:
-            raise APIError("Empty file")
+        test_case_mapping = self.filter_name_list(name_list, spj=spj, dir=dir)
+        
+        # Debugging: Print found test cases to console if nothing found
+        if not test_case_mapping:
+            print(f"DEBUG: No test case mapping found. ZIP names: {name_list}")
+            raise APIError("Empty file or no valid test case pairs (.in, .out, .txt) found in zip.")
 
         test_case_id = rand_str()
         test_case_dir = os.path.join(settings.TEST_CASE_DIR, test_case_id)
@@ -50,34 +54,49 @@ class TestCaseZipProcessor(object):
 
         size_cache = {}
         md5_cache = {}
-
-        for item in test_case_list:
-            with open(os.path.join(test_case_dir, item), "wb") as f:
-                content = zip_file.read(f"{dir}{item}").replace(b"\r\n", b"\n")
-                size_cache[item] = len(content)
-                if item.endswith(".out"):
-                    md5_cache[item] = hashlib.md5(content.rstrip()).hexdigest()
-                f.write(content)
+        info = []
         test_case_info = {"spj": spj, "test_cases": {}}
 
-        info = []
-
         if spj:
-            for index, item in enumerate(test_case_list):
-                data = {"input_name": item, "input_size": size_cache[item]}
+            for index, item in enumerate(test_case_mapping, start=1):
+                src_in = item["src_in"]
+                dest_in = item["dest_in"]
+                
+                with open(os.path.join(test_case_dir, dest_in), "wb") as f:
+                    content = zip_file.read(src_in).replace(b"\r\n", b"\n")
+                    size_cache[dest_in] = len(content)
+                    f.write(content)
+                    
+                data = {"input_name": dest_in, "input_size": size_cache[dest_in]}
                 info.append(data)
-                test_case_info["test_cases"][str(index + 1)] = data
+                test_case_info["test_cases"][str(index)] = data
         else:
-            # ["1.in", "1.out", "2.in", "2.out"] => [("1.in", "1.out"), ("2.in", "2.out")]
-            test_case_list = zip(*[test_case_list[i::2] for i in range(2)])
-            for index, item in enumerate(test_case_list):
-                data = {"stripped_output_md5": md5_cache[item[1]],
-                        "input_size": size_cache[item[0]],
-                        "output_size": size_cache[item[1]],
-                        "input_name": item[0],
-                        "output_name": item[1]}
+            for index, item in enumerate(test_case_mapping, start=1):
+                src_in = item["src_in"]
+                dest_in = item["dest_in"]
+                src_out = item["src_out"]
+                dest_out = item["dest_out"]
+                
+                with open(os.path.join(test_case_dir, dest_in), "wb") as f:
+                    content = zip_file.read(src_in).replace(b"\r\n", b"\n")
+                    size_cache[dest_in] = len(content)
+                    f.write(content)
+                    
+                with open(os.path.join(test_case_dir, dest_out), "wb") as f:
+                    content = zip_file.read(src_out).replace(b"\r\n", b"\n")
+                    size_cache[dest_out] = len(content)
+                    md5_cache[dest_out] = hashlib.md5(content.rstrip()).hexdigest()
+                    f.write(content)
+                    
+                data = {
+                    "stripped_output_md5": md5_cache[dest_out],
+                    "input_size": size_cache[dest_in],
+                    "output_size": size_cache[dest_out],
+                    "input_name": dest_in,
+                    "output_name": dest_out
+                }
                 info.append(data)
-                test_case_info["test_cases"][str(index + 1)] = data
+                test_case_info["test_cases"][str(index)] = data
 
         with open(os.path.join(test_case_dir, "info"), "w", encoding="utf-8") as f:
             f.write(json.dumps(test_case_info, indent=4))
@@ -88,28 +107,71 @@ class TestCaseZipProcessor(object):
         return info, test_case_id
 
     def filter_name_list(self, name_list, spj, dir=""):
+        in_files = []
+        out_files = []
+        # Support case-insensitive extensions and .txt files
+        VALID_IN = ('.in', '.txt', '.inp')
+        VALID_OUT = ('.out', '.ans', '.txt', '.sol')
+        
+        for name in name_list:
+            if "__MACOSX" in name or name.endswith('/'):
+                continue
+            if dir and not name.startswith(dir):
+                continue
+            
+            basename_lower = name.lower()
+            if basename_lower.endswith(VALID_IN):
+                in_files.append(name)
+            elif basename_lower.endswith(VALID_OUT):
+                out_files.append(name)
+
+        in_files.sort(key=natural_sort_key)
+        
         ret = []
-        prefix = 1
         if spj:
-            while True:
-                in_name = f"{prefix}.in"
-                if f"{dir}{in_name}" in name_list:
-                    ret.append(in_name)
-                    prefix += 1
-                    continue
-                else:
-                    return sorted(ret, key=natural_sort_key)
+            for i, in_file in enumerate(in_files, start=1):
+                ret.append({"src_in": in_file, "dest_in": f"{i}.in"})
         else:
-            while True:
-                in_name = f"{prefix}.in"
-                out_name = f"{prefix}.out"
-                if f"{dir}{in_name}" in name_list and f"{dir}{out_name}" in name_list:
-                    ret.append(in_name)
-                    ret.append(out_name)
-                    prefix += 1
-                    continue
-                else:
-                    return sorted(ret, key=natural_sort_key)
+            out_files_set = set(out_files)
+            # 1. Try exact name matching (ignoring case of extension)
+            for i, in_file in enumerate(in_files, start=1):
+                # Split by dot to get the base path
+                base = in_file.rsplit('.', 1)[0]
+                out_file = None
+                
+                # Check for same base name with any valid output extension
+                for ext in VALID_OUT:
+                    # We need to check both original case and lowercase extensions
+                    # to be safe, but zip_file.namelist() is case-sensitive.
+                    # Best to search name_list for a match.
+                    candidate = base + ext
+                    if candidate in out_files_set:
+                        out_file = candidate
+                        break
+                    # Also try case-swapped extensions if needed
+                    candidate_alt = base + ext.upper()
+                    if candidate_alt in out_files_set:
+                        out_file = candidate_alt
+                        break
+                
+                if out_file:
+                    ret.append({
+                        "src_in": in_file, 
+                        "dest_in": f"{i}.in",
+                        "src_out": out_file,
+                        "dest_out": f"{i}.out"
+                    })
+            
+            # 2. Fallback: If no pairs found but exactly one IN and one OUT exist, pair them
+            if not ret and len(in_files) == 1 and len(out_files) == 1:
+                ret.append({
+                    "src_in": in_files[0],
+                    "dest_in": "1.in",
+                    "src_out": out_files[0],
+                    "dest_out": "1.out"
+                })
+                
+        return ret
 
 
 
@@ -133,8 +195,10 @@ class TestCaseAPI(CSRFExemptAPIView, TestCaseZipProcessor):
         test_case_dir = os.path.join(settings.TEST_CASE_DIR, problem.test_case_id)
         if not os.path.isdir(test_case_dir):
             return self.error("Test case does not exists")
-        name_list = self.filter_name_list(os.listdir(test_case_dir), problem.spj)
+            
+        name_list = [f for f in os.listdir(test_case_dir) if f.endswith(".in") or f.endswith(".out")]
         name_list.append("info")
+        
         file_name = os.path.join(test_case_dir, problem.test_case_id + ".zip")
         with zipfile.ZipFile(file_name, "w") as file:
             for test_case in name_list:
@@ -149,7 +213,7 @@ class TestCaseAPI(CSRFExemptAPIView, TestCaseZipProcessor):
     def post(self, request):
         form = TestCaseUploadForm(request.POST, request.FILES)
         if form.is_valid():
-            spj = form.cleaned_data["spj"] == "true"
+            spj = str(form.cleaned_data["spj"]).lower() == "true"
             file = form.cleaned_data["file"]
         else:
             return self.error("Upload failed")

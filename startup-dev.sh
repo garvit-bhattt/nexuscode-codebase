@@ -40,8 +40,20 @@ echo "Done"
 echo -e "${BLUE}🛑 Stopping ALL potentially conflicting OJ containers...${NC}"
 # Stop production stack if it's running
 docker-compose down --remove-orphans 2>/dev/null || true
-# Stop dev stack
-docker-compose -p v2-oj -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || true
+# Stop dev stack and remove stale anonymous volumes (node_modules/.venv caches).
+docker-compose -p v2-oj -f docker-compose.dev.yml down --remove-orphans -v 2>/dev/null || true
+
+# Clear stale PostgreSQL lock files from the host-mounted data directory.
+# This avoids container exits caused by leftover postmaster pid files after an unclean shutdown.
+if [ -d ./OnlineJudge/data/postgres ]; then
+    find ./OnlineJudge/data/postgres -maxdepth 1 -type f -name 'postmaster*.pid' -delete 2>/dev/null || true
+fi
+
+# On macOS with Docker Desktop, grpcfuse ownership xattrs can cause intermittent
+# "Resource deadlock avoided" reads inside containers for this file.
+if [ -f ./OnlineJudge/data/config/secret.key ]; then
+    xattr -d com.docker.grpcfuse.ownership ./OnlineJudge/data/config/secret.key 2>/dev/null || true
+fi
 
 # Force remove any stuck oj containers
 docker rm -f $(docker ps -a -q --filter "name=v2-oj-") 2>/dev/null || true
@@ -73,12 +85,38 @@ if [ $RETRY_COUNT -eq 3 ]; then
     exit 1
 fi
 
-echo -e "${BLUE}Seeding native testcase volume (host-side, macOS-safe)...${NC}"
-docker run --rm -v v2-oj_v2-oj-test-cases-native:/dst busybox sh -c 'rm -rf /dst/*' >/dev/null 2>&1 || true
-if tar -C ./OnlineJudge/data/test_case -cf - . | docker run --rm -i -v v2-oj_v2-oj-test-cases-native:/dst busybox sh -c 'mkdir -p /dst && tar -xf - -C /dst'; then
+# Seeding native testcase volume (host-side, macOS-safe)...
+# The compose stack already includes `test-case-seeder`, which avoids host bind issues on macOS.
+# Poll its status with a bounded timeout so startup never hangs on tar pipelines.
+SEEDER_OK=0
+SEEDER_WAIT=0
+SEEDER_MAX_WAIT=60
+while [ $SEEDER_WAIT -lt $SEEDER_MAX_WAIT ]; do
+    # Check if seeder created the completion flag inside the shared volume
+    # We check this via any container that has the volume mounted, e.g., judge-server
+    if docker-compose -p v2-oj -f docker-compose.dev.yml exec -T judge-server ls /test_case/.seeder_done >/dev/null 2>&1; then
+        SEEDER_OK=1
+        break
+    fi
+
+    # Also check if the seeder container itself finished with error
+    SEEDER_STATE=$(docker inspect -f '{{.State.Status}}' v2-oj-test-case-seeder-1 2>/dev/null || echo "missing")
+    if [ "$SEEDER_STATE" = "exited" ]; then
+        SEEDER_EXIT=$(docker inspect -f '{{.State.ExitCode}}' v2-oj-test-case-seeder-1 2>/dev/null || echo "1")
+        if [ "$SEEDER_EXIT" != "0" ]; then
+            echo -e "${YELLOW}⚠️ Testcase seeder failed. Check logs: docker logs v2-oj-test-case-seeder-1${NC}"
+            break
+        fi
+    fi
+
+    sleep 2
+    SEEDER_WAIT=$((SEEDER_WAIT+2))
+done
+
+if [ $SEEDER_OK -eq 1 ]; then
     echo -e "${GREEN}✅ Native testcase volume seeded successfully.${NC}"
 else
-    echo -e "${YELLOW}⚠️ Native testcase volume seeding failed. Judge may hit System Error on some problems.${NC}"
+    echo -e "${YELLOW}⚠️ Testcase seeder did not confirm success in ${SEEDER_MAX_WAIT}s. Continuing startup.${NC}"
 fi
 
 echo -e "${BLUE}Restarting judge-server to ensure fresh testcase handles...${NC}"

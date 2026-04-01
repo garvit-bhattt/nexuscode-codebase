@@ -1,6 +1,38 @@
 "use strict";
 require("./check-versions")();
 
+// Mac M-Series VirtioFS Patch: Bypass 'UNKNOWN' read locks by caching babel configs into RAM!
+const fs = require('fs');
+const _originalReadFileSync = fs.readFileSync;
+const _fileCache = {};
+fs.readFileSync = function(...args) {
+  const filePath = args[0];
+  if (typeof filePath === 'string' && (filePath.endsWith('.babelrc') || filePath.endsWith('package.json'))) {
+    if (_fileCache[filePath]) return _fileCache[filePath];
+  }
+  
+  let retries = 20; // 20 retries * 100ms = 2 full seconds of hardware bounce protection
+  while (retries > 0) {
+    try {
+      const result = _originalReadFileSync.apply(this, args);
+      if (typeof filePath === 'string' && (filePath.endsWith('.babelrc') || filePath.endsWith('package.json'))) {
+        _fileCache[filePath] = result;
+      }
+      return result;
+    } catch (e) {
+      if ((e.message && e.message.includes('UNKNOWN')) || e.code === 'UNKNOWN') {
+        retries--;
+        if (retries === 0) throw e;
+        const start = Date.now();
+        while (Date.now() - start < 100) {} // 100ms synchronous block to let macOS release the inode
+      } else {
+        throw e;
+      }
+    }
+  }
+};
+// -----------------------------------------------------------------------------------------
+
 const config = require("../config");
 if (!process.env.NODE_ENV) {
   process.env.NODE_ENV = JSON.parse(config.dev.env.NODE_ENV);

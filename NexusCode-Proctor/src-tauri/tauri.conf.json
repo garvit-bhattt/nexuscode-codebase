@@ -12,9 +12,10 @@
   "app": {
     "windows": [
       {
-        "title": "nexuscode-proctor",
-        "width": 800,
-        "height": 600,
+        "title": "NexusCode Secure Browser",
+        "width": 1024,
+        "height": 768,
+        "decorations": false,
         "backgroundColor": "#050505"
       }
     ],
