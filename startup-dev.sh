@@ -60,8 +60,9 @@ docker rm -f $(docker ps -a -q --filter "name=v2-oj-") 2>/dev/null || true
 docker rm -f $(docker ps -a -q --filter "name=nexus") 2>/dev/null || true
 docker rm -f $(docker ps -a -q --filter "name=judge0") 2>/dev/null || true
 
-# Prune stopped containers to clear out ID conflicts
+# Prune stopped containers and networks to clear out ID and naming conflicts
 docker container prune -f >/dev/null 2>&1 || true
+docker network prune -f >/dev/null 2>&1 || true
 
 echo -e "${BLUE}Creating volumes and networks...${NC}"
 docker network create v2-oj-network 2>/dev/null || true
@@ -70,7 +71,7 @@ echo -e "${BLUE}Starting services with hot reload (Isolated Project)...${NC}"
 # Use -p v2-oj to isolate from and bypass ghost containers tied to other project names
 RETRY_COUNT=0
 while [ $RETRY_COUNT -lt 3 ]; do
-    if docker-compose -p v2-oj -f docker-compose.dev.yml up -d --remove-orphans; then
+    if docker-compose -p v2-oj -f docker-compose.dev.yml up -d --build --remove-orphans; then
         break
     else
         echo -e "${YELLOW}⚠️ Docker error during startup, retrying cleanup and restart ($((RETRY_COUNT+1))/3)...${NC}"
@@ -90,7 +91,7 @@ fi
 # Poll its status with a bounded timeout so startup never hangs on tar pipelines.
 SEEDER_OK=0
 SEEDER_WAIT=0
-SEEDER_MAX_WAIT=60
+SEEDER_MAX_WAIT=120
 while [ $SEEDER_WAIT -lt $SEEDER_MAX_WAIT ]; do
     # Check if seeder created the completion flag inside the shared volume
     # We check this via any container that has the volume mounted, e.g., judge-server
@@ -129,7 +130,7 @@ sleep 5
 # Wait for backend to be healthy before running migrations
 echo -e "${BLUE}Waiting for backend to be healthy...${NC}"
 WAIT_COUNT=0
-MAX_WAIT=30
+MAX_WAIT=60
 while [ $WAIT_COUNT -lt $MAX_WAIT ]; do
     if docker-compose -p v2-oj -f docker-compose.dev.yml exec -T backend curl -s http://localhost:8000/api/website > /dev/null 2>&1; then
         echo -e "${GREEN}Backend is ready!${NC}"

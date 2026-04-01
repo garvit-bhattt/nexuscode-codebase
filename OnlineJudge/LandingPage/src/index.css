@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  /* --color-nexus-green: #00ff88; */
+  --color-nexus-orange: #ff6b35;
+  --color-nexus-yellow: #feca57;
+  --color-nexus-red: #ff4500;
+  --color-nexus-coral: #ff7f50;
+  
+  --color-nexus-dark: #0a0a0a;
+  --color-nexus-purple: #814ac8;
+  
+  --font-inter: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-black text-white antialiased selection:bg-nexus-orange/30;
+    font-family: var(--font-inter);
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  .text-glow {
+    /* text-shadow: 0 0 20px rgba(0, 255, 136, 0.3); */
+    text-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+  }
+  
+  .glass-panel {
+    @apply border border-white/10 bg-black/40 backdrop-blur-xl;
+  }
+}
