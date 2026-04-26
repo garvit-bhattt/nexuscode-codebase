@@ -77,6 +77,7 @@ services:
       JUDGE_ENGINE: ${JUDGE_ENGINE:-INTERNAL}
       JUDGE_SERVER_SERVICE_URL: http://judge-server:8080
       JUDGE0_API_URL: http://judge0:2358
+      SECRET_KEY: ${SECRET_KEY:-nexus-secret-key-production-2024-v1-stable}
     volumes:
       - ./OnlineJudge/data:/app/data
       - ./OnlineJudge/data/log/backend:/log
@@ -111,6 +112,7 @@ services:
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-nexuscode-judge-secret-2024-token}
       JUDGE_ENGINE: ${JUDGE_ENGINE:-INTERNAL}
       JUDGE0_API_URL: http://judge0:2358
+      SECRET_KEY: ${SECRET_KEY:-nexus-secret-key-production-2024-v1-stable}
     volumes:
       - ./OnlineJudge/data:/app/data
       - ./OnlineJudge/data/log/worker:/log
