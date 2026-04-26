@@ -71,7 +71,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-onlinejudge-password-change-me}
-      POSTGRES_HOST: postgres
+      POSTGRES_HOST: pgbouncer
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       REDIS_HOST: redis
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-nexuscode-judge-secret-2024-token}
@@ -107,7 +107,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-onlinejudge-password-change-me}
-      POSTGRES_HOST: postgres
+      POSTGRES_HOST: pgbouncer
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       REDIS_HOST: redis
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-nexuscode-judge-secret-2024-token}
@@ -123,7 +123,7 @@ services:
     networks:
       - oj-network
     healthcheck:
-      test: ["CMD-SHELL", "ps aux | grep rundramatiq | grep -v grep"]
+      test: ["CMD-SHELL", "pgrep -f dramatiq"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -137,20 +137,27 @@ services:
       dockerfile: Dockerfile
     container_name: nexus-worker-poll
     restart: unless-stopped
-    command: python3 manage.py rundramatiq --processes ${OJ_POLL_WORKER_PROCESSES:-3} --threads ${OJ_POLL_WORKER_THREADS:-4} --queues judge0_poll
+    command: python3 manage.py rundramatiq --processes ${OJ_POLL_WORKER_PROCESSES:-3} --threads ${OJ_POLL_WORKER_THREADS:-4} --queues default judge judge0_poll
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-onlinejudge-password-change-me}
-      POSTGRES_HOST: postgres
+      POSTGRES_HOST: pgbouncer
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       REDIS_HOST: redis
       JUDGE_ENGINE: ${JUDGE_ENGINE:-INTERNAL}
       JUDGE0_API_URL: http://judge0:2358
+    volumes:
+      - ./OnlineJudge/data:/app/data
     depends_on:
       - pgbouncer
     networks:
       - oj-network
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f dramatiq"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   # Internal Judge Server (Sandbox)
   judge-server:
