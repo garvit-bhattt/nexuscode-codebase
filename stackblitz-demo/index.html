@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Admin | StackBlitz SDK Demo</title>
+    <script src="https://unpkg.com/@stackblitz/sdk/bundles/sdk.umd.js"></script>
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --border: #18181b;
+            --accent: #f43f5e;
+            --text-muted: #71717a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: #fafafa;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            height: 64px;
+            background: #000;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.02em;
+        }
+
+        .brand .logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #f43f5e, #be123c);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(244, 63, 94, 0.4);
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            background: #18181b;
+            border-radius: 20px;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        #embed-container {
+            flex: 1;
+            width: 100%;
+            background: #000;
+        }
+
+        .footer {
+            height: 32px;
+            background: #000;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            font-size: 10px;
+            color: var(--text-muted);
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="logo">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            </div>
+            <span>NEXUS <span style="color: var(--accent)">ADMIN</span> IDE</span>
+        </div>
+        <div class="status-badge">STACKBLITZ SDK PROTOYPE v1.0</div>
+    </header>
+
+    <div id="embed-container"></div>
+
+    <div class="footer">
+        <span>&copy; 2026 NexusCode Systems</span>
+        <span>CONNECTED TO STACKBLITZ CLOUD</span>
+    </div>
+
+    <script src="scripts.js"></script>
+</body>
+</html>

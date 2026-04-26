@@ -1,0 +1,17 @@
+# Docker ignore file
+Judger/build
+JudgeServer/build
+OnlineJudge/data/postgres
+**/dist
+**/__pycache__
+**/.venv
+**/.git
+**/.vscode
+node_modules
+*.pdf
+*.md
+*.pyc
+*.pyo
+*.db
+*.sqlite3
+.env

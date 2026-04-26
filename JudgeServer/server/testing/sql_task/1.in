@@ -1,0 +1,9 @@
+CREATE TABLE employees (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    department TEXT NOT NULL,
+    salary INTEGER NOT NULL
+);
+INSERT INTO employees (name, department, salary) VALUES ('Alice', 'HR', 50000);
+INSERT INTO employees (name, department, salary) VALUES ('Bob', 'IT', 600000);
+INSERT INTO employees (name, department, salary) VALUES ('Charlie', 'IT', 70000);

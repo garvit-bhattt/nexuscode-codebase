@@ -1,0 +1,69 @@
+# Python
+*.pyc
+__pycache__/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+
+# Node
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.npm/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Data
+data/
+db.sqlite3
+recovery.sql
+local_oj_dump*.sql*
+local_judge0_dump*.sql*
+
+# Backups and Large Files
+backup_*/
+**/data_v3_old_backup/
+**/data_stale/
+**/node_modules/
+**/venv_new/
+**/venv/
+**/__pycache__/
+**/dist/
+**/build/
+**/data/
+**/db.sqlite3
+**/*.sql
+**/*.jtl
+**/*.log
+**/*.tar.gz
+**/*.zip
+**/*.jmeter
+**/loadtest_results/
+
+# General
+*.pyc
+.DS_Store
+node_modules/
+dist/
+*.tar.gz
+*.zip
+*.7z
+*.sql
+*.log
+ziRKcN0M
+top_50_sql.csv

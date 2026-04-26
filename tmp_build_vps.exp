@@ -1,0 +1,6 @@
+#!/usr/bin/expect -f
+set timeout -1
+spawn ssh -o StrictHostKeyChecking=no root@139.84.219.204 "cd /root/nexuscode-codebase && git config --global --add safe.directory /root/nexuscode-codebase && git reset --hard HEAD && git clean -fd && git pull origin main && cd OnlineJudgeFE && npm install && export NODE_OPTIONS='--openssl-legacy-provider --max-old-space-size=4096' && npm run build:dll && npm run build"
+expect "*assword:*"
+send "2R\$czBJ)b#ch83+y\r"
+expect eof

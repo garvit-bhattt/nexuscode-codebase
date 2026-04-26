@@ -1,0 +1,6 @@
+#!/usr/bin/expect -f
+set timeout -1
+spawn scp -o StrictHostKeyChecking=no super_fast_code.tar.gz root@139.84.219.204:/root/
+expect "*?assword:*"
+send "2R\$czBJ)b#ch83+y\r"
+expect eof

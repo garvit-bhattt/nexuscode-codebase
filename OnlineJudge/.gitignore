@@ -1,0 +1,35 @@
+# Python
+*.pyc
+__pycache__/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+
+# Node
+node_modules/
+dist/
+.npm/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Data
+OnlineJudge/data/postgres/
+data/
+db.sqlite3
+recovery.sql
+local_oj_dump*.sql*
+local_judge0_dump*.sql*

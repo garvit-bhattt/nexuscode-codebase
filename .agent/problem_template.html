@@ -1,0 +1,82 @@
+
+  <div>
+    <!-- Mobile Device Warning -->
+    <div class="mobile-warning-overlay">
+      <div class="mobile-warning-content">
+        <div class="mobile-warning-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <h2 class="mobile-warning-title">Desktop Experience Required</h2>
+        <p class="mobile-warning-text">NexusCode's coding environment is optimized for larger screens. Please switch to
+          a <strong>desktop</strong> or <strong>tablet</strong> for the best experience.</p>
+        <a href="/" class="mobile-warning-btn">← Back to Problems</a>
+      </div>
+    </div>
+    <WorkspaceSettingsModal v-model="settingsModalVisible" @on-action="handleSettingsAction" />
+    <div v-if="!isFinished">
+      <div v-if="problem.id" id="problem-main">
+        <!-- Full-Screen Immersive IDE for Project Types -->
+          <ProjectProblemView
+            v-if="problem.problem_type === 'Project'"
+            ref="projectIDE"
+            :problem="problem"
+            :is-contest="!!contestID"
+            @change="onProjectCodeChange"
+            @submit="submitCode"
+          />
+
+          <!-- Specialized SQL Layout -->
+          <DatabaseProblemView
+            v-else-if="problem.problem_type === 'SQL'"
+            :problem="problem"
+            :contest-id="contestID"
+            @submit="submitCode"
+            @toggle-settings="settingsModalVisible = true"
+          />
+
+          <!-- Standard Split-Screen Layout for Algo/Standard Types -->
+          <div v-else class="nexus-problem-container flex-container">
+          <!-- Left Panel: Problem Discovery -->
+          <div class="problem-intel nexus-panel" :style="{ width: leftPanelWidth + '%' }">
+        <div class="panel-header">
+          <div class="title-wrapper">
+            <h1 class="problem-title">{{ problem.title }}</h1>
+          </div>
+          <div class="header-actions">
+
+            <Button 
+              v-if="problem.active_session" 
+              type="default" 
+              size="small" 
+              disabled
+              icon="el-icon-video-camera">
+              Live classes paused
+            </Button>
+
+            <template v-if="isContestMode">
+              <div class="contest-mini-controls">
+                <Tooltip content="Back to Lobby">
+                  <button class="icon-nav-btn" @click="handleViewOverview">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M20 12H4M4 12L10 18M4 12L10 6" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </Tooltip>
+
+                <div class="contest-mini-timer" :class="{ 'warning': contestStatus === 1 }">
+                  <Icon type="ios-time-outline" />
+                  <span>{{ countdown }}</span>
+                </div>
+                <!-- Practice Mode Badge -->
+                <div v-if="contestEnded && isPracticeMode" class="practice-mode-badge pulse-tiny">
+                  <Icon type="ios-flask" />
+                  <span>Practice Mode</span>
+                </div>
+              </div>
+            

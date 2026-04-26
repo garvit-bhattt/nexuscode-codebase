@@ -1,0 +1,6 @@
+#!/usr/bin/expect -f
+set timeout -1
+spawn rsync -avz --delete --exclude=".git" --exclude="node_modules" --exclude="venv*" --exclude="backup_*" --exclude="*.tar.gz" --exclude="*.sql" /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/ root@139.84.219.204:/root/nexuscode-codebase/
+expect "*?assword:*"
+send "2R\$czBJ)b#ch83+y\r"
+expect eof
