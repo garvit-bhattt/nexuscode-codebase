@@ -10,6 +10,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-onlinejudge-password-change-me}
+      POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
       - ./OnlineJudge/data/db:/var/lib/postgresql/data
     ports:
@@ -70,7 +71,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-onlinejudge-password-change-me}
-      POSTGRES_HOST: pgbouncer
+      POSTGRES_HOST: postgres
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       REDIS_HOST: redis
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-nexuscode-judge-secret-2024-token}
@@ -106,7 +107,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-onlinejudge-password-change-me}
-      POSTGRES_HOST: pgbouncer
+      POSTGRES_HOST: postgres
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       REDIS_HOST: redis
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-nexuscode-judge-secret-2024-token}
@@ -141,7 +142,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-onlinejudge-password-change-me}
-      POSTGRES_HOST: pgbouncer
+      POSTGRES_HOST: postgres
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       REDIS_HOST: redis
       JUDGE_ENGINE: ${JUDGE_ENGINE:-INTERNAL}
