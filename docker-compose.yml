@@ -152,8 +152,8 @@ services:
   # Internal Judge Server (Sandbox)
   judge-server:
     build:
-      context: ./OnlineJudge/OnlineJudge/JudgeServer
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: JudgeServer/Dockerfile
     image: oj-judge-server:latest
     # container_name removed to allow scaling
     restart: unless-stopped
@@ -178,8 +178,8 @@ services:
   # Nginx (Proxy & Static files)
   nginx:
     build:
-      context: ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/Dockerfile
     image: oj-nginx:latest
     container_name: nexus-proxy
     restart: unless-stopped
