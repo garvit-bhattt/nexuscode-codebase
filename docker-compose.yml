@@ -1,4 +1,4 @@
-version: '3.8'
+# NexusCode Production Docker Compose
 
 services:
   # Database
@@ -151,9 +151,9 @@ services:
 
   # Internal Judge Server (Sandbox)
   judge-server:
-    # build:
-    #   context: .
-    #   dockerfile: JudgeServer/Dockerfile
+    build:
+      context: ./OnlineJudge/OnlineJudge/JudgeServer
+      dockerfile: Dockerfile
     image: oj-judge-server:latest
     # container_name removed to allow scaling
     restart: unless-stopped
@@ -177,9 +177,9 @@ services:
 
   # Nginx (Proxy & Static files)
   nginx:
-    # build:
-    #   context: .
-    #   dockerfile: OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/Dockerfile
+    build:
+      context: ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx
+      dockerfile: Dockerfile
     image: oj-nginx:latest
     container_name: nexus-proxy
     restart: unless-stopped
