@@ -197,8 +197,6 @@ services:
       - ./OnlineJudge/data/certbot/www:/var/www/certbot:ro
       - ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./OnlineJudge/data:/data
-      - ./LandingPage/dist:/app/landing
-      - ./OnlineJudgeFE/dist:/app/fe
     depends_on:
       - oj-backend
     networks:
