@@ -44,7 +44,6 @@ backup_*/
 **/venv/
 **/__pycache__/
 **/dist/
-**/build/
 **/data/
 **/db.sqlite3
 **/*.sql
