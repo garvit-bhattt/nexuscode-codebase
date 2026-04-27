@@ -7,7 +7,7 @@ export const options = {
 };
 
 export default function () {
-  const BASE_URL = "http://localhost";
+  const BASE_URL = "https://app.nexuscode.codes";
   
   // 1. LOGIN
   console.log("Attempting Login...");
