@@ -56,8 +56,9 @@ export function browseAndSubmit() {
     headers: { "Content-Type": "application/json" } 
   });
 
-  if (res.status !== 200) {
-    console.log(`Submission Failed! Status: ${res.status}, Body: ${res.body}`);
+  const body = res.json();
+  if (body.error) {
+    console.log(`Submission Rejected! Error: ${body.error}`);
   }
 
   check(res, {
