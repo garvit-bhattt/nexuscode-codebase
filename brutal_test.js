@@ -4,8 +4,8 @@ import { htmlReport } from "https://raw.githubusercontent.com/benc-uk/k6-reporte
 import { textSummary } from "https://jslib.k6.io/k6-summary/0.0.1/index.js";
 
 // --- CONFIGURATION ---
-const BASE_URL = __ENV.BASE_URL || "http://localhost";
-const PROBLEM_ID = __ENV.PROBLEM_ID || "1";
+const BASE_URL = __ENV.BASE_URL || "http://localhost"; // Back to standard port
+const PROBLEM_ID = __ENV.PROBLEM_ID || "441"; // Palindrome problem (Guaranteed hit)
 const USERNAME = __ENV.USERNAME || "root"; 
 const PASSWORD = __ENV.PASSWORD || "rootroot"; 
 
@@ -56,8 +56,12 @@ export function browseAndSubmit() {
     headers: { "Content-Type": "application/json" } 
   });
 
+  if (res.status !== 200) {
+    console.log(`Submission Failed! Status: ${res.status}, Body: ${res.body}`);
+  }
+
   check(res, {
-    "submission accepted": (r) => r.status === 200,
+    "submission accepted": (r) => r.status === 200 && r.json().error === null,
   });
 
   sleep(Math.random() * 2 + 1); 
