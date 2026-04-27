@@ -18,5 +18,8 @@ export WORKER_NUM=4;
 LOG_PATH="${SERVER_LOG_PATH:-/log}"
 mkdir -p "$LOG_PATH"
 
+# Dynamically set the SERVICE_URL to the container's unique hostname
+export SERVICE_URL="http://$(hostname):8080"
+
 # Log gunicorn errors to stdout/stderr for docker logs
 exec gunicorn server:app --workers $WORKER_NUM --threads 4 --error-logfile - --bind 0.0.0.0:8080

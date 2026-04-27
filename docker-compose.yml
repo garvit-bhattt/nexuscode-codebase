@@ -169,9 +169,10 @@ services:
     image: oj-judge-server:latest
     # container_name removed to allow scaling
     restart: unless-stopped
-    hostname: judge-server
+    # hostname: judge-server  # Removed for unique identity
     environment:
-      SERVICE_URL: http://judge-server:8080
+      SERVICE_URL: http://judge-server:8080 # This will be overridden by entrypoint.sh
+      BACKEND_URL: http://oj-backend:8000/api/judge_server_heartbeat/
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-nexuscode-judge-secret-2024-token}
     networks:
       - oj-network

@@ -40,7 +40,7 @@ class ChooseJudgeServer:
             healthy_since = timezone.now() - timezone.timedelta(seconds=30)
             servers = list(
                 JudgeServer.objects
-                .select_for_update()
+                .select_for_update(skip_locked=True)
                 .filter(is_disabled=False, last_heartbeat__gte=healthy_since)
                 .order_by("task_number", "id")
             )
@@ -74,10 +74,8 @@ class DispatcherBase(object):
     def __init__(self):
         self.token = hashlib.sha256(SysOptions.judge_server_token.encode("utf-8")).hexdigest()
     def _request(self, url, data=None, timeout=60): # Increased timeout for extreme load
-        # FORCE STABLE HOSTNAME: Prevent dynamic container IDs from breaking the network map
-        import re
-        url = re.sub(r'http://[a-f0-9]{12}:8080', 'http://judge-server:8080', url)
-        
+        # Direct Point-to-Point Communication enabled.
+        # No more hostname translation required.
         from utils.resilience import CircuitBreaker
         breaker = CircuitBreaker("internal_judge")
         if breaker.is_open():
