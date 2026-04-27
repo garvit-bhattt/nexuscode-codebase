@@ -1,0 +1,4 @@
+CREATE TABLE Employee (Id int, Salary int);
+INSERT INTO Employee (Id, Salary) VALUES (1, 100), (2, 200), (3, 300);
+CREATE TABLE Vars (N int);
+INSERT INTO Vars (N) VALUES (2);

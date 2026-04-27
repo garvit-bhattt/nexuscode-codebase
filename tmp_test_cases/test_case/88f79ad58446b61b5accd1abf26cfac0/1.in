@@ -1,0 +1,1 @@
+Create table If Not Exists Triangle (x int, y int, z int);\nTruncate table Triangle;\ninsert into Triangle (x, y, z) values ('13', '15', '30');\ninsert into Triangle (x, y, z) values ('10', '20', '15');

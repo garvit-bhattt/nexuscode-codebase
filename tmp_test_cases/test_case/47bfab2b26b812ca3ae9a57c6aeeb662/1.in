@@ -1,0 +1,1 @@
+Create table If Not Exists Seat (id int, student varchar(255));\nTruncate table Seat;\ninsert into Seat (id, student) values ('1', 'Abbot');\ninsert into Seat (id, student) values ('2', 'Doris');\ninsert into Seat (id, student) values ('3', 'Emerson');\ninsert into Seat (id, student) values ('4', 'Green');\ninsert into Seat (id, student) values ('5', 'Jeames');

@@ -1,0 +1,1 @@
+Create table If Not Exists Employee (id int, salary int);\nTruncate table Employee;\ninsert into Employee (id, salary) values ('1', '100');\ninsert into Employee (id, salary) values ('2', '200');\ninsert into Employee (id, salary) values ('3', '300');

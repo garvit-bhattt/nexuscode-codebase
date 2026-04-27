@@ -1,0 +1,1 @@
+Create table If Not Exists Followers(user_id int, follower_id int);\nTruncate table Followers;\ninsert into Followers (user_id, follower_id) values ('0', '1');\ninsert into Followers (user_id, follower_id) values ('1', '0');\ninsert into Followers (user_id, follower_id) values ('2', '0');\ninsert into Followers (user_id, follower_id) values ('2', '1');

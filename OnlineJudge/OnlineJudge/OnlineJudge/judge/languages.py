@@ -25,10 +25,6 @@ int add(int a, int b) {
 //TEMPLATE END
 
 //APPEND BEGIN
-int main() {
-  printf("%d\n", add(1, 2));
-  return 0;
-}
 //APPEND END""",
     "compile": {
         "src_name": "main.c",
@@ -72,10 +68,6 @@ int add(int a, int b) {
 //TEMPLATE END
 
 //APPEND BEGIN
-int main() {
-  std::cout << add(1, 2) << std::endl;
-  return 0;
-}
 //APPEND END""",
     "compile": {
         "src_name": "main.cpp",

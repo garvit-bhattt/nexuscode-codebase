@@ -11,6 +11,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-onlinejudge-password-change-me}
       POSTGRES_HOST_AUTH_METHOD: trust
+    command: postgres -c max_connections=1000 -c shared_buffers=512MB
     volumes:
       - ./OnlineJudge/data/db:/var/lib/postgresql/data
     ports:
@@ -43,8 +44,8 @@ services:
     container_name: nexus-pgbouncer
     restart: unless-stopped
     environment:
-      DATABASE_URL: "postgres://${POSTGRES_USER:-onlinejudge}:${POSTGRES_PASSWORD:-onlinejudge-password-change-me}@postgres:5432/${POSTGRES_DB:-onlinejudge}"
-      AUTH_TYPE: "trust"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-onlinejudge}@postgres:5432/${POSTGRES_DB:-onlinejudge}"
+      AUTH_TYPE: any
       POOL_MODE: "transaction"
       MAX_CLIENT_CONN: 1000
       DEFAULT_POOL_SIZE: 100
@@ -94,7 +95,7 @@ services:
       timeout: 5s
       retries: 5
     deploy:
-      replicas: 8 # Scale backend for high concurrent requests
+      replicas: 8 # Scaled for the 500-user assault
   # OJ Worker (Dramatiq)
   oj-worker:
     build:
@@ -112,6 +113,7 @@ services:
       REDIS_HOST: redis
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-nexuscode-judge-secret-2024-token}
       JUDGE_ENGINE: ${JUDGE_ENGINE:-INTERNAL}
+      JUDGE_SERVER_SERVICE_URL: http://judge-server:8080
       JUDGE0_API_URL: http://judge0:2358
       SECRET_KEY: ${SECRET_KEY:-nexus-secret-key-production-2024-v1-stable}
     volumes:
@@ -128,7 +130,7 @@ services:
       timeout: 10s
       retries: 3
     deploy:
-      replicas: 4 # Scale workers to handle high volume judging
+      replicas: 12 # Scale workers to handle high volume judging
 
   # Judge0 Polling Worker
   nexus-worker-poll:
@@ -167,6 +169,7 @@ services:
     image: oj-judge-server:latest
     # container_name removed to allow scaling
     restart: unless-stopped
+    hostname: judge-server
     environment:
       SERVICE_URL: http://judge-server:8080
       JUDGE_SERVER_TOKEN: ${JUDGE_SERVER_TOKEN:-nexuscode-judge-secret-2024-token}
@@ -177,7 +180,7 @@ services:
       - /judger
       - ./OnlineJudge/data/test_case:/test_case:ro
     deploy:
-      replicas: 6 # Production: 6 replicas for 50K submissions/day
+      replicas: 12 # Scaled for the 500-user assault
       resources:
         limits:
           cpus: "1.0"
@@ -208,6 +211,10 @@ services:
       - oj-backend
     networks:
       - oj-network
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
 
   # Certbot (SSL certificates)
   certbot:

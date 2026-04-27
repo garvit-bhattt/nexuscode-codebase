@@ -73,7 +73,11 @@ class ChooseJudgeServer:
 class DispatcherBase(object):
     def __init__(self):
         self.token = hashlib.sha256(SysOptions.judge_server_token.encode("utf-8")).hexdigest()
-    def _request(self, url, data=None, timeout=15):
+    def _request(self, url, data=None, timeout=60): # Increased timeout for extreme load
+        # FORCE STABLE HOSTNAME: Prevent dynamic container IDs from breaking the network map
+        import re
+        url = re.sub(r'http://[a-f0-9]{12}:8080', 'http://judge-server:8080', url)
+        
         from utils.resilience import CircuitBreaker
         breaker = CircuitBreaker("internal_judge")
         if breaker.is_open():

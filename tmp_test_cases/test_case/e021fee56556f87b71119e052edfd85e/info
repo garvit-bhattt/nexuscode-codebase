@@ -1,0 +1,1 @@
+{"spj": false, "test_cases": {"1": {"stripped_output_md5": "56820957ac27f16d916c649d6b9a8aaf", "input_size": 65, "output_size": 23, "input_name": "1.in", "output_name": "1.out"}, "2": {"stripped_output_md5": "05124d488cc76bf699d01918126b85e2", "input_size": 86, "output_size": 32, "input_name": "2.in", "output_name": "2.out"}}}

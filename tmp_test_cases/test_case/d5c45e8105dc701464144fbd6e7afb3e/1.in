@@ -1,0 +1,1 @@
+Create table If Not Exists Users (user_id int, name varchar(40));\nTruncate table Users;\ninsert into Users (user_id, name) values ('1', 'aLice');\ninsert into Users (user_id, name) values ('2', 'bOB');
