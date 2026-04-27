@@ -8,21 +8,28 @@ export const options = {
 
 export default function () {
   const BASE_URL = "http://localhost";
-  const payload = JSON.stringify({
+  
+  // 1. LOGIN
+  console.log("Attempting Login...");
+  const loginPayload = JSON.stringify({
     username: "root",
     password: "rootroot"
   });
 
-  // 1. LOGIN
-  console.log("Attempting Login...");
-  let res = http.post(`${BASE_URL}/api/login`, payload, { headers: { "Content-Type": "application/json" } });
-  let body = res.json();
+  let res = http.post(`${BASE_URL}/api/login`, loginPayload, { 
+    headers: { "Content-Type": "application/json" } 
+  });
   
+  let body = res.json();
   if (body.error) {
-    console.log("LOGIN FAILED: " + body.error);
+    console.log("LOGIN FAILED: " + JSON.stringify(body));
     return;
   }
-  console.log("LOGIN SUCCESSFUL");
+  
+  // Extract session ID from cookies
+  const jar = http.cookieJar();
+  const cookies = jar.cookiesForURL(BASE_URL);
+  console.log("LOGIN SUCCESSFUL. Cookies received: " + JSON.stringify(cookies));
 
   // 2. SUBMIT
   console.log("Attempting Submission...");
@@ -32,11 +39,15 @@ export default function () {
     code: "#include <iostream>\nint main() { return 0; }"
   });
 
-  res = http.post(`${BASE_URL}/api/submission`, subPayload, { headers: { "Content-Type": "application/json" } });
+  // Forcefully include the cookies in the submission
+  res = http.post(`${BASE_URL}/api/submission`, subPayload, { 
+    headers: { "Content-Type": "application/json" } 
+  });
+  
   body = res.json();
 
   if (body.error) {
-    console.log("SUBMISSION REJECTED: " + body.error);
+    console.log("SUBMISSION REJECTED: " + JSON.stringify(body));
   } else {
     console.log("SUBMISSION ACCEPTED! ID: " + body.data.submission_id);
   }
