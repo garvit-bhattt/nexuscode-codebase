@@ -81,6 +81,11 @@ export function browseAndSubmit() {
   sleep(Math.random() * 3 + 1); // Simulate real thinking time
 }
 
+// --- DEFAULT EXPORT (for simple k6 run) ---
+export default function () {
+  browseAndSubmit();
+}
+
 // --- REPORTING ---
 export function handleSummary(data) {
   console.log("Generating Reports...");
