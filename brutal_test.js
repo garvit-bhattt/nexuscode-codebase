@@ -4,21 +4,22 @@ import { htmlReport } from "https://raw.githubusercontent.com/benc-uk/k6-reporte
 import { textSummary } from "https://jslib.k6.io/k6-summary/0.0.1/index.js";
 
 // --- CONFIGURATION ---
-const BASE_URL = __ENV.BASE_URL || "https://app.nexuscode.codes";
-const PROBLEM_ID = __ENV.PROBLEM_ID || "1"; // Replace with a real _id from your DB
-const USERNAME = __ENV.USERNAME || "test_user";
-const PASSWORD = __ENV.PASSWORD || "test_password";
+const BASE_URL = __ENV.BASE_URL || "http://localhost";
+const PROBLEM_ID = __ENV.PROBLEM_ID || "1";
+const USERNAME = __ENV.USERNAME || "root"; // Using root for the stress test
+const PASSWORD = __ENV.PASSWORD || "rootroot"; // Default password
+
+let authToken = null;
 
 // --- TEST SCENARIOS ---
 export const options = {
   scenarios: {
-    // SCENARIO 1: Basic Sanity Check (1 User)
-    sanity: {
+    brutal: {
       executor: "constant-vus",
-      vus: 1,
-      duration: "10s",
-      exec: "sanityCheck",
+      vus: 100, // Starting with 100
+      duration: "1m",
     },
+  },
     // SCENARIO 2: The Contest Rush (Ramping Load)
     rush: {
       executor: "ramping-vus",
@@ -51,6 +52,18 @@ export function sanityCheck() {
 
 // Scenario 2 Logic: Real user journey
 export function browseAndSubmit() {
+  // 0. Login (First time for each VU)
+  if (!authToken) {
+    let loginRes = http.post(`${BASE_URL}/api/login`, JSON.stringify({
+      username: USERNAME,
+      password: PASSWORD
+    }), { headers: { "Content-Type": "application/json" } });
+    
+    if (check(loginRes, { "login successful": (r) => r.status === 200 })) {
+       authToken = "logged_in";
+    }
+  }
+
   // 1. Visit Home
   let res = http.get(`${BASE_URL}/api/website`);
   check(res, { "home page ok": (r) => r.status === 200 });
@@ -67,21 +80,22 @@ export function browseAndSubmit() {
   const payload = JSON.stringify({
     problem_id: PROBLEM_ID,
     language: "C++",
-    code: '#include <iostream>\nint main() { std::cout << "Hello World"; return 0; }',
+    code: '#include <iostream>\nint main() { int a, b; if(std::cin >> a >> b) std::cout << a + b; return 0; }',
   });
-  const params = { headers: { "Content-Type": "application/json" } };
+  
+  // Note: Standard OnlineJudge expects 'problem_id' to be the numeric ID from the list
+  res = http.post(`${BASE_URL}/api/submission`, payload, { 
+    headers: { "Content-Type": "application/json" } 
+  });
 
-  res = http.post(`${BASE_URL}/api/submission`, payload, params);
-  // Note: This will likely be 403 unless we handle login, but it still tests the API endpoint load
   check(res, {
-    "submission endpoint reached": (r) =>
-      r.status === 200 || r.status === 403 || r.status === 401,
+    "submission accepted": (r) => r.status === 200,
   });
 
-  sleep(Math.random() * 3 + 1); // Simulate real thinking time
+  sleep(Math.random() * 2 + 1); 
 }
 
-// --- DEFAULT EXPORT (for simple k6 run) ---
+// --- DEFAULT EXPORT ---
 export default function () {
   browseAndSubmit();
 }
