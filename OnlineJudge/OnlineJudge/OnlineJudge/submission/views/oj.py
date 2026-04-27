@@ -62,7 +62,7 @@ def decode_project_submission_zip(submitted_zip):
 
 
 class SubmissionAPI(CSRFExemptAPIView):
-    # @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
+    @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
     @check_contest_permission(check_type="problems")
     def check_contest_permission(self, request):
         from contest.models import ContestUserTimeExtension
@@ -95,7 +95,7 @@ class SubmissionAPI(CSRFExemptAPIView):
             
             # Final check
     @login_required
-    # @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
+    @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
     @validate_serializer(CreateSubmissionSerializer)
     def post(self, request):
         data = request.data
