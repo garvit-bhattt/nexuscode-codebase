@@ -57,12 +57,16 @@ const App = () => {
 
         const status = RESULT_MAP[res.result] || { label: 'FAILED', color: '\x1b[31m' };
         
-        terminalRef.current?.writeln(`${status.color}[${status.label}] Execution complete.\x1b[0m`);
-        terminalRef.current?.writeln('-----------------------------------');
-        terminalRef.current?.writeln(res.output || '(No output)');
-        
-        terminalRef.current?.writeln('');
+        terminalRef.current?.writeln(`${status.color}[${status.label}] Execution finished.\x1b[0m`);
         terminalRef.current?.writeln(`\x1b[38;5;208m[STATS] Time: ${res.cpu_time}ms | Memory: ${(res.memory / 1024 / 1024).toFixed(2)}MB\x1b[0m`);
+        terminalRef.current?.writeln('-----------------------------------');
+        
+        // Only show first 1000 characters if output is massive to prevent browser lag
+        const displayOutput = res.output?.length > 10000 
+          ? res.output.substring(0, 10000) + "\n... (output truncated for performance)"
+          : res.output;
+          
+        terminalRef.current?.writeln(displayOutput || '(No output)');
       }
     } catch (err) {
       terminalRef.current?.writeln(`\x1b[31m[NETWORK ERROR] ${err.message}\x1b[0m`);
