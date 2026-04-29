@@ -22,6 +22,7 @@ const Terminal = ({ onReady }) => {
       cursorBlink: true,
       allowTransparency: true,
       convertEol: true,
+      scrollback: 50000,
     });
 
     fitAddon.current = new FitAddon();
