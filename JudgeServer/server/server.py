@@ -10,8 +10,9 @@ from flask import Flask, request, Response
 from flask_cors import CORS
 
 from compiler import Compiler
+import shlex
 from config import (JUDGER_WORKSPACE_BASE, SPJ_SRC_DIR, SPJ_EXE_DIR, COMPILER_USER_UID, SPJ_USER_UID,
-                    RUN_USER_UID, RUN_GROUP_GID, TEST_CASE_DIR)
+                    RUN_USER_UID, RUN_GROUP_GID, TEST_CASE_DIR, JUDGER_RUN_LOG_PATH)
 from exception import TokenVerificationFailed, CompileError, SPJCompileError, JudgeClientError
 from judge_client import JudgeClient
 from utils import server_info, logger, token, ProblemIOMode
@@ -488,16 +489,20 @@ class JudgeServer:
                 os.chmod(src_path, 0o400)
 
                 try:
+                    logger.info(f"Starting compilation for submission {submission_id}")
                     exe_path = Compiler().compile(compile_config=compile_config,
                                                   src_path=src_path,
                                                   output_dir=submission_dir)
+                    logger.info(f"Compilation successful: {exe_path}")
                 except CompileError as e:
+                    logger.warning(f"Compilation failed: {str(e)}")
                     return {"result": _judger.RESULT_COMPILE_ERROR, "error": str(e)}
 
                 try:
                     os.chown(exe_path, RUN_USER_UID, 0)
                     os.chmod(exe_path, 0o500)
-                except Exception:
+                except Exception as e:
+                    logger.error(f"Failed to chown/chmod exe: {e}")
                     pass
             else:
                 exe_path = os.path.join(submission_dir, run_config["exe_name"])
@@ -523,6 +528,7 @@ class JudgeServer:
             if isinstance(seccomp_rule, dict):
                 seccomp_rule = seccomp_rule[ProblemIOMode.standard]
 
+            logger.info(f"Starting execution for submission {submission_id}")
             run_result = _judger.run(max_cpu_time=max_cpu_time,
                                      max_real_time=max_cpu_time * 3,
                                      max_memory=max_memory,
@@ -540,6 +546,7 @@ class JudgeServer:
                                      input_path=in_file,
                                      output_path=out_file,
                                      error_path=err_file)
+            logger.info(f"Execution finished for submission {submission_id}: {run_result['result']}")
 
             # Process output
             stdout_content = ""
