@@ -29,8 +29,8 @@ const App = () => {
         language_config: selectedLang.config,
         src: code,
         input_data: input,
-        max_cpu_time: 10000,
-        max_memory: 1024 * 1024 * 1024
+        max_cpu_time: 2000, // Hard limit of 2 seconds
+        max_memory: 256 * 1024 * 1024 // 256MB limit
       }, {
         headers: {
           'X-Judge-Server-Token': import.meta.env.VITE_JUDGE_TOKEN
@@ -40,21 +40,26 @@ const App = () => {
       const data = response.data;
       
       if (data.err) {
-        terminalRef.current?.writeln(`\x1b[31m[ERROR] ${data.data}\x1b[0m`);
+        terminalRef.current?.writeln(`\x1b[31m[ENGINE ERROR] ${data.data}\x1b[0m`);
       } else {
         const res = data.data;
         setResults(res);
         setShowStats(true);
 
-        if (res.result === 0) {
-          terminalRef.current?.writeln('\x1b[32m[SUCCESS] Execution complete.\x1b[0m');
-          terminalRef.current?.writeln('-----------------------------------');
-          terminalRef.current?.writeln(res.output || '(No output)');
-        } else {
-          terminalRef.current?.writeln(`\x1b[31m[FAILED] Result Code: ${res.result}\x1b[0m`);
-          terminalRef.current?.writeln('-----------------------------------');
-          terminalRef.current?.writeln(res.output || '');
-        }
+        const RESULT_MAP = {
+          0: { label: 'SUCCESS', color: '\x1b[32m' },
+          1: { label: 'TIME LIMIT EXCEEDED', color: '\x1b[31m' },
+          2: { label: 'TIME LIMIT EXCEEDED', color: '\x1b[31m' },
+          3: { label: 'MEMORY LIMIT EXCEEDED', color: '\x1b[31m' },
+          4: { label: 'RUNTIME ERROR', color: '\x1b[31m' },
+          5: { label: 'SYSTEM ERROR', color: '\x1b[38;5;196m' }
+        };
+
+        const status = RESULT_MAP[res.result] || { label: 'FAILED', color: '\x1b[31m' };
+        
+        terminalRef.current?.writeln(`${status.color}[${status.label}] Execution complete.\x1b[0m`);
+        terminalRef.current?.writeln('-----------------------------------');
+        terminalRef.current?.writeln(res.output || '(No output)');
         
         terminalRef.current?.writeln('');
         terminalRef.current?.writeln(`\x1b[38;5;208m[STATS] Time: ${res.cpu_time}ms | Memory: ${(res.memory / 1024 / 1024).toFixed(2)}MB\x1b[0m`);
