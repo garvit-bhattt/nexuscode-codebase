@@ -1,6 +1,7 @@
 import hashlib
 import fcntl
 import json
+import _judger
 import os
 import shutil
 import time
@@ -18,7 +19,7 @@ from judge_client import JudgeClient
 from utils import server_info, logger, token, ProblemIOMode
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/*": {"origins": "*", "allow_headers": ["Content-Type", "X-Judge-Server-Token"]}})
 DEBUG = os.environ.get("judger_debug") == "1"
 app.debug = DEBUG
 
@@ -588,8 +589,9 @@ class JudgeServer:
 
 
 @app.route('/', defaults={'path': ''})
-@app.route('/<path:path>', methods=["POST"])
+@app.route('/<path:path>', methods=["GET", "POST"])
 def server(path):
+    logger.info(f"==> Request received: {path} from {request.remote_addr}")
     if path in ("judge", "ping", "compile_spj", "judge_project", "run_code"):
         _token = request.headers.get("X-Judge-Server-Token")
         try:
