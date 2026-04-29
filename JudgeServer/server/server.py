@@ -7,6 +7,7 @@ import time
 import uuid
 
 from flask import Flask, request, Response
+from flask_cors import CORS
 
 from compiler import Compiler
 from config import (JUDGER_WORKSPACE_BASE, SPJ_SRC_DIR, SPJ_EXE_DIR, COMPILER_USER_UID, SPJ_USER_UID,
@@ -16,6 +17,7 @@ from judge_client import JudgeClient
 from utils import server_info, logger, token, ProblemIOMode
 
 app = Flask(__name__)
+CORS(app)
 DEBUG = os.environ.get("judger_debug") == "1"
 app.debug = DEBUG
 
@@ -609,4 +611,4 @@ if DEBUG:
 
 # gunicorn -w 4 -b 0.0.0.0:8080 server:app
 if __name__ == "__main__":
-    app.run(debug=DEBUG)
+    app.run(host="0.0.0.0", port=12358)
