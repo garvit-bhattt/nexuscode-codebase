@@ -11,14 +11,15 @@ const Terminal = ({ onReady }) => {
   useEffect(() => {
     xterm.current = new XTerm({
       theme: {
-        background: '#050505',
+        background: 'transparent',
         foreground: '#f5f4ed',
         cursor: '#cc5a44',
         selection: 'rgba(204, 90, 68, 0.3)',
       },
-      fontFamily: 'JetBrains Mono',
+      fontFamily: '"JetBrains Mono", monospace',
       fontSize: 13,
-      lineHeight: 1.4,
+      letterSpacing: 0,
+      lineHeight: 1.2,
       cursorBlink: true,
       allowTransparency: true,
       convertEol: true,
