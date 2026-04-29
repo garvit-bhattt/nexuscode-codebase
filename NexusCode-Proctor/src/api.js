@@ -1,106 +1,123 @@
-import axios from 'axios'
+import { fetch, CookieJar } from '@tauri-apps/plugin-http'
 
-const http = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',
-  withCredentials: true,
-  headers: { 'Content-Type': 'application/json' }
-})
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
+const cookieJar = await CookieJar.load()
 
-// Response interceptor — unwrap standard NexusCode API responses
-http.interceptors.response.use(
-  res => {
-    if (res.data.error !== null) {
-      return Promise.reject(res.data)
-    }
-    return res
-  },
-  err => Promise.reject(err)
-)
+async function request(path, options = {}) {
+  const url = path.startsWith('http') ? path : `${BASE_URL}/${path}`
+  
+  // Standard NexusCode headers
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+
+  const response = await fetch(url, {
+    method: options.method || 'GET',
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined,
+    connectTimeout: 30000,
+    // Native cookie management
+    cookieJar
+  })
+
+  const data = await response.json()
+  
+  // Standard NexusCode error handling
+  if (data.error !== null) {
+    throw data
+  }
+  
+  return { data }
+}
 
 export default {
   // === Auth ===
   login(username, password) {
-    return http.post('login', { username, password })
+    return request('login', { method: 'POST', body: { username, password } })
   },
 
   logout() {
-    return http.get('logout')
+    return request('logout')
   },
 
   getUserInfo() {
-    return http.get('profile')
+    return request('profile')
   },
 
   // === Contest ===
   getContestList(offset = 0, limit = 50) {
-    return http.get('contests', { params: { offset, limit } })
+    return request(`contests?offset=${offset}&limit=${limit}`)
   },
 
   getContest(id) {
-    return http.get('contest', { params: { id } })
+    return request(`contest?id=${id}`)
   },
 
   contestStart(contestId) {
-    return http.post('contest/start', { contest_id: contestId })
+    return request('contest/start', { method: 'POST', body: { contest_id: contestId } })
   },
 
   contestStop(attemptId, payload = {}) {
-    return http.post('contest/stop', { attempt_id: attemptId, ...payload })
+    return request('contest/stop', { method: 'POST', body: { attempt_id: attemptId, ...payload } })
   },
 
   contestProctor(attemptId, payload = {}) {
-    return http.post('contest/proctor', { attempt_id: attemptId, ...payload })
+    return request('contest/proctor', { method: 'POST', body: { attempt_id: attemptId, ...payload } })
   },
 
   contestHeartbeat(contestId, payload = {}) {
-    return http.post('proctor/heartbeat', { contest_id: contestId, ...payload })
+    return request('proctor/heartbeat', { method: 'POST', body: { contest_id: contestId, ...payload } })
   },
 
   getContestUserOverview(contestId) {
-    return http.get('contest/user_overview', { params: { contest_id: contestId } })
+    return request(`contest/user_overview?contest_id=${contestId}`)
   },
 
   getContestRank(params) {
-    return http.get('contest_rank', { params })
+    const query = new URLSearchParams(params).toString()
+    return request(`contest_rank?${query}`)
   },
 
   // === Problems ===
   getContestProblemList(contestId) {
-    return http.get('contest/problem', { params: { contest_id: contestId } })
+    return request(`contest/problem?contest_id=${contestId}`)
   },
 
   getContestProblem(problemId, contestId) {
-    return http.get('contest/problem', { params: { problem_id: problemId, contest_id: contestId } })
+    return request(`contest/problem?problem_id=${problemId}&contest_id=${contestId}`)
   },
 
   // === Code ===
   getLanguages() {
-    return http.get('languages')
+    return request('languages')
   },
 
   submitCode(data) {
-    return http.post('submission', data)
+    return request('submission', { method: 'POST', body: data })
   },
 
   runCode(data) {
-    return http.post('code_run', data)
+    return request('code_run', { method: 'POST', body: data })
   },
 
   getSubmissionList(offset, limit, params) {
-    return http.get('submissions', { params: { ...params, offset, limit } })
+    const query = new URLSearchParams({ ...params, offset, limit }).toString()
+    return request(`submissions?${query}`)
   },
 
   getContestSubmissionList(offset, limit, params) {
-    return http.get('contest_submissions', { params: { ...params, offset, limit } })
+    const query = new URLSearchParams({ ...params, offset, limit }).toString()
+    return request(`contest_submissions?${query}`)
   },
 
   getSubmission(id) {
-    return http.get('submission', { params: { id } })
+    return request(`submission?id=${id}`)
   },
 
   submissionExists(problemId, contestId = null) {
-    const params = { problem_id: problemId }
-    if (contestId) params.contest_id = contestId
-    return http.get('submission_exists', { params })
+    let url = `submission_exists?problem_id=${problemId}`
+    if (contestId) url += `&contest_id=${contestId}`
+    return request(url)
   }
 }
