@@ -197,21 +197,6 @@ const App = () => {
                       <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Memory Usage</div>
                     </div>
                   </div>
-                  
-                  {/* Speed Visualizer */}
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-white/40 uppercase">
-                      <span>Speed vs Codeforces</span>
-                      <span className="text-terracotta">Elite Range</span>
-                    </div>
-                    <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                      <motion.div 
-                        initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(100, (1000 / (results.cpu_time + 1)) * 50)}%` }}
-                        className="h-full bg-gradient-to-r from-terracotta to-orange-400"
-                      />
-                    </div>
-                  </div>
                 </div>
               </motion.div>
             )}
