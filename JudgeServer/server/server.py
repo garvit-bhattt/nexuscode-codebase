@@ -534,7 +534,7 @@ class JudgeServer:
                                      max_real_time=max_cpu_time * 3,
                                      max_memory=max_memory,
                                      max_stack=128 * 1024 * 1024,
-                                     max_output_size=1024 * 1024 * 16,
+                                     max_output_size=1024 * 512, # 512KB Limit
                                      max_process_number=_judger.UNLIMITED,
                                      exe_path=command[0],
                                      args=command[1::],
