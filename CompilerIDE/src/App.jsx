@@ -66,9 +66,30 @@ const App = () => {
     }
   };
 
+  const [latency, setLatency] = useState(null);
+  const [engineStatus, setEngineStatus] = useState('Checking...');
+
   useEffect(() => {
-    setCode(selectedLang.defaultCode);
-  }, [selectedLang]);
+    const pingEngine = async () => {
+      const start = Date.now();
+      try {
+        await axios.get(import.meta.env.VITE_API_URL + '/ping', {
+          headers: {
+            'X-Judge-Server-Token': import.meta.env.VITE_JUDGE_TOKEN
+          }
+        });
+        setLatency(Date.now() - start);
+        setEngineStatus('Operational');
+      } catch (err) {
+        setEngineStatus('Offline');
+        setLatency(null);
+      }
+    };
+
+    pingEngine();
+    const interval = setInterval(pingEngine, 10000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="h-screen flex flex-col bg-[#050505] text-ivory selection:bg-terracotta/30 overflow-hidden">
@@ -207,8 +228,11 @@ const App = () => {
       {/* Footer Status */}
       <footer className="h-8 flex items-center justify-between px-8 border-t border-white/5 bg-black/40 text-[10px] font-mono text-white/20 uppercase tracking-widest">
         <div className="flex items-center gap-4">
-          <span className="flex items-center gap-1.5"><div className="w-1.5 h-1.5 rounded-full bg-green-500 status-pulse" /> Engine: Operational</span>
-          <span>Latency: 14ms</span>
+          <span className="flex items-center gap-1.5">
+            <div className={`w-1.5 h-1.5 rounded-full ${engineStatus === 'Operational' ? 'bg-green-500 status-pulse' : 'bg-red-500'}`} /> 
+            Engine: {engineStatus}
+          </span>
+          {latency !== null && <span>Latency: {latency}ms</span>}
         </div>
         <div className="flex items-center gap-4">
           <span>Sandbox: Isolate Core v1</span>
