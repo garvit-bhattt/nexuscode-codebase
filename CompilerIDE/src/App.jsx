@@ -166,7 +166,7 @@ const App = () => {
             </div>
           </div>
           <div className="flex-1 min-h-0">
-            <CodeEditor language={selectedLang.monaco} code={code} onChange={setCode} />
+            <CodeEditor language={selectedLang.monaco} value={code} onChange={setCode} />
           </div>
         </div>
 
