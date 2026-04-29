@@ -112,17 +112,27 @@ const App = () => {
             <h1 className="font-serif text-xl tracking-tight font-bold">Nexus<span className="text-terracotta">Compiler</span></h1>
           </div>
 
-          <div className="flex items-center gap-2 bg-white/5 px-4 py-1.5 rounded-full border border-white/10 group cursor-pointer hover:border-terracotta/50 transition-all">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-white/30 mr-2">Environment</div>
-            <select 
-              className="bg-transparent border-none outline-none text-xs font-mono text-ivory cursor-pointer"
-              value={selectedLang.id}
-              onChange={(e) => setSelectedLang(LANGUAGES.find(l => l.id === e.target.value))}
-            >
-              {LANGUAGES.map(lang => (
-                <option key={lang.id} value={lang.id} className="bg-[#111]">{lang.name}</option>
-              ))}
-            </select>
+          <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
+            {LANGUAGES.map((lang) => (
+              <button
+                key={lang.id}
+                onClick={() => {
+                  setSelectedLang(lang);
+                  setCode(lang.defaultCode);
+                }}
+                className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-[10px] font-mono uppercase tracking-widest transition-all duration-300 ${
+                  selectedLang.id === lang.id 
+                    ? 'bg-terracotta text-ivory shadow-lg shadow-terracotta/20 scale-105 z-10' 
+                    : 'text-white/40 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                {lang.name === 'C++' && <Code2 size={12} />}
+                {lang.name === 'Python 3' && <TerminalIcon size={12} />}
+                {lang.name === 'Java' && <Cpu size={12} />}
+                {lang.name === 'JavaScript' && <Zap size={12} />}
+                {lang.name}
+              </button>
+            ))}
           </div>
         </div>
 
