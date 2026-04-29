@@ -1,19 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import * as monaco from 'monaco-editor';
-import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
-import jsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker';
-import cssWorker from 'monaco-editor/esm/vs/language/css/css.worker?worker';
-import htmlWorker from 'monaco-editor/esm/vs/language/html/html.worker?worker';
-import tsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker';
 
-// Configure Monaco Environment for Vite
-self.MonacoEnvironment = {
-  getWorker(_, label) {
-    if (label === 'json') return new jsonWorker();
-    if (label === 'css' || label === 'scss' || label === 'less') return new cssWorker();
-    if (label === 'html' || label === 'handlebars' || label === 'razor') return new htmlWorker();
-    if (label === 'typescript' || label === 'javascript') return new tsWorker();
-    return new editorWorker();
+// Configure Monaco Environment to use CDN-hosted workers for reliable production builds
+window.MonacoEnvironment = {
+  getWorkerUrl: function (moduleId, label) {
+    const version = '0.45.0';
+    const base = `https://cdn.jsdelivr.net/npm/monaco-editor@${version}/min/vs`;
+    if (label === 'json') return `data:text/javascript;charset=utf-8,${encodeURIComponent(`importScripts('${base}/language/json/json.worker.js');`)}`;
+    if (label === 'css' || label === 'scss' || label === 'less') return `data:text/javascript;charset=utf-8,${encodeURIComponent(`importScripts('${base}/language/css/css.worker.js');`)}`;
+    if (label === 'html' || label === 'handlebars' || label === 'razor') return `data:text/javascript;charset=utf-8,${encodeURIComponent(`importScripts('${base}/language/html/html.worker.js');`)}`;
+    if (label === 'typescript' || label === 'javascript') return `data:text/javascript;charset=utf-8,${encodeURIComponent(`importScripts('${base}/language/typescript/ts.worker.js');`)}`;
+    return `data:text/javascript;charset=utf-8,${encodeURIComponent(`importScripts('${base}/editor/editor.worker.js');`)}`;
   },
 };
 
