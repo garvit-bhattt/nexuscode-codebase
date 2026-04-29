@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;700&display=swap');
+
+:root {
+  --bg-deep: #050505;
+  --bg-card: rgba(255, 255, 255, 0.03);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --terracotta: #cc5a44;
+  --ivory: #f5f4ed;
+  --silver: #9ca3af;
+  --monaco-bg: #1e1e1e;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--ivory);
+  font-family: 'Inter', sans-serif;
+  overflow: hidden; /* We'll handle scrolling in sub-containers */
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--terracotta);
+}
+
+.glass {
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+}
+
+.font-serif {
+  font-family: 'Outfit', serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.glow-shadow {
+  box-shadow: 0 0 30px rgba(204, 90, 68, 0.1);
+}
+
+.interactive-glow:hover {
+  box-shadow: 0 0 40px rgba(204, 90, 68, 0.2);
+  border-color: rgba(204, 90, 68, 0.4);
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.status-pulse {
+  animation: pulse-soft 2s infinite;
+}

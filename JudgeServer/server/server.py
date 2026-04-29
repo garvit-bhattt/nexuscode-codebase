@@ -470,6 +470,89 @@ class JudgeServer:
             return [run_result]
 
     @classmethod
+    def run_code(cls, language_config, src, max_cpu_time, max_memory, input_data=None):
+        submission_id = uuid.uuid4().hex
+        compile_config = language_config.get("compile")
+        run_config = language_config["run"]
+
+        with InitSubmissionEnv(JUDGER_WORKSPACE_BASE, submission_id=str(submission_id), init_test_case_dir=False) as dirs:
+            submission_dir, _ = dirs
+
+            if compile_config:
+                src_path = os.path.join(submission_dir, compile_config["src_name"])
+                with open(src_path, "w", encoding="utf-8") as f:
+                    f.write(src)
+                os.chown(src_path, COMPILER_USER_UID, 0)
+                os.chmod(src_path, 0o400)
+
+                try:
+                    exe_path = Compiler().compile(compile_config=compile_config,
+                                                  src_path=src_path,
+                                                  output_dir=submission_dir)
+                except CompileError as e:
+                    return {"result": _judger.RESULT_COMPILE_ERROR, "error": str(e)}
+
+                try:
+                    os.chown(exe_path, RUN_USER_UID, 0)
+                    os.chmod(exe_path, 0o500)
+                except Exception:
+                    pass
+            else:
+                exe_path = os.path.join(submission_dir, run_config["exe_name"])
+                with open(exe_path, "w", encoding="utf-8") as f:
+                    f.write(src)
+
+            # Execution
+            in_file = os.path.join(submission_dir, "input.txt")
+            with open(in_file, "w", encoding="utf-8") as f:
+                if input_data:
+                    f.write(input_data)
+            
+            out_file = os.path.join(submission_dir, "output.txt")
+            err_file = os.path.join(submission_dir, "error.txt")
+
+            command = run_config["command"].format(exe_path=exe_path, exe_dir=os.path.dirname(exe_path),
+                                                     max_memory=int(max_memory / 1024),
+                                                     in_file_path=in_file)
+            command = shlex.split(command)
+            env = ["PATH=" + os.environ.get("PATH", "")] + run_config.get("env", [])
+
+            seccomp_rule = run_config["seccomp_rule"]
+            if isinstance(seccomp_rule, dict):
+                seccomp_rule = seccomp_rule[ProblemIOMode.standard]
+
+            run_result = _judger.run(max_cpu_time=max_cpu_time,
+                                     max_real_time=max_cpu_time * 3,
+                                     max_memory=max_memory,
+                                     max_stack=128 * 1024 * 1024,
+                                     max_output_size=1024 * 1024 * 16,
+                                     max_process_number=_judger.UNLIMITED,
+                                     exe_path=command[0],
+                                     args=command[1::],
+                                     env=env,
+                                     log_path=JUDGER_RUN_LOG_PATH,
+                                     seccomp_rule_name=seccomp_rule,
+                                     uid=RUN_USER_UID,
+                                     gid=RUN_GROUP_GID,
+                                     memory_limit_check_only=run_config.get("memory_limit_check_only", 0),
+                                     input_path=in_file,
+                                     output_path=out_file,
+                                     error_path=err_file)
+
+            # Process output
+            stdout_content = ""
+            stderr_content = ""
+            if os.path.exists(out_file):
+                with open(out_file, "rb") as f:
+                    stdout_content = f.read().decode("utf-8", errors="backslashreplace")
+            if os.path.exists(err_file):
+                with open(err_file, "rb") as f:
+                    stderr_content = f.read().decode("utf-8", errors="backslashreplace")
+            
+            run_result["output"] = (stderr_content + stdout_content)[:32000]
+            return run_result
+
+    @classmethod
     def compile_spj(cls, spj_version, src, spj_compile_config):
         spj_compile_config["src_name"] = spj_compile_config["src_name"].format(spj_version=spj_version)
         spj_compile_config["exe_name"] = spj_compile_config["exe_name"].format(spj_version=spj_version)
@@ -498,7 +581,7 @@ class JudgeServer:
 @app.route('/', defaults={'path': ''})
 @app.route('/<path:path>', methods=["POST"])
 def server(path):
-    if path in ("judge", "ping", "compile_spj", "judge_project"):
+    if path in ("judge", "ping", "compile_spj", "judge_project", "run_code"):
         _token = request.headers.get("X-Judge-Server-Token")
         try:
             if _token != token:
