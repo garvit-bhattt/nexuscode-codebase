@@ -354,12 +354,12 @@ AUTHENTICATION_BACKENDS = (
 )
 
 # Shared Session Settings for SSO (.nexuscode.codes)
-if production_env:
-    SESSION_COOKIE_DOMAIN = '.nexuscode.codes'
-    CSRF_COOKIE_DOMAIN = '.nexuscode.codes'
-else:
-    SESSION_COOKIE_DOMAIN = None
-    CSRF_COOKIE_DOMAIN = None
+# if production_env:
+#     SESSION_COOKIE_DOMAIN = '.nexuscode.codes'
+#     CSRF_COOKIE_DOMAIN = '.nexuscode.codes'
+# else:
+#     SESSION_COOKIE_DOMAIN = None
+#     CSRF_COOKIE_DOMAIN = None
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_SECURE = False  # Set to True in production with HTTPS
