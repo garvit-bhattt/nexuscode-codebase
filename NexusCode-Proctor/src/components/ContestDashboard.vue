@@ -242,12 +242,25 @@ async function setupExitInterceptor() {
     isExitOverlayVisible.value = true
   }))
 
-  // 2. Rust-level Intercept (Backup for macOS Cmd+Q)
-  unlistenTauri.push(await win.listen('app-exit-attempted', () => {
-    isExitOverlayVisible.value = true
+  // 3. Proctor breaches from Rust
+  unlistenTauri.push(await win.listen('proctor-breach', (event) => {
+    const audit = event.payload
+    if (audit.flagged && audit.flagged.length > 0) {
+      // Deduplicate and sync
+      const newFlagged = audit.flagged.filter(p => !flaggedProcesses.value.includes(p))
+      if (newFlagged.length > 0) {
+        logProctor(`RUST DETECTED BREACH: ${audit.flagged.join(', ')}`, '#ef4444')
+        syncProctorData(`rust-flagged-apps: ${audit.flagged.join(', ')}`)
+      }
+      flaggedProcesses.value = audit.flagged
+      proctorStatus.value = 'breach'
+    } else {
+      flaggedProcesses.value = []
+    }
   }))
+}
 
-  // 3. Browser-level hotkeys
+async function setupExitInterceptor() {
   window.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'q') {
       e.preventDefault()

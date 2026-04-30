@@ -81,7 +81,7 @@ RUN chmod 755 /usr/lib/judger/libjudger.so
 COPY --from=builder /app/bindings/Python/dist/ /app/
 RUN set -ex && \
     python3 -m venv .venv && \
-    CC=gcc .venv/bin/pip3 install --compile --no-cache-dir flask gunicorn idna psutil requests && \
+    CC=gcc .venv/bin/pip3 install --compile --no-cache-dir flask flask-cors gunicorn idna psutil requests redis && \
     .venv/bin/pip3 install *.whl
 
 # When building with repository root as context, the server sources live under JudgeServer/server

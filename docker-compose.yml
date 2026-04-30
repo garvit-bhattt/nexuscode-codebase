@@ -4,7 +4,7 @@ services:
   # Database
   postgres:
     image: postgres:16-alpine
-    container_name: nexus-db
+    container_name: oj-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
@@ -13,11 +13,14 @@ services:
       POSTGRES_HOST_AUTH_METHOD: trust
     command: postgres -c max_connections=1000 -c shared_buffers=512MB
     volumes:
-      - ./OnlineJudge/data/db:/var/lib/postgresql/data
+      - ./OnlineJudge/data/postgres:/var/lib/postgresql/data
     ports:
       - "0.0.0.0:5433:5432"
     networks:
-      - oj-network
+      oj-network:
+        aliases:
+          - postgres
+          - nexus-db
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U onlinejudge"]
       interval: 5s
@@ -27,7 +30,7 @@ services:
   # Redis (Shared)
   redis:
     image: redis:7-alpine
-    container_name: nexus-cache
+    container_name: oj-redis
     restart: unless-stopped
     command: redis-server --requirepass ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!} --maxmemory 384mb --maxmemory-policy allkeys-lru
     volumes:
@@ -35,7 +38,11 @@ services:
     ports:
       - "0.0.0.0:6381:6379"
     networks:
-      - oj-network
+      oj-network:
+        aliases:
+          - redis
+          - nexus-redis
+          - nexus-cache
 
 
   # PgBouncer (Connection Pooling for High Load)
@@ -71,7 +78,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-onlinejudge}
       POSTGRES_USER: ${POSTGRES_USER:-onlinejudge}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-onlinejudge-password-change-me}
+      POSTGRES_PASSWORD: onlinejudge
       POSTGRES_HOST: postgres
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
       REDIS_HOST: redis
@@ -85,6 +92,7 @@ services:
       - ./OnlineJudge/data/log/backend:/log
       - ./OnlineJudge/data/test_case:/test_case:ro
       - ./OnlineJudge/data/public:/app/public
+      - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
     depends_on:
       - pgbouncer
     networks:
@@ -95,7 +103,7 @@ services:
       timeout: 5s
       retries: 5
     deploy:
-      replicas: 8 # Scaled for the 500-user assault
+      replicas: 2 # Reduced to stabilize memory on Mac
   # OJ Worker (Dramatiq)
   oj-worker:
     build:
@@ -120,6 +128,7 @@ services:
       - ./OnlineJudge/data:/app/data
       - ./OnlineJudge/data/log/worker:/log
       - ./OnlineJudge/data/test_case:/test_case:ro
+      - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
     depends_on:
       - pgbouncer
     networks:
@@ -130,7 +139,7 @@ services:
       timeout: 10s
       retries: 3
     deploy:
-      replicas: 12 # Scale workers to handle high volume judging
+      replicas: 4 # Reduced to stabilize memory on Mac
 
   # Judge0 Polling Worker
   nexus-worker-poll:
@@ -181,7 +190,7 @@ services:
       - /judger
       - ./OnlineJudge/data/test_case:/test_case:ro
     deploy:
-      replicas: 12 # Scaled for the 500-user assault
+      replicas: 4 # Reduced to stabilize memory on Mac
       resources:
         limits:
           cpus: "1.0"
@@ -206,7 +215,9 @@ services:
       - ./OnlineJudge/data/log/nginx:/var/log/nginx
       - ./OnlineJudge/data/certbot/conf:/etc/letsencrypt:ro
       - ./OnlineJudge/data/certbot/www:/var/www/certbot:ro
-      - ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      # - ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/nginx.local.conf:/etc/nginx/nginx.conf:ro
+      - ./CompilerIDE/dist:/app/compiler:ro
       - ./OnlineJudge/data:/data
     depends_on:
       - oj-backend
