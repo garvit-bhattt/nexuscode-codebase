@@ -263,9 +263,9 @@
               <span>SQL Query</span>
             </div>
             <div class="stage-actions">
-              <button class="action-btn run" @click="handleRunCode" :loading="submitting">
+              <!-- <button class="action-btn run" @click="handleRunCode" :loading="submitting">
                 <Icon type="ios-play" /> Run Query
-              </button>
+              </button> -->
               <button class="action-btn submit" @click="handleSubmitCode" :loading="submitting">
                 <Icon type="ios-cloud-upload" /> Submit
               </button>
