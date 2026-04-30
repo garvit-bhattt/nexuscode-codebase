@@ -1,24 +1,18 @@
-import { fetch, CookieJar } from '@tauri-apps/plugin-http'
+import { fetch } from '@tauri-apps/plugin-http'
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
-const cookieJar = await CookieJar.load()
 
 async function request(path, options = {}) {
   const url = path.startsWith('http') ? path : `${BASE_URL}/${path}`
   
-  // Standard NexusCode headers
-  const headers = {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-
   const response = await fetch(url, {
     method: options.method || 'GET',
-    headers,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers
+    },
     body: options.body ? JSON.stringify(options.body) : undefined,
-    connectTimeout: 30000,
-    // Native cookie management
-    cookieJar
+    connectTimeout: 30000
   })
 
   const data = await response.json()

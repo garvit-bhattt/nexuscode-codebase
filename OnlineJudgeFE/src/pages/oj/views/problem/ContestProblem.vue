@@ -1,20 +1,46 @@
 ```html
 <template>
-  <div>
+  <div class="nexus-root">
     <!-- Mobile Device Warning -->
     <div class="mobile-warning-overlay">
       <!-- ... -->
     </div>
 
     <WorkspaceSettingsModal v-model="settingsModalVisible" @on-action="handleSettingsAction" />
-    <div v-if="!isFinished" class="nexus-problem-container">
+    <ContestDatabaseProblemView
+      v-if="problem.problem_type === 'SQL'"
+      :problem="problem"
+      :contest-id="contestID"
+    />
+    <div v-else-if="!isFinished" class="nexus-problem-container flex-container">
+      <!-- Nexus Dock (Side Navigation) -->
+      <div class="nexus-dock">
+        <div class="dock-item" :class="{ active: activePanel === 'description' }" @click="activePanel = 'description'" title="Description">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dock-svg"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+        </div>
+        <div class="dock-item" :class="{ active: activePanel === 'info' }" @click="activePanel = 'info'" title="Information">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dock-svg"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </div>
+        <div v-if="showEditorial" class="dock-item" :class="{ active: activePanel === 'editorial' }" @click="activePanel = 'editorial'" title="Editorial">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dock-svg"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <div v-if="showDiscussion && !isContestUnderway" class="dock-item" :class="{ active: activePanel === 'discussion' }" @click="activePanel = 'discussion'" title="Discussion">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dock-svg"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="dock-item" :class="{ active: activePanel === 'submissions' }" @click="activePanel = 'submissions'" title="Submissions">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dock-svg"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </div>
+      </div>
+
       <!-- Left Panel: Problem Discovery -->
       <div class="problem-intel nexus-panel" :style="{ width: leftPanelWidth + '%' }">
         <div class="panel-header">
-          <div class="title-wrapper">
-            <h1 class="problem-title">{{ problem.title }}</h1>
-          </div>
-          <div class="header-actions">
+          <span class="panel-title">{{ activeTabTitle }}</span>
+          <div class="header-right">
+            <div v-if="problem.difficulty" class="difficulty-badge" :class="problem.difficulty.toLowerCase()">
+              {{ problem.difficulty }}
+            </div>
+
             <template v-if="isContestMode">
               <div class="contest-mini-controls">
                 <Tooltip content="Back to Lobby">
@@ -40,25 +66,12 @@
           </div>
         </div>
 
-        <!-- Minimalist Multi-Tabs -->
-        <div class="nexus-tabs">
-          <button class="tab-item" :class="{ active: activePanel === 'description' }"
-            @click="activePanel = 'description'">Description</button>
-          <button class="tab-item" :class="{ active: activePanel === 'info' }"
-            @click="activePanel = 'info'">Information</button>
-          <button v-if="showEditorial" class="tab-item" :class="{ active: activePanel === 'editorial' }"
-            @click="activePanel = 'editorial'">Editorial</button>
-          <button v-if="showDiscussion && !isContestUnderway" class="tab-item"
-            :class="{ active: activePanel === 'discussion' }" @click="activePanel = 'discussion'">Discussion</button>
-          <button class="tab-item" :class="{ active: activePanel === 'submissions' }"
-            @click="activePanel = 'submissions'">Submissions</button>
-        </div>
-
         <div class="panel-content nexus-scrollbar">
           <transition name="fade-fast" mode="out-in">
             <div :key="activePanel">
               <!-- Description Tab -->
               <template v-if="activePanel === 'description'">
+                <h1 class="problem-title">{{ problem.title }}</h1>
                 <div v-if="problemLoading" class="problem-skeleton-wrapper" style="padding: 20px;">
                   <div class="nexus-skeleton skeleton-title" style="height: 32px; width: 60%;"></div>
                   <div class="nexus-skeleton skeleton-text w-95"></div>
@@ -70,31 +83,36 @@
                 <template v-else>
                   <section class="content-section">
                     <div class="section-heading">
-                      Problem
+                      <FlameIcon :size="18" color="#f87171" style="margin-right: 8px;"></FlameIcon>
+                      Question
                     </div>
                     <div class="markdown-body" v-html="problem.description" v-katex></div>
                   </section>
                   <section class="content-section" v-if="problem.input_description">
                     <div class="section-heading">
+                      <FlameIcon :size="18" color="#fb923c" style="margin-right: 8px;"></FlameIcon>
                       Input
                     </div>
                     <div class="markdown-body" v-html="problem.input_description"></div>
                   </section>
                   <section class="content-section" v-if="problem.output_description">
                     <div class="section-heading">
+                      <FlameIcon :size="18" color="#fbbf24" style="margin-right: 8px;"></FlameIcon>
                       Output
                     </div>
                     <div class="markdown-body" v-html="problem.output_description"></div>
                   </section>
                   <section class="content-section" v-if="problem.constraints">
                     <div class="section-heading">
+                      <FlameIcon :size="18" color="#10b981" style="margin-right: 8px;"></FlameIcon>
                       Constraints
                     </div>
                     <div class="markdown-body" v-html="problem.constraints"></div>
                   </section>
                   <section v-if="problem.samples && problem.samples.length" class="content-section">
                     <div class="section-heading">
-                      Examples
+                      <FlameIcon :size="18" color="#f472b6" style="margin-right: 8px;"></FlameIcon>
+                      Example Cases
                     </div>
                     <div v-for="(sample, index) in problem.samples" :key="index" class="sample-pair">
                       <div class="sample-box">
@@ -112,6 +130,7 @@
                   </section>
                   <section v-if="problem.hint" class="content-section">
                     <div class="section-heading">
+                      <FlameIcon :size="18" color="#a78bfa" style="margin-right: 8px;"></FlameIcon>
                       Hint
                     </div>
                     <div class="markdown-body" v-html="problem.hint"></div>
@@ -119,38 +138,34 @@
                 </template>
               </template>
 
+              <!-- Information Tab -->
               <template v-if="activePanel === 'info'">
-                <div class="pro-specs-sheet">
-                  <div class="spec-item">
-                    <span class="spec-label">Difficulty</span>
-                    <span class="spec-value" v-if="problem.difficulty" :class="'diff-' + problem.difficulty.toLowerCase()">
-                      {{ problem.difficulty }}
-                    </span>
+                <div class="nexus-info-grid">
+                  <div class="info-card">
+                    <label>Difficulty</label>
+                    <div class="value" v-if="problem.difficulty">
+                      <span :class="'diff-' + problem.difficulty.toLowerCase()">{{ problem.difficulty }}</span>
+                    </div>
                   </div>
-                  <div class="spec-divider"></div>
-                  <div class="spec-item">
-                    <span class="spec-label">Success Rate</span>
-                    <span class="spec-value">{{ getAcRate(problem.accepted_number, problem.submission_number) }}</span>
+                  <div class="info-card">
+                    <label>Success Rate</label>
+                    <div class="value">{{ getAcRate(problem.accepted_number, problem.submission_number) }}</div>
                   </div>
-                  <div class="spec-divider"></div>
-                  <div class="spec-item">
-                    <span class="spec-label">Total Submissions</span>
-                    <span class="spec-value">{{ problem.submission_number }}</span>
+                  <div class="info-card">
+                    <label>Total Attempts</label>
+                    <div class="value">{{ problem.submission_number }}</div>
                   </div>
-                  <div class="spec-divider"></div>
-                  <div class="spec-item">
-                    <span class="spec-label">Accepted</span>
-                    <span class="spec-value">{{ problem.accepted_number }}</span>
+                  <div class="info-card">
+                    <label>Total Accepted</label>
+                    <div class="value">{{ problem.accepted_number }}</div>
                   </div>
-                  <div class="spec-divider"></div>
-                  <div class="spec-item">
-                    <span class="spec-label">Time Limit</span>
-                    <span class="spec-value">{{ problem.time_limit }}ms</span>
+                  <div class="info-card">
+                    <label>Time Limit</label>
+                    <div class="value">{{ problem.time_limit }}ms</div>
                   </div>
-                  <div class="spec-divider"></div>
-                  <div class="spec-item">
-                    <span class="spec-label">Memory Limit</span>
-                    <span class="spec-value">{{ problem.memory_limit }}MB</span>
+                  <div class="info-card">
+                    <label>Memory Limit</label>
+                    <div class="value">{{ problem.memory_limit }}MB</div>
                   </div>
                 </div>
 
@@ -314,47 +329,48 @@
       </div>
 
       <!-- Right Panel: Code Hub -->
-      <div class="code-hub">
-        <!-- Editor Panel -->
-        <div class="editor-sub-panel nexus-panel">
-          <div class="hub-header">
-            <div class="lang-selector">
+      <!-- Right Panel: Code Hub -->
+      <div class="workspace-area">
+        <!-- Editor Stage -->
+        <div class="editor-stage">
+          <div class="stage-header">
+            <div class="language-label">
               <NexusLanguageSelector :value="language" :languages="problem.languages.filter(l => l !== 'Python2')"
                 @on-change="onChangeLang">
               </NexusLanguageSelector>
             </div>
-            <div class="hub-controls">
+            <div class="stage-actions">
               <div class="auto-save-indicator" :class="{ syncing: syncing }">
                 <Icon type="md-checkmark-circle-outline" v-if="!syncing" />
                 <Icon type="ios-loading" class="ivu-load-loop" v-else />
                 <span v-if="!syncing">Saved</span>
                 <span v-else>Saving...</span>
               </div>
-              <button class="icon-btn nexus-reset-btn" @click="onResetToTemplate" title="Reset Code">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path
-                    d="M4.06189 13C4.02104 12.6724 4 12.3387 4 12C4 7.58172 7.58172 4 12 4C14.5006 4 16.7332 5.14727 18.2002 6.94488"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                  <path
-                    d="M19.9381 11C19.979 11.3276 20 11.6613 20 12C20 16.4183 16.4183 20 12 20C9.49942 20 7.26677 18.8527 5.7998 17.0551"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                  <path d="M3 17L6 17L6 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round" />
-                  <path d="M21 7L18 7L18 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round" />
+              <button class="icon-btn nexus-reset-btn" @click="onResetToTemplate" title="Reset Code" style="margin-right: 8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M4.06189 13C4.02104 12.6724 4 12.3387 4 12C4 7.58172 7.58172 4 12 4C14.5006 4 16.7332 5.14727 18.2002 6.94488" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <path d="M19.9381 11C19.979 11.3276 20 11.6613 20 12C20 16.4183 16.4183 20 12 20C9.49942 20 7.26677 18.8527 5.7998 17.0551" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <path d="M3 17L6 17L6 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M21 7L18 7L18 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
+              </button>
+              <button class="action-btn run" @click="runCode" :disabled="submitting || runningCode">
+                <Icon type="ios-play" /> Run Code
+              </button>
+              <button class="action-btn submit" @click="submitCode" :disabled="submitting || runningCode">
+                <Icon type="ios-cloud-upload" /> Submit
               </button>
             </div>
           </div>
-          <div class="editor-container">
+          <div class="editor-wrapper">
             <MonacoEditor ref="monacoEditor" v-model="code" :language="language" theme="vs-dark" @change="onCodeChange">
             </MonacoEditor>
           </div>
         </div>
 
         <!-- Terminal Panel -->
-        <div class="terminal-sub-panel nexus-panel">
-          <div class="terminal-header">
+        <div class="result-stage">
+          <div class="stage-header">
             <div class="terminal-tabs">
               <button class="term-tab" :class="{ 'active': terminalTab === 'console' }"
                 @click="terminalTab = 'console'">
@@ -370,7 +386,7 @@
             <div class="terminal-actions">
               <button v-show="terminalTab === 'testcase'" class="clear-terminal-icon-btn action-icon-btn"
                 @click="resetTerminal" title="Clear Terminal">
-                <Icon type="ios-trash-outline" />
+                <Icon type="ios-trash" />
               </button>
             </div>
           </div>
@@ -528,7 +544,7 @@ import { JUDGE_STATUS, CONTEST_STATUS, buildProblemCodeKey } from '@/utils/const
 import api from '@oj/api'
 import ojUtils from '@/utils/utils'
 import { pie, largePie } from './chartData'
-// import FlameIcon from '@oj/components/FlameIcon.vue'
+import FlameIcon from '@oj/components/FlameIcon.vue'
 import ProblemDiscussion from './ProblemDiscussion.vue'
 import SubmissionAnalysis from './SubmissionAnalysis.vue'
 import { Terminal } from 'xterm'
@@ -536,6 +552,7 @@ import { FitAddon } from 'xterm-addon-fit'
 import 'xterm/css/xterm.css'
 import PerformanceChart from '@oj/components/PerformanceChart.vue'
 import ProblemStatsChart from '@oj/components/ProblemStatsChart.vue'
+import ContestDatabaseProblemView from './ContestDatabaseProblemView.vue'
 
 // 只显示这些状态的图形占用
 const filtedStatus = ['-1', '-2', '0', '1', '2', '3', '4', '8']
@@ -544,11 +561,12 @@ export default {
   name: 'ContestProblem',
   components: {
     MonacoEditor,
-    // FlameIcon,
+    FlameIcon,
     ProblemDiscussion,
     SubmissionAnalysis,
     NexusLanguageSelector,
     WorkspaceSettingsModal: () => import('@oj/components/WorkspaceSettingsModal.vue'),
+    ContestDatabaseProblemView,
     PerformanceChart,
     ProblemStatsChart
   },
@@ -677,6 +695,7 @@ export default {
       problem: {
         title: '',
         description: '',
+        problem_type: 'DSA',
         hint: '',
         my_status: '',
         template: {},
@@ -1960,6 +1979,17 @@ export default {
     }
   },
   computed: {
+    activeTabTitle() {
+      const titles = {
+        description: 'Description',
+        info: 'Information',
+        editorial: 'Editorial',
+        discussion: 'Discussion',
+        submissions: 'Submissions',
+        'my-submissions': 'Submissions'
+      }
+      return titles[this.activePanel] || 'Description'
+    },
     ...mapState({
       userOverview: function (state) { return state.contest.userOverview || {} },
       contestProblems: function (state) { return state.contest.contestProblems || [] },
@@ -2106,47 +2136,35 @@ export default {
 <style lang="less" scoped>
 @import "~@/styles/theme.less";
 
+.nexus-root {
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+}
+
 .nexus-problem-container {
   display: flex;
-  height: calc(100vh - 50px); // Exact viewport height minus navbar
+  height: 100vh;
   width: 100%;
-  padding: 0; 
-  margin-top: 50px; // Flush with navbar
-  gap: 1px; // Minimal gap for a sleek layout
-  background: transparent;
+  padding: 50px 12px 12px 12px;
+  gap: 12px;
+  background: #09090b;
   box-sizing: border-box;
   overflow: hidden;
   color: #f8fafc;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-}
-
-.nexus-panel {
-  // background: rgba(15, 23, 42, 0.4);
-  background: transparent;
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Inter', sans-serif !important;
 }
 
 .nexus-resizer {
-  width: 10px;
-  margin: 0 -3px;
-  /* Allow overlap for better hit area */
+  width: 8px;
+  margin: 0 -4px;
   height: 100%;
   cursor: col-resize;
   position: relative;
-  transition: background 0.2s, width 0.2s;
   z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
   flex-shrink: 0;
 
   &::before {
@@ -2154,256 +2172,158 @@ export default {
     position: absolute;
     width: 2px;
     height: 100%;
-    left: 50%;
-    transform: translateX(-50%);
     background: rgba(255, 255, 255, 0.05);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.3s;
   }
 
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to right, transparent, rgba(59, 130, 246, 0.1), transparent);
-    opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: none;
-  }
-
-  &:hover,
-  &.dragging {
-    background: rgba(59, 130, 246, 0.03);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-
+  &:hover, &.dragging {
     &::before {
       width: 3px;
-      background: #3b82f6;
-      box-shadow: 0 0 15px #3b82f6, 0 0 30px rgba(59, 130, 246, 0.3);
+      background: #818cf8;
+      box-shadow: 0 0 15px rgba(129, 140, 248, 0.5);
     }
-
-    &::after {
-      opacity: 1;
-    }
-
     .resizer-nub {
-      height: 60px;
-      background: white;
-      box-shadow: 0 0 10px white;
+      height: 48px;
+      background: #818cf8;
       opacity: 1;
     }
   }
 
   .resizer-nub {
     width: 3px;
-    height: 32px;
+    height: 24px;
     background: rgba(255, 255, 255, 0.2);
     border-radius: 4px;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.3s;
     z-index: 2;
-    opacity: 0.6;
   }
 }
 
-/* Left Panel: Discovery (50%) */
+.nexus-panel {
+  background: rgba(24, 24, 27, 0.4);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.nexus-dock {
+  width: 52px;
+  background: rgba(24, 24, 27, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 18px;
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+
+  .dock-item {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: rgba(255, 255, 255, 0.4);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    &.active {
+      background: rgba(99, 102, 241, 0.15);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+  }
+}
+
 .problem-intel {
   flex: 0 0 auto;
   flex-shrink: 0;
   height: 100%;
-  padding-right: 0px;
 
   .panel-header {
-    padding: 12px 20px 10px; // Compact header
+    height: 48px;
+    padding: 0 20px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    background: rgba(255, 255, 255, 0.02);
 
-    .problem-title {
-      font-size: 32px;
-      font-weight: 800;
-      color: #fff;
-      margin: 0;
-      letter-spacing: -0.05em;
-      font-family: 'Inter', sans-serif;
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #a1a1aa;
     }
 
-    .header-actions {
+    .header-right {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
+    }
 
-      .contest-mini-controls {
+    .difficulty-badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      &.low { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+      &.mid { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+      &.high { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    }
+
+    .contest-mini-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 12px;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+
+      .icon-nav-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #94a3b8;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
         display: flex;
         align-items: center;
-        gap: 16px;
-        padding-left: 16px;
-        border-left: 1px solid rgba(255, 255, 255, 0.1);
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
 
-        .icon-nav-btn {
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          color: #94a3b8;
-          width: 36px;
-          height: 36px;
-          border-radius: 10px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.2s;
-
-          &:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-            transform: translateX(-2px);
-          }
-
-          i {
-            font-size: 18px;
-          }
-        }
-
-        .contest-mini-timer {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 8px 18px;
-          background: rgba(255, 255, 255, 0.03);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          border-radius: 100px;
+        &:hover {
+          background: rgba(255, 255, 255, 0.1);
           color: #fff;
-          font-family: 'JetBrains Mono', monospace;
-          font-weight: 700;
-          font-size: 15px;
-          letter-spacing: 0.05em;
-          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-
-          &.warning {
-            background: rgba(239, 68, 68, 0.1);
-            border-color: rgba(239, 68, 68, 0.3);
-            color: #ef4444;
-            animation: pulse-red 2s infinite;
-          }
-
-          i {
-            font-size: 14px;
-            opacity: 0.6;
-          }
+          transform: translateY(-1px);
         }
       }
-    }
-  }
 
-  @keyframes timer-pulse {
-    0% {
-      opacity: 1;
-    }
-
-    50% {
-      opacity: 0.7;
-    }
-
-    100% {
-      opacity: 1;
-    }
-  }
-
-  // Contest Mode Header
-  .contest-mode-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 24px;
-    background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(247, 147, 30, 0.05) 100%);
-    border-bottom: 1px solid rgba(255, 107, 53, 0.2);
-    gap: 16px;
-  }
-
-  .contest-breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    flex: 1;
-  }
-
-  .back-to-contest-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    background: rgba(59, 130, 246, 0.1);
-    border: 1px solid rgba(59, 130, 246, 0.3);
-    border-radius: 8px;
-    color: #3b82f6;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-
-    &:hover {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: rgba(59, 130, 246, 0.5);
-      transform: translateX(-2px);
-    }
-
-    i {
-      font-size: 16px;
-    }
-  }
-
-  .breadcrumb-separator {
-    color: rgba(255, 255, 255, 0.3);
-    margin: 0 4px;
-  }
-
-  .breadcrumb-item {
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .breadcrumb-current {
-    color: #3b82f6;
-    font-weight: 600;
-  }
-
-  .problem-timer {
-    flex-shrink: 0;
-  }
-
-  .nexus-tabs {
-    padding: 0 24px;
-    display: flex;
-    gap: 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-
-    .tab-item {
-      background: transparent;
-      border: none;
-      padding: 14px 0;
-      color: #64748b;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      position: relative;
-      transition: all 0.2s;
-
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: -1px;
-        left: 0;
-        width: 0;
-        height: 2px;
-        background: #3b82f6;
-        transition: width 0.3s;
-      }
-
-      &.active {
-        color: var(--nexus-text-primary);
-
-        &::after {
-          width: 100%;
-        }
+      .contest-mini-timer {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 8px;
+        color: #818cf8;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 700;
+        font-size: 12px;
       }
     }
   }
@@ -2412,6 +2332,46 @@ export default {
     flex: 1;
     overflow-y: auto;
     padding: 24px;
+    
+    .problem-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .nexus-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+
+      .info-card {
+        background: rgba(255, 255, 255, 0.02);
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        label {
+          font-size: 11px;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          color: #71717a;
+          font-weight: 600;
+          margin: 0;
+        }
+
+        .value {
+          font-size: 14px;
+          font-weight: 700;
+          color: #fafafa;
+        }
+      }
+    }
 
     .markdown-body {
       font-family: 'Inter', sans-serif;
@@ -2419,12 +2379,7 @@ export default {
       line-height: 1.8;
       color: rgba(255, 255, 255, 0.7);
 
-      h1,
-      h2,
-      h3,
-      h4,
-      h5,
-      h6 {
+      h1, h2, h3, h4, h5, h6 {
         font-family: 'Playfair Display', serif;
         color: #fff;
         margin-bottom: 0.5em;
@@ -2444,130 +2399,177 @@ export default {
         margin-bottom: 16px;
         display: flex;
         align-items: center;
-
-        &::before {
-          display: none;
-        }
       }
     }
   }
 }
 
 /* Right Panel: Hub (50%) */
-.code-hub {
+.workspace-area {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-width: 0;
-  /* Crucial: allows shrinking below min-content width to prevent viewport overflow */
-  display: flex;
-  flex-direction: column;
-  // padding-left: 12px;
-  gap: 16px;
-  /* VISIBLE GAP between Editor and Terminal */
+  height: 100%;
 
-  .editor-sub-panel {
-    flex: 1.4;
+  .stage-header {
+    height: 48px;
+    padding: 0 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 
-    .editor-container {
+    .language-label, .stage-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #a1a1aa;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .action-btn {
+        height: 28px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        transition: all 0.2s;
+
+        &.run {
+          background: rgba(255, 255, 255, 0.05);
+          color: #e4e4e7;
+          &:hover { background: rgba(255, 255, 255, 0.1); }
+          &:disabled { opacity: 0.5; cursor: not-allowed; }
+        }
+
+        &.submit {
+          background: #6366f1;
+          color: #fff;
+          &:hover { background: #4f46e5; box-shadow: 0 0 15px rgba(99, 102, 241, 0.4); }
+          &:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+        }
+      }
+    }
+  }
+
+  .editor-stage {
+    flex: 7 1 0%;
+    background: #0c0c0e;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .editor-wrapper {
       flex: 1;
-      position: relative;
       overflow: hidden;
+      position: relative;
+      
+      & > div {
+        height: 100% !important;
+      }
     }
   }
 
-  .terminal-sub-panel {
-    flex: 0.8;
-    height: 45% !important;
-    /* Forces visible height */
+  .result-stage {
+    flex: 3 1 0%;
     min-height: 280px;
-  }
-}
-
-.hub-header,
-.terminal-header {
-  height: 52px;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-
-  .lang-selector {
+    background: #0c0c0e;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    overflow: hidden;
+
+    .terminal-tabs {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      .term-tab {
+        background: transparent;
+        border: none;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        opacity: 0.5;
+        transition: all 0.2s;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+
+        i {
+          font-size: 16px;
+        }
+
+        &:hover {
+          opacity: 0.8;
+          background: rgba(255, 255, 255, 0.05);
+        }
+
+        &.active {
+          opacity: 1;
+          color: #818cf8;
+          background: rgba(129, 140, 248, 0.1);
+        }
+      }
+    }
+
+    .terminal-body {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto !important;
+      min-height: 0;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+
+      .terminal-placeholder {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #475569;
+        text-align: center;
+        gap: 16px;
+
+        .placeholder-icon {
+          font-size: 40px;
+          opacity: 0.2;
+          margin-bottom: 8px;
+        }
+
+        p {
+          font-size: 14px;
+          font-weight: 500;
+          color: #64748b;
+          max-width: 300px;
+        }
+      }
+    }
   }
 }
 
-.terminal-tabs {
-  .term-tab {
-    background: transparent;
-    border: none;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 600;
-    font-size: 14px;
-  }
-}
 
-.nexus-submissions-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 0;
-  color: #94a3b8;
-
-  p {
-    margin-top: 16px;
-    font-size: 14px;
-  }
-}
-
-.terminal-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 16px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
-
-  .terminal-placeholder {
-    color: #475569;
-    text-align: center;
-    margin-top: 20px;
-  }
-
-  .log-entry {
-    margin-bottom: 8px;
-    line-height: 1.6;
-
-    &.output {
-      color: #cbd5e1;
-    }
-
-    &.error {
-      color: #ef4444;
-    }
-
-    &.sys-log {
-      color: #3b82f6;
-      opacity: 0.8;
-    }
-
-    .prompt {
-      color: #3b82f6;
-      margin-right: 10px;
-      font-weight: bold;
-    }
-  }
-
-  /* Performance Analytics Charts Layer (Moved to Left Panel) */
-  .performance-analysis-section {
-    display: none;
-  }
-}
 
 @keyframes nexusSlideUp {
   from {
@@ -2670,70 +2672,7 @@ export default {
   }
 }
 
-.hub-header {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 8px 16px !important;
-  background: rgba(255, 255, 255, 0.02) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 
-  .hub-controls {
-    display: flex !important;
-    align-items: center !important;
-    gap: 12px !important;
-
-    .header-divider {
-      width: 1px;
-      height: 16px;
-      background: rgba(255, 255, 255, 0.1);
-      margin: 0 4px;
-    }
-
-    .action-btn {
-      display: flex !important;
-      align-items: center !important;
-      gap: 6px !important;
-      height: 28px !important;
-      padding: 0 12px !important;
-      border-radius: 6px !important;
-      font-size: 12px !important;
-      font-weight: 600 !important;
-      cursor: pointer !important;
-      transition: all 0.2s !important;
-      border: 1px solid transparent !important;
-
-      &.run-btn {
-        background: rgba(255, 255, 255, 0.05) !important;
-        color: #94a3b8 !important;
-        border-color: rgba(255, 255, 255, 0.1) !important;
-
-        &:hover:not(:disabled) {
-          background: rgba(255, 255, 255, 0.1) !important;
-          color: #fff !important;
-        }
-      }
-
-      &.submit-btn {
-        background: rgba(34, 197, 94, 0.1) !important;
-        color: #4ade80 !important;
-        border-color: rgba(34, 197, 94, 0.2) !important;
-
-        &:hover:not(:disabled) {
-          background: #22c55e !important;
-          color: #fff !important;
-          box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4) !important;
-          transform: translateY(-1px) !important;
-        }
-      }
-
-      &:disabled {
-        opacity: 0.5 !important;
-        cursor: not-allowed !important;
-      }
-    }
-  }
-}
 
 .icon-btn {
   background: transparent;
@@ -3272,7 +3211,7 @@ export default {
     padding: 24px 24px 24px 16px;
     border-radius: 16px;
     margin-bottom: 20px;
-    background: rgba(255, 255, 255, 0.03);
+background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     position: relative;
@@ -3657,217 +3596,7 @@ export default {
     line-height: 1.7;
     margin-bottom: 16px;
   }
-}
 
-/* Console & Terminal Expansion (v2.7) */
-.terminal-sub-panel {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.terminal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 16px;
-  background: rgba(10, 10, 10, 0.4);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-
-  .terminal-tabs {
-    display: flex;
-    gap: 12px;
-
-    .term-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      color: #94a3b8;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border-radius: 10px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-
-      i {
-        font-size: 16px;
-        opacity: 0.7;
-      }
-
-      &:hover {
-        color: #fff;
-        background: rgba(255, 255, 255, 0.05);
-        border-color: rgba(255, 255, 255, 0.08);
-      }
-
-      &.active {
-        color: #fff;
-        background: rgba(59, 130, 246, 0.12);
-        border-color: rgba(59, 130, 246, 0.2);
-        box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
-
-        i {
-          color: #60a5fa;
-          opacity: 1;
-        }
-
-        &::after {
-          content: '';
-          position: absolute;
-          bottom: -11px;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 40px;
-          height: 2px;
-          background: #3b82f6;
-          box-shadow: 0 0 12px #3b82f6;
-          border-radius: 2px;
-        }
-      }
-    }
-  }
-
-  .terminal-actions {
-    display: flex;
-    gap: 10px;
-  }
-}
-
-.terminal-content {
-  flex: 1;
-  position: relative;
-  background: #0a0a0a;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.terminal-body {
-  flex: 1;
-  padding: 16px;
-  overflow-y: auto !important;
-  min-height: 0;
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: 13px;
-  line-height: 1.6;
-
-  .terminal-placeholder {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #475569;
-    text-align: center;
-    gap: 16px;
-
-    .placeholder-icon {
-      font-size: 40px;
-      opacity: 0.2;
-    }
-
-    p {
-      // max-width: 250px;
-      font-size: 14px;
-      font-weight: 500;
-    }
-  }
-}
-
-.logs-container {
-  padding-bottom: 40px;
-}
-
-.log-entry {
-  margin-bottom: 4px;
-  display: flex;
-
-  .log-content {
-    word-break: break-all;
-    white-space: pre-wrap;
-  }
-
-  &.info {
-    color: #94a3b8;
-  }
-
-  &.success {
-    color: #10b981;
-    font-weight: 700;
-
-    &::before {
-      content: '✓ ';
-    }
-  }
-
-  &.error {
-    color: #ef4444;
-
-    &::before {
-      content: '✕ ';
-    }
-  }
-
-  &.warning {
-    color: #fbbf24;
-  }
-
-  &.timestamp {
-    color: #475569;
-    font-size: 11px;
-    margin-top: 8px;
-    opacity: 0.8;
-  }
-
-  .output-block-wrapper {
-    position: relative;
-    width: 100%;
-    margin: 12px 0;
-
-    .copy-output-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #94a3b8;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: #fff;
-        border-color: rgba(59, 130, 246, 0.5);
-      }
-    }
-
-    .output-block {
-      margin: 0 !important;
-      padding: 16px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(59, 130, 246, 0.1);
-      border-left: 3px solid #3b82f6;
-      color: #e2e8f0;
-      font-size: 14px;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
-    }
-  }
-}
 
 /* Terminal Styles v2.9.0 - Xterm.js */
 .terminal-status-banner {
@@ -3944,9 +3673,9 @@ export default {
 }
 
 .clear-terminal-icon-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #64748b;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
   width: 32px;
   height: 32px;
   border-radius: 8px;
@@ -3954,14 +3683,19 @@ export default {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
-  font-size: 20px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 18px;
 
   &:hover {
-    color: #ef4444;
-    border-color: rgba(239, 68, 68, 0.3);
-    background: rgba(239, 68, 68, 0.1);
-    box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    border-color: rgba(248, 113, 113, 0.2);
+    background: rgba(248, 113, 113, 0.08);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 }
 
@@ -4388,4 +4122,5 @@ export default {
   opacity: 0;
 }
 
+}
 </style>

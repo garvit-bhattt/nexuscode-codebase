@@ -29,7 +29,7 @@ int add(int a, int b) {
     "compile": {
         "src_name": "main.c",
         "exe_name": "main",
-        "max_cpu_time": 3000,
+        "max_cpu_time": 5000,
         "max_real_time": 10000,
         "max_memory": 256 * 1024 * 1024,
         "compile_command": "/usr/bin/gcc -DONLINE_JUDGE -O2 -w -fmax-errors=3 -std=c17 {src_path} -lm -o {exe_path}",
@@ -119,8 +119,8 @@ class Main {
     "compile": {
         "src_name": "Main.java",
         "exe_name": "Main",
-        "max_cpu_time": 5000,
-        "max_real_time": 10000,
+        "max_cpu_time": 10000,
+        "max_real_time": 20000,
         "max_memory": -1,
         "compile_command": "/usr/bin/javac {src_path} -d {exe_dir}"
     },
@@ -200,8 +200,8 @@ func main() {
     "compile": {
         "src_name": "main.go",
         "exe_name": "main",
-        "max_cpu_time": 3000,
-        "max_real_time": 5000,
+        "max_cpu_time": 5000,
+        "max_real_time": 10000,
         "max_memory": 1024 * 1024 * 1024,
         "compile_command": "/usr/bin/go build -o {exe_path} {src_path}",
         "env": ["GOCACHE=/tmp", "GOPATH=/tmp", "GOMAXPROCS=1"] + default_env
@@ -230,8 +230,8 @@ console.log(add(1, 2))
     "compile": {
         "src_name": "main.js",
         "exe_name": "main.js",
-        "max_cpu_time": 3000,
-        "max_real_time": 5000,
+        "max_cpu_time": 10000,
+        "max_real_time": 20000,
         "max_memory": 1024 * 1024 * 1024,
         "compile_command": "/usr/bin/node --check {src_path}",
         "env": default_env

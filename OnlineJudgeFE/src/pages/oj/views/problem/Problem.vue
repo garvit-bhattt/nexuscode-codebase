@@ -2581,7 +2581,13 @@ export default {
         align-items: center;
 
         &::before {
-          display: none;
+          content: "";
+          display: inline-block;
+          width: 4px;
+          height: 16px;
+          background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+          border-radius: 2px;
+          margin-right: 12px;
         }
       }
     }
@@ -2893,39 +2899,51 @@ export default {
 }
 
 .nexus-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.info-card {
+  background: rgba(255, 255, 255, 0.02);
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: 4px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
 
-  .info-card {
-    background: rgba(255, 255, 255, 0.02);
-    padding: 14px 20px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: background 0.2s;
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+  }
 
-    &:hover {
-      background: rgba(255, 255, 255, 0.04);
-    }
+  label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #71717a;
+    font-weight: 600;
+    margin: 0;
+  }
 
-    label {
-      font-size: 13px;
-      color: #a1a1aa;
-      font-weight: 500;
-      margin: 0;
-    }
-
-    .value {
-      font-size: 15px;
-      font-weight: 600;
-      color: #fafafa;
-    }
+  .value {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fafafa;
   }
 }
+
+.diff-low { color: #10b981; }
+.diff-mid { color: #f59e0b; }
+.diff-high { color: #ef4444; }
+
+
 
 .nexus-chip {
   padding: 6px 16px;

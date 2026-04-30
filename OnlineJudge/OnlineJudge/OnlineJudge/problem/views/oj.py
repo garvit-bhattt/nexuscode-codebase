@@ -79,9 +79,14 @@ class ProblemAPI(APIView):
 
             try:
                 # Optimized: prefetch tags to avoid N+1 and select_related for creator
-                problem = Problem.objects.select_related("created_by") \
-                    .prefetch_related("tags") \
-                    .get(_id=problem_id, contest_id__isnull=True, visible=True)
+                if request.user.is_admin_role():
+                    problem = Problem.objects.select_related("created_by") \
+                        .prefetch_related("tags") \
+                        .get(_id=problem_id, contest_id__isnull=True)
+                else:
+                    problem = Problem.objects.select_related("created_by") \
+                        .prefetch_related("tags") \
+                        .get(_id=problem_id, contest_id__isnull=True, visible=True)
                 problem_data = ProblemSerializer(problem).data
                 self._add_problem_status(request, problem_data)
                 

@@ -114,7 +114,10 @@ class SubmissionAPI(CSRFExemptAPIView):
         logger.info(f"📥 RECEIVING SUBMISSION | Problem: {data.get('problem_id')} | Language: {data.get('language')} | User: {request.user.id}")
         
         try:
-            problem = Problem.objects.get(id=data["problem_id"], contest_id=data.get("contest_id"), visible=True)
+            if request.user.is_admin_role():
+                problem = Problem.objects.get(id=data["problem_id"], contest_id=data.get("contest_id"))
+            else:
+                problem = Problem.objects.get(id=data["problem_id"], contest_id=data.get("contest_id"), visible=True)
         except Problem.DoesNotExist:
             return self.error("Problem not exist")
         except Exception as e:

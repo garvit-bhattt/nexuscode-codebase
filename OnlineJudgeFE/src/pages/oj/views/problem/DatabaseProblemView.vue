@@ -78,6 +78,14 @@
               <label>Total Accepted</label>
               <div class="value">{{ problem.accepted_number }}</div>
             </div>
+            <div class="info-card" v-if="problem.time_limit">
+              <label>Time Limit</label>
+              <div class="value">{{ problem.time_limit }}ms</div>
+            </div>
+            <div class="info-card" v-if="problem.memory_limit">
+              <label>Memory Limit</label>
+              <div class="value">{{ problem.memory_limit }}MB</div>
+            </div>
           </div>
           <ProblemStatsChart v-if="problem.statistic_info" :stats="problem.statistic_info" :total="problem.submission_number" />
         </div>
@@ -1046,34 +1054,40 @@ export default {
   border-radius: 2px 2px 0 0;
 }
 .nexus-info-grid {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 .info-card {
   background: rgba(255, 255, 255, 0.02);
-  padding: 14px 20px;
-  border-radius: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: background 0.2s;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
 }
 .info-card:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
 }
 .info-card label {
-  font-size: 13px;
-  color: #a1a1aa;
-  font-weight: 500;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #71717a;
+  font-weight: 600;
   margin: 0;
 }
 .info-card .value {
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 700;
   color: #fafafa;
-  font-weight: 600;
 }
 .diff-low { color: #10b981; }
 .diff-mid { color: #f59e0b; }
