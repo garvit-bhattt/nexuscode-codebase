@@ -121,6 +121,8 @@ def _build_test_case_info_from_files(test_case_id, is_spj):
 
 
 def _safe_copy_file(src_path, dst_path, retries=6):
+    import subprocess
+    import time
     last_err = None
     for attempt in range(retries):
         try:
@@ -133,6 +135,13 @@ def _safe_copy_file(src_path, dst_path, retries=6):
                 time.sleep(0.2 * (attempt + 1))
                 continue
             raise
+            
+    # macOS fallback
+    try:
+        subprocess.run(["cp", src_path, dst_path], check=True)
+        return
+    except Exception as e:
+        logger.error(f"Fallback cp failed: {e}")
 
     if last_err:
         raise last_err
