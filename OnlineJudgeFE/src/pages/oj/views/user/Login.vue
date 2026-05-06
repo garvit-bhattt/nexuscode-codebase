@@ -90,6 +90,7 @@ export default {
     return {
       tfaRequired: false,
       btnLoginLoading: false,
+      syncing: false,
       formLogin: {
         username: '',
         password: '',
@@ -106,32 +107,46 @@ export default {
       }
     }
   },
-  mounted () {
-    // Listen for auth state changes (redirect back from Supabase)
+  async mounted () {
+    // 1. Check for session immediately (handles direct redirect with hash)
+    const { data: { session } } = await supabase.auth.getSession()
+    if (session) {
+      await this.syncSupabaseAuth(session)
+    }
+
+    // 2. Also listen for auth state changes for future events
     supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' && session) {
-        this.btnLoginLoading = true
-        try {
-          // Tell our backend that this Supabase user is legit
-          const res = await api.supabaseLogin({
-            supabase_id: session.user.id,
-            email: session.user.email,
-            token: session.access_token
-          })
-          this.getProfile()
-          this.$success(this.$i18n.t('m.Welcome_back'))
-          const redirect = this.$route.query.redirect || '/'
-          this.$router.push(redirect)
-        } catch (e) {
-          this.$error('Failed to sync with NexusCode backend')
-        } finally {
-          this.btnLoginLoading = false
-        }
+        await this.syncSupabaseAuth(session)
       }
     })
   },
   methods: {
     ...mapActions(['getProfile', 'changeModalStatus']),
+    async syncSupabaseAuth(session) {
+      if (this.syncing) return
+      this.syncing = true
+      this.btnLoginLoading = true
+      try {
+        await api.supabaseLogin({
+          supabase_id: session.user.id,
+          email: session.user.email,
+          token: session.access_token
+        })
+        this.getProfile()
+        this.$success(this.$i18n.t('m.Welcome_back'))
+        const redirect = this.$route.query.redirect || '/'
+        this.$router.push(redirect)
+      } catch (e) {
+        // Only show error if we haven't already logged in (to avoid double messages)
+        if (!this.profile || !this.profile.user) {
+          this.$error('Failed to sync with NexusCode backend')
+        }
+      } finally {
+        this.btnLoginLoading = false
+        this.syncing = false
+      }
+    },
     handleLogin() {
       this.validateForm('formLogin').then(valid => {
         this.btnLoginLoading = true
@@ -166,7 +181,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['website'])
+    ...mapGetters(['website', 'profile'])
   }
 }
 </script>

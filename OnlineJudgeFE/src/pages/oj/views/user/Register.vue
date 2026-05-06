@@ -169,6 +169,7 @@ export default {
 
     return {
       btnRegisterLoading: false,
+      syncing: false,
       formRegister: {
         real_name: '',
         username: '',
@@ -201,8 +202,46 @@ export default {
       }
     }
   },
+  async mounted () {
+    this.getCaptchaSrc()
+    // 1. Check for session immediately (handles direct redirect with hash)
+    const { data: { session } } = await supabase.auth.getSession()
+    if (session) {
+      await this.syncSupabaseAuth(session)
+    }
+
+    // 2. Also listen for auth state changes for future events
+    supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        await this.syncSupabaseAuth(session)
+      }
+    })
+  },
   methods: {
     ...mapActions(['getProfile']),
+    async syncSupabaseAuth(session) {
+      if (this.syncing) return
+      this.syncing = true
+      this.btnRegisterLoading = true
+      try {
+        await api.supabaseLogin({
+          supabase_id: session.user.id,
+          email: session.user.email,
+          token: session.access_token
+        })
+        this.getProfile()
+        this.$success(this.$i18n.t('m.Welcome_back'))
+        const redirect = this.$route.query.redirect || '/'
+        this.$router.push(redirect)
+      } catch (e) {
+        if (!this.profile || !this.profile.user) {
+          this.$error('Failed to sync with NexusCode backend')
+        }
+      } finally {
+        this.btnRegisterLoading = false
+        this.syncing = false
+      }
+    },
     handleRegister() {
       this.validateForm('formRegister').then(valid => {
         let formData = Object.assign({}, this.formRegister)
@@ -234,7 +273,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['website'])
+    ...mapGetters(['website', 'profile'])
   }
 }
 </script>

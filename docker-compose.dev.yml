@@ -95,15 +95,15 @@ services:
       - NODE_ENV=development
       - TARGET=http://backend:8000
       - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - ./OnlineJudgeFE:/app
+      - /app/node_modules
     ports:
       - "8080:8080"
     tty: true
     stdin_open: true
     depends_on:
       - backend
-    volumes:
-      - ./OnlineJudgeFE:/app
-      - /app/node_modules
     networks:
       - oj-network
 
