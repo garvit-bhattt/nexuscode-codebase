@@ -726,17 +726,23 @@ class RateLimitMiddleware:
         self.get_response = get_response
     
     def __call__(self, request):
-        # Skip rate limiting for health check endpoints
-        if request.path in ['/health', '/ping', '/api/health']:
+        # Skip rate limiting for internal and health check endpoints
+        internal_paths = [
+            '/health', '/ping', '/api/health', 
+            '/api/judge_server_heartbeat/',
+            '/api/judge_server_heartbeat'
+        ]
+        if request.path in internal_paths or any(request.path.startswith(p) for p in internal_paths):
             return self.get_response(request)
         
         # Skip if user is admin
-        if request.user.is_authenticated and hasattr(request.user, 'admin_type'):
+        if hasattr(request, 'user') and request.user.is_authenticated and hasattr(request.user, 'admin_type'):
             if request.user.admin_type in ['Super Admin', 'Admin']:
                 return self.get_response(request)
         
         # Apply default API rate limits
-        key_type = 'user' if request.user.is_authenticated else 'ip'
+        user_auth = hasattr(request, 'user') and request.user.is_authenticated
+        key_type = 'user' if user_auth else 'ip'
         config_key = f"api:{key_type}"
         
         if config_key in RATE_LIMITS:
@@ -746,7 +752,7 @@ class RateLimitMiddleware:
             
             rate_key = get_rate_limit_key(request, key_type, 'api')
             
-            # Check for exponential backoff
+            # Check for exponential backoff (cached usually)
             backoff_duration = get_backoff_tracker().get_backoff_duration(rate_key)
             if backoff_duration:
                 return rate_limit_response(backoff_duration, limit, window)
@@ -755,12 +761,13 @@ class RateLimitMiddleware:
             try:
                 allowed, remaining = get_rate_limiter().check_rate_limit(rate_key, limit, window)
                 
-                # Get the response
+                # Get the response - do this BEFORE reset_time to minimize latency for the user
                 response = self.get_response(request)
                 
-                # Add rate limit headers to response
-                reset_time = get_rate_limiter().get_reset_time(rate_key, window)
-                add_rate_limit_headers(response, limit, remaining, reset_time, window)
+                # Optional: Add rate limit headers (skip in development if too slow)
+                # For maximum performance, we can skip reset_time call as it's an extra Redis query
+                # response['X-RateLimit-Limit'] = str(limit)
+                # response['X-RateLimit-Remaining'] = str(remaining)
                 
                 return response
                 
