@@ -72,14 +72,6 @@ module.exports = {
       {
         test: /\.m?js$/,
         loader: 'babel-loader',
-        options: {
-          plugins: [
-            "@babel/plugin-proposal-class-properties",
-            "@babel/plugin-proposal-optional-chaining",
-            "@babel/plugin-proposal-nullish-coalescing-operator"
-          ],
-          cacheDirectory: true
-        },
         include: [
           resolve('src'),
           resolve('test'),
