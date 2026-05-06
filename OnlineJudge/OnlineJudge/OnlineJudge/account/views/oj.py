@@ -297,7 +297,7 @@ class SupabaseLoginAPI(CSRFExemptAPIView):
                     email=email,
                     supabase_id=supabase_id
                 )
-                # Note: UserProfile is created via post_save signal
+                UserProfile.objects.get_or_create(user=user)
 
         if user.is_disabled:
             return self.error("Your account has been disabled")
