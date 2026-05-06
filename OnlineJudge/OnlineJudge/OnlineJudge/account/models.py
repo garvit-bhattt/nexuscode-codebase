@@ -60,6 +60,7 @@ class User(AbstractBaseUser):
     open_api = models.BooleanField(default=False)
     open_api_appkey = models.TextField(null=True)
     is_disabled = models.BooleanField(default=False)
+    supabase_id = models.TextField(null=True)
 
     USERNAME_FIELD = "username"
     REQUIRED_FIELDS = []
