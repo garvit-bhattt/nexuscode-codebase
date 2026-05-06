@@ -43,7 +43,7 @@ module.exports = {
   },
   resolve: {
     modules: ['node_modules'],
-    extensions: ['.js', '.vue', '.json'],
+    extensions: ['.js', '.vue', '.json', '.mjs'],
     alias: {
       'vue$': 'vue/dist/vue.esm.js',
       '@': resolve('src'),
@@ -73,7 +73,11 @@ module.exports = {
         test: /\.m?js$/,
         loader: 'babel-loader',
         options: {
-          babelrc: true,
+          plugins: [
+            "@babel/plugin-proposal-class-properties",
+            "@babel/plugin-proposal-optional-chaining",
+            "@babel/plugin-proposal-nullish-coalescing-operator"
+          ],
           cacheDirectory: true
         },
         include: [
