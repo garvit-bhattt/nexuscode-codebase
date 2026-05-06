@@ -6,6 +6,8 @@ import os
 import shutil
 import time
 import uuid
+import ssl
+import redis
 
 from flask import Flask, request, Response
 from flask_cors import CORS
@@ -16,12 +18,58 @@ from config import (JUDGER_WORKSPACE_BASE, SPJ_SRC_DIR, SPJ_EXE_DIR, COMPILER_US
                     RUN_USER_UID, RUN_GROUP_GID, TEST_CASE_DIR, JUDGER_RUN_LOG_PATH)
 from exception import TokenVerificationFailed, CompileError, SPJCompileError, JudgeClientError
 from judge_client import JudgeClient
-from utils import server_info, logger, token, ProblemIOMode
+from utils import server_info, logger, token, ProblemIOMode, validate_environment
+from auth_middleware import HMACAuthMiddleware, sign_response
+
+# Validate environment configuration at startup
+try:
+    validate_environment()
+    logger.info("Environment configuration validated successfully")
+except JudgeClientError as e:
+    logger.error(f"Environment validation failed: {str(e)}")
+    import sys
+    sys.exit(1)
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": "*", "allow_headers": ["Content-Type", "X-Judge-Server-Token"]}})
+CORS(app, resources={r"/*": {"origins": "*", "allow_headers": ["Content-Type", "X-Judge-Server-Token", "X-Signature", "X-Timestamp"]}})
 DEBUG = os.environ.get("judger_debug") == "1"
 app.debug = DEBUG
+
+# Initialize HMAC authentication middleware
+# Only enable if HMAC key is configured
+if os.getenv('JUDGE_SERVER_HMAC_KEY'):
+    hmac_middleware = HMACAuthMiddleware(app)
+    logger.info("HMAC authentication middleware enabled")
+else:
+    logger.warning("HMAC authentication middleware disabled - JUDGE_SERVER_HMAC_KEY not set")
+
+# Initialize Redis connection for concurrent execution limiting
+redis_client = None
+try:
+    redis_host = os.getenv('REDIS_HOST', 'redis')
+    redis_port = int(os.getenv('REDIS_PORT', '6379'))
+    redis_password = os.getenv('REDIS_PASSWORD')
+    redis_db = int(os.getenv('REDIS_DB', '1'))
+    
+    redis_client = redis.Redis(
+        host=redis_host,
+        port=redis_port,
+        password=redis_password,
+        db=redis_db,
+        decode_responses=True,
+        socket_connect_timeout=5,
+        socket_timeout=5
+    )
+    # Test connection
+    redis_client.ping()
+    logger.info(f"Redis connection established: {redis_host}:{redis_port}")
+except Exception as e:
+    logger.warning(f"Redis connection failed: {e}. Concurrent execution limiting disabled.")
+    redis_client = None
+
+# Concurrent execution limit (configurable)
+MAX_CONCURRENT_SUBMISSIONS = int(os.getenv('MAX_CONCURRENT_SUBMISSIONS', '50'))
+CONCURRENT_SUBMISSIONS_KEY = 'judge:concurrent_submissions'
 
 
 class InitSubmissionEnv(object):
@@ -60,6 +108,202 @@ TEST_CASE_REQUIRE_LOCAL_MIRROR = set()
 MIRROR_TEST_CASE_FILES = os.environ.get("MIRROR_TEST_CASE_FILES", "1") == "1"
 
 TEST_CASE_INFO_LOCK_PATH = "/tmp/judge_test_case_info.lock"
+
+
+def acquire_execution_slot(submission_id: str) -> bool:
+    """
+    Acquire an execution slot for concurrent limiting.
+    
+    Args:
+        submission_id: Unique submission identifier
+        
+    Returns:
+        bool: True if slot acquired, False if limit reached
+    """
+    if not redis_client:
+        # Redis not available, allow execution
+        return True
+    
+    try:
+        # Add submission to active set
+        current_count = redis_client.scard(CONCURRENT_SUBMISSIONS_KEY)
+        
+        if current_count >= MAX_CONCURRENT_SUBMISSIONS:
+            logger.warning(
+                f"Concurrent execution limit reached: {current_count}/{MAX_CONCURRENT_SUBMISSIONS}"
+            )
+            return False
+        
+        # Add to active submissions with 10-minute expiry as safety net
+        redis_client.sadd(CONCURRENT_SUBMISSIONS_KEY, submission_id)
+        redis_client.expire(CONCURRENT_SUBMISSIONS_KEY, 600)
+        
+        logger.info(
+            f"Execution slot acquired for {submission_id}: "
+            f"{current_count + 1}/{MAX_CONCURRENT_SUBMISSIONS}"
+        )
+        return True
+    except Exception as e:
+        logger.error(f"Failed to acquire execution slot: {e}")
+        # On error, allow execution (fail open)
+        return True
+
+
+def release_execution_slot(submission_id: str):
+    """
+    Release an execution slot after completion.
+    
+    Args:
+        submission_id: Unique submission identifier
+    """
+    if not redis_client:
+        return
+    
+    try:
+        redis_client.srem(CONCURRENT_SUBMISSIONS_KEY, submission_id)
+        current_count = redis_client.scard(CONCURRENT_SUBMISSIONS_KEY)
+        logger.info(
+            f"Execution slot released for {submission_id}: "
+            f"{current_count}/{MAX_CONCURRENT_SUBMISSIONS}"
+        )
+    except Exception as e:
+        logger.error(f"Failed to release execution slot: {e}")
+
+
+def validate_request_payload(data: dict, required_fields: list, field_types: dict) -> tuple:
+    """
+    Validate request payload structure and types.
+    
+    Args:
+        data: Request data dictionary
+        required_fields: List of required field names
+        field_types: Dictionary mapping field names to expected types
+        
+    Returns:
+        tuple: (is_valid, error_message)
+    """
+    if not isinstance(data, dict):
+        return False, "Request payload must be a JSON object"
+    
+    # Check required fields
+    for field in required_fields:
+        if field not in data:
+            return False, f"Missing required field: {field}"
+    
+    # Check field types
+    for field, expected_type in field_types.items():
+        if field in data:
+            value = data[field]
+            
+            # Handle None values
+            if value is None:
+                continue
+            
+            # Type checking
+            if expected_type == 'string' and not isinstance(value, str):
+                return False, f"Field '{field}' must be a string"
+            elif expected_type == 'integer' and not isinstance(value, int):
+                return False, f"Field '{field}' must be an integer"
+            elif expected_type == 'boolean' and not isinstance(value, bool):
+                return False, f"Field '{field}' must be a boolean"
+            elif expected_type == 'object' and not isinstance(value, dict):
+                return False, f"Field '{field}' must be an object"
+            elif expected_type == 'array' and not isinstance(value, list):
+                return False, f"Field '{field}' must be an array"
+    
+    return True, None
+
+
+def validate_submission_payload(data: dict) -> tuple:
+    """
+    Validate submission-specific payload constraints.
+    
+    Args:
+        data: Submission data dictionary
+        
+    Returns:
+        tuple: (is_valid, error_message)
+    """
+    # Validate language configuration
+    if 'language_config' in data:
+        lang_config = data['language_config']
+        if not isinstance(lang_config, dict):
+            return False, "language_config must be an object"
+        
+        # Check for required language config fields
+        if 'run' not in lang_config:
+            return False, "language_config must contain 'run' configuration"
+    
+    # Validate source code length
+    if 'src' in data:
+        src = data['src']
+        if not isinstance(src, str):
+            return False, "Source code must be a string"
+        
+        max_code_length = int(os.getenv('MAX_CODE_LENGTH', '65536'))  # 64KB default
+        if len(src) > max_code_length:
+            return False, f"Source code exceeds maximum length ({max_code_length} bytes)"
+        
+        if len(src) == 0:
+            return False, "Source code cannot be empty"
+    
+    # Validate test case ID if provided
+    if 'test_case_id' in data and data['test_case_id']:
+        test_case_id = data['test_case_id']
+        if not isinstance(test_case_id, str):
+            return False, "test_case_id must be a string"
+        
+        # Check if test case directory exists
+        test_case_dir = os.path.join(TEST_CASE_DIR, test_case_id)
+        if not os.path.isdir(test_case_dir):
+            return False, f"Test case not found: {test_case_id}"
+    
+    # Validate resource limits
+    if 'max_cpu_time' in data:
+        max_cpu_time = data['max_cpu_time']
+        if not isinstance(max_cpu_time, int) or max_cpu_time <= 0:
+            return False, "max_cpu_time must be a positive integer"
+        
+        max_allowed_cpu_time = int(os.getenv('MAX_CPU_TIME', '10000'))  # 10 seconds default
+        if max_cpu_time > max_allowed_cpu_time:
+            return False, f"max_cpu_time exceeds limit ({max_allowed_cpu_time}ms)"
+    
+    if 'max_memory' in data:
+        max_memory = data['max_memory']
+        if not isinstance(max_memory, int) or max_memory <= 0:
+            return False, "max_memory must be a positive integer"
+        
+        max_allowed_memory = int(os.getenv('MAX_MEMORY', '536870912'))  # 512MB default
+        if max_memory > max_allowed_memory:
+            return False, f"max_memory exceeds limit ({max_allowed_memory} bytes)"
+    
+    return True, None
+
+
+def sanitize_log_data(data: dict) -> dict:
+    """
+    Sanitize sensitive data from logs.
+    
+    Args:
+        data: Data dictionary to sanitize
+        
+    Returns:
+        dict: Sanitized data dictionary
+    """
+    sanitized = data.copy()
+    
+    # Remove or truncate sensitive fields
+    sensitive_fields = ['src', 'code', 'input', 'output', 'test_case']
+    
+    for field in sensitive_fields:
+        if field in sanitized:
+            if isinstance(sanitized[field], str):
+                # Truncate to first 50 characters
+                sanitized[field] = sanitized[field][:50] + '...' if len(sanitized[field]) > 50 else sanitized[field]
+            elif isinstance(sanitized[field], (list, dict)):
+                sanitized[field] = f"<{type(sanitized[field]).__name__} with {len(sanitized[field])} items>"
+    
+    return sanitized
 
 
 def _test_case_sort_key(file_name):
@@ -270,114 +514,125 @@ class JudgeServer:
 
         if not (test_case or test_case_id) or (test_case and test_case_id):
             raise JudgeClientError("invalid parameter")
-        # init
-        compile_config = language_config.get("compile")
-        run_config = language_config["run"]
+        
+        # Generate submission ID
         submission_id = uuid.uuid4().hex
+        
+        # Acquire execution slot for concurrent limiting
+        if not acquire_execution_slot(submission_id):
+            raise JudgeClientError("Server at capacity. Please try again later.")
+        
+        try:
+            # init
+            compile_config = language_config.get("compile")
+            run_config = language_config["run"]
 
-        is_spj = spj_version and spj_config
+            is_spj = spj_version and spj_config
 
-        if is_spj:
-            spj_exe_path = os.path.join(SPJ_EXE_DIR, spj_config["exe_name"].format(spj_version=spj_version))
-            # spj src has not been compiled
-            if not os.path.isfile(spj_exe_path):
-                logger.warning("%s does not exists, spj src will be recompiled")
-                cls.compile_spj(spj_version=spj_version, src=spj_src,
-                                spj_compile_config=spj_compile_config)
+            if is_spj:
+                spj_exe_path = os.path.join(SPJ_EXE_DIR, spj_config["exe_name"].format(spj_version=spj_version))
+                # spj src has not been compiled
+                if not os.path.isfile(spj_exe_path):
+                    logger.warning("%s does not exists, spj src will be recompiled")
+                    cls.compile_spj(spj_version=spj_version, src=spj_src,
+                                    spj_compile_config=spj_compile_config)
 
-        init_test_case_dir = bool(test_case)
-        with InitSubmissionEnv(JUDGER_WORKSPACE_BASE, submission_id=str(submission_id), init_test_case_dir=init_test_case_dir) as dirs:
-            submission_dir, test_case_dir = dirs
-            test_case_dir = test_case_dir or os.path.join(TEST_CASE_DIR, test_case_id)
+            init_test_case_dir = bool(test_case)
+            with InitSubmissionEnv(JUDGER_WORKSPACE_BASE, submission_id=str(submission_id), init_test_case_dir=init_test_case_dir) as dirs:
+                submission_dir, test_case_dir = dirs
+                test_case_dir = test_case_dir or os.path.join(TEST_CASE_DIR, test_case_id)
 
-            if compile_config:
-                src_path = os.path.join(submission_dir, compile_config["src_name"])
+                if compile_config:
+                    src_path = os.path.join(submission_dir, compile_config["src_name"])
 
-                # write source code into file
-                with open(src_path, "w", encoding="utf-8") as f:
-                    f.write(src)
-                os.chown(src_path, COMPILER_USER_UID, 0)
-                os.chmod(src_path, 0o400)
+                    # write source code into file
+                    with open(src_path, "w", encoding="utf-8") as f:
+                        f.write(src)
+                    os.chown(src_path, COMPILER_USER_UID, 0)
+                    os.chmod(src_path, 0o400)
 
-                # compile source code, return exe file path
-                exe_path = Compiler().compile(compile_config=compile_config,
-                                              src_path=src_path,
-                                              output_dir=submission_dir)
-                try:
-                    # Java exe_path is SOME_PATH/Main, but the real path is SOME_PATH/Main.class
-                    # We ignore it temporarily
-                    os.chown(exe_path, RUN_USER_UID, 0)
-                    os.chmod(exe_path, 0o500)
-                except Exception:
-                    pass
-            else:
-                exe_path = os.path.join(submission_dir, run_config["exe_name"])
-                with open(exe_path, "w", encoding="utf-8") as f:
-                    f.write(src)
-
-            if init_test_case_dir:
-                info = {"test_case_number": len(test_case), "spj": is_spj, "test_cases": {}}
-                # write test case
-                for index, item in enumerate(test_case):
-                    index += 1
-                    item_info = {}
-
-                    input_name = str(index) + ".in"
-                    item_info["input_name"] = input_name
-                    input_data = item["input"].encode("utf-8")
-                    item_info["input_size"] = len(input_data)
-
-                    with open(os.path.join(test_case_dir, input_name), "wb") as f:
-                        f.write(input_data)
-                    if not is_spj:
-                        output_name = str(index) + ".out"
-                        item_info["output_name"] = output_name
-                        output_data = item["output"].encode("utf-8")
-                        item_info["output_md5"] = hashlib.md5(output_data).hexdigest()
-                        item_info["output_size"] = len(output_data)
-                        item_info["stripped_output_md5"] = hashlib.md5(output_data.rstrip()).hexdigest()
-
-                        with open(os.path.join(test_case_dir, output_name), "wb") as f:
-                            f.write(output_data)
-                    info["test_cases"][index] = item_info
-                with open(os.path.join(test_case_dir, "info"), "w") as f:
-                    json.dump(info, f)
-
-            # Global cache for test case info (macOS Docker shared volume fix)
-            test_case_info = TEST_CASE_INFO_CACHE.get(test_case_id)
-
-            if not test_case_info and not init_test_case_dir:
-                try:
-                    test_case_info = load_test_case_info(test_case_id, is_spj=is_spj)
-                except Exception as e:
-                    msg = f"Test case info read failed: {str(e)}"
-                    if getattr(e, "errno", None) == 35:
-                        msg = f"System Error: File system contention detected on macOS ({e})"
-                    raise JudgeClientError(msg)
-
-                if MIRROR_TEST_CASE_FILES or test_case_id in TEST_CASE_REQUIRE_LOCAL_MIRROR:
-                    mirrored_test_case_dir = os.path.join(submission_dir, "test_case_mirror")
+                    # compile source code, return exe file path
+                    exe_path = Compiler().compile(compile_config=compile_config,
+                                                  src_path=src_path,
+                                                  output_dir=submission_dir)
                     try:
-                        _mirror_test_case_files(test_case_id, test_case_info, mirrored_test_case_dir)
-                        test_case_dir = mirrored_test_case_dir
+                        # Java exe_path is SOME_PATH/Main, but the real path is SOME_PATH/Main.class
+                        # We ignore it temporarily
+                        os.chown(exe_path, RUN_USER_UID, 0)
+                        os.chmod(exe_path, 0o500)
+                    except Exception:
+                        pass
+                else:
+                    exe_path = os.path.join(submission_dir, run_config["exe_name"])
+                    with open(exe_path, "w", encoding="utf-8") as f:
+                        f.write(src)
+
+                if init_test_case_dir:
+                    info = {"test_case_number": len(test_case), "spj": is_spj, "test_cases": {}}
+                    # write test case
+                    for index, item in enumerate(test_case):
+                        index += 1
+                        item_info = {}
+
+                        input_name = str(index) + ".in"
+                        item_info["input_name"] = input_name
+                        input_data = item["input"].encode("utf-8")
+                        item_info["input_size"] = len(input_data)
+
+                        with open(os.path.join(test_case_dir, input_name), "wb") as f:
+                            f.write(input_data)
+                        if not is_spj:
+                            output_name = str(index) + ".out"
+                            item_info["output_name"] = output_name
+                            output_data = item["output"].encode("utf-8")
+                            item_info["output_md5"] = hashlib.md5(output_data).hexdigest()
+                            item_info["output_size"] = len(output_data)
+                            item_info["stripped_output_md5"] = hashlib.md5(output_data.rstrip()).hexdigest()
+
+                            with open(os.path.join(test_case_dir, output_name), "wb") as f:
+                                f.write(output_data)
+                        info["test_cases"][index] = item_info
+                    with open(os.path.join(test_case_dir, "info"), "w") as f:
+                        json.dump(info, f)
+
+                # Global cache for test case info (macOS Docker shared volume fix)
+                test_case_info = TEST_CASE_INFO_CACHE.get(test_case_id)
+
+                if not test_case_info and not init_test_case_dir:
+                    try:
+                        test_case_info = load_test_case_info(test_case_id, is_spj=is_spj)
                     except Exception as e:
-                        logger.exception(e)
-                        raise JudgeClientError(f"Failed to mirror test cases locally: {e}")
+                        msg = f"Test case info read failed: {str(e)}"
+                        if getattr(e, "errno", None) == 35:
+                            msg = f"System Error: File system contention detected on macOS ({e})"
+                        raise JudgeClientError(msg)
 
-            judge_client = JudgeClient(run_config=language_config["run"],
-                                       exe_path=exe_path,
-                                       max_cpu_time=max_cpu_time,
-                                       max_memory=max_memory,
-                                       test_case_dir=test_case_dir,
-                                       submission_dir=submission_dir,
-                                       spj_version=spj_version,
-                                       spj_config=spj_config,
-                                       test_case_info=test_case_info,
-                                       output=output,
-                                       io_mode=io_mode)
-            run_result = judge_client.run()
+                    if MIRROR_TEST_CASE_FILES or test_case_id in TEST_CASE_REQUIRE_LOCAL_MIRROR:
+                        mirrored_test_case_dir = os.path.join(submission_dir, "test_case_mirror")
+                        try:
+                            _mirror_test_case_files(test_case_id, test_case_info, mirrored_test_case_dir)
+                            test_case_dir = mirrored_test_case_dir
+                        except Exception as e:
+                            logger.exception(e)
+                            raise JudgeClientError(f"Failed to mirror test cases locally: {e}")
 
-            return run_result
+                judge_client = JudgeClient(run_config=language_config["run"],
+                                           exe_path=exe_path,
+                                           max_cpu_time=max_cpu_time,
+                                           max_memory=max_memory,
+                                           test_case_dir=test_case_dir,
+                                           submission_dir=submission_dir,
+                                           spj_version=spj_version,
+                                           spj_config=spj_config,
+                                           test_case_info=test_case_info,
+                                           output=output,
+                                           io_mode=io_mode)
+                run_result = judge_client.run()
+
+                return run_result
+        finally:
+            # Always release execution slot
+            release_execution_slot(submission_id)
 
     @classmethod
     def judge_project(cls, submitted_files, judge_suite, max_cpu_time, max_memory, base_environment=None):
@@ -597,6 +852,43 @@ class JudgeServer:
         return "success"
 
 
+def log_security_event(event_type: str, details: dict):
+    """
+    Log security events in structured format.
+    
+    Args:
+        event_type: Type of security event
+        details: Event details dictionary
+    """
+    security_event = {
+        'event_type': event_type,
+        'timestamp': int(time.time()),
+        'source_ip': request.remote_addr if request else 'unknown',
+        'user_agent': request.headers.get('User-Agent', 'unknown') if request else 'unknown',
+        **details
+    }
+    
+    # Sanitize sensitive data
+    sanitized_event = sanitize_log_data(security_event)
+    
+    # Log as structured JSON for security monitoring
+    logger.warning(f"SECURITY_EVENT: {json.dumps(sanitized_event)}")
+
+
+@app.route('/health', methods=["GET"])
+def health_check():
+    """
+    Health check endpoint (no authentication required).
+    
+    Returns service status and basic information.
+    """
+    return Response(json.dumps({
+        "status": "healthy",
+        "service": "judge-server",
+        "timestamp": int(time.time())
+    }), mimetype='application/json')
+
+
 @app.route('/', defaults={'path': ''})
 @app.route('/<path:path>', methods=["GET", "POST"])
 def server(path):
@@ -610,6 +902,129 @@ def server(path):
                 data = request.json
             except Exception:
                 data = {}
+            
+            # Validate request payload
+            if path != "ping":  # Skip validation for ping
+                if not data:
+                    # Log empty payload security event
+                    log_security_event('empty_payload_rejection', {
+                        'path': path,
+                        'method': request.method,
+                        'content_type': request.headers.get('Content-Type', 'unknown')
+                    })
+                    
+                    ret = {"err": "InvalidRequest", "data": "Request payload is required"}
+                    response_body = json.dumps(ret)
+                    response = Response(response_body, mimetype='application/json', status=400)
+                    
+                    if os.getenv('JUDGE_SERVER_HMAC_KEY'):
+                        headers = sign_response(response_body)
+                        for key, value in headers.items():
+                            response.headers[key] = value
+                    
+                    return response
+                
+                # Define validation rules for each endpoint
+                validation_rules = {
+                    "judge": {
+                        "required_fields": ["language_config", "src", "max_cpu_time", "max_memory"],
+                        "field_types": {
+                            "language_config": "object",
+                            "src": "string", 
+                            "max_cpu_time": "integer",
+                            "max_memory": "integer",
+                            "test_case_id": "string",
+                            "test_case": "array",
+                            "spj_version": "string",
+                            "spj_config": "object",
+                            "spj_compile_config": "object",
+                            "spj_src": "string",
+                            "output": "boolean",
+                            "io_mode": "object"
+                        }
+                    },
+                    "compile_spj": {
+                        "required_fields": ["spj_version", "src", "spj_compile_config"],
+                        "field_types": {
+                            "spj_version": "string",
+                            "src": "string",
+                            "spj_compile_config": "object"
+                        }
+                    },
+                    "judge_project": {
+                        "required_fields": ["submitted_files", "judge_suite", "max_cpu_time", "max_memory"],
+                        "field_types": {
+                            "submitted_files": "object",
+                            "judge_suite": "object",
+                            "max_cpu_time": "integer",
+                            "max_memory": "integer",
+                            "base_environment": "object"
+                        }
+                    },
+                    "run_code": {
+                        "required_fields": ["language_config", "src", "max_cpu_time", "max_memory"],
+                        "field_types": {
+                            "language_config": "object",
+                            "src": "string",
+                            "max_cpu_time": "integer",
+                            "max_memory": "integer",
+                            "input_data": "string"
+                        }
+                    }
+                }
+                
+                if path in validation_rules:
+                    rules = validation_rules[path]
+                    is_valid, error_msg = validate_request_payload(
+                        data, 
+                        rules["required_fields"], 
+                        rules["field_types"]
+                    )
+                    
+                    if not is_valid:
+                        # Log validation failure
+                        log_security_event('payload_validation_failure', {
+                            'path': path,
+                            'method': request.method,
+                            'failure_reason': error_msg,
+                            'payload_size': len(json.dumps(data)) if data else 0
+                        })
+                        
+                        ret = {"err": "InvalidRequest", "data": f"Payload validation failed: {error_msg}"}
+                        response_body = json.dumps(ret)
+                        response = Response(response_body, mimetype='application/json', status=400)
+                        
+                        if os.getenv('JUDGE_SERVER_HMAC_KEY'):
+                            headers = sign_response(response_body)
+                            for key, value in headers.items():
+                                response.headers[key] = value
+                        
+                        return response
+                    
+                    # Additional submission-specific validation for judge endpoints
+                    if path in ["judge", "run_code"]:
+                        is_valid, error_msg = validate_submission_payload(data)
+                        if not is_valid:
+                            # Log submission validation failure
+                            log_security_event('submission_validation_failure', {
+                                'path': path,
+                                'method': request.method,
+                                'failure_reason': error_msg,
+                                'language': data.get('language_config', {}).get('language', 'unknown'),
+                                'code_length': len(data.get('src', ''))
+                            })
+                            
+                            ret = {"err": "InvalidRequest", "data": f"Submission validation failed: {error_msg}"}
+                            response_body = json.dumps(ret)
+                            response = Response(response_body, mimetype='application/json', status=400)
+                            
+                            if os.getenv('JUDGE_SERVER_HMAC_KEY'):
+                                headers = sign_response(response_body)
+                                for key, value in headers.items():
+                                    response.headers[key] = value
+                            
+                            return response
+            
             ret = {"err": None, "data": getattr(JudgeServer, path)(**data)}
         except (CompileError, TokenVerificationFailed, SPJCompileError, JudgeClientError) as e:
             logger.exception(e)
@@ -620,13 +1035,96 @@ def server(path):
             # Include the exception type and message for better transparency
             ret = {"err": "InternalServerError", "data": f"{e.__class__.__name__}: {str(e)}"}
     else:
+        # Log invalid endpoint access
+        log_security_event('invalid_endpoint_access', {
+            'path': path,
+            'method': request.method,
+            'valid_endpoints': ["judge", "ping", "compile_spj", "judge_project", "run_code"]
+        })
+        
         ret = {"err": "InvalidRequest", "data": "404"}
-    return Response(json.dumps(ret), mimetype='application/json')
+    
+    # Sign response if HMAC is enabled
+    response_body = json.dumps(ret)
+    response = Response(response_body, mimetype='application/json')
+    
+    if os.getenv('JUDGE_SERVER_HMAC_KEY'):
+        headers = sign_response(response_body)
+        for key, value in headers.items():
+            response.headers[key] = value
+    
+    return response
 
 
 if DEBUG:
     logger.info("DEBUG=ON")
 
+
+def create_ssl_context():
+    """
+    Create SSL context for HTTPS server.
+    
+    Returns:
+        ssl.SSLContext or None: SSL context if HTTPS is enabled, None otherwise
+    """
+    https_enabled = os.getenv('JUDGE_SERVER_HTTPS_ENABLED', 'false').lower() == 'true'
+    
+    if not https_enabled:
+        logger.info("HTTPS disabled - running in HTTP mode")
+        return None
+    
+    cert_path = os.getenv('TLS_CERT_PATH')
+    key_path = os.getenv('TLS_KEY_PATH')
+    
+    if not cert_path or not key_path:
+        logger.error("HTTPS enabled but TLS_CERT_PATH or TLS_KEY_PATH not configured")
+        raise JudgeClientError("TLS certificate paths not configured")
+    
+    if not os.path.exists(cert_path):
+        logger.error(f"TLS certificate file not found: {cert_path}")
+        raise JudgeClientError(f"TLS certificate file not found: {cert_path}")
+    
+    if not os.path.exists(key_path):
+        logger.error(f"TLS private key file not found: {key_path}")
+        raise JudgeClientError(f"TLS private key file not found: {key_path}")
+    
+    # Create SSL context
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    
+    # Set minimum TLS version
+    tls_min_version = os.getenv('TLS_MIN_VERSION', '1.2')
+    if tls_min_version == '1.3':
+        context.minimum_version = ssl.TLSVersion.TLSv1_3
+        logger.info("TLS minimum version set to 1.3")
+    else:
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        logger.info("TLS minimum version set to 1.2")
+    
+    # Configure strong cipher suites only
+    context.set_ciphers('ECDHE+AESGCM:ECDHE+CHACHA20:DHE+AESGCM:DHE+CHACHA20:!aNULL:!MD5:!DSS')
+    
+    # Load certificate and private key
+    try:
+        context.load_cert_chain(cert_path, key_path)
+        logger.info(f"TLS certificate loaded: {cert_path}")
+        logger.info("HTTPS enabled with strong cipher suites")
+        return context
+    except Exception as e:
+        logger.error(f"Failed to load TLS certificate: {e}")
+        raise JudgeClientError(f"Failed to load TLS certificate: {e}")
+
+
 # gunicorn -w 4 -b 0.0.0.0:8080 server:app
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=12358)
+    ssl_context = create_ssl_context()
+    
+    if ssl_context:
+        # HTTPS mode
+        port = int(os.getenv('JUDGE_SERVER_HTTPS_PORT', '8443'))
+        logger.info(f"Starting judge server in HTTPS mode on port {port}")
+        app.run(host="0.0.0.0", port=port, ssl_context=ssl_context)
+    else:
+        # HTTP mode (development only)
+        port = int(os.getenv('JUDGE_SERVER_HTTP_PORT', '12358'))
+        logger.info(f"Starting judge server in HTTP mode on port {port}")
+        app.run(host="0.0.0.0", port=port)

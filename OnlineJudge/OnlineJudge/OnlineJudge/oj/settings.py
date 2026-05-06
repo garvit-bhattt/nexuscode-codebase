@@ -11,7 +11,15 @@ https://docs.djangoproject.com/en/1.8/ref/settings/
 """
 import os
 from copy import deepcopy
+from dotenv import load_dotenv
 from utils.shortcuts import get_env
+from utils.env_config import EnvConfigManager
+
+# Load environment variables from .env file
+# We look for it in the project root (3 levels up from settings.py)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(BASE_DIR)))
+load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 
 production_env = get_env("OJ_ENV", "dev") == "production"
 if production_env:
@@ -19,20 +27,30 @@ if production_env:
 else:
     from .dev_settings import *
 
-SECRET_KEY = os.getenv("SECRET_KEY")
-if not SECRET_KEY:
+# Load SECRET_KEY from environment with validation
+try:
+    SECRET_KEY = EnvConfigManager.load_secret('SECRET_KEY', min_length=50)
+except Exception as e:
+    # Fallback to file-based secret for backwards compatibility
     import time
     secret_path = os.path.join(DATA_DIR, "config", "secret.key")
     for attempt in range(6):
         try:
             with open(secret_path, "r") as f:
-                SECRET_KEY = f.read()
+                SECRET_KEY = f.read().strip()
+            # Validate the file-based secret
+            if len(SECRET_KEY) < 50:
+                raise ValueError(f"SECRET_KEY from file is too short (minimum 50 characters)")
             break
-        except OSError as e:
-            if getattr(e, "errno", None) == 35:
+        except OSError as file_error:
+            if getattr(file_error, "errno", None) == 35:
                 time.sleep(0.5 * (attempt + 1))
                 continue
-            raise
+            # If both environment and file fail, raise the original error
+            raise Exception(
+                f"Failed to load SECRET_KEY from environment or file. "
+                f"Environment error: {str(e)}. File error: {str(file_error)}"
+            )
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -95,6 +113,7 @@ MIDDLEWARE = (
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'account.middleware.AdminRoleRequiredMiddleware',
+    'utils.rate_limiting.RateLimitMiddleware',  # Default rate limiting for all API endpoints
     'account.middleware.SessionRecordMiddleware',
     'auditlog.middleware.AuditlogMiddleware',
 )
@@ -447,3 +466,56 @@ ACCOUNT_EMAIL_VERIFICATION = 'none'
 # Redirect back to the frontend dashboard after successful auth
 LOGIN_REDIRECT_URL = '/problem'
 LOGOUT_REDIRECT_URL = '/problem'
+
+
+# =============================================================================
+# Environment Configuration Validation
+# =============================================================================
+# Validate all required environment variables at startup
+# This ensures the application won't start with missing or invalid configuration
+
+# Only validate in production or when explicitly requested
+if production_env or get_env('VALIDATE_ENV_CONFIG', 'false').lower() == 'true':
+    try:
+        EnvConfigManager.validate_all()
+    except Exception as validation_error:
+        import sys
+        print("\n" + "="*80, file=sys.stderr)
+        print("ENVIRONMENT CONFIGURATION ERROR", file=sys.stderr)
+        print("="*80, file=sys.stderr)
+        print(str(validation_error), file=sys.stderr)
+        print("="*80 + "\n", file=sys.stderr)
+        # In production, prevent startup
+        if production_env:
+            sys.exit(1)
+        # In development, just warn
+        else:
+            print("WARNING: Continuing in development mode despite validation errors", file=sys.stderr)
+
+# =============================================================================
+# Security Configuration Validation
+# =============================================================================
+# Validate all security-critical settings at startup
+# This ensures the application won't start with insecure configuration
+
+from utils.security_validation import security_validator
+
+# Run security validation
+is_valid, errors, warnings = security_validator.validate_all()
+
+# Print validation report
+import sys
+print("\n" + security_validator.get_report(), file=sys.stderr)
+
+# In production, prevent startup if critical errors exist
+if production_env and not is_valid:
+    print("\nFATAL: Cannot start application with critical security errors in production", file=sys.stderr)
+    sys.exit(1)
+
+# In development, log warnings but allow startup
+if not production_env:
+    if errors:
+        print("\nWARNING: Critical security errors detected in development mode", file=sys.stderr)
+        print("These errors MUST be fixed before deploying to production", file=sys.stderr)
+    if warnings:
+        print("\nNOTE: Security warnings detected - review for additional security improvements", file=sys.stderr)

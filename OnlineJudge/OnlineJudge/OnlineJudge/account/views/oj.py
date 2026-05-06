@@ -19,6 +19,9 @@ from utils.api import APIView, validate_serializer, CSRFExemptAPIView
 from utils.captcha import Captcha
 from utils.throttling import throttle, AuthThrottle, is_noid_request
 from utils.shortcuts import rand_str, img2base64, datetime2str
+from utils.rate_limiting import rate_limit
+from utils.captcha import require_captcha as require_captcha_new, captcha_validator
+from utils.security_logger import security_logger
 from ..decorators import login_required
 from ..models_activity import AdminActivityLog
 from ..models import User, UserProfile, AdminType
@@ -185,6 +188,7 @@ class CheckTFARequiredAPI(CSRFExemptAPIView):
 
 
 class UserLoginAPI(CSRFExemptAPIView):
+    @rate_limit('login', key_types=['ip', 'user', 'ip_user'], methods=['POST'])
     @validate_serializer(UserLoginSerializer)
     def post(self, request):
         """
@@ -199,6 +203,22 @@ class UserLoginAPI(CSRFExemptAPIView):
         if blocked:
             return self.error(msg=blocked["msg"], err=blocked["err"])
 
+        # Progressive CAPTCHA check - required after 3 failed attempts
+        if captcha_validator.enabled and captcha_validator.is_required(request, 'login'):
+            captcha_token = data.get("captcha_token")
+            if captcha_token:
+                # Use new multi-provider CAPTCHA
+                try:
+                    ip = captcha_validator._get_client_ip(request)
+                    is_valid, score = captcha_validator.verify(captcha_token, ip, 'login')
+                    if not is_valid:
+                        return self.error("Invalid CAPTCHA")
+                except Exception as e:
+                    return self.error(f"CAPTCHA verification failed: {str(e)}")
+            else:
+                # CAPTCHA is required but not provided
+                return self.error("CAPTCHA verification required after multiple failed attempts")
+
         progressive = auth_throttle.check_progressive_controls(captcha_value=data.get("captcha"), user=candidate_user)
         if progressive:
             return self.error(msg=progressive["msg"], err=progressive["err"])
@@ -208,12 +228,20 @@ class UserLoginAPI(CSRFExemptAPIView):
         if user:
             if user.is_disabled:
                 AdminActivityLog.log(request, 'LOGIN_FAILED', 'User', user.id, user.username, {'reason': 'Account disabled'})
+                security_logger.log_auth_failure(request, 'account_disabled', username=user.username)
                 auth_throttle.on_login_failed()
+                # Record failure for progressive CAPTCHA
+                ip = captcha_validator._get_client_ip(request)
+                captcha_validator.record_failure(ip)
                 return self.error("Your account has been disabled")
             if not user.two_factor_auth:
                 auth.login(request, user)
                 auth_throttle.on_login_success()
+                # Clear failure count on successful login
+                ip = captcha_validator._get_client_ip(request)
+                captcha_validator.clear_failures(ip)
                 AdminActivityLog.log(request, 'LOGIN', 'User', user.id, user.username)
+                security_logger.log_login_success(request, user.username, tfa_used=False)
                 return self.success("Succeeded")
 
             # `tfa_code` not in post data
@@ -223,15 +251,27 @@ class UserLoginAPI(CSRFExemptAPIView):
             if OtpAuth(user.tfa_token).valid_totp(data["tfa_code"]):
                 auth.login(request, user)
                 auth_throttle.on_login_success()
+                # Clear failure count on successful login
+                ip = captcha_validator._get_client_ip(request)
+                captcha_validator.clear_failures(ip)
                 AdminActivityLog.log(request, 'LOGIN', 'User', user.id, user.username, {'tfa': True})
+                security_logger.log_login_success(request, user.username, tfa_used=True)
                 return self.success("Succeeded")
             else:
                 AdminActivityLog.log(request, 'LOGIN_FAILED', 'User', user.id, user.username, {'reason': 'Invalid TFA code'})
+                security_logger.log_auth_failure(request, 'invalid_tfa_code', username=user.username)
                 auth_throttle.on_login_failed()
+                # Record failure for progressive CAPTCHA
+                ip = captcha_validator._get_client_ip(request)
+                captcha_validator.record_failure(ip)
                 return self.error("Invalid two factor verification code")
         else:
             AdminActivityLog.log(request, 'LOGIN_FAILED', '', '', data.get('username', 'Unknown'), {'reason': 'Invalid credentials'})
+            security_logger.log_auth_failure(request, 'invalid_credentials', username=data.get('username'))
             auth_throttle.on_login_failed()
+            # Record failure for progressive CAPTCHA
+            ip = captcha_validator._get_client_ip(request)
+            captcha_validator.record_failure(ip)
             return self.error("Invalid username or password")
 
 
@@ -398,6 +438,7 @@ class UsernameOrEmailCheck(APIView):
 
 
 class UserRegisterAPI(CSRFExemptAPIView):
+    @rate_limit('register', key_types=['ip', 'global'], methods=['POST'])
     @throttle(capacity=5, fill_rate=0.1)
     @validate_serializer(UserRegisterSerializer)
     def post(self, request):
@@ -416,14 +457,37 @@ class UserRegisterAPI(CSRFExemptAPIView):
         if blocked:
             return self.error(msg=blocked["msg"], err=blocked["err"])
 
+        # CAPTCHA validation - support both old and new systems
         # Skip captcha for noid requests
         if not is_noid_request(request):
-            captcha = Captcha(request)
-            if not captcha.check(data.get("captcha")):
-                return self.error("Invalid captcha")
+            # Try new CAPTCHA system first if enabled
+            if captcha_validator.enabled and captcha_validator.is_required(request, 'register'):
+                captcha_token = data.get("captcha_token")
+                if captcha_token:
+                    # Use new multi-provider CAPTCHA
+                    try:
+                        ip = captcha_validator._get_client_ip(request)
+                        is_valid, score = captcha_validator.verify(captcha_token, ip, 'register')
+                        if not is_valid:
+                            return self.error("Invalid CAPTCHA")
+                    except Exception as e:
+                        return self.error(f"CAPTCHA verification failed: {str(e)}")
+                else:
+                    # Fall back to old image-based CAPTCHA
+                    captcha = Captcha(request)
+                    if not captcha.check(data.get("captcha")):
+                        return self.error("Invalid captcha")
+            else:
+                # Use old image-based CAPTCHA
+                captcha = Captcha(request)
+                if not captcha.check(data.get("captcha")):
+                    return self.error("Invalid captcha")
+        
         if User.objects.filter(username=data["username"]).exists():
+            security_logger.log_registration_failure(request, 'username_exists', username=data["username"])
             return self.error("Username already exists")
         if User.objects.filter(email=data["email"]).exists():
+            security_logger.log_registration_failure(request, 'email_exists', email=data["email"])
             return self.error("Email already exists")
         user = User.objects.create(username=data["username"], email=data["email"])
         user.set_password(data["password"])
@@ -501,20 +565,45 @@ class UserChangePasswordAPI(APIView):
 
 
 class ApplyResetPasswordAPI(APIView):
+    @rate_limit('password_reset', key_types=['ip', 'email'], methods=['POST'])
     @validate_serializer(ApplyResetPasswordSerializer)
     def post(self, request):
         if request.user.is_authenticated:
             return self.error("You have already logged in, are you kidding me? ")
         data = request.data
-        captcha = Captcha(request)
-        if not captcha.check(data["captcha"]):
-            return self.error("Invalid captcha")
+        
+        # CAPTCHA validation - support both old and new systems
+        # Try new CAPTCHA system first if enabled
+        if captcha_validator.enabled and captcha_validator.is_required(request, 'password_reset'):
+            captcha_token = data.get("captcha_token")
+            if captcha_token:
+                # Use new multi-provider CAPTCHA
+                try:
+                    ip = captcha_validator._get_client_ip(request)
+                    is_valid, score = captcha_validator.verify(captcha_token, ip, 'password_reset')
+                    if not is_valid:
+                        return self.error("Invalid CAPTCHA")
+                except Exception as e:
+                    return self.error(f"CAPTCHA verification failed: {str(e)}")
+            else:
+                # Fall back to old image-based CAPTCHA
+                captcha = Captcha(request)
+                if not captcha.check(data.get("captcha")):
+                    return self.error("Invalid captcha")
+        else:
+            # Use old image-based CAPTCHA
+            captcha = Captcha(request)
+            if not captcha.check(data.get("captcha")):
+                return self.error("Invalid captcha")
+        
         try:
             user = User.objects.get(email__iexact=data["email"])
         except User.DoesNotExist:
+            security_logger.log_password_reset_request(request, data["email"], success=False)
             return self.error("User does not exist")
         if user.reset_password_token_expire_time and 0 < int(
                 (user.reset_password_token_expire_time - now()).total_seconds()) < 20 * 60:
+            security_logger.log_password_reset_request(request, data["email"], success=False)
             return self.error("You can only reset password once per 20 minutes")
         user.reset_password_token = rand_str()
         user.reset_password_token_expire_time = now() + timedelta(minutes=20)
@@ -530,6 +619,7 @@ class ApplyResetPasswordAPI(APIView):
                               to_name=user.username,
                               subject="Reset your password",
                               content=email_html)
+        security_logger.log_password_reset_request(request, data["email"], success=True)
         return self.success("Succeeded")
 
 

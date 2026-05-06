@@ -4,12 +4,14 @@ set -e
 
 echo "🚀 Starting OJ System in DEVELOPMENT MODE..."
 echo "📝 Hot reload enabled for frontend and backend"
+echo "🔒 Security features enabled with environment variables"
 echo "---"
 
 # Colors for output
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
+RED='\033[0;31m'
 NC='\033[0m' # No Color
 
 # Check if docker and docker-compose are installed
@@ -29,6 +31,40 @@ if ! docker ps &> /dev/null; then
     exit 1
 fi
 
+# Check if .env file exists
+if [ ! -f ".env" ]; then
+    echo -e "${RED}❌ .env file not found!${NC}"
+    echo "Please create a .env file with required environment variables."
+    echo "You can copy from .env.example and update the values."
+    exit 1
+fi
+
+# Validate critical environment variables
+echo -e "${BLUE}🔍 Validating environment configuration...${NC}"
+
+# Load environment variables safely
+set -a
+source .env
+set +a
+
+REQUIRED_VARS=("SECRET_KEY" "POSTGRES_PASSWORD" "REDIS_PASSWORD" "JUDGE_SERVER_TOKEN" "JUDGE_SERVER_HMAC_KEY")
+MISSING_VARS=()
+
+for var in "${REQUIRED_VARS[@]}"; do
+    if [ -z "${!var}" ]; then
+        MISSING_VARS+=("$var")
+    fi
+done
+
+if [ ${#MISSING_VARS[@]} -ne 0 ]; then
+    echo -e "${RED}❌ Missing required environment variables:${NC}"
+    printf '   %s\n' "${MISSING_VARS[@]}"
+    echo "Please update your .env file with all required variables."
+    exit 1
+fi
+
+echo -e "${GREEN}✅ Environment configuration validated${NC}"
+
 echo -e "${BLUE}🧹 Clearing residual processes and containers...${NC}"
 
 # Kill any process using ports we need (Django, Vue)
@@ -41,12 +77,12 @@ echo -e "${BLUE}🛑 Stopping ALL potentially conflicting OJ containers...${NC}"
 # Stop production stack if it's running
 docker-compose down --remove-orphans 2>/dev/null || true
 # Stop dev stack and remove stale anonymous volumes (node_modules/.venv caches).
-docker-compose -p v2-oj -f docker-compose.dev.yml down --remove-orphans -v 2>/dev/null || true
+docker-compose -f docker-compose.yml down --remove-orphans -v 2>/dev/null || true
 
 # Clear stale PostgreSQL lock files from the host-mounted data directory.
 # This avoids container exits caused by leftover postmaster pid files after an unclean shutdown.
-if [ -d ./OnlineJudge/data/postgres ]; then
-    find ./OnlineJudge/data/postgres -maxdepth 1 -type f -name 'postmaster*.pid' -delete 2>/dev/null || true
+if [ -d ./data/postgres ]; then
+    find ./data/postgres -maxdepth 1 -type f -name 'postmaster*.pid' -delete 2>/dev/null || true
 fi
 
 # On macOS with Docker Desktop, grpcfuse ownership xattrs can cause intermittent
@@ -56,21 +92,24 @@ if [ -f ./OnlineJudge/data/config/secret.key ]; then
 fi
 
 # Force remove any stuck oj containers
-docker rm -f $(docker ps -a -q --filter "name=v2-oj-") 2>/dev/null || true
+docker rm -f $(docker ps -a -q --filter "name=oj-") 2>/dev/null || true
 docker rm -f $(docker ps -a -q --filter "name=nexus") 2>/dev/null || true
-docker rm -f $(docker ps -a -q --filter "name=judge0") 2>/dev/null || true
 
 # Prune stopped containers to clear out ID conflicts
 docker container prune -f >/dev/null 2>&1 || true
 
 echo -e "${BLUE}Creating volumes and networks...${NC}"
-docker network create v2-oj-network 2>/dev/null || true
+docker network create oj-network 2>/dev/null || true
 
-echo -e "${BLUE}Starting services with hot reload (Isolated Project)...${NC}"
-# Use -p v2-oj to isolate from and bypass ghost containers tied to other project names
+# Proactively clean up any "ghost" Nginx directories that Docker might have created
+rm -rf ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/nginx.local.conf/ 2>/dev/null || true
+rm -rf ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/nginx.conf/ 2>/dev/null || true
+
+echo -e "${BLUE}Starting services with environment variables...${NC}"
+# Use updated docker-compose.yml with environment variables and 1 replica per service for dev
 RETRY_COUNT=0
 while [ $RETRY_COUNT -lt 3 ]; do
-    if docker-compose -p v2-oj -f docker-compose.dev.yml up -d --remove-orphans; then
+    if docker-compose up -d --remove-orphans --scale oj-backend=1 --scale oj-worker=1 --scale judge-server=1; then
         break
     else
         echo -e "${YELLOW}⚠️ Docker error during startup, retrying cleanup and restart ($((RETRY_COUNT+1))/3)...${NC}"
@@ -85,43 +124,6 @@ if [ $RETRY_COUNT -eq 3 ]; then
     exit 1
 fi
 
-# Seeding native testcase volume (host-side, macOS-safe)...
-# The compose stack already includes `test-case-seeder`, which avoids host bind issues on macOS.
-# Poll its status with a bounded timeout so startup never hangs on tar pipelines.
-SEEDER_OK=0
-SEEDER_WAIT=0
-SEEDER_MAX_WAIT=60
-while [ $SEEDER_WAIT -lt $SEEDER_MAX_WAIT ]; do
-    # Check if seeder created the completion flag inside the shared volume
-    # We check this via any container that has the volume mounted, e.g., judge-server
-    if docker-compose -p v2-oj -f docker-compose.dev.yml exec -T judge-server ls /test_case/.seeder_done >/dev/null 2>&1; then
-        SEEDER_OK=1
-        break
-    fi
-
-    # Also check if the seeder container itself finished with error
-    SEEDER_STATE=$(docker inspect -f '{{.State.Status}}' v2-oj-test-case-seeder-1 2>/dev/null || echo "missing")
-    if [ "$SEEDER_STATE" = "exited" ]; then
-        SEEDER_EXIT=$(docker inspect -f '{{.State.ExitCode}}' v2-oj-test-case-seeder-1 2>/dev/null || echo "1")
-        if [ "$SEEDER_EXIT" != "0" ]; then
-            echo -e "${YELLOW}⚠️ Testcase seeder failed. Check logs: docker logs v2-oj-test-case-seeder-1${NC}"
-            break
-        fi
-    fi
-
-    sleep 2
-    SEEDER_WAIT=$((SEEDER_WAIT+2))
-done
-
-if [ $SEEDER_OK -eq 1 ]; then
-    echo -e "${GREEN}✅ Native testcase volume seeded successfully.${NC}"
-else
-    echo -e "${YELLOW}⚠️ Testcase seeder did not confirm success in ${SEEDER_MAX_WAIT}s. Continuing startup.${NC}"
-fi
-
-echo -e "${BLUE}Restarting judge-server to ensure fresh testcase handles...${NC}"
-docker-compose -p v2-oj -f docker-compose.dev.yml restart judge-server >/dev/null 2>&1 || true
-
 # Wait for services to be ready
 echo -e "${YELLOW}Waiting for services to start...${NC}"
 sleep 5
@@ -131,7 +133,7 @@ echo -e "${BLUE}Waiting for backend to be healthy...${NC}"
 WAIT_COUNT=0
 MAX_WAIT=30
 while [ $WAIT_COUNT -lt $MAX_WAIT ]; do
-    if docker-compose -p v2-oj -f docker-compose.dev.yml exec -T backend curl -s http://localhost:8000/api/website > /dev/null 2>&1; then
+    if docker-compose exec -T oj-backend curl -s http://localhost:8000/api/website > /dev/null 2>&1; then
         echo -e "${GREEN}Backend is ready!${NC}"
         break
     fi
@@ -145,34 +147,38 @@ if [ $WAIT_COUNT -eq $MAX_WAIT ]; then
 fi
 
 echo -e "${BLUE}Running database migrations...${NC}"
-docker-compose -p v2-oj -f docker-compose.dev.yml exec -T backend python manage.py migrate || true
+docker-compose exec -T oj-backend python manage.py migrate || true
 
 echo ""
 echo -e "${GREEN}✅ Development environment is ready!${NC}"
 echo ""
 echo "📍 Service URLs:"
-echo -e "   ${GREEN}Frontend (Vue Dev Server):${NC}     http://localhost:8080"
 echo -e "   ${GREEN}Backend (Django API):${NC}          http://localhost:8000"
 echo -e "   ${GREEN}Admin Panel:${NC}                   http://localhost:8000/admin"
 echo -e "   ${GREEN}Redis:${NC}                         localhost:6379"
-echo -e "   ${GREEN}Postgres:${NC}                      localhost:5432"
-echo -e "   ${GREEN}Judge0 Server:${NC}               http://localhost:2358"
-echo -e "   ${GREEN}Judge0 DB/Redis:${NC}             Internal (Isolated)"
+echo -e "   ${GREEN}Postgres:${NC}                      localhost:5433"
+echo -e "   ${GREEN}Judge Server:${NC}                  Internal (Secured with HMAC)"
 echo ""
-echo "🔥 Features:"
-echo "   • Frontend Hot Module Reload (HMR) - Save and see changes instantly"
-echo "   • Backend Auto-reload - Django dev server auto-reloads on file changes"
-echo "   • No container restarts needed for code changes"
+echo "🔒 Security Features Enabled:"
+echo "   • Environment variable configuration"
+echo "   • Redis password authentication"
+echo "   • PostgreSQL password authentication"
+echo "   • Judge server HMAC authentication"
+echo "   • Rate limiting system (Redis-backed)"
+echo "   • CAPTCHA protection (configurable)"
+echo "   • Security logging"
 echo ""
 echo "📋 Useful commands:"
-echo "   • View logs:        docker-compose -f docker-compose.dev.yml logs -f frontend"
-echo "   • Stop services:    docker-compose -f docker-compose.dev.yml down"
-echo "   • Rebuild services: docker-compose -f docker-compose.dev.yml up -d --build"
-echo "   • Run migrations:   docker-compose -f docker-compose.dev.yml exec backend python manage.py migrate"
-echo "   • Create superuser: docker-compose -f docker-compose.dev.yml exec backend python manage.py createsuperuser"
+echo "   • View logs:        docker-compose logs -f oj-backend"
+echo "   • Stop services:    docker-compose down"
+echo "   • Rebuild services: docker-compose up -d --build"
+echo "   • Run migrations:   docker-compose exec oj-backend python manage.py migrate"
+echo "   • Create superuser: docker-compose exec oj-backend python manage.py createsuperuser"
+echo "   • Security check:   docker-compose exec oj-backend python manage.py validate_security"
 echo ""
-echo "⚡ Quick tips:"
-echo "   1. Edit frontend files in OnlineJudgeFE/src/ - changes appear instantly in browser"
-echo "   2. Edit backend files in OnlineJudge/ - Django reloads automatically"
-echo "   3. For database changes: stop containers and run 'docker-compose -f docker-compose.dev.yml down -v'"
+echo "⚡ Environment Configuration:"
+echo "   • Environment:      ${OJ_ENV:-dev}"
+echo "   • Debug Mode:       ${DEBUG:-false}"
+echo "   • Rate Limiting:    ${RATE_LIMITING_ENABLED:-true}"
+echo "   • CAPTCHA:          ${CAPTCHA_ENABLED:-false}"
 echo ""

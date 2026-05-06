@@ -5,8 +5,15 @@ from utils.shortcuts import get_env
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Use DATABASE_URL if available, otherwise fallback to SQLite for easy local dev
-DATABASE_URL = get_env("DATABASE_URL", f"sqlite:///{os.path.join(BASE_DIR, 'db.sqlite3')}")
+# Construct DATABASE_URL from individual variables if they exist
+pg_user = get_env("POSTGRES_USER", "onlinejudge")
+pg_password = get_env("POSTGRES_PASSWORD", "")
+pg_host = get_env("POSTGRES_HOST", "oj-postgres")
+pg_db = get_env("POSTGRES_DB", "onlinejudge")
+
+# Fallback to DATABASE_URL or SQLite
+default_url = f"postgres://{pg_user}:{pg_password}@{pg_host}/{pg_db}"
+DATABASE_URL = get_env("DATABASE_URL", default_url)
 
 if DATABASE_URL.startswith("sqlite"):
     DATABASES = {
@@ -16,7 +23,7 @@ if DATABASE_URL.startswith("sqlite"):
         }
     }
 else:
-    DATABASES = {'default': dj_database_url.config(default=DATABASE_URL)}
+    DATABASES = {'default': dj_database_url.config(default=DATABASE_URL, conn_max_age=600)}
 
 REDIS_CONF = {
     'host': get_env('REDIS_HOST', '127.0.0.1'),

@@ -65,21 +65,110 @@ class DispatcherBase(object):
 
     def _request(self, url, data=None):
         from utils.resilience import CircuitBreaker
+        from utils.hmac_auth import sign_judge_request, verify_judge_response
+        import ssl
+        import urllib3
+        
         breaker = CircuitBreaker("internal_judge")
         
         if breaker.is_open():
             logger.error("🚨 CIRCUIT BREAKER OPEN | Internal judge server is unreachable or slow. Skipping request.")
             return {"err": "System Error", "data": "Internal judge server is currently overloaded. Please try again soon."}
 
-        kwargs = {"headers": {"X-Judge-Server-Token": self.token}}
+        # Prepare headers with HMAC authentication
+        headers = {"X-Judge-Server-Token": self.token}
+        
+        # Add HMAC signature if HMAC key is configured
+        hmac_key = os.getenv('JUDGE_SERVER_HMAC_KEY')
+        if hmac_key:
+            try:
+                from urllib.parse import urlparse
+                parsed_url = urlparse(url)
+                path = parsed_url.path
+                method = "POST" if data else "GET"
+                
+                hmac_headers = sign_judge_request(method, path, data)
+                headers.update(hmac_headers)
+                logger.debug(f"Added HMAC signature to request: {path}")
+            except Exception as e:
+                logger.error(f"Failed to sign request with HMAC: {e}")
+                return {"err": "System Error", "data": "Failed to sign request"}
+        
+        # Configure HTTPS client settings
+        session = requests.Session()
+        
+        # Check if URL uses HTTPS
+        if url.startswith('https://'):
+            # Configure TLS/SSL settings
+            tls_verify = True
+            
+            # Check if custom CA certificate is configured
+            ca_cert_path = os.getenv('TLS_CA_CERT_PATH')
+            if ca_cert_path and os.path.exists(ca_cert_path):
+                session.verify = ca_cert_path
+                logger.debug(f"Using custom CA certificate: {ca_cert_path}")
+            
+            # Check if self-signed certificates are allowed (dev only)
+            allow_self_signed = os.getenv('TLS_ALLOW_SELF_SIGNED', 'false').lower() == 'true'
+            env = os.getenv('OJ_ENV', 'dev')
+            
+            if allow_self_signed and env == 'dev':
+                session.verify = False
+                urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+                logger.warning("TLS certificate verification disabled for development")
+            elif allow_self_signed and env != 'dev':
+                logger.error("TLS_ALLOW_SELF_SIGNED=true is not allowed in non-development environments")
+                return {"err": "System Error", "data": "Invalid TLS configuration"}
+            
+            # Configure TLS version
+            tls_min_version = os.getenv('TLS_MIN_VERSION', '1.2')
+            adapter = requests.adapters.HTTPAdapter()
+            
+            # Create SSL context with minimum TLS version
+            ssl_context = ssl.create_default_context()
+            if tls_min_version == '1.3':
+                ssl_context.minimum_version = ssl.TLSVersion.TLSv1_3
+            else:
+                ssl_context.minimum_version = ssl.TLSVersion.TLSv1_2
+            
+            # Mount the adapter
+            session.mount('https://', adapter)
+        
+        kwargs = {"headers": headers, "timeout": 15}
         if data:
             kwargs["json"] = data
+            
         try:
-            response = requests.post(url, timeout=15, **kwargs) # Reasonable timeout for internal judge
+            response = session.request("POST" if data else "GET", url, **kwargs)
             response.raise_for_status()
             res = response.json()
+            
+            # Verify HMAC signature on response if HMAC is enabled
+            if hmac_key:
+                try:
+                    response_signature = response.headers.get('X-Signature')
+                    response_timestamp = response.headers.get('X-Timestamp')
+                    
+                    if response_signature and response_timestamp:
+                        response_body = response.text
+                        verify_judge_response(response_body, response_signature, response_timestamp)
+                        logger.debug("Response HMAC signature verified successfully")
+                    else:
+                        logger.warning("Response missing HMAC signature headers")
+                except Exception as e:
+                    logger.error(f"Response HMAC verification failed: {e}")
+                    return {"err": "System Error", "data": "Response signature verification failed"}
+            
             breaker.report_success()
             return res
+        except requests.exceptions.SSLError as e:
+            breaker.report_failure()
+            logger.error(f"SSL/TLS error connecting to judge server: {e}")
+            return {"err": "System Error", "data": "SSL/TLS connection failed"}
+        except requests.exceptions.ConnectionError as e:
+            breaker.report_failure()
+            logger.error(f"Connection error to judge server: {e}")
+            return {"err": "System Error", "data": "Connection failed"}
         except Exception as e:
             breaker.report_failure()
             logger.exception(f"Internal Judge Request Failed: {e}")

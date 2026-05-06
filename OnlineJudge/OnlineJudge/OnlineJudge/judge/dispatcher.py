@@ -77,22 +77,68 @@ class DispatcherBase(object):
         # Direct Point-to-Point Communication enabled.
         # No more hostname translation required.
         from utils.resilience import CircuitBreaker
+        from utils.hmac_auth import sign_judge_request, verify_judge_response
+        
         breaker = CircuitBreaker("internal_judge")
         if breaker.is_open():
             logger.error("🚨 CIRCUIT BREAKER OPEN | Internal judge server is unreachable or slow. Skipping request.")
             return {"err": "System Error", "data": "Internal judge server is currently overloaded. Please try again soon."}
-        kwargs = {"headers": {"X-Judge-Server-Token": self.token}}
+        
+        # Prepare request body
+        request_body = json.dumps(data) if data else ""
+        
+        # Sign the request using HMAC
+        signature, timestamp = sign_judge_request(request_body)
+        
+        kwargs = {
+            "headers": {
+                "X-Judge-Server-Token": self.token,
+                "X-Signature": signature,
+                "X-Timestamp": timestamp,
+                "Content-Type": "application/json"
+            }
+        }
+        
         if data:
             kwargs["json"] = data
+        
         try:
             response = requests.post(url, timeout=timeout, **kwargs)
             response.raise_for_status()
+            
+            # Verify response signature
+            response_signature = response.headers.get('X-Signature')
+            response_timestamp = response.headers.get('X-Timestamp')
+            
+            if response_signature and response_timestamp:
+                is_valid = verify_judge_response(
+                    response.text,
+                    response_signature,
+                    response_timestamp
+                )
+                if not is_valid:
+                    logger.error("❌ HMAC VERIFICATION FAILED | Response signature invalid")
+                    from utils.security_logger import security_logger
+                    security_logger.log_judge_auth_failure(
+                        reason='signature_mismatch',
+                        ip=url,
+                        additional_data={'url': url}
+                    )
+                    return {"err": "System Error", "data": "Judge server response verification failed"}
+            else:
+                logger.warning("⚠️ MISSING SIGNATURE | Judge server response not signed")
+            
             res = response.json()
             breaker.report_success()
             return res
         except Exception as e:
             breaker.report_failure()
             logger.exception(f"Internal Judge Request Failed: {e}")
+            from utils.security_logger import security_logger
+            security_logger.log_judge_communication_error(
+                error_type='network_error',
+                error_message=str(e)
+            )
             return None
 
 

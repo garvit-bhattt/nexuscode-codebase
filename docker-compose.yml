@@ -2,7 +2,8 @@ services:
   oj-redis:
     image: redis:7-alpine
     container_name: oj-redis
-    command: redis-server --requirepass ChangeThisToSecureRedisP@ss2024!
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    env_file: .env
     networks:
       oj-network:
         aliases:
@@ -14,9 +15,10 @@ services:
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
     environment:
-      - POSTGRES_DB=onlinejudge
-      - POSTGRES_USER=onlinejudge
-      - POSTGRES_PASSWORD=onlinejudge
+      - POSTGRES_DB=${POSTGRES_DB:-onlinejudge}
+      - POSTGRES_USER=${POSTGRES_USER:-onlinejudge}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    env_file: .env
     networks:
       oj-network:
         aliases:
@@ -24,7 +26,7 @@ services:
     ports:
       - "5433:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U onlinejudge"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-onlinejudge}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -32,10 +34,12 @@ services:
   pgbouncer:
     image: edoburu/pgbouncer:latest
     container_name: nexus-pgbouncer
+    platform: linux/amd64
     environment:
-      - DATABASE_URL=postgres://onlinejudge:onlinejudge@oj-postgres/onlinejudge
+      - DATABASE_URL=postgres://${POSTGRES_USER:-onlinejudge}:${POSTGRES_PASSWORD}@oj-postgres/${POSTGRES_DB:-onlinejudge}
       - MAX_CLIENT_CONN=1000
       - DEFAULT_POOL_SIZE=50
+    env_file: .env
     networks:
       - oj-network
     depends_on:
@@ -44,8 +48,8 @@ services:
   oj-backend:
     image: nexuscode-codebase-oj-backend
     build:
-      context: ./OnlineJudge
-      dockerfile: OnlineJudge/deploy/Dockerfile
+      context: ./OnlineJudge/OnlineJudge/OnlineJudge
+      dockerfile: Dockerfile
     volumes:
       - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
       - ./OnlineJudge/data:/app/data
@@ -53,14 +57,17 @@ services:
       - ./data/backend/log:/log
     environment:
       - POSTGRES_HOST=oj-postgres
-      - POSTGRES_DB=onlinejudge
-      - POSTGRES_USER=onlinejudge
-      - POSTGRES_PASSWORD=onlinejudge
-      - REDIS_URL=redis://:ChangeThisToSecureRedisP@ss2024!@oj-redis:6379/0
-      - REDIS_PASSWORD=ChangeThisToSecureRedisP@ss2024!
+      - POSTGRES_DB=${POSTGRES_DB:-onlinejudge}
+      - POSTGRES_USER=${POSTGRES_USER:-onlinejudge}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@oj-redis:6379/0
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
       - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN}
+    env_file: .env
+    ports:
+      - "8000:8000"
     deploy:
-      replicas: 8
+      replicas: 1
     networks:
       - oj-network
     depends_on:
@@ -70,8 +77,8 @@ services:
   oj-worker:
     image: nexuscode-codebase-oj-worker
     build:
-      context: ./OnlineJudge
-      dockerfile: OnlineJudge/deploy/Dockerfile
+      context: ./OnlineJudge/OnlineJudge/OnlineJudge
+      dockerfile: Dockerfile
     volumes:
       - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
       - ./OnlineJudge/data:/app/data
@@ -80,12 +87,13 @@ services:
     command: python3 manage.py run_worker
     environment:
       - POSTGRES_HOST=oj-postgres
-      - POSTGRES_DB=onlinejudge
-      - POSTGRES_USER=onlinejudge
-      - POSTGRES_PASSWORD=onlinejudge
-      - REDIS_URL=redis://:ChangeThisToSecureRedisP@ss2024!@oj-redis:6379/0
-      - REDIS_PASSWORD=ChangeThisToSecureRedisP@ss2024!
+      - POSTGRES_DB=${POSTGRES_DB:-onlinejudge}
+      - POSTGRES_USER=${POSTGRES_USER:-onlinejudge}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@oj-redis:6379/0
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
       - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN}
+    env_file: .env
     deploy:
       replicas: 12
     networks:
@@ -105,23 +113,24 @@ services:
       - SERVICE_URL=http://judge-server:8080
       - BACKEND_URL=http://oj-backend:8000/api/judge_server_heartbeat/
       - TOKEN=${JUDGE_SERVER_TOKEN}
+      - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN}
+      - JUDGE_SERVER_HMAC_KEY=${JUDGE_SERVER_HMAC_KEY}
+    env_file: .env
     deploy:
       replicas: 12
     networks:
       - oj-network
 
   nginx:
-    image: oj-nginx:latest
+    image: nginx:1.25-alpine
     container_name: nexus-proxy
     volumes:
-      - ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/nginx.local.conf:/etc/nginx/nginx.conf:ro
-      - ./OnlineJudgeFE/dist:/app/fe:ro
-      - ./CompilerIDE/dist:/app/compiler:ro
+      - ./OnlineJudgeFE/dist:/usr/share/nginx/html:ro
+      - ./nginx-simple.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
-      - "80:80"
-      - "443:443"
-    networks:
-      - oj-network
+      - "8080:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - oj-backend
 

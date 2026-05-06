@@ -15,6 +15,7 @@ from utils.api import APIView, validate_serializer, CSRFExemptAPIView
 from utils.cache import cache
 from utils.captcha import Captcha
 from utils.throttling import TokenBucket, throttle
+from utils.rate_limiting import rate_limit
 from ..models import Submission
 from problem.utils import parse_problem_template
 from ..serializers import (CreateSubmissionSerializer, ShareSubmissionSerializer,
@@ -62,6 +63,7 @@ def decode_project_submission_zip(submitted_zip):
 
 
 class SubmissionAPI(CSRFExemptAPIView):
+    @rate_limit('submission', key_types=['user', 'ip'], methods=['POST'])
     @throttle(capacity=10, fill_rate=0.2)  # 10 requests burst, 1 request per 5s fill
     @check_contest_permission(check_type="problems")
     def check_contest_permission(self, request):
