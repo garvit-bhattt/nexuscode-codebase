@@ -27,6 +27,11 @@ export default {
       data
     })
   },
+  supabaseLogin (data) {
+    return ajax('login/supabase', 'post', {
+      data
+    })
+  },
   checkUsernameOrEmail (username, email) {
     return ajax('check_username_or_email', 'post', {
       data: {
@@ -435,6 +440,41 @@ export default {
   },
   deleteNexusProject (id) {
     return ajax('nexus/projects/', 'delete', { params: { id } })
+  },
+  getCourseList (offset, limit, keyword = '', level = '') {
+    let params = { offset, limit }
+    if (keyword) params.keyword = keyword
+    if (level) params.level = level
+    return ajax('course/', 'get', { params })
+  },
+  getCourse (id) {
+    return ajax('course/', 'get', { params: { id } })
+  },
+  enrollCourse (courseId, couponCode = null) {
+    let data = { course_id: courseId }
+    if (couponCode) data.coupon_code = couponCode
+    return ajax('course/enroll/', 'post', { data })
+  },
+  validateCourseCoupon (courseId, code) {
+    return ajax('course/coupon/validate/', 'post', { data: { course_id: courseId, code } })
+  },
+  getMyCourseEnrollments () {
+    return ajax('course/enrollments/me/', 'get')
+  },
+  markSessionAttendance (sessionId) {
+    return ajax('course/attendance/', 'post', { data: { session_id: sessionId } })
+  },
+  getCourseStaff (courseId) {
+    return ajax('course/staff/', 'get', { params: { course_id: courseId } })
+  },
+  getSessionRoomJoin (sessionId) {
+    return ajax('course/session/room/join/', 'get', { params: { session_id: sessionId } })
+  },
+  getSessionContent (sessionId) {
+    return ajax('course/session/content/', 'get', { params: { session_id: sessionId } })
+  },
+  getCourseAnnouncements (courseId) {
+    return ajax('course/announcement/', 'get', { params: { course_id: courseId } })
   }
 }
 

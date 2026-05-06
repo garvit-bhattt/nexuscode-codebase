@@ -264,6 +264,50 @@ class TokenLoginAPI(CSRFExemptAPIView):
         return self.success(UserProfileSerializer(user.userprofile, show_real_name=True).data)
 
 
+class SupabaseLoginAPI(CSRFExemptAPIView):
+    def post(self, request):
+        data = request.data
+        supabase_id = data.get("supabase_id")
+        email = data.get("email")
+
+        if not supabase_id:
+            return self.error("Supabase ID required")
+
+        try:
+            # Try to find the user by supabase_id
+            user = User.objects.get(supabase_id=supabase_id)
+        except User.DoesNotExist:
+            # Fallback: link existing user by email if not linked yet
+            user = User.objects.filter(email=email).first()
+            if user:
+                user.supabase_id = supabase_id
+                user.save(update_fields=['supabase_id'])
+            else:
+                # Create new user if not found
+                # Use email prefix as username, ensure uniqueness
+                username_base = email.split("@")[0].lower()
+                username = username_base
+                counter = 1
+                while User.objects.filter(username=username).exists():
+                    username = f"{username_base}_{counter}"
+                    counter += 1
+                
+                user = User.objects.create(
+                    username=username,
+                    email=email,
+                    supabase_id=supabase_id
+                )
+                # Note: UserProfile is created via post_save signal
+
+        if user.is_disabled:
+            return self.error("Your account has been disabled")
+
+        # Create session
+        auth.login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        AdminActivityLog.log(request, 'LOGIN_SUPABASE', 'User', user.id, user.username)
+        return self.success("Succeeded")
+
+
 class ProctorHeartbeatAPI(CSRFExemptAPIView):
     @login_required
     def post(self, request):

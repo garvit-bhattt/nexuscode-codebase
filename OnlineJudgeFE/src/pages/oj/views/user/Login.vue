@@ -73,6 +73,7 @@
 import { mapGetters, mapActions } from 'vuex'
 import api from '@oj/api'
 import { FormMixin } from '@oj/components/mixins'
+import { supabase } from '../../utils/supabase'
 
 export default {
   mixins: [FormMixin],
@@ -105,6 +106,30 @@ export default {
       }
     }
   },
+  mounted () {
+    // Listen for auth state changes (redirect back from Supabase)
+    supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        this.btnLoginLoading = true
+        try {
+          // Tell our backend that this Supabase user is legit
+          const res = await api.supabaseLogin({
+            supabase_id: session.user.id,
+            email: session.user.email,
+            token: session.access_token
+          })
+          this.getProfile()
+          this.$success(this.$i18n.t('m.Welcome_back'))
+          const redirect = this.$route.query.redirect || '/'
+          this.$router.push(redirect)
+        } catch (e) {
+          this.$error('Failed to sync with NexusCode backend')
+        } finally {
+          this.btnLoginLoading = false
+        }
+      }
+    })
+  },
   methods: {
     ...mapActions(['getProfile', 'changeModalStatus']),
     handleLogin() {
@@ -126,9 +151,18 @@ export default {
         })
       })
     },
-    socialLogin(provider) {
-      const next = encodeURIComponent('http://localhost:8080/problem')
-      window.location.href = `/accounts/${provider}/login/?process=login&next=${next}`
+    async socialLogin(provider) {
+      this.btnLoginLoading = true
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: provider,
+        options: {
+          redirectTo: window.location.origin + '/login'
+        }
+      })
+      if (error) {
+        this.$error(error.message)
+        this.btnLoginLoading = false
+      }
     }
   },
   computed: {
