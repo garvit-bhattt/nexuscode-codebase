@@ -80,7 +80,9 @@ module.exports = {
           resolve('src'),
           resolve('test'),
           resolve('node_modules/lucide-vue'),
-          resolve('node_modules/@webcontainer/api')
+          resolve('node_modules/@webcontainer/api'),
+          resolve('node_modules/@supabase'),
+          resolve('node_modules/iceberg-js')
         ]
       },
       {
