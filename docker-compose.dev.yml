@@ -63,6 +63,7 @@ services:
       "
     environment:
       - DEBUG=True
+      - OJ_ENV=dev
       - ALLOWED_HOSTS=*
       - JUDGE_SERVER_TOKEN=nexuscode-judge-secret-token-123
       - DATABASE_URL=postgres://onlinejudge:onlinejudge@postgres:5432/onlinejudge
@@ -139,7 +140,8 @@ services:
       - REDIS_HOST=redis
       - REDIS_URL=redis://redis:6379/0
       - JUDGE_SERVER_TOKEN=nexuscode-judge-secret-token-123
-      - OJ_ENV=devPYTHONDONTWRITEBYTECODE=1
+      - OJ_ENV=dev
+      - PYTHONDONTWRITEBYTECODE=1
       - CHOKIDAR_USEPOLLING=true
       - PYTHONDONTWRITEBYTECODE=1
     volumes:

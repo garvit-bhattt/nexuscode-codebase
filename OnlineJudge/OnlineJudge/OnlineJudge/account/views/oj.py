@@ -369,8 +369,13 @@ class UserLogoutAPI(APIView):
     def get(self, request):
         if request.user.is_authenticated:
             AdminActivityLog.log(request, 'LOGOUT', 'User', request.user.id, request.user.username)
+        # Explicitly flush the session before logout
+        request.session.flush()
         auth.logout(request)
-        return self.success()
+        response = self.success()
+        response.delete_cookie('sessionid')
+        response.delete_cookie('csrftoken')
+        return response
 
 
 class UsernameOrEmailCheck(APIView):
