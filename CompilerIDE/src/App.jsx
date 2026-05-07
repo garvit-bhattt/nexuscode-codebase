@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Play, Shield, Cpu, Zap, Activity, ChevronDown, Terminal as TerminalIcon, Code2, Share2, Settings, BarChart3 } from 'lucide-react';
+import { Play, Shield, Cpu, Zap, Activity, ChevronDown, Terminal as TerminalIcon, Code2, Share2, Settings, BarChart3, MessageSquare, History } from 'lucide-react';
 import axios from 'axios';
 import CodeEditor from './components/CodeEditor';
 import Terminal from './components/Terminal';
@@ -15,11 +15,56 @@ const App = () => {
   const [showStats, setShowStats] = useState(false);
   const [results, setResults] = useState(null);
   const terminalRef = useRef(null);
+  const [activeTab, setActiveTab] = useState('output');
+  const [rightPanelWidth, setRightPanelWidth] = useState(425);
+  const [showHistory, setShowHistory] = useState(false);
+  const [historyList, setHistoryList] = useState([]);
+  const isDragging = useRef(false);
+
+  const handleMouseDown = (e) => {
+    isDragging.current = true;
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging.current) return;
+    const newWidth = window.innerWidth - e.clientX;
+    if (newWidth >= 425 && newWidth <= window.innerWidth * 0.7) {
+      setRightPanelWidth(newWidth);
+    }
+  };
+
+  const handleMouseUp = () => {
+    isDragging.current = false;
+    document.removeEventListener('mousemove', handleMouseMove);
+    document.removeEventListener('mouseup', handleMouseUp);
+  };
+
+  useEffect(() => {
+    const saved = localStorage.getItem('nexus_compiler_history');
+    if (saved) setHistoryList(JSON.parse(saved));
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, []);
 
   const runCode = async () => {
     if (isRunning) return;
     setIsRunning(true);
     setShowStats(false);
+    setActiveTab('output');
+
+    const newHistory = [{
+      id: Date.now(),
+      code: code,
+      language: selectedLang.name,
+      timestamp: new Date().toLocaleTimeString()
+    }, ...historyList.filter(h => h.code !== code)].slice(0, 5);
+    setHistoryList(newHistory);
+    localStorage.setItem('nexus_compiler_history', JSON.stringify(newHistory));
     
     terminalRef.current?.clear();
     terminalRef.current?.writeln('\x1b[38;5;208m[NexusCode] Initializing Sandbox...\x1b[0m');
@@ -106,9 +151,6 @@ const App = () => {
       <header className="h-16 flex items-center justify-between px-8 border-b border-white/5 bg-black/40 backdrop-blur-xl z-50">
         <div className="flex items-center gap-8">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-terracotta rounded-lg flex items-center justify-center rotate-12 glow-shadow">
-              <Code2 size={20} className="text-ivory -rotate-12" />
-            </div>
             <h1 className="font-serif text-xl tracking-tight font-bold">Nexus<span className="text-terracotta">Compiler</span></h1>
           </div>
 
@@ -137,9 +179,38 @@ const App = () => {
         </div>
 
         <div className="flex items-center gap-4">
-          <button className="flex items-center gap-2 px-4 py-2 text-xs font-mono text-white/40 hover:text-white transition-colors">
-            <Share2 size={14} /> Share
-          </button>
+          <div className="relative">
+            <button 
+              onClick={() => setShowHistory(!showHistory)}
+              className="flex items-center gap-2 px-4 py-2 text-xs font-mono text-white/40 hover:text-white transition-colors"
+            >
+              <History size={14} /> History <ChevronDown size={12} className={`transition-transform ${showHistory ? 'rotate-180' : ''}`} />
+            </button>
+            {showHistory && (
+              <div className="absolute top-full right-0 mt-2 w-64 bg-black/90 border border-white/10 rounded-xl overflow-hidden z-50 backdrop-blur-xl">
+                {historyList.length > 0 ? historyList.map((item, idx) => (
+                  <button 
+                    key={item.id}
+                    onClick={() => {
+                      setCode(item.code);
+                      setShowHistory(false);
+                    }}
+                    className="w-full text-left px-4 py-3 border-b border-white/5 hover:bg-white/5 transition-colors group"
+                  >
+                    <div className="flex justify-between items-center mb-1">
+                      <span className="text-xs font-bold text-white group-hover:text-terracotta transition-colors">Run #{historyList.length - idx}</span>
+                      <span className="text-[10px] text-white/30 font-mono">{item.timestamp}</span>
+                    </div>
+                    <div className="text-[10px] text-white/50 truncate font-mono bg-white/5 px-2 py-1 rounded">
+                      {item.code}
+                    </div>
+                  </button>
+                )) : (
+                  <div className="p-4 text-xs text-white/40 text-center font-mono">No history yet</div>
+                )}
+              </div>
+            )}
+          </div>
           <div className="h-4 w-px bg-white/10" />
           <button 
             onClick={runCode}
@@ -157,9 +228,9 @@ const App = () => {
       </header>
 
       {/* Main Workspace */}
-      <main className="flex-1 flex overflow-hidden">
+      <main className="flex-1 flex overflow-hidden relative">
         {/* Left Pane: Editor */}
-        <div className="flex-1 relative border-r border-white/5 p-4 flex flex-col gap-4">
+        <div className="flex-1 relative p-4 flex flex-col gap-4 min-w-[300px]">
           <div className="flex items-center justify-between px-2">
             <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/20">
               <Zap size={12} className="text-terracotta" /> Active Source: {selectedLang.config.compile?.src_name || 'main.cpp'}
@@ -170,42 +241,55 @@ const App = () => {
           </div>
         </div>
 
-        {/* Right Pane: Input/Output */}
-        <div className="w-[450px] p-4 flex flex-col gap-4 bg-black/20">
-          {/* Benchmarking Widget */}
-          <AnimatePresence>
-            {showStats && results && (
-              <motion.div 
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="p-6 glass rounded-2xl border-l-4 border-l-terracotta overflow-hidden relative"
-              >
-                <div className="absolute top-0 right-0 p-4 opacity-5">
-                  <BarChart3 size={80} />
-                </div>
-                <div className="relative z-10">
-                  <div className="flex items-center gap-2 text-terracotta text-[10px] font-mono uppercase tracking-widest font-bold mb-4">
-                    <Activity size={14} /> Performance Benchmark
-                  </div>
-                  <div className="flex items-end justify-between mb-6">
-                    <div>
-                      <div className="text-3xl font-serif font-bold text-ivory mb-1">{results.cpu_time}ms</div>
-                      <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Execution Time</div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xl font-serif text-ivory/60">{(results.memory / 1024 / 1024).toFixed(2)}MB</div>
-                      <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Memory Usage</div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        {/* Resizer Bar */}
+        <div 
+          onMouseDown={handleMouseDown}
+          className="w-2 hover:w-2 bg-white/5 hover:bg-terracotta cursor-col-resize flex items-center justify-center transition-colors z-50 group shrink-0"
+        >
+          <div className="h-8 w-0.5 bg-white/20 group-hover:bg-black rounded-full" />
+        </div>
 
-          <div className="flex-1 flex flex-col gap-4 min-h-0">
-            {/* Input Panel */}
-            <div className="h-[200px] flex flex-col gap-2">
-              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/20 px-2">
+        {/* Right Pane: Tabbed Interface */}
+        <div style={{ width: `${rightPanelWidth}px`, minWidth: '425px' }} className="flex flex-col bg-black/20 shrink-0 overflow-hidden">
+          {/* Tabs Header */}
+          <div className="flex items-center h-12 border-b border-white/5 bg-black/40 shrink-0">
+            {['Output', 'Input', 'Stats', 'AI'].map(tab => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab.toLowerCase())}
+                className={`flex-1 flex justify-center items-center text-[11px] font-mono uppercase tracking-widest h-full relative transition-colors ${
+                  activeTab === tab.toLowerCase() ? 'text-terracotta font-bold bg-white/5' : 'text-white/40 hover:text-white/80 hover:bg-white/[0.02]'
+                }`}
+              >
+                <div className="flex items-center gap-2 h-full">
+                  {tab === 'Output' && <TerminalIcon size={12} />}
+                  {tab === 'Input' && <Code2 size={12} />}
+                  {tab === 'Stats' && <BarChart3 size={12} />}
+                  {tab === 'AI' && <MessageSquare size={12} />}
+                  {tab}
+                </div>
+                {activeTab === tab.toLowerCase() && (
+                  <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-terracotta rounded-t-full" />
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Tab Content Area */}
+          <div className="flex-1 p-4 relative min-h-0 overflow-hidden flex flex-col">
+            {/* Output Tab (hidden via CSS to preserve terminal state) */}
+            <div className={`flex-1 flex-col gap-2 min-h-0 ${activeTab === 'output' ? 'flex' : 'hidden'}`}>
+              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/20 px-2 shrink-0">
+                <Activity size={12} /> Execution Output
+              </div>
+              <div className="flex-1 min-h-0 rounded-2xl overflow-hidden border border-white/5 bg-black/40 p-4">
+                <Terminal onReady={(term) => terminalRef.current = term} />
+              </div>
+            </div>
+
+            {/* Input Tab */}
+            <div className={`flex-1 flex-col gap-2 min-h-0 ${activeTab === 'input' ? 'flex' : 'hidden'}`}>
+              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/20 px-2 shrink-0">
                 <TerminalIcon size={12} /> Standard Input
               </div>
               <textarea 
@@ -216,13 +300,95 @@ const App = () => {
               />
             </div>
 
-            {/* Terminal Panel */}
-            <div className="flex-1 flex flex-col gap-2 min-h-0">
-              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/20 px-2">
-                <Activity size={12} /> Execution Output
+            {/* Stats Tab */}
+            <div className={`flex-1 flex-col gap-4 overflow-y-auto ${activeTab === 'stats' ? 'flex' : 'hidden'}`}>
+              {showStats && results ? (
+                <>
+                  <motion.div 
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-6 glass rounded-2xl border-l-4 border-l-terracotta overflow-hidden relative shrink-0"
+                  >
+                    <div className="absolute top-0 right-0 p-4 opacity-5">
+                      <BarChart3 size={80} />
+                    </div>
+                    <div className="relative z-10">
+                      <div className="flex items-center gap-2 text-terracotta text-[10px] font-mono uppercase tracking-widest font-bold mb-4">
+                        <Activity size={14} /> Performance Benchmark
+                      </div>
+                      <div className="flex items-end justify-between mb-6">
+                        <div>
+                          <div className="text-3xl font-serif font-bold text-ivory mb-1">{results.cpu_time}ms</div>
+                          <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Execution Time</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-xl font-serif text-ivory/60">{(results.memory / 1024 / 1024).toFixed(2)}MB</div>
+                          <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Memory Usage</div>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                  
+                  {/* Big O Calculator */}
+                  <motion.div
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 }}
+                    className="p-6 bg-black/40 border border-white/5 rounded-2xl border-l-4 border-l-indigo-500 overflow-hidden relative shrink-0"
+                  >
+                    <div className="absolute top-0 right-0 p-4 opacity-5">
+                      <Cpu size={80} />
+                    </div>
+                    <div className="relative z-10">
+                      <div className="flex items-center gap-2 text-indigo-400 text-[10px] font-mono uppercase tracking-widest font-bold mb-4">
+                        <Cpu size={14} /> AI Complexity Analysis
+                      </div>
+                      <div className="flex items-end justify-between mb-2">
+                        <div>
+                          <div className="text-3xl font-serif font-bold text-ivory mb-1">O(N)</div>
+                          <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Time Complexity</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-xl font-serif text-ivory/60">O(1)</div>
+                          <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Space Complexity</div>
+                        </div>
+                      </div>
+                      <div className="text-[10px] font-mono text-white/40 mt-4 border-t border-white/10 pt-4">
+                        * Note: This is an estimated complexity placeholder. Await Groq API for AST-based analysis.
+                      </div>
+                    </div>
+                  </motion.div>
+                </>
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-white/20 font-mono text-xs gap-3">
+                  <BarChart3 size={32} className="opacity-50" />
+                  Run code to see execution statistics.
+                </div>
+              )}
+            </div>
+
+            {/* AI Tab (Placeholder) */}
+            <div className={`flex-1 flex-col gap-4 min-h-0 ${activeTab === 'ai' ? 'flex' : 'hidden'}`}>
+              <div className="flex-1 bg-black/40 rounded-2xl border border-white/5 p-4 flex flex-col overflow-y-auto">
+                <div className="flex items-center gap-3 mb-6 opacity-50">
+                  <div className="w-8 h-8 rounded-full bg-terracotta/20 flex items-center justify-center">
+                    <Cpu size={16} className="text-terracotta" />
+                  </div>
+                  <div className="text-sm font-mono">Nexus AI Assistant</div>
+                </div>
+                <div className="flex-1 text-white/40 text-xs font-mono italic flex flex-col justify-end pb-4">
+                  AI Interface initialized. Ready for Groq API integration.
+                </div>
               </div>
-              <div className="flex-1 min-h-0">
-                <Terminal onReady={(term) => terminalRef.current = term} />
+              <div className="relative shrink-0">
+                <input 
+                  type="text" 
+                  placeholder="Ask the AI..." 
+                  className="w-full bg-black/60 border border-white/10 rounded-xl py-3 pl-4 pr-12 font-mono text-sm text-white focus:border-terracotta/50 outline-none transition-all"
+                />
+                <button className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-terracotta/20 text-terracotta rounded-lg hover:bg-terracotta hover:text-ivory transition-colors">
+                  <Play size={14} />
+                </button>
               </div>
             </div>
           </div>

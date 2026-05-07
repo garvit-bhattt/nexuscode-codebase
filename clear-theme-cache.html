@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Theme Cache - NexusCode</title>
+    <style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #0a0a0a;
+            color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: #1a1a1a;
+            border: 3px solid #c96442;
+            box-shadow: 6px 6px 0px rgba(201, 100, 66, 0.3);
+            max-width: 500px;
+        }
+        h1 {
+            color: #c96442;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #c96442;
+            color: #0a0a0a;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 6px 6px 0px rgba(201, 100, 66, 0.3);
+            transition: all 0.2s;
+            margin: 10px;
+        }
+        button:hover {
+            background: #e07a54;
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px rgba(201, 100, 66, 0.5);
+        }
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px rgba(201, 100, 66, 0.3);
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            background: #252525;
+            border-left: 3px solid #c96442;
+        }
+        .success {
+            color: #4ade80;
+        }
+        .info {
+            color: #9ca3af;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 Activate Terracotta Forge</h1>
+        <p>Click the button below to activate the Terracotta Forge theme and clear your browser cache.</p>
+        
+        <button onclick="activateTheme()">Activate Terracotta Forge</button>
+        <button onclick="clearAll()">Clear All Cache & Reload</button>
+        
+        <div class="status" id="status">
+            <p>Current theme: <strong id="currentTheme">Loading...</strong></p>
+        </div>
+        
+        <div class="info">
+            <p><strong>What this does:</strong></p>
+            <ul style="text-align: left; display: inline-block;">
+                <li>Sets theme to 'terracotta-forge' in localStorage</li>
+                <li>Clears browser cache</li>
+                <li>Reloads the page to apply changes</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Display current theme
+        function updateStatus() {
+            const stored = localStorage.getItem('nexus-code-v2');
+            let currentTheme = 'Not set';
+            
+            if (stored) {
+                try {
+                    const data = JSON.parse(stored);
+                    currentTheme = data.nexus?.theme || 'Not set';
+                } catch (e) {
+                    currentTheme = 'Error reading';
+                }
+            }
+            
+            document.getElementById('currentTheme').textContent = currentTheme;
+        }
+
+        // Activate Terracotta Forge theme
+        function activateTheme() {
+            const stored = localStorage.getItem('nexus-code-v2');
+            let data = {};
+            
+            if (stored) {
+                try {
+                    data = JSON.parse(stored);
+                } catch (e) {
+                    console.error('Error parsing stored data:', e);
+                }
+            }
+            
+            // Update theme
+            if (!data.nexus) {
+                data.nexus = {};
+            }
+            data.nexus.theme = 'terracotta-forge';
+            
+            // Save back to localStorage
+            localStorage.setItem('nexus-code-v2', JSON.stringify(data));
+            
+            // Show success message
+            const status = document.getElementById('status');
+            status.innerHTML = '<p class="success">✅ Terracotta Forge activated!</p><p>Reloading in 2 seconds...</p>';
+            
+            // Reload after 2 seconds
+            setTimeout(() => {
+                window.location.reload(true);
+            }, 2000);
+        }
+
+        // Clear all cache and reload
+        function clearAll() {
+            // Clear localStorage
+            localStorage.clear();
+            
+            // Clear sessionStorage
+            sessionStorage.clear();
+            
+            // Show success message
+            const status = document.getElementById('status');
+            status.innerHTML = '<p class="success">✅ All cache cleared!</p><p>Reloading in 2 seconds...</p>';
+            
+            // Hard reload after 2 seconds
+            setTimeout(() => {
+                window.location.reload(true);
+            }, 2000);
+        }
+
+        // Update status on load
+        updateStatus();
+    </script>
+</body>
+</html>

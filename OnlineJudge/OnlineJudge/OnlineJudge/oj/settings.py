@@ -178,7 +178,7 @@ STATIC_ROOT = os.path.join(DATA_DIR, "static")
 
 AUTH_USER_MODEL = 'oj_account.User'
 
-TEST_CASE_DIR = os.path.join(DATA_DIR, "test_case")
+TEST_CASE_DIR = "/test_case"
 LOG_PATH = os.path.join(DATA_DIR, "log")
 
 AVATAR_URI_PREFIX = "/public/avatar"
@@ -307,6 +307,9 @@ DRAMATIQ_BROKER = {
         "django_dramatiq.middleware.DbConnectionsMiddleware"
     ]
 }
+
+DRAMATIQ_AUTODISCOVER_MODULES = ["judge"]
+
 
 DRAMATIQ_RESULT_BACKEND = {
     "BACKEND": "dramatiq.results.backends.redis.RedisBackend",

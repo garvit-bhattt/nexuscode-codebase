@@ -1,0 +1,284 @@
+/* ============================================
+   TERRACOTTA FORGE - Theme Variables
+   For Vue.js Integration
+   ============================================ */
+
+[data-theme="terracotta-forge"] {
+  /* === COLOR PALETTE === */
+  --nexus-bg: #0a0a0a;                    /* Pure Black */
+  --nexus-surface: #1a1a1a;               /* Charcoal */
+  --nexus-surface-hover: #252525;
+  --nexus-surface-active: #2f2f2f;
+  
+  /* Terracotta Accent System */
+  --nexus-primary: #c96442;               /* Terracotta */
+  --nexus-primary-rgb: 201, 100, 66;
+  --nexus-primary-hover: #e07a54;         /* Lighter terracotta */
+  --nexus-primary-dark: #a84d2f;          /* Darker terracotta */
+  
+  /* Text Colors */
+  --nexus-text-primary: #f5f5f5;          /* Off-white */
+  --nexus-text-secondary: #9ca3af;        /* Cool gray */
+  --nexus-text-muted: #6b7280;
+  --nexus-text-disabled: #4b5563;
+  
+  /* Semantic Colors */
+  --nexus-success: #4ade80;               /* Green */
+  --nexus-warning: #fbbf24;               /* Amber */
+  --nexus-danger: #ef4444;                /* Red */
+  --nexus-info: #60a5fa;                  /* Blue */
+  
+  /* Borders - Thick & Bold */
+  --nexus-border: #c96442;
+  --nexus-border-hover: #e07a54;
+  --nexus-border-width: 3px;
+  --nexus-border-width-thick: 4px;
+  
+  /* Shadows - Industrial (No Blur) */
+  --nexus-shadow-brutal: 6px 6px 0px rgba(201, 100, 66, 0.3);
+  --nexus-shadow-brutal-hover: 10px 10px 0px rgba(201, 100, 66, 0.5);
+  --nexus-shadow-brutal-active: 2px 2px 0px rgba(201, 100, 66, 0.3);
+  
+  /* Radius - Sharp Edges */
+  --nexus-radius: 0px;                    /* No rounding */
+  --nexus-radius-sm: 0px;
+  --nexus-radius-lg: 0px;
+  
+  /* Typography */
+  --font-heading: "Space Grotesk", sans-serif;
+  --font-subheading: "Inter", sans-serif;
+  --font-body: "JetBrains Mono", monospace;
+  
+  /* Transitions */
+  --nexus-transition: all 0.3s ease;
+  --nexus-transition-fast: all 0.15s ease;
+  
+  /* Glow Effects */
+  --forge-glow: 0 0 20px rgba(201, 100, 66, 0.4);
+  --forge-glow-strong: 0 0 30px rgba(201, 100, 66, 0.6);
+}
+
+/* === TYPOGRAPHY SYSTEM === */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: uppercase;
+}
+
+.subheading, .nav-label, .button-text {
+  font-family: var(--font-subheading) !important;
+  font-weight: 700 !important;
+}
+
+body, p, span, div {
+  font-family: var(--font-body) !important;
+}
+
+/* === BRUTALIST CARD COMPONENT === */
+.forge-card {
+  background: var(--nexus-surface) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border) !important;
+  padding: 24px !important;
+  box-shadow: var(--nexus-shadow-brutal) !important;
+  transition: var(--nexus-transition) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.forge-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(201, 100, 66, 0.2), transparent);
+  transition: width 0.5s ease;
+  pointer-events: none;
+}
+
+.forge-card:hover {
+  transform: translate(-4px, -4px) !important;
+  box-shadow: var(--nexus-shadow-brutal-hover) !important;
+  border-color: var(--nexus-primary-hover) !important;
+}
+
+.forge-card:hover::before {
+  width: 100%;
+}
+
+/* === FORGE GLOW BUTTON === */
+.btn-forge {
+  font-family: var(--font-subheading) !important;
+  font-weight: 700 !important;
+  padding: 16px 24px !important;
+  background: var(--nexus-primary) !important;
+  color: var(--nexus-bg) !important;
+  border: var(--nexus-border-width) solid var(--nexus-primary-dark) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.5) !important;
+  transition: var(--nexus-transition) !important;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-forge::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent);
+  transform: translate(-50%, -50%);
+  transition: width 0.5s ease, height 0.5s ease;
+  border-radius: 50%;
+}
+
+.btn-forge:hover {
+  background: var(--nexus-primary-hover) !important;
+  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.7), var(--forge-glow-strong) !important;
+  transform: translate(-2px, -2px) !important;
+}
+
+.btn-forge:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.btn-forge:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: var(--nexus-shadow-brutal-active) !important;
+}
+
+/* === HEXAGONAL DIFFICULTY BADGE === */
+.difficulty-badge-forge {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: 1.2rem;
+  color: var(--nexus-bg);
+  clip-path: polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%);
+  box-shadow: var(--forge-glow);
+}
+
+.difficulty-badge-forge.easy {
+  background: var(--nexus-success);
+}
+
+.difficulty-badge-forge.medium {
+  background: var(--nexus-warning);
+}
+
+.difficulty-badge-forge.hard {
+  background: var(--nexus-danger);
+}
+
+/* === NAVIGATION WITH SLIDING UNDERLINE === */
+.nav-forge {
+  background: var(--nexus-surface);
+  border: var(--nexus-border-width-thick) solid var(--nexus-border);
+  padding: 24px;
+  box-shadow: var(--nexus-shadow-brutal);
+}
+
+.nav-forge-link {
+  font-family: var(--font-subheading);
+  font-weight: 700;
+  color: var(--nexus-text-secondary);
+  text-decoration: none;
+  padding: 8px 16px;
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.nav-forge-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: var(--nexus-primary);
+  transition: width 0.3s ease;
+}
+
+.nav-forge-link:hover,
+.nav-forge-link.active {
+  color: var(--nexus-primary);
+}
+
+.nav-forge-link:hover::after,
+.nav-forge-link.active::after {
+  width: 100%;
+}
+
+/* === CODE EDITOR - EMBER SYNTAX === */
+.code-forge {
+  font-family: var(--font-body);
+  background: var(--nexus-bg);
+  border-left: var(--nexus-border-width-thick) solid var(--nexus-primary);
+  padding: 16px;
+  line-height: 1.6;
+}
+
+.code-keyword {
+  color: var(--nexus-primary);
+  font-weight: 500;
+}
+
+.code-string {
+  color: var(--nexus-success);
+}
+
+.code-number {
+  color: var(--nexus-warning);
+}
+
+.code-comment {
+  color: var(--nexus-text-secondary);
+  font-style: italic;
+}
+
+/* === ANIMATIONS === */
+@keyframes forge-hammer-strike {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  25% {
+    transform: rotate(-45deg) translateY(-10px);
+  }
+  50% {
+    transform: rotate(0deg) translateY(0);
+  }
+  75% {
+    transform: rotate(45deg) translateY(-10px);
+  }
+}
+
+.hammer-success {
+  animation: forge-hammer-strike 0.6s ease-in-out;
+}
+
+@keyframes molten-glow {
+  0% {
+    box-shadow: 0 0 0 rgba(201, 100, 66, 0);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(201, 100, 66, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(201, 100, 66, 0);
+  }
+}
+
+.molten-pulse {
+  animation: molten-glow 2s ease-in-out infinite;
+}

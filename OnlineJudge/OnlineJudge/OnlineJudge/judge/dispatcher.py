@@ -78,26 +78,30 @@ class DispatcherBase(object):
         # No more hostname translation required.
         from utils.resilience import CircuitBreaker
         from utils.hmac_auth import sign_judge_request, verify_judge_response
+        from urllib.parse import urlparse
         
         breaker = CircuitBreaker("internal_judge")
         if breaker.is_open():
             logger.error("🚨 CIRCUIT BREAKER OPEN | Internal judge server is unreachable or slow. Skipping request.")
             return {"err": "System Error", "data": "Internal judge server is currently overloaded. Please try again soon."}
         
-        # Prepare request body
-        request_body = json.dumps(data) if data else ""
+        # Extract path from URL for HMAC signing
+        parsed_url = urlparse(url)
+        path = parsed_url.path or "/"
+        method = "POST"
         
         # Sign the request using HMAC
-        signature, timestamp = sign_judge_request(request_body)
+        hmac_headers = sign_judge_request(method, path, data or {})
         
         kwargs = {
             "headers": {
                 "X-Judge-Server-Token": self.token,
-                "X-Signature": signature,
-                "X-Timestamp": timestamp,
                 "Content-Type": "application/json"
             }
         }
+        
+        # Add HMAC headers
+        kwargs["headers"].update(hmac_headers)
         
         if data:
             kwargs["json"] = data

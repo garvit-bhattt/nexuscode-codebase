@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terracotta Forge - NexusCode Design Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       TERRACOTTA FORGE - Design System
+       ============================================ */
+    
+    :root {
+      /* Color Palette */
+      --forge-black: #0a0a0a;
+      --forge-charcoal: #1a1a1a;
+      --forge-terracotta: #c96442;
+      --forge-terracotta-dark: #a84d2f;
+      --forge-terracotta-light: #e07a54;
+      --forge-text-primary: #f5f5f5;
+      --forge-text-secondary: #9ca3af;
+      
+      /* Typography */
+      --font-heading: "Space Grotesk", sans-serif;
+      --font-subheading: "Inter", sans-serif;
+      --font-body: "JetBrains Mono", monospace;
+      
+      /* Spacing */
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
+      
+      /* Shadows - Industrial (harsh, no blur) */
+      --shadow-brutal: 8px 8px 0px rgba(201, 100, 66, 0.3);
+      --shadow-brutal-hover: 12px 12px 0px rgba(201, 100, 66, 0.5);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: var(--font-body);
+      background: var(--forge-black);
+      color: var(--forge-text-primary);
+      overflow-x: hidden;
+      position: relative;
+      min-height: 100vh;
+    }
+    
+    /* ============================================
+       ANIMATED BACKGROUND LAYERS
+       ============================================ */
+    
+    #background-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    
+    /* Grid Distortion Layer */
+    #grid-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.15;
+    }
+    
+    /* Lava Waves Layer */
+    #lava-waves {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 40%;
+      opacity: 0.2;
+    }
+    
+    /* Ember Particles Layer */
+    #ember-particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    
+    .ember {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--forge-terracotta);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--forge-terracotta), 0 0 20px var(--forge-terracotta);
+      animation: float-up linear infinite;
+      opacity: 0;
+    }
+    
+    @keyframes float-up {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) translateX(var(--drift));
+        opacity: 0;
+      }
+    }
+    
+    /* ============================================
+       MAIN CONTENT
+       ============================================ */
+    
+    #content {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: var(--spacing-xl);
+    }
+    
+    /* ============================================
+       NAVIGATION BAR
+       ============================================ */
+    
+    nav {
+      background: var(--forge-charcoal);
+      border: 4px solid var(--forge-terracotta);
+      padding: var(--spacing-lg);
+      margin-bottom: var(--spacing-xl);
+      position: relative;
+      box-shadow: var(--shadow-brutal);
+    }
+    
+    nav h1 {
+      font-family: var(--font-heading);
+      font-weight: 900;
+      font-size: 2.5rem;
+      letter-spacing: -0.02em;
+      color: var(--forge-terracotta);
+      text-transform: uppercase;
+      text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.5);
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: var(--spacing-md);
+      margin-top: var(--spacing-md);
+      position: relative;
+    }
+    
+    .nav-link {
+      font-family: var(--font-subheading);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--forge-text-secondary);
+      text-decoration: none;
+      padding: var(--spacing-sm) var(--spacing-md);
+      position: relative;
+      transition: color 0.3s ease;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: var(--forge-terracotta);
+      transition: width 0.3s ease;
+    }
+    
+    .nav-link:hover {
+      color: var(--forge-terracotta);
+    }
+    
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+    
+    .nav-link.active {
+      color: var(--forge-terracotta);
+    }
+    
+    /* ============================================
+       HERO SECTION
+       ============================================ */
+    
+    .hero {
+      margin-bottom: var(--spacing-xl);
+      padding: var(--spacing-xl);
+      background: var(--forge-charcoal);
+      border: 4px solid var(--forge-terracotta);
+      box-shadow: var(--shadow-brutal);
+      transition: box-shadow 0.3s ease;
+    }
+    
+    .hero:hover {
+      box-shadow: var(--shadow-brutal-hover);
+    }
+    
+    .hero h2 {
+      font-family: var(--font-heading);
+      font-weight: 900;
+      font-size: 3rem;
+      color: var(--forge-text-primary);
+      margin-bottom: var(--spacing-md);
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+    }
+    
+    .hero p {
+      font-family: var(--font-subheading);
+      font-size: 1.2rem;
+      color: var(--forge-text-secondary);
+      line-height: 1.6;
+    }
+    
+    /* ============================================
+       PROBLEM CARDS GRID
+       ============================================ */
+    
+    .problems-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: var(--spacing-lg);
+      margin-bottom: var(--spacing-xl);
+    }
+    
+    .problem-card {
+      background: var(--forge-charcoal);
+      border: 3px solid var(--forge-terracotta);
+      padding: var(--spacing-lg);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      box-shadow: 6px 6px 0px rgba(201, 100, 66, 0.3);
+    }
+    
+    .problem-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(201, 100, 66, 0.2), transparent);
+      transition: width 0.5s ease;
+      pointer-events: none;
+    }
+    
+    .problem-card:hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 10px 10px 0px rgba(201, 100, 66, 0.5);
+      border-color: var(--forge-terracotta-light);
+    }
+    
+    .problem-card:hover::before {
+      width: 100%;
+    }
+    
+    .problem-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-md);
+    }
+    
+    .problem-title {
+      font-family: var(--font-subheading);
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--forge-text-primary);
+    }
+    
+    /* Forge Stamp Difficulty Badge (Hexagonal) */
+    .difficulty-badge {
+      width: 50px;
+      height: 50px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: var(--forge-black);
+      background: var(--forge-terracotta);
+      clip-path: polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%);
+      box-shadow: 0 0 15px rgba(201, 100, 66, 0.6);
+    }
+    
+    .difficulty-badge.easy {
+      background: #4ade80;
+    }
+    
+    .difficulty-badge.medium {
+      background: #fbbf24;
+    }
+    
+    .difficulty-badge.hard {
+      background: #ef4444;
+    }
+    
+    .problem-description {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      color: var(--forge-text-secondary);
+      line-height: 1.5;
+      margin-bottom: var(--spacing-md);
+    }
+    
+    .problem-tags {
+      display: flex;
+      gap: var(--spacing-sm);
+      flex-wrap: wrap;
+    }
+    
+    .tag {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      background: rgba(201, 100, 66, 0.2);
+      border: 1px solid var(--forge-terracotta);
+      color: var(--forge-terracotta);
+      text-transform: uppercase;
+    }
+    
+    /* ============================================
+       FORGE GLOW BUTTONS
+       ============================================ */
+    
+    .btn-forge {
+      font-family: var(--font-subheading);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: var(--spacing-md) var(--spacing-lg);
+      background: var(--forge-terracotta);
+      color: var(--forge-black);
+      border: 3px solid var(--forge-terracotta-dark);
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.5);
+    }
+    
+    .btn-forge::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent);
+      transform: translate(-50%, -50%);
+      transition: width 0.5s ease, height 0.5s ease;
+      border-radius: 50%;
+    }
+    
+    .btn-forge:hover {
+      background: var(--forge-terracotta-light);
+      box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.7), 0 0 30px rgba(201, 100, 66, 0.6);
+      transform: translate(-2px, -2px);
+    }
+    
+    .btn-forge:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .btn-forge:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.5);
+    }
+    
+    /* ============================================
+       CODE EDITOR PREVIEW
+       ============================================ */
+    
+    .code-editor {
+      background: var(--forge-charcoal);
+      border: 4px solid var(--forge-terracotta);
+      padding: var(--spacing-lg);
+      margin-bottom: var(--spacing-xl);
+      box-shadow: var(--shadow-brutal);
+    }
+    
+    .code-editor h3 {
+      font-family: var(--font-heading);
+      font-weight: 900;
+      font-size: 1.5rem;
+      color: var(--forge-terracotta);
+      margin-bottom: var(--spacing-md);
+      text-transform: uppercase;
+    }
+    
+    .code-block {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      background: var(--forge-black);
+      padding: var(--spacing-md);
+      border-left: 4px solid var(--forge-terracotta);
+      overflow-x: auto;
+    }
+    
+    .code-keyword {
+      color: var(--forge-terracotta);
+      font-weight: 500;
+    }
+    
+    .code-string {
+      color: #4ade80;
+    }
+    
+    .code-number {
+      color: #fbbf24;
+    }
+    
+    .code-comment {
+      color: var(--forge-text-secondary);
+      font-style: italic;
+    }
+    
+    /* ============================================
+       SUBMISSION STATUS WITH HAMMER ANIMATION
+       ============================================ */
+    
+    .submission-status {
+      background: var(--forge-charcoal);
+      border: 3px solid var(--forge-terracotta);
+      padding: var(--spacing-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      box-shadow: var(--shadow-brutal);
+    }
+    
+    .hammer-icon {
+      width: 60px;
+      height: 60px;
+      position: relative;
+    }
+    
+    .hammer-icon.success {
+      animation: hammer-strike 0.6s ease-in-out;
+    }
+    
+    @keyframes hammer-strike {
+      0%, 100% {
+        transform: rotate(0deg) translateY(0);
+      }
+      25% {
+        transform: rotate(-45deg) translateY(-10px);
+      }
+      50% {
+        transform: rotate(0deg) translateY(0);
+      }
+      75% {
+        transform: rotate(45deg) translateY(-10px);
+      }
+    }
+    
+    .status-text {
+      font-family: var(--font-subheading);
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--forge-terracotta);
+    }
+    
+    /* ============================================
+       UTILITIES
+       ============================================ */
+    
+    .section-title {
+      font-family: var(--font-heading);
+      font-weight: 900;
+      font-size: 2rem;
+      color: var(--forge-terracotta);
+      margin-bottom: var(--spacing-lg);
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      text-shadow: 3px 3px 0px rgba(0, 0, 0, 0.5);
+    }
+    
+    .button-group {
+      display: flex;
+      gap: var(--spacing-md);
+      margin-top: var(--spacing-lg);
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Background Layers -->
+  <div id="background-container">
+    <canvas id="grid-canvas"></canvas>
+    <svg id="lava-waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="lavaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#c96442;stop-opacity:0.4" />
+          <stop offset="100%" style="stop-color:#a84d2f;stop-opacity:0.2" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#lavaGradient)" d="M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,149.3C672,149,768,203,864,213.3C960,224,1056,192,1152,165.3C1248,139,1344,117,1392,106.7L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z">
+        <animate attributeName="d" dur="10s" repeatCount="indefinite" values="
+          M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,149.3C672,149,768,203,864,213.3C960,224,1056,192,1152,165.3C1248,139,1344,117,1392,106.7L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z;
+          M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,224C672,213,768,171,864,165.3C960,160,1056,192,1152,197.3C1248,203,1344,181,1392,170.7L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z;
+          M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,149.3C672,149,768,203,864,213.3C960,224,1056,192,1152,165.3C1248,139,1344,117,1392,106.7L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z" />
+      </path>
+    </svg>
+    <div id="ember-particles"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="content">
+    <!-- Navigation -->
+    <nav>
+      <h1>⚒️ NexusCode Forge</h1>
+      <div class="nav-links">
+        <a href="#" class="nav-link active">Problems</a>
+        <a href="#" class="nav-link">Contests</a>
+        <a href="#" class="nav-link">Community</a>
+        <a href="#" class="nav-link">Dashboard</a>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero">
+      <h2>Forge Your Skills</h2>
+      <p>Welcome to the Terracotta Forge design concept. Experience warm industrial brutalism with sharp edges, bold terracotta accents, and molten hover effects. Every element is crafted like hot metal on an anvil.</p>
+    </div>
+
+    <!-- Problem Cards -->
+    <h2 class="section-title">🔥 Featured Problems</h2>
+    <div class="problems-grid">
+      <div class="problem-card">
+        <div class="problem-header">
+          <h3 class="problem-title">Two Sum</h3>
+          <div class="difficulty-badge easy">E</div>
+        </div>
+        <p class="problem-description">
+          Given an array of integers, return indices of the two numbers that add up to a specific target.
+        </p>
+        <div class="problem-tags">
+          <span class="tag">Array</span>
+          <span class="tag">Hash Table</span>
+        </div>
+      </div>
+
+      <div class="problem-card">
+        <div class="problem-header">
+          <h3 class="problem-title">Binary Tree Traversal</h3>
+          <div class="difficulty-badge medium">M</div>
+        </div>
+        <p class="problem-description">
+          Implement inorder, preorder, and postorder traversal of a binary tree using iterative approach.
+        </p>
+        <div class="problem-tags">
+          <span class="tag">Tree</span>
+          <span class="tag">Stack</span>
+          <span class="tag">DFS</span>
+        </div>
+      </div>
+
+      <div class="problem-card">
+        <div class="problem-header">
+          <h3 class="problem-title">Median of Two Sorted Arrays</h3>
+          <div class="difficulty-badge hard">H</div>
+        </div>
+        <p class="problem-description">
+          Find the median of two sorted arrays with optimal time complexity O(log(m+n)).
+        </p>
+        <div class="problem-tags">
+          <span class="tag">Binary Search</span>
+          <span class="tag">Divide & Conquer</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Code Editor Preview -->
+    <div class="code-editor">
+      <h3>🔨 Ember-Lit Syntax Highlighting</h3>
+      <pre class="code-block"><span class="code-keyword">def</span> <span class="code-keyword">two_sum</span>(nums, target):
+    <span class="code-comment"># Hash map to store complements</span>
+    seen = {}
+    <span class="code-keyword">for</span> i, num <span class="code-keyword">in</span> <span class="code-keyword">enumerate</span>(nums):
+        complement = target - num
+        <span class="code-keyword">if</span> complement <span class="code-keyword">in</span> seen:
+            <span class="code-keyword">return</span> [seen[complement], i]
+        seen[num] = i
+    <span class="code-keyword">return</span> <span class="code-string">[]</span></pre>
+    </div>
+
+    <!-- Buttons -->
+    <div class="button-group">
+      <button class="btn-forge">Submit Solution</button>
+      <button class="btn-forge" onclick="triggerSuccess()">Test Run</button>
+      <button class="btn-forge">Reset Code</button>
+    </div>
+
+    <!-- Submission Status -->
+    <div class="submission-status" id="status" style="margin-top: 24px; display: none;">
+      <div class="hammer-icon" id="hammer">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 40L30 30L40 40L50 30" stroke="#c96442" stroke-width="4" stroke-linecap="round"/>
+          <rect x="28" y="35" width="8" height="20" fill="#c96442"/>
+          <rect x="22" y="30" width="20" height="8" fill="#c96442"/>
+        </svg>
+      </div>
+      <div class="status-text">✓ Accepted! Solution Forged Successfully</div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // GRID DISTORTION ANIMATION
+    // ============================================
+    const canvas = document.getElementById('grid-canvas');
+    const ctx = canvas.getContext('2d');
+    let mouseX = 0;
+    let mouseY = 0;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function drawGrid() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#c96442';
+      ctx.lineWidth = 1;
+
+      const gridSize = 60;
+      const distortionRadius = 150;
+      const distortionStrength = 30;
+
+      // Vertical lines
+      for (let x = 0; x < canvas.width; x += gridSize) {
+        ctx.beginPath();
+        for (let y = 0; y <= canvas.height; y += 5) {
+          const dx = x - mouseX;
+          const dy = y - mouseY;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          
+          let offsetX = 0;
+          if (distance < distortionRadius) {
+            const force = (1 - distance / distortionRadius) * distortionStrength;
+            offsetX = (dx / distance) * force;
+          }
+          
+          if (y === 0) {
+            ctx.moveTo(x + offsetX, y);
+          } else {
+            ctx.lineTo(x + offsetX, y);
+          }
+        }
+        ctx.stroke();
+      }
+
+      // Horizontal lines
+      for (let y = 0; y < canvas.height; y += gridSize) {
+        ctx.beginPath();
+        for (let x = 0; x <= canvas.width; x += 5) {
+          const dx = x - mouseX;
+          const dy = y - mouseY;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          
+          let offsetY = 0;
+          if (distance < distortionRadius) {
+            const force = (1 - distance / distortionRadius) * distortionStrength;
+            offsetY = (dy / distance) * force;
+          }
+          
+          if (x === 0) {
+            ctx.moveTo(x, y + offsetY);
+          } else {
+            ctx.lineTo(x, y + offsetY);
+          }
+        }
+        ctx.stroke();
+      }
+
+      requestAnimationFrame(drawGrid);
+    }
+    drawGrid();
+
+    // ============================================
+    // EMBER PARTICLES
+    // ============================================
+    const particlesContainer = document.getElementById('ember-particles');
+    
+    function createEmber() {
+      const ember = document.createElement('div');
+      ember.className = 'ember';
+      ember.style.left = Math.random() * 100 + '%';
+      ember.style.setProperty('--drift', (Math.random() - 0.5) * 100 + 'px');
+      ember.style.animationDuration = (5 + Math.random() * 5) + 's';
+      ember.style.animationDelay = Math.random() * 5 + 's';
+      particlesContainer.appendChild(ember);
+      
+      setTimeout(() => {
+        ember.remove();
+      }, 10000);
+    }
+
+    // Create embers periodically
+    setInterval(createEmber, 300);
+    
+    // Create initial batch
+    for (let i = 0; i < 20; i++) {
+      setTimeout(createEmber, i * 150);
+    }
+
+    // ============================================
+    // SUBMISSION SUCCESS ANIMATION
+    // ============================================
+    function triggerSuccess() {
+      const status = document.getElementById('status');
+      const hammer = document.getElementById('hammer');
+      
+      status.style.display = 'flex';
+      hammer.classList.remove('success');
+      
+      setTimeout(() => {
+        hammer.classList.add('success');
+      }, 10);
+    }
+  </script>
+</body>
+</html>

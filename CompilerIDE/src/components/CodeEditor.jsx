@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import * as monaco from 'monaco-editor';
 
 // Configure Monaco Environment to use CDN-hosted workers for reliable production builds
+//committing and saving codebase
 window.MonacoEnvironment = {
   getWorkerUrl: function (moduleId, label) {
     const version = '0.45.0';

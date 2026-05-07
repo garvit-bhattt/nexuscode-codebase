@@ -1,0 +1,198 @@
+/* ============================================
+   TERRACOTTA FORGE - Theme for NexusCode
+   Warm Industrial Brutalism
+   ============================================ */
+
+[data-theme="terracotta-forge"] {
+  /* === COLOR PALETTE === */
+  --nexus-bg: #0a0a0a;                    /* Pure Black */
+  --nexus-surface: #1a1a1a;               /* Charcoal */
+  --nexus-surface-hover: #252525;
+  --nexus-surface-active: #2f2f2f;
+  
+  /* Terracotta Accent System */
+  --nexus-primary: #c96442;               /* Terracotta */
+  --nexus-primary-rgb: 201, 100, 66;
+  --nexus-primary-hover: #e07a54;         /* Lighter terracotta */
+  --nexus-primary-dark: #a84d2f;          /* Darker terracotta */
+  
+  /* Text Colors */
+  --nexus-text-primary: #f5f5f5;          /* Off-white */
+  --nexus-text-secondary: #9ca3af;        /* Cool gray */
+  --nexus-text-muted: #6b7280;
+  --nexus-text-disabled: #4b5563;
+  
+  /* Semantic Colors */
+  --nexus-success: #4ade80;               /* Green */
+  --nexus-warning: #fbbf24;               /* Amber */
+  --nexus-danger: #ef4444;                /* Red */
+  --nexus-info: #60a5fa;                  /* Blue */
+  
+  /* Borders - Thick & Bold */
+  --nexus-border: rgba(201, 100, 66, 0.3);
+  --nexus-border-hover: rgba(201, 100, 66, 0.6);
+  --nexus-border-solid: #c96442;
+  
+  /* Shadows - Industrial (No Blur) */
+  --nexus-shadow: 6px 6px 0px rgba(201, 100, 66, 0.3);
+  --nexus-shadow-hover: 10px 10px 0px rgba(201, 100, 66, 0.5);
+  --nexus-shadow-active: 2px 2px 0px rgba(201, 100, 66, 0.3);
+  --nexus-shadow-brutal: 6px 6px 0px rgba(201, 100, 66, 0.3);
+  --nexus-shadow-brutal-hover: 10px 10px 0px rgba(201, 100, 66, 0.5);
+  
+  /* Radius - Sharp Edges */
+  --nexus-radius: 0px;                    /* No rounding */
+  --nexus-radius-sm: 0px;
+  --nexus-radius-lg: 0px;
+  
+  /* Ring Effects */
+  --nexus-ring: 0 0 0 3px rgba(201, 100, 66, 0.2);
+  --nexus-ring-hover: 0 0 0 3px rgba(201, 100, 66, 0.4), 0 0 20px rgba(201, 100, 66, 0.3);
+  
+  /* Transitions */
+  --nexus-transition: all 0.3s ease;
+  --nexus-transition-fast: all 0.15s ease;
+  
+  /* Card backgrounds */
+  --pro-bg-card: rgba(26, 26, 26, 0.8);
+  --pro-border: rgba(201, 100, 66, 0.2);
+  --pro-glow: rgba(201, 100, 66, 0.1);
+  
+  /* Accent variations */
+  --nexus-accent: #c96442;
+  --nexus-accent-rgb: 201, 100, 66;
+  --nexus-cyan: #c96442;
+  --nexus-cyan-rgb: 201, 100, 66;
+  
+  /* Blur (minimal for brutalism) */
+  --nexus-blur: 0px;
+  
+  /* Card specific */
+  --nexus-card-bg: var(--nexus-surface);
+  
+  /* Missing variables that might be needed */
+  --nexus-secondary: #9ca3af;
+  --nexus-gradient: linear-gradient(135deg, #c96442, #a84d2f);
+  --nexus-red: #ef4444;
+  --nexus-green: #4ade80;
+  --nexus-blue: #60a5fa;
+  --nexus-purple: #a855f7;
+  --nexus-hover: var(--nexus-surface-hover);
+}
+
+/* === FORGE BACKGROUND ANIMATIONS === */
+[data-theme="terracotta-forge"] .forge-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme="terracotta-forge"] .forge-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+}
+
+[data-theme="terracotta-forge"] .forge-lava-waves {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 200px;
+  opacity: 0.4;
+}
+
+[data-theme="terracotta-forge"] .forge-embers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+[data-theme="terracotta-forge"] .forge-ember {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #c96442;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #c96442;
+  animation: ember-rise 8s linear infinite;
+}
+
+@keyframes ember-rise {
+  0% {
+    bottom: -10px;
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    bottom: 100vh;
+    opacity: 0;
+    transform: translateX(var(--drift, 0));
+  }
+}
+
+/* === BRUTALIST CARD OVERRIDES === */
+[data-theme="terracotta-forge"] .ivu-card,
+[data-theme="terracotta-forge"] .nexus-card {
+  background: var(--nexus-surface) !important;
+  border: 3px solid var(--nexus-border-solid) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--nexus-shadow-brutal) !important;
+  transition: var(--nexus-transition) !important;
+}
+
+[data-theme="terracotta-forge"] .ivu-card:hover,
+[data-theme="terracotta-forge"] .nexus-card:hover {
+  transform: translate(-4px, -4px) !important;
+  box-shadow: var(--nexus-shadow-brutal-hover) !important;
+  border-color: var(--nexus-primary-hover) !important;
+}
+
+/* === FORGE GLOW BUTTONS === */
+[data-theme="terracotta-forge"] .ivu-btn-primary {
+  background: var(--nexus-primary) !important;
+  color: var(--nexus-bg) !important;
+  border: 3px solid var(--nexus-primary-dark) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.5) !important;
+  transition: var(--nexus-transition) !important;
+}
+
+[data-theme="terracotta-forge"] .ivu-btn-primary:hover {
+  background: var(--nexus-primary-hover) !important;
+  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.7) !important;
+  transform: translate(-2px, -2px) !important;
+}
+
+[data-theme="terracotta-forge"] .ivu-btn-primary:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: var(--nexus-shadow-active) !important;
+}
+
+/* === INPUTS === */
+[data-theme="terracotta-forge"] .ivu-input {
+  background: var(--nexus-surface) !important;
+  border: 2px solid var(--nexus-border-solid) !important;
+  border-radius: 0 !important;
+  color: var(--nexus-text-primary) !important;
+}
+
+[data-theme="terracotta-forge"] .ivu-input:focus {
+  border-color: var(--nexus-primary-hover) !important;
+  box-shadow: none !important;
+}
+
+/* === DISABLE ROUNDED CORNERS GLOBALLY === */
+[data-theme="terracotta-forge"] * {
+  border-radius: 0 !important;
+}

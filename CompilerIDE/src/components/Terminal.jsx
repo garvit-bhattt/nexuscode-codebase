@@ -50,7 +50,7 @@ const Terminal = ({ onReady }) => {
   }, []);
 
   return (
-    <div className="w-full h-full p-4 glass rounded-2xl overflow-hidden shadow-inner">
+    <div className="w-full h-full">
       <div ref={terminalRef} className="w-full h-full" />
     </div>
   );
