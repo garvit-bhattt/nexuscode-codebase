@@ -127,7 +127,7 @@ export default {
     padding-bottom: 15px;
     margin-left: 20px;
     font-size: 16px;
-    border-bottom: 1px solid rgba(187, 187, 187, 0.5);
+    border-bottom: var(--nexus-border-width) solid rgba(187, 187, 187, 0.5);
 
     &:last-child {
       border-bottom: none;
@@ -144,7 +144,7 @@ export default {
 
           &:hover {
             color: #2d8cf0;
-            border-bottom: 1px solid #2d8cf0;
+            border-bottom: var(--nexus-border-width) solid #2d8cf0;
           }
         }
       }

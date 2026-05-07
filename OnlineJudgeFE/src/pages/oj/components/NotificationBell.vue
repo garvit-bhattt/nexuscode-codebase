@@ -2,10 +2,14 @@
   <div class="notification-bell">
     <Dropdown trigger="click" placement="bottom-end" @on-visible-change="handleDropdownChange">
       <div class="bell-container">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0e0e0" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Alert Radar Sigil -->
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity="0.4"/>
+          <path d="M12 3V21M3 12H21" stroke="currentColor" stroke-width="0.5" opacity="0.2"/>
+          <path d="M12 12L18 6" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+            <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="4s" repeatCount="indefinite"/>
+          </path>
+          <rect x="15" y="5" width="2" height="2" fill="currentColor"/>
         </svg>
         <span v-if="unreadCount > 0" class="badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
       </div>
@@ -273,13 +277,11 @@ export default {
   width: 380px;
   max-height: 500px;
   overflow: hidden;
-  background: rgba(13, 17, 23, 0.7) !important;
+  background: var(--nexus-surface) !important;
   backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 20px;
-  box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
+  border-radius: 0px !important;
+  box-shadow: var(--nexus-shadow-brutal) !important;
   margin-top: 12px;
   animation: dropdownEntrance 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -300,7 +302,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.06);
   background: rgba(255, 255, 255, 0.02);
 
   .title {
@@ -377,7 +379,7 @@ export default {
   cursor: pointer;
   border-radius: 12px;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid transparent;
+  border: var(--nexus-border-width) solid transparent;
 
   &:last-child {
     margin-bottom: 0;
@@ -418,7 +420,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 
   .icon-emoji {
     font-size: 18px;
@@ -490,7 +492,7 @@ export default {
 .notification-footer {
   padding: 12px 16px;
   text-align: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: var(--nexus-border-width) solid rgba(255, 255, 255, 0.06);
   background: rgba(255, 255, 255, 0.02);
 
   a {

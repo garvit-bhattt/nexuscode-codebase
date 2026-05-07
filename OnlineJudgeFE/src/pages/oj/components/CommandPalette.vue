@@ -184,7 +184,7 @@ export default {
   width: 100%;
   max-width: 600px;
   background: rgba(10, 10, 12, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
   border-radius: 20px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   overflow: hidden;
@@ -195,7 +195,7 @@ export default {
   display: flex;
   align-items: center;
   padding: 16px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   gap: 12px;
   background: rgba(255, 255, 255, 0.02);
 
@@ -223,7 +223,7 @@ export default {
     color: #475569;
     padding: 2px 6px;
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
     border-radius: 4px;
   }
 }
@@ -310,7 +310,7 @@ export default {
 .palette-footer {
   padding: 14px 20px;
   background: rgba(255, 255, 255, 0.01);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   display: flex;
   justify-content: space-between;
   align-items: center;

@@ -230,7 +230,7 @@ export default {
 
 .nexus-glass-card {
     background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
     border-radius: 12px;
     transition: all 0.2s ease;
     overflow: hidden;
@@ -238,7 +238,7 @@ export default {
 
 .cta-accent {
     position: relative;
-    border: 1px solid rgba(99, 102, 241, 0.2);
+    border: var(--nexus-border-width) solid rgba(99, 102, 241, 0.2);
     margin-bottom: 24px;
 }
 
@@ -307,7 +307,7 @@ export default {
 
 .nexus-btn-ghost {
     background: transparent !important;
-    border: 1px solid #6366f1 !important;
+    border: var(--nexus-border-width) solid #6366f1 !important;
     color: #6366f1 !important;
     font-weight: 600 !important;
     border-radius: 8px !important;
@@ -418,7 +418,7 @@ export default {
         padding: 16px;
         border-radius: 8px;
         margin: 10px 0;
-        border: 1px solid rgba(255,255,255,0.05);
+        border: var(--nexus-border-width) solid rgba(255,255,255,0.05);
     }
 
     &::after {

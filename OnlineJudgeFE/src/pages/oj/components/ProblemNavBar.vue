@@ -349,7 +349,7 @@ export default {
     background: rgba(9, 9, 11, 0.85);
     backdrop-filter: blur(12px) saturate(180%);
     -webkit-backdrop-filter: blur(12px) saturate(180%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
     padding: 0 24px;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex !important;
@@ -375,7 +375,7 @@ export default {
 
     .problem-list-btn, .control-btn {
       background: transparent !important;
-      border: 1px solid var(--nexus-border) !important;
+      border: var(--nexus-border-width) solid var(--nexus-border) !important;
       color: var(--nexus-text-secondary);
       cursor: pointer;
       display: flex;
@@ -441,7 +441,7 @@ export default {
       font-weight: 600;
       color: var(--nexus-warning);
       background: rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--nexus-border);
+      border: var(--nexus-border-width) solid var(--nexus-border);
       padding: 4px 10px;
       border-radius: var(--nexus-radius);
       cursor: help;
@@ -461,7 +461,7 @@ export default {
       cursor: pointer;
       padding: 4px 12px;
       border-radius: var(--nexus-radius-lg);
-      border: 1px solid var(--nexus-border);
+      border: var(--nexus-border-width) solid var(--nexus-border);
       background: rgba(255, 255, 255, 0.02);
       transition: var(--nexus-transition);
 
@@ -497,7 +497,7 @@ export default {
       border-radius: 6px;
       cursor: pointer;
       color: var(--nexus-text-secondary);
-      border: 1px solid var(--nexus-border);
+      border: var(--nexus-border-width) solid var(--nexus-border);
       transition: var(--nexus-transition);
 
       &:hover {
@@ -531,7 +531,7 @@ export default {
   width: 100%;
   max-width: 600px;
   background: var(--nexus-surface);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   border-radius: var(--nexus-radius-lg);
   box-shadow: var(--nexus-shadow);
   overflow: hidden;
@@ -544,7 +544,7 @@ export default {
   justify-content: space-between;
   padding: 16px 20px;
   background: transparent;
-  border-bottom: 1px solid var(--nexus-border);
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border);
 
   .header-left {
     display: flex;
@@ -571,7 +571,7 @@ export default {
     color: var(--nexus-text-muted);
     padding: 2px 6px;
     background: var(--nexus-surface-hover);
-    border: 1px solid var(--nexus-border);
+    border: var(--nexus-border-width) solid var(--nexus-border);
     border-radius: var(--nexus-radius);
   }
 }
@@ -649,7 +649,7 @@ export default {
 .modal-footer {
   padding: 14px 20px;
   background: rgba(255, 255, 255, 0.01);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   display: flex;
   justify-content: space-between;
   align-items: center;

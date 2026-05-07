@@ -279,7 +279,7 @@ export default {
 }
 
 .running-card {
-    border-left: 4px solid #67C23A;
+    border-left: var(--nexus-border-width) solid #67C23A;
 }
 
 .running-card:hover {

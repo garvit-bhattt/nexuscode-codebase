@@ -706,7 +706,7 @@ export default {
     position: sticky;
     top: 120px;
     background: var(--nexus-surface);
-    border: 3px solid var(--nexus-border-solid);
+    border: var(--nexus-border-width) solid var(--nexus-border-solid);
     box-shadow: var(--nexus-shadow-brutal);
     padding: 24px;
     min-height: 480px;
@@ -731,7 +731,7 @@ export default {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border: 3px solid var(--nexus-border-solid);
+      border: var(--nexus-border-width) solid var(--nexus-border-solid);
     }
 
     .avatar-glow { display: none; }
@@ -750,7 +750,7 @@ export default {
   .badge-level {
     display: inline-block;
     padding: 3px 12px;
-    border: 2px solid var(--nexus-primary);
+    border: var(--nexus-border-width) solid var(--nexus-primary);
     color: var(--nexus-primary);
     font-family: var(--font-body, 'JetBrains Mono', monospace);
     font-size: 11px;
@@ -804,7 +804,7 @@ export default {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border: 1px solid transparent;
+  border: var(--nexus-border-width) solid transparent;
   font-family: var(--font-subheading, 'Inter', sans-serif);
   font-size: 12px;
   font-weight: 700;
@@ -825,7 +825,7 @@ export default {
   }
 
   &.active {
-    border-left: 3px solid var(--nexus-primary);
+    border-left: var(--nexus-border-width) solid var(--nexus-primary);
     background: rgba(var(--nexus-primary-rgb), 0.12);
   }
 
@@ -846,7 +846,7 @@ export default {
 /* Nexus Card Base */
 .nexus-card {
   background: var(--nexus-surface);
-  border: 3px solid var(--nexus-border-solid);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
   box-shadow: var(--nexus-shadow-brutal);
   transition: var(--nexus-transition);
 
@@ -1019,7 +1019,7 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 3px solid var(--nexus-primary);
+    border: var(--nexus-border-width) solid var(--nexus-primary);
     background: rgba(var(--nexus-primary-rgb), 0.08);
     clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 
@@ -1038,7 +1038,7 @@ export default {
     font-size: 12px;
     font-weight: 700;
     padding: 3px 10px;
-    border: 1px solid;
+    border: var(--nexus-border-width) solid;
 
     &.positive { border-color: var(--nexus-success); color: var(--nexus-success); }
     &.negative { border-color: var(--nexus-danger); color: var(--nexus-danger); }
@@ -1114,7 +1114,7 @@ export default {
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   cursor: pointer;
   transition: var(--nexus-transition);
   animation: forge-fadein 0.4s ease both;
@@ -1136,7 +1136,7 @@ export default {
 .trace-line { display: none; }
 .trace-node {
   width: 10px; height: 10px;
-  border: 2px solid var(--nexus-primary);
+  border: var(--nexus-border-width) solid var(--nexus-primary);
   background: rgba(var(--nexus-primary-rgb), 0.2);
   flex-shrink: 0;
 }
@@ -1177,7 +1177,7 @@ export default {
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
-  border: 1px solid;
+  border: var(--nexus-border-width) solid;
   font-family: var(--font-body, 'JetBrains Mono', monospace);
   font-size: 10px;
   font-weight: 700;
@@ -1227,7 +1227,7 @@ export default {
 
   .card-header {
     background: var(--nexus-bg);
-    border-bottom: 2px solid var(--nexus-border-solid);
+    border-bottom: var(--nexus-border-width) solid var(--nexus-border-solid);
     padding: 16px 24px;
     font-family: var(--font-heading, 'Space Grotesk', sans-serif);
     font-size: 14px;
@@ -1251,7 +1251,7 @@ export default {
 .nexus-hud-modal {
   :deep(.ivu-modal) {
     background: var(--nexus-surface) !important;
-    border: 3px solid var(--nexus-border-solid) !important;
+    border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
     border-radius: 0 !important;
     box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.7) !important;
   }
@@ -1291,7 +1291,7 @@ export default {
     font-weight: 700;
     text-transform: uppercase;
     color: var(--nexus-text-muted);
-    border: 1px solid var(--nexus-border);
+    border: var(--nexus-border-width) solid var(--nexus-border);
     padding: 2px 8px;
     cursor: pointer;
     transition: var(--nexus-transition);
@@ -1330,7 +1330,7 @@ export default {
 
 .meta-item.box {
   background: var(--nexus-bg);
-  border: 2px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -1375,7 +1375,7 @@ export default {
 
 /* Code Frame */
 .code-inquest-frame {
-  border: 2px solid var(--nexus-border-solid);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
 
   .frame-header {
     display: flex;
@@ -1383,7 +1383,7 @@ export default {
     align-items: center;
     padding: 10px 16px;
     background: var(--nexus-bg);
-    border-bottom: 2px solid var(--nexus-border-solid);
+    border-bottom: var(--nexus-border-width) solid var(--nexus-border-solid);
 
     .label {
       font-family: var(--font-body, 'JetBrains Mono', monospace);
@@ -1424,7 +1424,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 10px 16px;
-  border-top: 2px solid var(--nexus-border);
+  border-top: var(--nexus-border-width) solid var(--nexus-border);
   font-family: var(--font-body, 'JetBrains Mono', monospace);
   font-size: 11px;
   color: var(--nexus-text-muted);
@@ -1451,7 +1451,7 @@ export default {
 
 .nexus-hud-modal .ivu-modal {
   background: var(--nexus-surface) !important;
-  border: 3px solid var(--nexus-border-solid) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
   box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.7) !important;
 }
@@ -1462,7 +1462,7 @@ export default {
 
 .nexus-hud-modal .ivu-modal-header {
   background: var(--nexus-bg) !important;
-  border-bottom: 2px solid var(--nexus-border-solid) !important;
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
   padding: 14px 20px !important;
 }
@@ -1474,7 +1474,7 @@ export default {
 
 .nexus-hud-modal .ivu-modal-footer {
   background: var(--nexus-bg) !important;
-  border-top: 2px solid var(--nexus-border) !important;
+  border-top: var(--nexus-border-width) solid var(--nexus-border) !important;
   border-radius: 0 !important;
   padding: 0 !important;
 }

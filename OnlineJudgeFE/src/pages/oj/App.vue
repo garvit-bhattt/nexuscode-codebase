@@ -442,7 +442,7 @@ a {
   display: inline-block;
   padding: 12px 28px;
   background: var(--nexus-primary);
-  border: 1px solid var(--nexus-primary);
+  border: var(--nexus-border-width) solid var(--nexus-primary);
   color: #000;
   font-weight: 600;
   font-size: 14px;

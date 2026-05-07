@@ -144,7 +144,7 @@ export default {
 .problem-stats-container {
   padding: 20px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   margin-top: 16px;
   backdrop-filter: blur(10px);
@@ -177,7 +177,7 @@ export default {
   .total-badge {
     padding: 2px 8px;
     background: rgba(59, 130, 246, 0.1);
-    border: 1px solid rgba(59, 130, 246, 0.2);
+    border: var(--nexus-border-width) solid rgba(59, 130, 246, 0.2);
     border-radius: 6px;
     color: #3b82f6;
     font-size: 11px;
@@ -196,7 +196,7 @@ export default {
   gap: 12px;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 
   .legend-item {
     display: flex;

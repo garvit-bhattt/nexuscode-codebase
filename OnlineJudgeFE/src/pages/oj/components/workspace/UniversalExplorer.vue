@@ -65,7 +65,7 @@ export default {
     align-items: center;
     justify-content: space-between;
     background: rgba(15, 15, 18, 0.4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.04);
     border-radius: 16px 16px 0 0;
     font-size: 10px;
     font-weight: 800;

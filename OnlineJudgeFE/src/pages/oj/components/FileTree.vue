@@ -142,7 +142,7 @@ export default {
 }
 
 .node-children {
-  border-left: 1px solid rgba(255, 255, 255, 0.05);
+  border-left: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   margin-left: 8px;
 }
 

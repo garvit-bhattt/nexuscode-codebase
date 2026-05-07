@@ -153,7 +153,7 @@ export default {
   padding: 16px;
   background: rgba(255, 255, 255, 0.02);
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   transition: all 0.2s;
 
   &.is-accepted {
@@ -251,7 +251,7 @@ export default {
 .child-replies {
   margin-top: 16px;
   padding-left: 16px;
-  border-left: 2px solid rgba(255, 255, 255, 0.1);
+  border-left: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
   gap: 12px;

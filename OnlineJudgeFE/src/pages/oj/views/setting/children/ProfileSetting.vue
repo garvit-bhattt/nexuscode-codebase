@@ -323,7 +323,7 @@ export default {
   /* Form inputs */
   .ivu-input {
     background: #000 !important;
-    border: 1px solid @nexus-border !important;
+    border: var(--nexus-border-width) solid @nexus-border !important;
     color: @nexus-text-primary !important;
     font-family: 'Consolas', monospace;
 
@@ -338,13 +338,13 @@ export default {
 
   .ivu-select-selection {
     background: #000 !important;
-    border: 1px solid @nexus-border !important;
+    border: var(--nexus-border-width) solid @nexus-border !important;
     color: @nexus-text-primary !important;
   }
 
   .ivu-select-dropdown {
     background: @nexus-surface !important;
-    border: 1px solid @nexus-border !important;
+    border: var(--nexus-border-width) solid @nexus-border !important;
   }
 
   .ivu-select-item {
@@ -365,7 +365,7 @@ export default {
   /* Buttons */
   .ivu-btn-primary {
     background: @nexus-primary !important;
-    border: 1px solid @nexus-primary !important;
+    border: var(--nexus-border-width) solid @nexus-primary !important;
     color: #000 !important;
     font-family: 'Orbitron', monospace;
 
@@ -377,7 +377,7 @@ export default {
 
   .ivu-btn-ghost {
     background: transparent !important;
-    border: 1px solid @nexus-border !important;
+    border: var(--nexus-border-width) solid @nexus-border !important;
     color: @nexus-text-primary !important;
 
     &:hover {

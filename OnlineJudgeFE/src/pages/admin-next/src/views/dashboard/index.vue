@@ -98,7 +98,7 @@ h2 {
     background: var(--bg-card);
     padding: 8px 16px;
     border-radius: 6px;
-    border: 1px solid var(--border-color);
+    border: var(--nexus-border-width) solid var(--border-color);
     font-size: 13px;
     color: var(--text-secondary);
 }
@@ -112,7 +112,7 @@ h2 {
 
 .stat-card {
     background: var(--bg-card);
-    border: 1px solid var(--border-color);
+    border: var(--nexus-border-width) solid var(--border-color);
     border-radius: 12px;
     padding: 20px;
     display: flex;
@@ -165,7 +165,7 @@ h2 {
 .chart-section,
 .activity-section {
     background: var(--bg-card);
-    border: 1px solid var(--border-color);
+    border: var(--nexus-border-width) solid var(--border-color);
     border-radius: 12px;
     padding: 20px;
     height: 400px;
@@ -214,7 +214,7 @@ h3 {
     align-items: center;
     gap: 12px;
     padding-bottom: 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 }
 
 .activity-icon {

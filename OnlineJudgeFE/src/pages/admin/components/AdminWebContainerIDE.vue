@@ -634,7 +634,7 @@ export default {
     justify-content: space-between;
     background: rgba(15, 15, 18, 0.6);
     backdrop-filter: blur(12px) saturate(180%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
     padding: 0 4px;
 
     .header-actions {
@@ -646,7 +646,7 @@ export default {
       .layout-close {
         margin-left: 4px;
         padding-left: 12px;
-        border-left: 1px solid rgba(255, 255, 255, 0.1);
+        border-left: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
         opacity: 0.5;
         transition: opacity 0.2s;
         &:hover { opacity: 1; }
@@ -658,7 +658,7 @@ export default {
     height: 36px;
     background: rgba(15, 15, 18, 0.82);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.06);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -677,7 +677,7 @@ export default {
   .inline-creation-input {
     padding: 8px 12px;
     background: rgba(99, 102, 241, 0.05);
-    border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+    border-bottom: var(--nexus-border-width) solid rgba(99, 102, 241, 0.2);
 
     .input-wrapper {
       display: flex;
@@ -686,7 +686,7 @@ export default {
       background: rgba(0, 0, 0, 0.4);
       padding: 4px 8px;
       border-radius: 4px;
-      border: 1px solid rgba(99, 102, 241, 0.3);
+      border: var(--nexus-border-width) solid rgba(99, 102, 241, 0.3);
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
 
       input {
@@ -835,7 +835,7 @@ export default {
     height: 28px;
     padding: 0 12px;
     border-radius: 6px;
-    border: 1px solid transparent;
+    border: var(--nexus-border-width) solid transparent;
     display: flex;
     align-items: center;
     gap: 6px;

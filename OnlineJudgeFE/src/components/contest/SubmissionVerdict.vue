@@ -141,7 +141,7 @@ export default {
     background: var(--nexus-card-bg);
     border-radius: 16px;
     padding: 24px;
-    border: 2px solid transparent;
+    border: var(--nexus-border-width) solid transparent;
     animation: slideIn 0.3s ease;
 }
 
@@ -178,7 +178,7 @@ export default {
     gap: 20px;
     margin-bottom: 24px;
     padding-bottom: 24px;
-    border-bottom: 1px solid var(--nexus-border);
+    border-bottom: var(--nexus-border-width) solid var(--nexus-border);
 }
 
 .verdict-icon {
@@ -264,7 +264,7 @@ export default {
 .test-case-item {
     padding: 12px;
     border-radius: 8px;
-    border: 1px solid var(--nexus-border);
+    border: var(--nexus-border-width) solid var(--nexus-border);
     display: flex;
     flex-direction: column;
     gap: 4px;

@@ -54,15 +54,15 @@
       </div>
     </header>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:linear-gradient(90deg, rgba(99, 102, 241, 0.12), rgba(244, 63, 94, 0.12));border-bottom:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.82);font-size:13px;line-height:1.5;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:linear-gradient(90deg, rgba(99, 102, 241, 0.12), rgba(244, 63, 94, 0.12));border-bottom:var(--nexus-border-width) solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.82);font-size:13px;line-height:1.5;">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <strong style="color:#fff;">Node.js problem rules:</strong>
         <span>Starter files are student-visible. Hidden tests stay in <strong>judge_suite</strong>. Keep a root-level <strong>test.js</strong> in the hidden suite.</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
-        <span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);font-size:11px;font-weight:800;letter-spacing:0.4px;text-transform:uppercase;background:rgba(99, 102, 241, 0.12);color:#c7d2fe;">template_files</span>
-        <span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);font-size:11px;font-weight:800;letter-spacing:0.4px;text-transform:uppercase;background:rgba(16, 185, 129, 0.12);color:#a7f3d0;">judge_suite</span>
-        <span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);font-size:11px;font-weight:800;letter-spacing:0.4px;text-transform:uppercase;background:rgba(244, 63, 94, 0.12);color:#fecdd3;">test.js required</span>
+        <span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;border:var(--nexus-border-width) solid rgba(255,255,255,0.12);font-size:11px;font-weight:800;letter-spacing:0.4px;text-transform:uppercase;background:rgba(99, 102, 241, 0.12);color:#c7d2fe;">template_files</span>
+        <span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;border:var(--nexus-border-width) solid rgba(255,255,255,0.12);font-size:11px;font-weight:800;letter-spacing:0.4px;text-transform:uppercase;background:rgba(16, 185, 129, 0.12);color:#a7f3d0;">judge_suite</span>
+        <span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;border:var(--nexus-border-width) solid rgba(255,255,255,0.12);font-size:11px;font-weight:800;letter-spacing:0.4px;text-transform:uppercase;background:rgba(244, 63, 94, 0.12);color:#fecdd3;">test.js required</span>
       </div>
     </div>
 
@@ -486,7 +486,7 @@ export default {
     height: 64px;
     background: rgba(10, 10, 12, 0.8);
     backdrop-filter: blur(16px) saturate(180%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -540,7 +540,7 @@ export default {
         gap: 6px;
         padding: 2px 8px;
         background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
         border-radius: 100px;
         margin-left: 14px;
         font-size: 9px;
@@ -585,7 +585,7 @@ export default {
         background: rgba(255, 255, 255, 0.03);
         padding: 6px 12px;
         border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.05);
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
         gap: 10px;
 
         .orchestra-btn {
@@ -649,7 +649,7 @@ export default {
         &.exit {
           background: rgba(255, 255, 255, 0.05);
           color: rgba(255, 255, 255, 0.8);
-          border: 1px solid rgba(255, 255, 255, 0.1);
+          border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
           &:hover {
             background: rgba(255, 255, 255, 0.1);
             color: #fff;
@@ -684,7 +684,7 @@ export default {
     .loading-spinner {
       width: 32px;
       height: 32px;
-      border: 3px solid rgba(255, 255, 255, 0.1);
+      border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
       border-top-color: #6366f1;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;

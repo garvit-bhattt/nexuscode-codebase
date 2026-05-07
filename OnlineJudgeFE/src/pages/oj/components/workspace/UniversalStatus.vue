@@ -52,7 +52,7 @@ export default {
 .universal-status {
   height: 28px;
   background: rgba(255, 255, 255, 0.05);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -109,12 +109,12 @@ export default {
         &.passed { 
           background: rgba(16, 185, 129, 0.15); 
           color: #34d399;
-          border: 1px solid rgba(16, 185, 129, 0.3);
+          border: var(--nexus-border-width) solid rgba(16, 185, 129, 0.3);
         }
         &.failed { 
           background: rgba(244, 63, 94, 0.15); 
           color: #fb7185;
-          border: 1px solid rgba(244, 63, 94, 0.3);
+          border: var(--nexus-border-width) solid rgba(244, 63, 94, 0.3);
         }
       }
     }
@@ -129,7 +129,7 @@ export default {
       gap: 6px;
       padding: 2px 8px;
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
       border-radius: 4px;
       color: rgba(255, 255, 255, 0.6);
       font-weight: 700;

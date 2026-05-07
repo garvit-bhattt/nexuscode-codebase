@@ -48,12 +48,12 @@
     background: var(--pro-bg-card) !important;
     backdrop-filter: blur(var(--nexus-blur)) !important;
     -webkit-backdrop-filter: blur(var(--nexus-blur)) !important;
-    border: 1px solid var(--pro-border) !important;
+    border: var(--nexus-border-width) solid var(--pro-border) !important;
     border-radius: 20px !important;
     color: var(--nexus-text-primary) !important;
     
     .ivu-card-head {
-      border-bottom: 1px solid var(--pro-border);
+      border-bottom: var(--nexus-border-width) solid var(--pro-border);
       padding: 14px 16px;
       p {
         color: #fff !important;

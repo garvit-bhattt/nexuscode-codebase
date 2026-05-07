@@ -274,7 +274,7 @@ export default {
   transition: all 0.1s ease;
 
   &:hover {
-    outline: 1px solid rgba(0, 0, 0, 0.3);
+    outline: var(--nexus-border-width) solid rgba(0, 0, 0, 0.3);
     outline-offset: 1px;
   }
 
@@ -353,7 +353,7 @@ export default {
   transform: translate(-50%, -100%);
   white-space: nowrap;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
 
   &::after {
     content: '';
@@ -363,9 +363,9 @@ export default {
     transform: translateX(-50%);
     width: 0;
     height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 4px solid #24292e;
+    border-left: var(--nexus-border-width) solid transparent;
+    border-right: var(--nexus-border-width) solid transparent;
+    border-top: var(--nexus-border-width) solid #24292e;
   }
 
   strong {

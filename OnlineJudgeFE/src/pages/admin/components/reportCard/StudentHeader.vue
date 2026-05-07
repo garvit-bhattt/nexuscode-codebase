@@ -99,7 +99,7 @@ export default {
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  border: 4px solid #409EFF;
+  border: var(--nexus-border-width) solid #409EFF;
 }
 
 h2 {

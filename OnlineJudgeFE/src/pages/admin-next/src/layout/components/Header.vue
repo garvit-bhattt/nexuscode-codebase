@@ -38,7 +38,7 @@ const userStore = useUserStore()
     align-items: center;
     justify-content: space-between;
     padding: 0 20px;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: var(--nexus-border-width) solid var(--border-color);
 }
 
 .search-bar {
@@ -93,7 +93,7 @@ input {
     width: 32px;
     height: 32px;
     background: var(--bg-card);
-    border: 1px solid var(--border-color);
+    border: var(--nexus-border-width) solid var(--border-color);
     border-radius: 50%;
     display: flex;
     align-items: center;

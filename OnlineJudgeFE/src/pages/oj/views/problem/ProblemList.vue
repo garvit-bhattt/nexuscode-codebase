@@ -24,7 +24,7 @@
             <!-- Step Tags -->
             <div class="tag-group steps-group" v-if="groupedTags.Steps.length">
               <div class="tag-cloud">
-                <button v-for="tag in groupedTags.Steps" :key="tag.name" 
+                <button v-for="tag in groupedTags.Steps" :key="tag.name"
                   :class="['nexus-glass-pill', 'step-pill', { active: query.tag === tag.name }]"
                   @click="filterByTag(tag.name)">
                   <span class="pill-dot"></span>
@@ -40,7 +40,7 @@
                 <span class="group-label">TOPIC FILTERS</span>
               </div>
               <div class="tag-cloud">
-                <button v-for="tag in groupedTags.Topics" :key="tag.name" 
+                <button v-for="tag in groupedTags.Topics" :key="tag.name"
                   :class="['nexus-glass-pill', 'topic-pill', { active: query.tag === tag.name }]"
                   @click="filterByTag(tag.name)">
                   {{ tag.displayName }}
@@ -175,14 +175,14 @@
 
               <div class="page-numbers">
                 <button v-for="p in pageNumbers" :key="p"
-                  :class="['page-btn', { active: query.page === p, dots: p === '...' }]"
-                  :disabled="p === '...'"
+                  :class="['page-btn', { active: query.page === p, dots: p === '...' }]" :disabled="p === '...'"
                   @click="p !== '...' && changePage(p)">
                   {{ p }}
                 </button>
               </div>
 
-              <button class="nav-btn next" :disabled="query.page * query.limit >= total" @click="changePage(query.page + 1)">
+              <button class="nav-btn next" :disabled="query.page * query.limit >= total"
+                @click="changePage(query.page + 1)">
                 <Icon type="ios-arrow-forward" />
               </button>
             </div>
@@ -363,7 +363,7 @@ export default {
                   fontWeight: '700',
                   background: bgMap[className],
                   fontSize: '14px',
-                  border: `1px solid ${colorMap[className]}`,
+                  border: `var(--nexus-border-width) solid ${colorMap[className]}`,
                   opacity: '0.9',
                   boxShadow: `0 0 10px ${bgMap[className]}`
                 }
@@ -412,6 +412,7 @@ export default {
   },
   methods: {
     init(simulate = false) {
+
       this.routeName = this.$route.name
       let query = this.$route.query
       this.query.difficulty = query.difficulty || ''
@@ -818,7 +819,7 @@ export default {
 .problem-list-container {
   width: 100%;
   min-height: 100vh;
-  padding: 20px 40px 40px;
+  padding: 20px 20px 40px;
   background: transparent;
   color: var(--nexus-text-primary);
   position: relative;
@@ -828,7 +829,7 @@ export default {
 .page-content {
   display: flex;
   gap: 28px;
-  max-width: 1400px;
+  max-width: 100%;
   margin: 0 auto;
 }
 
@@ -837,13 +838,15 @@ export default {
   margin-top: 82px;
   min-width: 0;
   background: var(--nexus-surface);
-  border: 3px solid var(--nexus-border-solid);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
   box-shadow: var(--nexus-shadow-brutal);
   padding: 24px;
   transition: var(--nexus-transition);
 }
 
-.glass-inner-padding { padding: 0; }
+.glass-inner-padding {
+  padding: 0;
+}
 
 /* Topic Bar */
 .topic-bar {
@@ -855,13 +858,16 @@ export default {
     overflow-x: auto;
     padding-bottom: 4px;
     scrollbar-width: none;
-    &::-webkit-scrollbar { display: none; }
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   /* Tier 2: Category selector buttons — 11px caps mono */
   .topic-btn {
     background: transparent;
-    border: 2px solid var(--nexus-border);
+    border: var(--nexus-border-width) solid var(--nexus-border);
     padding: 6px 16px;
     font-family: var(--font-body, 'JetBrains Mono', monospace);
     font-size: 11px;
@@ -906,15 +912,23 @@ export default {
   scrollbar-width: thin;
   scrollbar-color: var(--nexus-border) transparent;
 
-  &::-webkit-scrollbar { height: 3px; }
-  &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb { background: var(--nexus-border); }
+  &::-webkit-scrollbar {
+    height: 3px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--nexus-border);
+  }
 }
 
 /* Tier 3: Tag cloud pills — 10px micro-caps */
 .nexus-glass-pill {
   background: transparent;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   padding: 4px 10px;
   font-size: 10px;
   font-weight: 700;
@@ -949,14 +963,17 @@ export default {
     border-color: var(--nexus-primary);
     color: var(--nexus-primary);
     box-shadow: 3px 3px 0px rgba(var(--nexus-primary-rgb), 0.3);
-    .pill-dot { background: var(--nexus-primary); }
+
+    .pill-dot {
+      background: var(--nexus-primary);
+    }
   }
 }
 
 .clear-tag-global {
   background: transparent;
   color: var(--nexus-danger);
-  border: 1px solid var(--nexus-danger);
+  border: var(--nexus-border-width) solid var(--nexus-danger);
   padding: 4px 12px;
   font-family: var(--font-body, 'JetBrains Mono', monospace);
   font-size: 10px;
@@ -983,7 +1000,7 @@ export default {
   margin-bottom: 20px;
   gap: 16px;
   padding-bottom: 16px;
-  border-bottom: 2px solid var(--nexus-border);
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border);
 
   .left-filters {
     display: flex;
@@ -996,7 +1013,7 @@ export default {
       align-items: center;
       gap: 8px;
       background: transparent;
-      border: 2px solid var(--nexus-border);
+      border: var(--nexus-border-width) solid var(--nexus-border);
       padding: 6px 14px;
       color: var(--nexus-text-secondary);
       cursor: pointer;
@@ -1023,7 +1040,7 @@ export default {
     .limit-cycle-picker {
       .cycle-btn {
         background: transparent;
-        border: 2px solid var(--nexus-border);
+        border: var(--nexus-border-width) solid var(--nexus-border);
         padding: 6px 14px;
         color: var(--nexus-text-secondary);
         cursor: pointer;
@@ -1070,8 +1087,8 @@ export default {
   display: grid;
   grid-template-columns: 70px 1fr 110px 110px;
   background: var(--nexus-bg);
-  border-bottom: 3px solid var(--nexus-border-solid);
-  padding: 10px 16px;
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border-solid);
+  padding: 14px 16px;
 
   div {
     color: var(--nexus-text-muted);
@@ -1087,9 +1104,9 @@ export default {
 .nexus-grid-row {
   display: grid;
   grid-template-columns: 70px 1fr 110px 110px;
-  padding: 16px;
+  padding: 10px 16px;
   align-items: center;
-  border-bottom: 1px solid var(--nexus-border);
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border);
   cursor: pointer;
   transition: var(--nexus-transition);
   background: transparent;
@@ -1098,8 +1115,10 @@ export default {
   &::before {
     content: '';
     position: absolute;
-    left: 0; top: 0;
-    width: 3px; height: 0%;
+    left: 0;
+    top: 0;
+    width: 3px;
+    height: 0%;
     background: var(--nexus-primary);
     transition: height 0.25s ease;
   }
@@ -1108,10 +1127,17 @@ export default {
     background: var(--nexus-surface-hover);
     transform: translateX(2px);
 
-    &::before { height: 100%; }
+    &::before {
+      height: 100%;
+    }
 
-    .title-txt { color: var(--nexus-primary); }
-    .row-tags { opacity: 1; }
+    .title-txt {
+      color: var(--nexus-primary);
+    }
+
+    .row-tags {
+      opacity: 1;
+    }
   }
 }
 
@@ -1126,6 +1152,7 @@ export default {
     color: var(--nexus-success) !important;
     filter: drop-shadow(0 0 6px var(--nexus-success));
   }
+
   &.warning {
     color: var(--nexus-warning) !important;
     filter: drop-shadow(0 0 6px var(--nexus-warning));
@@ -1136,13 +1163,13 @@ export default {
 .cell-title {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 
   .title-txt {
     color: var(--nexus-text-primary);
     font-family: var(--font-subheading, 'Inter', sans-serif);
     font-weight: 700;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.3;
     letter-spacing: 0.01em;
     transition: color 0.2s;
@@ -1158,14 +1185,14 @@ export default {
   /* Tier 5: Inline hover tags — 9px, absolute smallest, pure metadata */
   .mini-tag {
     font-size: 9px;
-    padding: 1px 6px;
+    padding: 0px 5px;
     background: rgba(var(--nexus-primary-rgb), 0.08);
-    border: 1px solid var(--nexus-border);
+    border: var(--nexus-border-width) solid var(--nexus-border);
     color: var(--nexus-text-muted);
     font-family: var(--font-body, 'JetBrains Mono', monospace);
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    line-height: 1.6;
+    line-height: 1.4;
   }
 }
 
@@ -1173,7 +1200,7 @@ export default {
 .acc-value {
   color: var(--nexus-text-secondary);
   font-family: var(--font-body, 'JetBrains Mono', monospace);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -1181,8 +1208,8 @@ export default {
 /* Hexagonal Difficulty Badge */
 /* Difficulty hex badge — slightly larger to balance the bigger title */
 .diff-badge {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1196,10 +1223,12 @@ export default {
     background: var(--nexus-success);
     filter: drop-shadow(0 0 8px var(--nexus-success));
   }
+
   &.mid {
     background: var(--nexus-warning);
     filter: drop-shadow(0 0 8px var(--nexus-warning));
   }
+
   &.high {
     background: var(--nexus-danger);
     filter: drop-shadow(0 0 8px var(--nexus-danger));
@@ -1215,7 +1244,7 @@ export default {
 
 .problem-card {
   background: var(--nexus-surface);
-  border: 3px solid var(--nexus-border-solid);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
   box-shadow: var(--nexus-shadow-brutal);
   padding: 20px;
   cursor: pointer;
@@ -1226,8 +1255,10 @@ export default {
   &::before {
     content: '';
     position: absolute;
-    top: 0; left: 0;
-    width: 0; height: 100%;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
     background: linear-gradient(90deg, transparent, rgba(var(--nexus-primary-rgb), 0.12), transparent);
     transition: width 0.5s ease;
     pointer-events: none;
@@ -1237,7 +1268,10 @@ export default {
     transform: translate(-4px, -4px);
     box-shadow: var(--nexus-shadow-brutal-hover);
     border-color: var(--nexus-primary-hover);
-    &::before { width: 100%; }
+
+    &::before {
+      width: 100%;
+    }
   }
 
   .card-header {
@@ -1270,7 +1304,7 @@ export default {
     justify-content: space-between;
     align-items: center;
     padding-top: 12px;
-    border-top: 1px solid var(--nexus-border);
+    border-top: var(--nexus-border-width) solid var(--nexus-border);
 
     .acceptance {
       font-size: 10px;
@@ -1301,12 +1335,14 @@ export default {
   align-self: flex-start;
   max-height: calc(100vh - 120px);
 
-  @media (max-width: 1100px) { display: none; }
+  @media (max-width: 1100px) {
+    display: none;
+  }
 }
 
 .sidebar-widget {
   background: var(--nexus-surface);
-  border: 3px solid var(--nexus-border-solid);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
   box-shadow: var(--nexus-shadow-brutal);
   padding: 20px;
 
@@ -1316,7 +1352,7 @@ export default {
     align-items: center;
     margin-bottom: 16px;
     padding-bottom: 12px;
-    border-bottom: 2px solid var(--nexus-border);
+    border-bottom: var(--nexus-border-width) solid var(--nexus-border);
 
     /* Sidebar widget headers — small heading label */
     h3 {
@@ -1340,7 +1376,7 @@ export default {
       font-size: 18px;
       font-weight: 900;
       color: var(--nexus-warning);
-      border: 1px solid var(--nexus-warning);
+      border: var(--nexus-border-width) solid var(--nexus-warning);
       padding: 2px 10px;
       line-height: 1.2;
     }
@@ -1368,8 +1404,14 @@ export default {
     cursor: pointer;
     transition: var(--nexus-transition);
 
-    &:hover:not(:disabled) { color: var(--nexus-primary); }
-    &:disabled { opacity: 0.3; cursor: not-allowed; }
+    &:hover:not(:disabled) {
+      color: var(--nexus-primary);
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
   }
 }
 
@@ -1387,7 +1429,7 @@ export default {
     font-size: 11px;
     color: var(--nexus-text-muted);
     background: rgba(255, 255, 255, 0.02);
-    border: 1px solid transparent;
+    border: var(--nexus-border-width) solid transparent;
     transition: var(--nexus-transition);
 
     &.current {
@@ -1426,13 +1468,15 @@ export default {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border: 1px solid var(--nexus-border) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border) !important;
   background: rgba(var(--nexus-primary-rgb), 0.08) !important;
   color: var(--nexus-primary) !important;
   cursor: pointer;
   transition: var(--nexus-transition);
 
-  .ivu-tag-text { color: inherit; }
+  .ivu-tag-text {
+    color: inherit;
+  }
 
   &:hover {
     transform: translate(-1px, -1px);
@@ -1441,11 +1485,35 @@ export default {
   }
 }
 
-.trend-color-0 { background: rgba(239, 68, 68, 0.1) !important; border-color: var(--nexus-danger) !important; color: var(--nexus-danger) !important; }
-.trend-color-1 { background: rgba(74, 222, 128, 0.1) !important; border-color: var(--nexus-success) !important; color: var(--nexus-success) !important; }
-.trend-color-2 { background: rgba(251, 191, 36, 0.1) !important; border-color: var(--nexus-warning) !important; color: var(--nexus-warning) !important; }
-.trend-color-3 { background: rgba(var(--nexus-primary-rgb), 0.1) !important; border-color: var(--nexus-primary) !important; color: var(--nexus-primary) !important; }
-.trend-color-4 { background: rgba(96, 165, 250, 0.1) !important; border-color: var(--nexus-info) !important; color: var(--nexus-info) !important; }
+.trend-color-0 {
+  background: rgba(239, 68, 68, 0.1) !important;
+  border-color: var(--nexus-danger) !important;
+  color: var(--nexus-danger) !important;
+}
+
+.trend-color-1 {
+  background: rgba(74, 222, 128, 0.1) !important;
+  border-color: var(--nexus-success) !important;
+  color: var(--nexus-success) !important;
+}
+
+.trend-color-2 {
+  background: rgba(251, 191, 36, 0.1) !important;
+  border-color: var(--nexus-warning) !important;
+  color: var(--nexus-warning) !important;
+}
+
+.trend-color-3 {
+  background: rgba(var(--nexus-primary-rgb), 0.1) !important;
+  border-color: var(--nexus-primary) !important;
+  color: var(--nexus-primary) !important;
+}
+
+.trend-color-4 {
+  background: rgba(96, 165, 250, 0.1) !important;
+  border-color: var(--nexus-info) !important;
+  color: var(--nexus-info) !important;
+}
 
 /* Pagination */
 .nexus-pagination {
@@ -1454,7 +1522,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding-top: 20px;
-  border-top: 2px solid var(--nexus-border);
+  border-top: var(--nexus-border-width) solid var(--nexus-border);
   gap: 16px;
   flex-wrap: wrap;
 
@@ -1480,7 +1548,7 @@ export default {
       width: 40px;
       height: 40px;
       background: transparent;
-      border: 2px solid var(--nexus-border);
+      border: var(--nexus-border-width) solid var(--nexus-border);
       color: var(--nexus-text-secondary);
       display: flex;
       justify-content: center;
@@ -1496,7 +1564,10 @@ export default {
         box-shadow: 2px 2px 0px rgba(var(--nexus-primary-rgb), 0.3);
       }
 
-      &:disabled { opacity: 0.3; cursor: not-allowed; }
+      &:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
     }
 
     .page-numbers {
@@ -1508,7 +1579,7 @@ export default {
         height: 40px;
         padding: 0 8px;
         background: transparent;
-        border: 2px solid transparent;
+        border: var(--nexus-border-width) solid transparent;
         color: var(--nexus-text-secondary);
         font-family: var(--font-body, 'JetBrains Mono', monospace);
         font-size: 14px;
@@ -1528,7 +1599,10 @@ export default {
           box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.5);
         }
 
-        &.dots { cursor: default; opacity: 0.4; }
+        &.dots {
+          cursor: default;
+          opacity: 0.4;
+        }
       }
     }
   }
@@ -1537,7 +1611,7 @@ export default {
 /* iView Overrides */
 .nexus-dropdown-menu {
   background: var(--nexus-surface) !important;
-  border: 2px solid var(--nexus-border-solid) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
   padding: 6px !important;
   box-shadow: var(--nexus-shadow-brutal) !important;
@@ -1550,22 +1624,29 @@ export default {
     font-weight: 500 !important;
     transition: var(--nexus-transition) !important;
 
-    &:hover { background: rgba(var(--nexus-primary-rgb), 0.1) !important; color: var(--nexus-primary) !important; }
-    &.active { background: rgba(var(--nexus-primary-rgb), 0.2) !important; color: var(--nexus-text-primary) !important; }
+    &:hover {
+      background: rgba(var(--nexus-primary-rgb), 0.1) !important;
+      color: var(--nexus-primary) !important;
+    }
+
+    &.active {
+      background: rgba(var(--nexus-primary-rgb), 0.2) !important;
+      color: var(--nexus-text-primary) !important;
+    }
   }
 }
 
 .problem-list-container {
   .ivu-select-selection {
     background: var(--nexus-surface) !important;
-    border: 2px solid var(--nexus-border-solid) !important;
+    border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
     border-radius: 0 !important;
     color: var(--nexus-text-primary) !important;
   }
 
   .ivu-select-dropdown {
     background: var(--nexus-surface) !important;
-    border: 2px solid var(--nexus-border-solid) !important;
+    border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
     border-radius: 0 !important;
 
     .ivu-select-item {

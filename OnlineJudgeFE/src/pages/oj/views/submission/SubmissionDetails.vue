@@ -223,7 +223,7 @@ export default {
   background: var(--pro-bg-card);
   backdrop-filter: blur(var(--nexus-blur));
   -webkit-backdrop-filter: blur(var(--nexus-blur));
-  border: 1px solid var(--pro-border);
+  border: var(--nexus-border-width) solid var(--pro-border);
   border-radius: 20px;
   padding: 24px;
 }
@@ -232,7 +232,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-left: 6px solid #808695;
+  border-left: var(--nexus-border-width) solid #808695;
   
   &.success { border-left-color: #19be6b; }
   &.error { border-left-color: #ed4014; }

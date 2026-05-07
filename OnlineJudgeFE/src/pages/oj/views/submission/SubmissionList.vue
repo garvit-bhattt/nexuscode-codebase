@@ -387,7 +387,7 @@ export default {
   background: var(--pro-bg-card);
   backdrop-filter: blur(var(--nexus-blur));
   -webkit-backdrop-filter: blur(var(--nexus-blur));
-  border: 1px solid var(--pro-border);
+  border: var(--nexus-border-width) solid var(--pro-border);
   border-radius: 20px;
   padding: 24px;
 }
@@ -450,7 +450,7 @@ export default {
 
 .refresh-btn {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--pro-border);
+  border: var(--nexus-border-width) solid var(--pro-border);
   &:hover {
     background: rgba(255, 255, 255, 0.1);
   }

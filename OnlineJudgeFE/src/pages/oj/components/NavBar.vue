@@ -16,7 +16,11 @@
                :key="item.name"
                :class="{'active': activeMenu === item.path, 'disabled': item.disabled && contestLocked}"
                @click="!item.disabled || !contestLocked ? handleRoute(item.path) : null">
-            <component :is="item.icon" :size="item.iconSize || 18" class="nav-icon" />
+            <div class="nav-icon-container">
+              <span class="corner-tl"></span>
+              <span class="corner-br"></span>
+              <component :is="item.icon" :size="item.iconSize || 18" class="nav-icon" />
+            </div>
             <span class="nav-label">{{ item.label }}</span>
           </div>
           
@@ -227,7 +231,7 @@ export default {
   width: 100%;
   max-width: 100%;
   background: var(--nexus-bg);
-  border-bottom: 3px solid var(--nexus-border-solid);
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border-solid);
   border-radius: 0 !important;
   pointer-events: auto;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -311,40 +315,74 @@ export default {
     border-radius: 0;
     transition: var(--nexus-transition);
     white-space: nowrap;
-    border: 2px solid transparent;
+    border: var(--nexus-border-width) solid transparent;
+
+    .nav-icon-container {
+      position: relative;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(var(--nexus-primary-rgb), 0.03);
+      border: var(--nexus-border-width) solid transparent;
+      transition: var(--nexus-transition);
+
+      .corner-tl, .corner-br {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        border-color: var(--nexus-primary);
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .corner-tl { top: 0; left: 0; border-top: 1px solid; border-left: 1px solid; }
+      .corner-br { bottom: 0; right: 0; border-bottom: 1px solid; border-right: 1px solid; }
+    }
 
     .nav-icon {
       color: var(--nexus-text-muted);
       transition: var(--nexus-transition);
+      filter: grayscale(1);
     }
 
     .nav-label {
       font-family: var(--font-subheading, 'Inter', sans-serif);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.1em;
       color: var(--nexus-text-secondary);
       transition: var(--nexus-transition);
-      filter: none;
     }
 
     &:hover {
-      background: rgba(var(--nexus-primary-rgb), 0.08);
-      border-color: var(--nexus-primary);
+      background: rgba(var(--nexus-primary-rgb), 0.05);
+      border-color: rgba(var(--nexus-primary-rgb), 0.2);
 
       .nav-label { color: var(--nexus-primary); }
       .nav-icon { color: var(--nexus-primary); filter: none; }
+      .nav-icon-container {
+        border-color: rgba(var(--nexus-primary-rgb), 0.2);
+        .corner-tl, .corner-br { opacity: 0.6; }
+      }
     }
 
     &.active {
-      background: rgba(var(--nexus-primary-rgb), 0.12);
+      background: rgba(var(--nexus-primary-rgb), 0.1);
       border-color: var(--nexus-primary);
-      box-shadow: 3px 3px 0px var(--nexus-primary);
+      box-shadow: var(--nexus-shadow-brutal);
       transform: translate(-1px, -1px);
 
-      .nav-label { color: var(--nexus-primary); }
-      .nav-icon { color: var(--nexus-primary); filter: none; }
+      .nav-label { color: var(--nexus-primary); font-weight: 800; }
+      .nav-icon { 
+        color: var(--nexus-primary); 
+        filter: drop-shadow(0 0 8px rgba(var(--nexus-primary-rgb), 0.3)); 
+      }
+      .nav-icon-container {
+        background: rgba(var(--nexus-primary-rgb), 0.08);
+        border-color: var(--nexus-primary);
+        .corner-tl, .corner-br { opacity: 1; }
+      }
     }
 
     &.disabled {
@@ -367,7 +405,7 @@ export default {
     align-items: center;
     gap: 8px;
     padding-right: 12px;
-    border-right: 2px solid var(--nexus-border);
+    border-right: var(--nexus-border-width) solid var(--nexus-border);
   }
 
   /* Streak indicator — forge style */
@@ -377,7 +415,7 @@ export default {
     gap: 5px;
     padding: 4px 10px;
     background: transparent;
-    border: 2px solid var(--nexus-warning);
+    border: var(--nexus-border-width) solid var(--nexus-warning);
     border-radius: 0;
     font-family: var(--font-body, 'JetBrains Mono', monospace);
     font-size: 12px;
@@ -403,13 +441,13 @@ export default {
     gap: 8px;
     padding: 4px 12px 4px 6px;
     background: transparent;
-    border: 2px solid var(--nexus-border);
+    border: var(--nexus-border-width) solid var(--nexus-border);
     border-radius: 0;
     cursor: pointer;
     transition: var(--nexus-transition);
 
     .nav-avatar {
-      border: 1px solid var(--nexus-border-solid) !important;
+      border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
       border-radius: 0 !important;
     }
 
@@ -441,7 +479,7 @@ export default {
 
   :deep(.modern-reg-btn) {
     background: transparent !important;
-    border: 2px solid var(--nexus-border) !important;
+    border: var(--nexus-border-width) solid var(--nexus-border) !important;
     border-radius: 0 !important;
     color: var(--nexus-text-secondary) !important;
     font-family: var(--font-subheading, 'Inter', sans-serif) !important;
@@ -463,7 +501,7 @@ export default {
 
   :deep(.modern-login-btn) {
     background: var(--nexus-primary) !important;
-    border: 2px solid var(--nexus-primary-dark) !important;
+    border: var(--nexus-border-width) solid var(--nexus-primary-dark) !important;
     border-radius: 0 !important;
     color: var(--nexus-bg) !important;
     font-family: var(--font-subheading, 'Inter', sans-serif) !important;
@@ -484,4 +522,9 @@ export default {
 }
 
 
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 1; }
+}
 </style>

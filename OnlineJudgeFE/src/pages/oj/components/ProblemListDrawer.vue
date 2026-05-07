@@ -413,7 +413,7 @@ export default {
   background: rgba(10, 10, 10, 0.8) !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-right: 1px solid var(--nexus-border);
+  border-right: var(--nexus-border-width) solid var(--nexus-border);
   display: flex;
   flex-direction: column;
   box-shadow: 20px 0 50px rgba(0, 0, 0, 0.5);
@@ -424,7 +424,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 
   .drawer-title {
     font-size: 18px;
@@ -495,7 +495,7 @@ export default {
     position: relative;
     background: rgba(255, 255, 255, 0.05);
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
     display: flex;
     align-items: center;
     padding: 0 12px;
@@ -538,7 +538,7 @@ export default {
       justify-content: center;
       color: rgba(255, 255, 255, 0.6);
       cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
       transition: all 0.2s;
 
       &:hover, &.active {
@@ -556,7 +556,7 @@ export default {
   right: 0;
   width: 340px;
   background: var(--nexus-surface-solid);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   border-radius: 16px;
   padding: 16px;
   z-index: 100;
@@ -592,7 +592,7 @@ export default {
   }
 
   .filter-popover-footer {
-    border-top: 1px solid var(--nexus-border);
+    border-top: var(--nexus-border-width) solid var(--nexus-border);
     padding-top: 12px;
     display: flex;
     justify-content: space-between;
@@ -712,7 +712,7 @@ export default {
 /* Premium Dropdown Overrides */
 .nexus-dropdown-menu {
   background: var(--nexus-surface-solid) !important;
-  border: 1px solid var(--nexus-border) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border) !important;
   border-radius: 12px !important;
   padding: 6px !important;
   box-shadow: var(--nexus-shadow-lg) !important;
@@ -779,7 +779,7 @@ export default {
 
   /deep/ .ivu-tag {
     background: rgba(var(--nexus-primary-rgb), 0.1) !important;
-    border: 1px solid rgba(var(--nexus-primary-rgb), 0.2) !important;
+    border: var(--nexus-border-width) solid rgba(var(--nexus-primary-rgb), 0.2) !important;
     color: var(--nexus-primary) !important;
     border-radius: 4px;
     
@@ -797,7 +797,7 @@ export default {
 
   /deep/ .ivu-select-dropdown {
     background: var(--nexus-surface-solid) !important;
-    border: 1px solid var(--nexus-border) !important;
+    border: var(--nexus-border-width) solid var(--nexus-border) !important;
     border-radius: 12px !important;
     box-shadow: var(--nexus-shadow-lg) !important;
     backdrop-filter: blur(30px);
@@ -855,7 +855,7 @@ export default {
     width: 8px; height: 8px;
     background: var(--nexus-primary);
     border-radius: 50%;
-    border: 2px solid var(--nexus-surface-solid);
+    border: var(--nexus-border-width) solid var(--nexus-surface-solid);
     box-shadow: 0 0 10px var(--nexus-primary);
   }
 }

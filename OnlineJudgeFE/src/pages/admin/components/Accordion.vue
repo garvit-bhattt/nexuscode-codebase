@@ -32,7 +32,7 @@
 
 <style lang="less" scoped>
 .accordion{
-  border: 1px solid #eaeefb;
+  border: var(--nexus-border-width) solid #eaeefb;
   header{
     position: relative;
     h2{
@@ -48,13 +48,13 @@
   }
   .body{
     background-color: #f9fafc;
-    border-top: 1px solid #eaeefb;
+    border-top: var(--nexus-border-width) solid #eaeefb;
     clear: noidh;
     overflow: hidden;
     padding: 15px 10px;
   }
   footer{
-    border-top: 1px solid #eaeefb;
+    border-top: var(--nexus-border-width) solid #eaeefb;
     height: 36px;
     box-sizing: border-box;
     background-color: #fff;

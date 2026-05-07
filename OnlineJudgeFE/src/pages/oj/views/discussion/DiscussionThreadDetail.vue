@@ -583,7 +583,7 @@ export default {
   &.nexus-glass-card {
     background: var(--pro-bg-card);
     backdrop-filter: blur(var(--nexus-blur));
-    border: 1px solid var(--pro-border);
+    border: var(--nexus-border-width) solid var(--pro-border);
     border-radius: 20px;
   }
 }
@@ -687,7 +687,7 @@ export default {
       padding: 16px 20px;
       background: rgba(255, 255, 255, 0.03);
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
 
       .vote-label {
         color: rgba(255, 255, 255, 0.6);
@@ -710,7 +710,7 @@ export default {
     padding: 20px;
     background: rgba(255, 255, 255, 0.03);
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
 
     .reply-textarea {
       width: 100%;
@@ -723,7 +723,7 @@ export default {
         font-size: 14px !important;
         line-height: 1.6 !important;
         background: rgba(30, 40, 60, 0.6) !important;
-        border: 1px solid rgba(100, 150, 255, 0.2) !important;
+        border: var(--nexus-border-width) solid rgba(100, 150, 255, 0.2) !important;
         border-radius: 8px !important;
         color: #e0e6f0 !important;
         resize: none !important;

@@ -489,7 +489,7 @@ export default {
   height: 100%;
   box-sizing: border-box;
   background: rgba(9, 9, 11, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   display: flex;
@@ -508,7 +508,7 @@ export default {
     justify-content: center;
     border-radius: 10px;
     color: rgba(255, 255, 255, 0.68) !important;
-    border: 1px solid transparent;
+    border: var(--nexus-border-width) solid transparent;
     background: rgba(255, 255, 255, 0.02);
     cursor: pointer;
     margin-bottom: 12px;
@@ -545,7 +545,7 @@ export default {
       height: 6px;
       background: #10b981;
       border-radius: 50%;
-      border: 1px solid #09090b;
+      border: var(--nexus-border-width) solid #09090b;
     }
   }
 
@@ -559,7 +559,7 @@ export default {
   height: 100%;
   box-sizing: border-box;
   background: rgba(9, 9, 11, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   display: flex;
@@ -574,7 +574,7 @@ export default {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.02);
 
     .panel-title {
@@ -668,7 +668,7 @@ export default {
     
     .info-card {
       background: #09090b;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
       padding: 8px 12px;
       border-radius: 12px;
       display: flex;
@@ -718,7 +718,7 @@ export default {
       gap: 16px;
       padding: 16px;
       background: #09090b;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
       transition: all 0.2s;
 
@@ -739,7 +739,7 @@ export default {
         flex-shrink: 0;
         padding-top: 2px;
         
-        .status-dot { width: 14px; height: 14px; border: 2px solid #27272a; border-radius: 50%; }
+        .status-dot { width: 14px; height: 14px; border: var(--nexus-border-width) solid #27272a; border-radius: 50%; }
         .status-icon.success { color: #10b981; font-size: 18px; line-height: 1; }
       }
 
@@ -771,7 +771,7 @@ export default {
   border-radius: 22px;
   overflow: hidden;
   background: linear-gradient(180deg, rgba(15, 15, 18, 0.96), rgba(9, 9, 11, 0.94));
-  // border: 1px solid rgba(255, 255, 255, 0.08);
+  // border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
 }
 

@@ -84,7 +84,7 @@
     padding: 12px;
     border-radius: 8px;
     color: var(--nexus-primary);
-    border: 1px solid var(--pro-border);
+    border: var(--nexus-border-width) solid var(--pro-border);
     margin: 10px 0;
   }
 </style>

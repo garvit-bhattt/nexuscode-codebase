@@ -152,7 +152,7 @@ export default {
     overflow: hidden;
     box-sizing: border-box;
     background: linear-gradient(180deg, rgba(15, 15, 18, 0.98), rgba(9, 9, 11, 0.98));
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
     border-radius: 20px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     background-clip: padding-box;

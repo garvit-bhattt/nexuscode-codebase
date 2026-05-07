@@ -2246,7 +2246,7 @@ export default {
 .nexus-dock {
   width: 52px;
   background: rgba(9, 9, 11, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.06);
   border-radius: 18px;
   padding: 12px 0;
   display: flex;
@@ -2274,7 +2274,7 @@ export default {
     &.active {
       background: rgba(99, 102, 241, 0.15);
       color: #818cf8;
-      border: 1px solid rgba(99, 102, 241, 0.3);
+      border: var(--nexus-border-width) solid rgba(99, 102, 241, 0.3);
     }
   }
 }
@@ -2291,7 +2291,7 @@ export default {
   background: transparent;
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   display: flex;
   flex-direction: column;
@@ -2381,7 +2381,7 @@ export default {
   .panel-header {
     height: 48px;
     padding: 0 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.06);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -2415,11 +2415,11 @@ export default {
       align-items: center;
       gap: 12px;
       padding-left: 12px;
-      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
 
       .icon-nav-btn {
         background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
         color: #94a3b8;
         width: 32px;
         height: 32px;
@@ -2447,7 +2447,7 @@ export default {
         gap: 6px;
         padding: 4px 10px;
         background: rgba(99, 102, 241, 0.1);
-        border: 1px solid rgba(99, 102, 241, 0.2);
+        border: var(--nexus-border-width) solid rgba(99, 102, 241, 0.2);
         border-radius: 8px;
         color: #818cf8;
         font-family: 'JetBrains Mono', monospace;
@@ -2489,7 +2489,7 @@ export default {
     align-items: center;
     padding: 12px 24px;
     background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(247, 147, 30, 0.05) 100%);
-    border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 107, 53, 0.2);
     gap: 16px;
   }
 
@@ -2507,7 +2507,7 @@ export default {
     gap: 6px;
     padding: 6px 12px;
     background: rgba(59, 130, 246, 0.1);
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    border: var(--nexus-border-width) solid rgba(59, 130, 246, 0.3);
     border-radius: 8px;
     color: #3b82f6;
     font-weight: 600;
@@ -2611,7 +2611,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   background: rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.06);
 
   .language-label, .stage-title {
     font-size: 11px;
@@ -2626,7 +2626,7 @@ export default {
 .editor-stage {
   flex: 7 1 0%;
   background: #0c0c0e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   display: flex;
   flex-direction: column;
@@ -2676,7 +2676,7 @@ export default {
   flex: 3 1 0%;
   min-height: 280px;
   background: #0c0c0e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   display: flex;
   flex-direction: column;
@@ -2794,7 +2794,7 @@ export default {
     width: 100%;
     height: 80px;
     background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
     border-radius: 12px;
     color: #94a3b8;
     padding: 12px;
@@ -2842,7 +2842,7 @@ export default {
   &.secondary {
     background: rgba(59, 130, 246, 0.1);
     color: #3b82f6;
-    border: 1px solid rgba(59, 130, 246, 0.2);
+    border: var(--nexus-border-width) solid rgba(59, 130, 246, 0.2);
 
     &:hover {
       background: rgba(59, 130, 246, 0.2);
@@ -2881,7 +2881,7 @@ export default {
     align-items: center;
     justify-content: center;
     color: #64748b;
-    border: 1px solid transparent;
+    border: var(--nexus-border-width) solid transparent;
 
     &:hover {
       background: rgba(248, 113, 113, 0.1); // Light Flamish Red bg
@@ -2909,7 +2909,7 @@ export default {
   background: rgba(255, 255, 255, 0.02);
   padding: 12px 16px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2955,7 +2955,7 @@ export default {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
   cursor: default;
 
   &:hover {
@@ -3009,14 +3009,14 @@ export default {
   .sample-box {
     flex: 1;
     background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
     border-radius: 16px;
     overflow: hidden;
 
     header {
       padding: 10px 16px;
       background: rgba(255, 255, 255, 0.02);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.03);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -3103,7 +3103,7 @@ export default {
 
   /deep/ .ivu-table-row td {
     background: transparent !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.03);
     padding: 12px 0;
   }
 
@@ -3117,7 +3117,7 @@ export default {
   height: 500px;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
 }
 
 .inner-tabs {
@@ -3126,7 +3126,7 @@ export default {
   margin-bottom: 24px;
 
   .inner-tab {
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
     background: transparent;
     padding: 8px 16px;
     border-radius: 10px;
@@ -3154,7 +3154,7 @@ export default {
 .latest-submission-card {
   background: linear-gradient(135deg, rgba(74, 222, 128, 0.08) 0%, rgba(34, 197, 94, 0.04) 100%);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(74, 222, 128, 0.2);
+  border: var(--nexus-border-width) solid rgba(74, 222, 128, 0.2);
   border-radius: 16px;
   padding: 24px;
   margin-bottom: 24px;
@@ -3253,7 +3253,7 @@ export default {
     padding: 8px 16px;
     background: rgba(0, 0, 0, 0.2);
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
     font-size: 14px;
     color: rgba(255, 255, 255, 0.85);
     font-weight: 500;
@@ -3269,7 +3269,7 @@ export default {
     gap: 6px;
     padding: 6px 14px;
     background: rgba(74, 222, 128, 0.1);
-    border: 1px solid rgba(74, 222, 128, 0.3);
+    border: var(--nexus-border-width) solid rgba(74, 222, 128, 0.3);
     border-radius: 10px;
     color: #4ade80;
     font-weight: 600;
@@ -3343,7 +3343,7 @@ export default {
     justify-content: space-between;
     padding: 14px 18px;
     background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
     border-radius: 12px;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -3411,7 +3411,7 @@ export default {
     border-radius: 16px;
     margin-bottom: 20px;
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     position: relative;
 
@@ -3441,7 +3441,7 @@ export default {
     }
 
     &.verdict-ac {
-      border-left: 4px solid #10b981;
+      border-left: var(--nexus-border-width) solid #10b981;
 
       .verdict-icon {
         color: #10b981;
@@ -3456,7 +3456,7 @@ export default {
     &.verdict-re,
     &.verdict-tle,
     &.verdict-mle {
-      border-left: 4px solid #ef4444;
+      border-left: var(--nexus-border-width) solid #ef4444;
 
       .verdict-icon {
         color: #ef4444;
@@ -3495,7 +3495,7 @@ export default {
     margin-bottom: 10px;
     // margin: 1px;
     // padding: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
     border-radius: 16px;
     // background: rgba(255, 255, 255, 0.03);
     overflow: hidden;
@@ -3539,7 +3539,7 @@ export default {
         gap: 6px;
         margin-top: auto;
         padding-top: 12px;
-        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        border-top: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 
         span {
           color: var(--nexus-primary);
@@ -3572,7 +3572,7 @@ export default {
   .code-preview-section {
     // background: #050505;
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -3597,7 +3597,7 @@ export default {
 
       .copy-tiny-btn {
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
         border-radius: 6px;
         padding: 4px 12px;
         color: var(--nexus-text-secondary);
@@ -3665,7 +3665,7 @@ export default {
       &.secondary {
         background: rgba(255, 255, 255, 0.03);
         color: #fff;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
 
         &:hover {
           background: rgba(255, 255, 255, 0.07);
@@ -3698,7 +3698,7 @@ export default {
   font-weight: 700;
   font-size: 14px;
   background: rgba(10, 10, 10, 0.8) !important;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(12px);
   animation: slideDown 0.3s ease-out;
   z-index: 10;
@@ -3747,7 +3747,7 @@ export default {
     height: 300px;
     background: rgba(0, 0, 0, 0.2);
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
     padding: 20px;
     display: flex;
     justify-content: center;
@@ -3812,7 +3812,7 @@ export default {
   background: rgba(10, 10, 10, 0.4);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 
   .terminal-tabs {
     display: flex;
@@ -3820,7 +3820,7 @@ export default {
 
     .term-tab {
       background: transparent;
-      border: 1px solid transparent;
+      border: var(--nexus-border-width) solid transparent;
       color: #94a3b8;
       padding: 6px 14px;
       font-size: 12px;
@@ -3974,7 +3974,7 @@ export default {
       top: 10px;
       right: 10px;
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
       color: #94a3b8;
       padding: 4px 10px;
       border-radius: 6px;
@@ -3998,8 +3998,8 @@ export default {
       padding: 16px;
       border-radius: 12px;
       background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(59, 130, 246, 0.1);
-      border-left: 3px solid #3b82f6;
+      border: var(--nexus-border-width) solid rgba(59, 130, 246, 0.1);
+      border-left: var(--nexus-border-width) solid #3b82f6;
       color: #e2e8f0;
       font-size: 14px;
       box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
@@ -4017,7 +4017,7 @@ export default {
   margin-bottom: 12px;
   font-family: 'Inter', sans-serif;
   font-weight: 500;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 
   i {
     font-size: 20px;
@@ -4083,7 +4083,7 @@ export default {
 
 .clear-terminal-icon-btn {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
   color: #64748b;
   width: 32px;
   height: 32px;
@@ -4153,8 +4153,8 @@ export default {
   &.output {
     background: rgba(10, 10, 10, 0.6);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.03);
-    border-left: 3px solid #10b981;
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.03);
+    border-left: var(--nexus-border-width) solid #10b981;
     padding: 12px 16px;
     border-radius: 8px;
     color: #4ade80;
@@ -4279,7 +4279,7 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid rgba(255, 59, 63, 0.2);
+    border: var(--nexus-border-width) solid rgba(255, 59, 63, 0.2);
     box-shadow: 0 0 40px rgba(255, 59, 63, 0.2);
     animation: pulse 2s infinite;
   }
@@ -4328,7 +4328,7 @@ export default {
   color: #10b981;
   padding: 4px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  border: var(--nexus-border-width) solid rgba(16, 185, 129, 0.2);
   font-size: 12px;
   font-weight: 600;
 
@@ -4343,7 +4343,7 @@ export default {
   justify-content: center;
   gap: 12px;
   background: rgba(251, 191, 36, 0.05);
-  border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+  border-bottom: var(--nexus-border-width) solid rgba(251, 191, 36, 0.2);
   padding: 8px 16px;
   font-size: 13px;
   color: #fbbf24;

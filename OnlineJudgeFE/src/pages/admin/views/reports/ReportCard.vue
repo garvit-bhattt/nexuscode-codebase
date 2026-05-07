@@ -339,7 +339,7 @@ export default {
 .recently-viewed {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #EBEEF5;
+  border-top: var(--nexus-border-width) solid #EBEEF5;
 
   .label {
     color: #606266;

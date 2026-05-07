@@ -57,7 +57,7 @@ const route = useRoute()
 .sidebar-wrapper {
     height: 100%;
     padding: 20px;
-    border-right: 1px solid var(--border-color);
+    border-right: var(--nexus-border-width) solid var(--border-color);
 }
 
 .logo-area {

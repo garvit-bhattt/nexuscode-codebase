@@ -208,7 +208,7 @@ export default {
 .pro-glass-sheet {
   background: var(--pro-bg-card);
   backdrop-filter: blur(var(--nexus-blur));
-  border: 1px solid var(--pro-border);
+  border: var(--nexus-border-width) solid var(--pro-border);
   border-radius: 20px;
   padding: 24px;
 }

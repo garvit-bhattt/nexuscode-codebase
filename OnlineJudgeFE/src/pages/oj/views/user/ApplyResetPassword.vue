@@ -182,7 +182,7 @@
     max-width: 440px;
     background: rgba(255, 255, 255, 0.02);
     backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
     border-radius: 32px;
     padding: 48px;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
@@ -238,7 +238,7 @@
     .dark-input {
       /deep/ .ivu-input {
         background: rgba(255, 255, 255, 0.03) !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08) !important;
         border-radius: 12px !important;
         color: white !important;
         height: 52px !important;
@@ -263,7 +263,7 @@
         height: 52px;
         background: rgba(255, 255, 255, 0.03);
         border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
         overflow: hidden;
         cursor: pointer;
         display: flex;

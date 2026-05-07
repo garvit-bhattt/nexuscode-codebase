@@ -1435,7 +1435,7 @@ export default {
     .mouse {
       width: 30px;
       height: 50px;
-      border: 2px solid @nexus-text-primary;
+      border: var(--nexus-border-width) solid @nexus-text-primary;
       border-radius: 15px;
       position: relative;
       margin-bottom: 5px;
@@ -1456,8 +1456,8 @@ export default {
     .arrow {
       width: 10px;
       height: 10px;
-      border-right: 2px solid @nexus-text-primary;
-      border-bottom: 2px solid @nexus-text-primary;
+      border-right: var(--nexus-border-width) solid @nexus-text-primary;
+      border-bottom: var(--nexus-border-width) solid @nexus-text-primary;
       transform: rotate(45deg);
       margin: 0 auto;
       animation: arrowBounce 1.5s infinite;
@@ -1574,7 +1574,7 @@ export default {
   /* Semi-transparent dark */
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
   padding: 15px 25px;
   border-radius: 50px;
   /* Pill shape */
@@ -1650,7 +1650,7 @@ export default {
 
   .browser-mockup {
     background: #0D1117;
-    border: 1px solid #1F2937;
+    border: var(--nexus-border-width) solid #1F2937;
     border-radius: 12px;
     width: 100%;
     max-width: 1100px;
@@ -1663,7 +1663,7 @@ export default {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #1F2937;
+      border-bottom: var(--nexus-border-width) solid #1F2937;
 
       .window-controls {
         display: flex;
@@ -1734,7 +1734,7 @@ export default {
         font-family: 'Fira Code', 'Roboto Mono', monospace;
         font-size: 14px;
         line-height: 1.6;
-        border-right: 1px solid #1F2937;
+        border-right: var(--nexus-border-width) solid #1F2937;
         overflow-y: auto;
         /* Enable scrolling */
         scrollbar-width: thin;
@@ -1891,7 +1891,7 @@ footer.landing-footer {
   text-align: center;
   color: #6B7280;
   padding: 40px;
-  border-top: 1px solid #1F2937;
+  border-top: var(--nexus-border-width) solid #1F2937;
 }
 
 
@@ -1938,7 +1938,7 @@ footer.landing-footer {
   padding: 30px;
   border-radius: 20px;
   background: #0D1117;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 
   /* NO Animations / Effects */
   transform: none !important;
@@ -2192,7 +2192,7 @@ footer.landing-footer {
 
   .editor-pane {
     border-right: none;
-    border-bottom: 1px solid #1F2937;
+    border-bottom: var(--nexus-border-width) solid #1F2937;
   }
 
   .preview-pane {
@@ -2256,7 +2256,7 @@ footer.landing-footer {
   height: 100%; // Fill the container height
   background: var(--pro-bg-card);
   backdrop-filter: blur(var(--nexus-blur));
-  border: 1px solid var(--pro-border);
+  border: var(--nexus-border-width) solid var(--pro-border);
   border-radius: 24px;
   padding: 40px;
   box-shadow: var(--nexus-shadow);
@@ -2300,7 +2300,7 @@ footer.landing-footer {
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   position: relative;
   font-family: 'Space Mono', monospace;
   height: 400px;
@@ -2367,7 +2367,7 @@ footer.landing-footer {
 
 .window-sidebar {
   width: 60px;
-  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  border-right: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2471,7 +2471,7 @@ footer.landing-footer {
   font-weight: 600;
   backdrop-filter: blur(var(--nexus-blur));
   background: var(--pro-bg-card);
-  border: 1px solid var(--pro-border);
+  border: var(--nexus-border-width) solid var(--pro-border);
 }
 .cursor-label {
   background: #E11D48;
@@ -2503,7 +2503,7 @@ footer.landing-footer {
   /* Below sidebar top */
   background: rgba(255, 255, 255, 0.05);
   color: #4ADE80;
-  border: 1px solid #4ADE80;
+  border: var(--nexus-border-width) solid #4ADE80;
   padding: 6px 16px;
   border-radius: 16px;
   font-size: 12px;
@@ -2568,7 +2568,7 @@ footer.landing-footer {
   text-transform: uppercase;
   letter-spacing: 2px;
   padding: 8px 16px;
-  border: 1px solid rgba(74, 222, 128, 0.2);
+  border: var(--nexus-border-width) solid rgba(74, 222, 128, 0.2);
   border-radius: 20px;
   margin-bottom: 24px;
   background: rgba(74, 222, 128, 0.05);
@@ -2612,7 +2612,7 @@ footer.landing-footer {
   background: #151921;
   padding: 40px;
   border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   transition: transform 0.3s, box-shadow 0.3s;
 
   &:hover {
@@ -2876,7 +2876,7 @@ footer.landing-footer {
   flex: 1;
   min-width: 300px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   padding: 40px;
   border-radius: 20px;
   transition: transform 0.4s ease, border-color 0.4s ease;
@@ -2922,7 +2922,7 @@ footer.landing-footer {
   margin-top: 80px;
   background: transparent;
   color: white;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.2);
   padding: 20px 40px;
   font-family: 'Space Mono', monospace;
   font-size: 14px;
@@ -2981,7 +2981,7 @@ footer.landing-footer {
   perspective: 1000px;
   background: #1E1E2E;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
   overflow: hidden;
   font-family: 'Inter', sans-serif;
@@ -2993,7 +2993,7 @@ footer.landing-footer {
 .chat-header {
   padding: 16px 24px;
   background: #27272A;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
   gap: 16px;
@@ -3063,7 +3063,7 @@ footer.landing-footer {
   border-radius: 6px;
   font-family: 'Space Mono', monospace;
   font-size: 12px;
-  border-left: 2px solid @nexus-green;
+  border-left: var(--nexus-border-width) solid @nexus-green;
 }
 
 /* Typing Animation */
@@ -3135,7 +3135,7 @@ footer.landing-footer {
   font-weight: 700;
   font-size: 16px;
   flex-shrink: 0;
-  border: 1px solid rgba(74, 222, 128, 0.2);
+  border: var(--nexus-border-width) solid rgba(74, 222, 128, 0.2);
 }
 
 .item-content h3 {
@@ -3216,7 +3216,7 @@ footer.landing-footer {
   justify-content: center;
   font-size: 14px;
   flex-shrink: 0;
-  border: 1px solid rgba(74, 222, 128, 0.2);
+  border: var(--nexus-border-width) solid rgba(74, 222, 128, 0.2);
 }
 
 .feature-item p {
@@ -3320,7 +3320,7 @@ footer.landing-footer {
   gap: 20px;
   padding: 20px;
   background: rgba(0, 0, 0, 0.2);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   margin-top: auto;
 }
 
@@ -3331,7 +3331,7 @@ footer.landing-footer {
   font-size: 12px;
   font-weight: 700;
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.05);
   transition: transform 0.3s;
   cursor: default;
@@ -3452,7 +3452,7 @@ footer.landing-footer {
 .dash-sidebar {
   width: 160px;
   background: rgba(255, 255, 255, 0.03);
-  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  border-right: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
@@ -3504,7 +3504,7 @@ footer.landing-footer {
 .badge.active {
   background: rgba(74, 222, 128, 0.1);
   color: #4ADE80;
-  border: 1px solid rgba(74, 222, 128, 0.2);
+  border: var(--nexus-border-width) solid rgba(74, 222, 128, 0.2);
   padding: 4px 12px;
   font-size: 11px;
 }
@@ -3634,7 +3634,7 @@ footer.landing-footer {
   grid-template-columns: 2fr 1fr 1fr;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 }
 
 .table-row:last-child {
@@ -3688,7 +3688,7 @@ footer.landing-footer {
 .floating-widget {
   position: absolute;
   background: rgba(30, 30, 46, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
   padding: 16px;
@@ -3731,7 +3731,7 @@ footer.landing-footer {
   /* Above analytics */
   right: -40px;
   /* Floating slightly out */
-  border-left: 4px solid #F59E0B;
+  border-left: var(--nexus-border-width) solid #F59E0B;
 }
 
 .assign-title {
@@ -3797,7 +3797,7 @@ footer.landing-footer {
   width: 100%;
   background: #27272A;
   box-shadow: none;
-  border-left: 4px solid #60A5FA;
+  border-left: var(--nexus-border-width) solid #60A5FA;
 }
 
 .big-chart {
@@ -3806,7 +3806,7 @@ footer.landing-footer {
   gap: 12px;
   height: 200px;
   padding: 20px 0;
-  border-bottom: 2px solid #3F3F46;
+  border-bottom: var(--nexus-border-width) solid #3F3F46;
 }
 
 .big-chart .chart-bar {
@@ -3840,7 +3840,7 @@ footer.landing-footer {
 
 .faq-card {
   background: rgba(39, 39, 42, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   border-radius: 4px;
   overflow: hidden;
   cursor: pointer;
@@ -3943,7 +3943,7 @@ footer.landing-footer {
   padding-top: 30px;
   /* Space BELOW the line */
   background: #000;
-  border-top: 1px solid @nexus-green;
+  border-top: var(--nexus-border-width) solid @nexus-green;
   box-shadow: 0 -4px 20px rgba(74, 222, 128, 0.2);
   color: #A1A1AA;
   position: relative;
@@ -4001,7 +4001,7 @@ footer.landing-footer {
   gap: 8px;
   padding: 6px 12px;
   background: rgba(74, 222, 128, 0.1);
-  border: 1px solid rgba(74, 222, 128, 0.2);
+  border: var(--nexus-border-width) solid rgba(74, 222, 128, 0.2);
   border-radius: 99px;
   font-family: 'Space Mono', monospace;
   font-size: 11px;
@@ -4059,7 +4059,7 @@ footer.landing-footer {
 .cmd-input-group {
   display: flex;
   background: #000;
-  border: 1px solid #3F3F46;
+  border: var(--nexus-border-width) solid #3F3F46;
   border-radius: 4px;
   padding: 8px 12px;
   align-items: center;
@@ -4109,7 +4109,7 @@ footer.landing-footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #3F3F46;
+  border: var(--nexus-border-width) solid #3F3F46;
   border-radius: 4px;
   color: #fff;
   text-decoration: none;
@@ -4126,7 +4126,7 @@ footer.landing-footer {
 
 /* Bottom Bar */
 .footer-btm {
-  border-top: 1px solid #27272A;
+  border-top: var(--nexus-border-width) solid #27272A;
   padding: 20px;
   display: flex;
   justify-content: space-between;

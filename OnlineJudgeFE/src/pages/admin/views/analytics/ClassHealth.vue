@@ -175,7 +175,7 @@ export default {
   .glass-panel {
     background: rgba(255, 255, 255, 0.05) !important;
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px;
   }
 
@@ -205,11 +205,11 @@ export default {
     }
 
     &.success-pulse {
-      border-bottom: 3px solid #10b981 !important;
+      border-bottom: var(--nexus-border-width) solid #10b981 !important;
     }
 
     &.warning-pulse {
-      border-bottom: 3px solid #ef4444 !important;
+      border-bottom: var(--nexus-border-width) solid #ef4444 !important;
     }
   }
 

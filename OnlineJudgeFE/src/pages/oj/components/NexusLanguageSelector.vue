@@ -52,7 +52,7 @@ export default {
     /deep/ .ivu-select-selection {
         background: rgba(255, 255, 255, 0.05) !important;
         backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1) !important;
         color: #fff;
         border-radius: 100px !important;
         height: 36px !important;
@@ -82,7 +82,7 @@ export default {
     /deep/ .ivu-select-dropdown {
         background: rgba(13, 17, 23, 0.8) !important;
         backdrop-filter: blur(20px) saturate(180%);
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08) !important;
         border-radius: 16px !important;
         margin-top: 8px;
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);

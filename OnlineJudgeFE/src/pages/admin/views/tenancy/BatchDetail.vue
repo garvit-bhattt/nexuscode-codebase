@@ -214,7 +214,7 @@ export default {
 .feature-card {
   cursor: pointer;
   transition: all 0.3s;
-  border: 1px solid transparent;
+  border: var(--nexus-border-width) solid transparent;
   
   &:hover {
     transform: translateY(-5px);
@@ -268,7 +268,7 @@ export default {
   }
 
   .card-footer {
-    border-top: 1px solid #ebeef5;
+    border-top: var(--nexus-border-width) solid #ebeef5;
     margin: 10px -20px -20px -20px;
     padding: 10px 20px;
     font-size: 12px;

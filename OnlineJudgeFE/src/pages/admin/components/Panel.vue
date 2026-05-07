@@ -40,7 +40,7 @@
   .panel {
     margin-bottom: 20px;
     background-color: #fff;
-    border: 1px solid transparent;
+    border: var(--nexus-border-width) solid transparent;
     border-radius: 4px;
     box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
     &.small {
@@ -62,7 +62,7 @@
         height: 60px;
         line-height: 45px;
         padding: 10px 15px;
-        border-bottom: 1px solid #eee;
+        border-bottom: var(--nexus-border-width) solid #eee;
         border-top-left-radius: 3px;
         border-top-right-radius: 3px;
       }

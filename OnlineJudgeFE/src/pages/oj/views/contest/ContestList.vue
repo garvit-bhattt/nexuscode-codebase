@@ -417,7 +417,7 @@ export default {
 .featured-card {
   position: relative;
   background: var(--nexus-surface);
-  border: 3px solid var(--nexus-border-solid);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
   box-shadow: var(--nexus-shadow-brutal);
   padding: 28px;
   cursor: pointer;
@@ -484,7 +484,7 @@ export default {
     gap: 6px;
     background: rgba(239, 68, 68, 0.15);
     color: var(--nexus-danger);
-    border: 1px solid var(--nexus-danger);
+    border: var(--nexus-border-width) solid var(--nexus-danger);
     padding: 4px 12px;
     font-family: var(--font-body, 'JetBrains Mono', monospace);
     font-size: 11px;
@@ -520,7 +520,7 @@ export default {
   align-items: center;
   gap: 4px;
   padding: 3px 10px;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   font-family: var(--font-body, 'JetBrains Mono', monospace);
   font-size: 11px;
   font-weight: 700;
@@ -558,7 +558,7 @@ export default {
 
   .tag {
     padding: 4px 10px;
-    border: 1px solid var(--nexus-border);
+    border: var(--nexus-border-width) solid var(--nexus-border);
     font-family: var(--font-body, 'JetBrains Mono', monospace);
     font-size: 11px;
     font-weight: 700;
@@ -590,7 +590,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   cursor: pointer;
   transition: var(--nexus-transition);
 
@@ -606,7 +606,7 @@ export default {
 
 .tabs-section {
   background: var(--nexus-surface);
-  border: 3px solid var(--nexus-border-solid);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
   box-shadow: var(--nexus-shadow-brutal);
   padding: 24px;
 }
@@ -617,7 +617,7 @@ export default {
   align-items: center;
   margin-bottom: 24px;
   padding-bottom: 16px;
-  border-bottom: 2px solid var(--nexus-border);
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border);
   flex-wrap: wrap;
   gap: 16px;
 }
@@ -626,7 +626,7 @@ export default {
 
 .tab-btn {
   background: transparent;
-  border: 2px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   color: var(--nexus-text-secondary);
   padding: 8px 20px;
   cursor: pointer;
@@ -658,7 +658,7 @@ export default {
   align-items: center;
   gap: 6px;
   background: transparent;
-  border: 2px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   color: var(--nexus-text-secondary);
   padding: 8px 14px;
   cursor: pointer;
@@ -699,7 +699,7 @@ export default {
   gap: 16px;
   padding: 18px 20px;
   background: transparent;
-  border: 2px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   cursor: pointer;
   transition: var(--nexus-transition);
   position: relative;
@@ -722,7 +722,7 @@ export default {
   }
 
   &.participated {
-    border-left: 4px solid var(--nexus-success);
+    border-left: var(--nexus-border-width) solid var(--nexus-success);
   }
 }
 
@@ -741,7 +741,7 @@ export default {
 
   .icon-wrapper {
     width: 44px; height: 44px;
-    border: 2px solid var(--nexus-border);
+    border: var(--nexus-border-width) solid var(--nexus-border);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -793,7 +793,7 @@ export default {
 
 .tag {
   padding: 3px 10px;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   font-family: var(--font-body, 'JetBrains Mono', monospace);
   font-size: 11px;
   font-weight: 700;
@@ -807,7 +807,7 @@ export default {
 
 .status-tag {
   padding: 3px 10px;
-  border: 1px solid;
+  border: var(--nexus-border-width) solid;
   font-family: var(--font-body, 'JetBrains Mono', monospace);
   font-size: 11px;
   font-weight: 700;
@@ -835,7 +835,7 @@ export default {
   align-items: center;
   gap: 4px;
   background: transparent;
-  border: 2px solid var(--nexus-primary);
+  border: var(--nexus-border-width) solid var(--nexus-primary);
   color: var(--nexus-primary);
   padding: 5px 12px;
   font-family: var(--font-subheading, 'Inter', sans-serif);

@@ -1,30 +1,38 @@
 <template>
-    <svg :width="size" :height="size" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path
-            d="M8.5 14.5C8.5 13.1193 9.61929 12 11 12C11 10.62 10.5 10 10 9C8.928 6.857 9.776 4.946 12 3C12.5 5.5 14 7.9 16 9.5C18 11.1 19 13 19 15C19 18.866 15.866 22 12 22C8.13401 22 5 18.866 5 15C5 13.847 5.433 12.706 6 12C6 13.3807 7.11929 14.5 8.5 14.5Z"
-            :fill="color" />
-        <defs>
-            <linearGradient id="flame-gradient" x1="12" y1="3" x2="12" y2="22" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#fff7ed" />
-                <stop offset="40%" stop-color="#fdba74" />
-                <stop offset="100%" stop-color="#f97316" />
-            </linearGradient>
-        </defs>
-    </svg>
+    <div class="aiming-board-icon-wrapper" :style="{ width: size + 'px', height: size + 'px' }">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="target-svg">
+            <!-- Outer HUD Circles -->
+            <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="24" cy="24" r="12" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"/>
+            
+            <!-- Crosshairs -->
+            <path d="M24 2V10M24 38V46M2 24H10M38 24H46" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+            
+            <!-- Center Point -->
+            <rect x="23" y="23" width="2" height="2" fill="currentColor"/>
+            
+            <!-- Precision Markers -->
+            <path d="M18 18L21 21M27 27L30 30M30 18L27 21M21 27L18 30" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+            
+            <!-- HUD Readout -->
+            <text x="32" y="14" font-family="monospace" font-size="5" font-weight="bold" fill="currentColor" opacity="0.8">AIM</text>
+        </svg>
+    </div>
 </template>
 
 <script>
 export default {
-    name: 'FlameIcon',
+    name: 'FlameIcon', // Kept name to avoid renaming imports in NavBar
     props: {
         size: {
             type: Number,
-            default: 24
-        },
-        color: {
-            type: String,
-            default: 'url(#flame-gradient)'
+            default: 18
         }
     }
 }
 </script>
+
+<style scoped>
+.aiming-board-icon-wrapper { display: inline-flex; align-items: center; justify-content: center; }
+.target-svg { width: 100%; height: 100%; overflow: visible; }
+</style>

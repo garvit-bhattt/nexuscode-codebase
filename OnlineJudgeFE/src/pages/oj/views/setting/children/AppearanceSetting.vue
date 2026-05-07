@@ -80,7 +80,7 @@ export default {
     previewStyle (t) {
       return {
         background: t.bg,
-        border: `1px solid ${t.primary}22`
+        border: `var(--nexus-border-width) solid ${t.primary}22`
       }
     }
   }
@@ -117,7 +117,7 @@ export default {
 
 .theme-card {
   background: var(--nexus-surface);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   border-radius: 8px;
   padding: 20px;
   cursor: pointer;

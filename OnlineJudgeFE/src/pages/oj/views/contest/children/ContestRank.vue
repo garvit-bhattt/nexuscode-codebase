@@ -252,7 +252,7 @@ export default {
         padding: 20px 30px;
         background: rgba(255, 255, 255, 0.03);
         backdrop-filter: blur(20px);
-        border: 1px solid rgba(0, 255, 204, 0.1);
+        border: var(--nexus-border-width) solid rgba(0, 255, 204, 0.1);
         border-radius: 20px;
         margin-bottom: 30px;
 
@@ -272,7 +272,7 @@ export default {
 
             .rank-icon-back-btn {
                 background: rgba(255, 255, 255, 0.05);
-                border: 1px solid rgba(255, 255, 255, 0.1);
+                border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
                 color: #94a3b8;
                 width: 36px;
                 height: 36px;
@@ -327,7 +327,7 @@ export default {
 
             .rank-timer-pill {
                 background: rgba(0, 255, 204, 0.1);
-                border: 1px solid rgba(0, 255, 204, 0.2);
+                border: var(--nexus-border-width) solid rgba(0, 255, 204, 0.2);
                 padding: 8px 18px;
                 border-radius: 12px;
                 display: flex;
@@ -391,7 +391,7 @@ export default {
     .glass-panel {
         background: rgba(255, 255, 255, 0.02);
         backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.05);
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
         border-radius: 20px;
         padding: 25px;
     }
@@ -421,7 +421,7 @@ export default {
     .nexus-table-wrap {
         overflow-x: auto;
         border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.05);
+        border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
     }
 
     .nexus-table {
@@ -442,7 +442,7 @@ export default {
 
         td {
             padding: 15px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.03);
         }
 
         tr {
@@ -542,19 +542,19 @@ export default {
             &.ac {
                 background: rgba(25, 190, 107, 0.1);
                 color: #19be6b;
-                border: 1px solid rgba(25, 190, 107, 0.2);
+                border: var(--nexus-border-width) solid rgba(25, 190, 107, 0.2);
             }
 
             &.wa {
                 background: rgba(237, 64, 20, 0.1);
                 color: #ed4014;
-                border: 1px solid rgba(237, 64, 20, 0.2);
+                border: var(--nexus-border-width) solid rgba(237, 64, 20, 0.2);
             }
 
             &.partial {
                 background: rgba(255, 153, 0, 0.1);
                 color: #ff9900;
-                border: 1px solid rgba(255, 153, 0, 0.2);
+                border: var(--nexus-border-width) solid rgba(255, 153, 0, 0.2);
             }
 
             &.not-attempted {

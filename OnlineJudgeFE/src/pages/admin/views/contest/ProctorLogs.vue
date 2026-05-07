@@ -221,7 +221,7 @@ export default {
   margin-bottom: 20px;
   padding: 15px;
   background: #fdf6ec;
-  border-left: 4px solid #e6a23c;
+  border-left: var(--nexus-border-width) solid #e6a23c;
   border-radius: 4px;
 }
 .detail-header p {

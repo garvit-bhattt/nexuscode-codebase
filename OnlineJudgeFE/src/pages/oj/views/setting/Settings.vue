@@ -192,7 +192,7 @@ export default {
       display: flex;
       align-items: center;
       gap: 6px;
-      border-bottom: 2px solid transparent;
+      border-bottom: var(--nexus-border-width) solid transparent;
       border-radius: 20px;
       transition: all 0.2s;
 
@@ -214,7 +214,7 @@ export default {
       &.logout {
         margin-left: 8px;
         color: #cf222e;
-        border-left: 1px solid var(--nexus-border);
+        border-left: var(--nexus-border-width) solid var(--nexus-border);
         padding-left: 16px;
         border-radius: 0 20px 20px 0;
 
@@ -251,7 +251,7 @@ export default {
         width: 296px;
         height: 296px;
         border-radius: 50%;
-        border: 1px solid #d0d7de;
+        border: var(--nexus-border-width) solid #d0d7de;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         z-index: 1;
       }
@@ -263,7 +263,7 @@ export default {
         width: 38px;
         height: 38px;
         background: #fff;
-        border: 1px solid #d0d7de;
+        border: var(--nexus-border-width) solid #d0d7de;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -333,7 +333,7 @@ export default {
 
     .gamification-stats {
       padding-top: 16px;
-      border-top: 1px solid #d0d7de;
+      border-top: var(--nexus-border-width) solid #d0d7de;
 
       .level-info {
         .level-label {

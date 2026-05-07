@@ -416,7 +416,7 @@ export default {
         height: 60px;
         background: rgba(10, 15, 25, 0.8);
         backdrop-filter: blur(20px);
-        border-bottom: 1px solid rgba(0, 255, 204, 0.1);
+        border-bottom: var(--nexus-border-width) solid rgba(0, 255, 204, 0.1);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -438,7 +438,7 @@ export default {
 
             .back-btn {
                 background: rgba(255, 255, 255, 0.05);
-                border: 1px solid rgba(255, 255, 255, 0.1);
+                border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
                 color: #94a3b8;
 
                 &:hover {
@@ -516,7 +516,7 @@ export default {
         .problem-panel {
             .panel-tabs {
                 display: flex;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 
                 button {
                     background: none;
@@ -532,7 +532,7 @@ export default {
 
                     &.active {
                         color: #00ffcc;
-                        border-bottom: 2px solid #00ffcc;
+                        border-bottom: var(--nexus-border-width) solid #00ffcc;
                     }
                 }
             }
@@ -562,7 +562,7 @@ export default {
                                 background: rgba(0, 0, 0, 0.3);
                                 padding: 10px;
                                 border-radius: 6px;
-                                border: 1px solid rgba(255, 255, 255, 0.05);
+                                border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
                                 font-family: 'JetBrains Mono', monospace;
                                 font-size: 12px;
                             }
@@ -607,7 +607,7 @@ export default {
 
     .terminal-drawer {
         background: #0a0f19;
-        border-top: 1px solid rgba(0, 255, 204, 0.2);
+        border-top: var(--nexus-border-width) solid rgba(0, 255, 204, 0.2);
         height: 45px;
         transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 

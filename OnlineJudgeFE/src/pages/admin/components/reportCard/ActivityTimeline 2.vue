@@ -138,7 +138,7 @@ export default {
   .metadata {
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px solid #EBEEF5;
+    border-top: var(--nexus-border-width) solid #EBEEF5;
   }
 
   .el-timeline-item {

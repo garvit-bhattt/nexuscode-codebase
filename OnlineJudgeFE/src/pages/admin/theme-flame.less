@@ -19,7 +19,7 @@
 #header {
   background: rgba(10, 10, 12, 0.9) !important;
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid @flame-border !important;
+  border-bottom: var(--nexus-border-width) solid @flame-border !important;
   color: @flame-text !important;
   .el-dropdown {
     color: @flame-text !important;
@@ -30,13 +30,13 @@
 /* Sidebar Rebrand */
 .vertical_menu {
   background-color: #0f0f12 !important;
-  border-right: 1px solid @flame-border !important;
+  border-right: var(--nexus-border-width) solid @flame-border !important;
 
   .logo {
-    border-bottom: 1px solid @flame-border;
+    border-bottom: var(--nexus-border-width) solid @flame-border;
     padding-bottom: 20px;
     img {
-      border: 2px solid @flame-primary !important;
+      border: var(--nexus-border-width) solid @flame-primary !important;
       box-shadow: 0 0 15px rgba(255, 107, 53, 0.3);
     }
   }
@@ -58,7 +58,7 @@
     &.is-active {
       color: @flame-primary !important;
       background-color: rgba(255, 107, 53, 0.05) !important;
-      border-right: 3px solid @flame-primary;
+      border-right: var(--nexus-border-width) solid @flame-primary;
     }
   }
 
@@ -73,13 +73,13 @@
   background-color: @flame-surface !important;
   backdrop-filter: blur(@nexus-blur) !important;
   -webkit-backdrop-filter: blur(@nexus-blur) !important;
-  border: 1px solid @flame-border !important;
+  border: var(--nexus-border-width) solid @flame-border !important;
   border-radius: 12px !important;
   color: @flame-text !important;
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37) !important;
 
   .el-card__header {
-    border-bottom: 1px solid @flame-border !important;
+    border-bottom: var(--nexus-border-width) solid @flame-border !important;
     color: @flame-text !important;
     font-weight: 600;
   }
@@ -88,7 +88,7 @@
 /* Forms & Inputs */
 .el-input__inner {
   background-color: rgba(0, 0, 0, 0.3) !important;
-  border: 1px solid @flame-border !important;
+  border: var(--nexus-border-width) solid @flame-border !important;
   color: @flame-text !important;
   border-radius: 8px !important;
 
@@ -130,11 +130,11 @@
   th {
     background-color: rgba(255, 255, 255, 0.02) !important;
     color: @flame-text-secondary !important;
-    border-bottom: 1px solid @flame-border !important;
+    border-bottom: var(--nexus-border-width) solid @flame-border !important;
   }
 
   td {
-    border-bottom: 1px solid @flame-border !important;
+    border-bottom: var(--nexus-border-width) solid @flame-border !important;
   }
 }
 
@@ -142,7 +142,7 @@
 .el-dialog {
   background-color: rgba(15, 15, 18, 0.95) !important;
   backdrop-filter: blur(12px);
-  border: 1px solid @flame-border;
+  border: var(--nexus-border-width) solid @flame-border;
   border-radius: 16px !important;
 
   .el-dialog__title {
@@ -189,10 +189,10 @@
 /* Tabs background removal */
 .el-tabs--border-card {
   background: @flame-surface !important;
-  border: 1px solid @flame-border !important;
+  border: var(--nexus-border-width) solid @flame-border !important;
   .el-tabs__header {
     background-color: rgba(255, 255, 255, 0.03) !important;
-    border-bottom: 1px solid @flame-border !important;
+    border-bottom: var(--nexus-border-width) solid @flame-border !important;
   }
   .el-tabs__item {
     color: @flame-text-secondary !important;

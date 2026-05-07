@@ -366,7 +366,7 @@ export default {
   background: rgba(64, 158, 255, 0.05);
   padding: 15px;
   border-radius: 4px;
-  border-left: 4px solid #409EFF;
+  border-left: var(--nexus-border-width) solid #409EFF;
 }
 .batch-link {
   color: #409EFF;

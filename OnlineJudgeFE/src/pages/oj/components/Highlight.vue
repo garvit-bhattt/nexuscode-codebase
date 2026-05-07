@@ -8,7 +8,7 @@
     data () {
       return {
         styleObject: {
-          'border-left': '2px solid green'
+          'border-left': 'var(--nexus-border-width) solid green'
         }
       }
     },
@@ -27,7 +27,7 @@
     },
     watch: {
       'borderColor' (newVal, oldVal) {
-        this.styleObject['border-left'] = '2.5px solid ' + newVal
+        this.styleObject['border-left'] = '2.var(--nexus-border-width) solid ' + newVal
       }
     }
   }

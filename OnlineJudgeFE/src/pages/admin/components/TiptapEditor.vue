@@ -106,7 +106,7 @@ export default {
 
 <style scoped>
 .rich-editor-wrapper {
-  border: 1px solid #dcdfe6;
+  border: var(--nexus-border-width) solid #dcdfe6;
   border-radius: 4px;
   overflow: hidden;
   background: #fff;
@@ -118,14 +118,14 @@ export default {
   align-items: center;
   padding: 8px 10px;
   background: #f5f7fa;
-  border-bottom: 1px solid #dcdfe6;
+  border-bottom: var(--nexus-border-width) solid #dcdfe6;
   gap: 4px;
 }
 
 .editor-toolbar button {
   width: 30px;
   height: 30px;
-  border: 1px solid #dcdfe6;
+  border: var(--nexus-border-width) solid #dcdfe6;
   background: #fff;
   border-radius: 4px;
   cursor: pointer;
@@ -142,7 +142,7 @@ export default {
 
 .editor-toolbar select {
   height: 30px;
-  border: 1px solid #dcdfe6;
+  border: var(--nexus-border-width) solid #dcdfe6;
   border-radius: 4px;
   padding: 0 8px;
   background: #fff;
@@ -209,7 +209,7 @@ export default {
 }
 
 .editor-content blockquote {
-  border-left: 3px solid #409eff;
+  border-left: var(--nexus-border-width) solid #409eff;
   padding-left: 10px;
   margin: 10px 0;
   color: #666;

@@ -772,7 +772,7 @@ export default {
 
 .panel-surface {
   background: var(--nexus-surface);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   border-radius: var(--nexus-radius-lg);
   transition: var(--nexus-transition);
 }
@@ -854,7 +854,7 @@ export default {
   min-height: 42px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   background: transparent;
   color: var(--nexus-text-primary);
   font-weight: 700;
@@ -901,7 +901,7 @@ export default {
 .hero-tags span {
   padding: 8px 12px;
   border-radius: 999px;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   background: rgba(255, 255, 255, 0.02);
   color: var(--nexus-text-secondary);
   font-size: 12px;
@@ -920,7 +920,7 @@ export default {
   width: 100%;
   padding: 20px;
   border-radius: var(--nexus-radius-lg);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   background: rgba(255, 255, 255, 0.015);
 }
 
@@ -961,7 +961,7 @@ export default {
 .key-value-grid div {
   padding: 12px 14px;
   border-radius: var(--nexus-radius);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   background: rgba(255, 255, 255, 0.02);
 }
 
@@ -995,7 +995,7 @@ export default {
   gap: 12px;
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid var(--nexus-border);
+  border-top: var(--nexus-border-width) solid var(--nexus-border);
   font-size: 13px;
 }
 
@@ -1054,7 +1054,7 @@ export default {
   align-items: flex-start;
   padding: 14px 16px;
   border-radius: var(--nexus-radius-lg);
-  border: 1px solid transparent;
+  border: var(--nexus-border-width) solid transparent;
   background: transparent;
   color: var(--nexus-text-secondary);
   cursor: pointer;
@@ -1090,7 +1090,7 @@ export default {
   align-items: flex-start;
   padding: 14px 16px;
   border-radius: var(--nexus-radius-lg);
-  border: 1px solid transparent;
+  border: var(--nexus-border-width) solid transparent;
   background: transparent;
   color: var(--nexus-text-secondary);
   cursor: pointer;
@@ -1152,7 +1152,7 @@ export default {
   align-items: baseline;
   padding-bottom: 14px;
   margin-bottom: 16px;
-  border-bottom: 1px solid var(--nexus-border);
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border);
 }
 
 .section-head--tight {
@@ -1182,7 +1182,7 @@ export default {
   min-height: 40px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   background: transparent;
   color: var(--nexus-text-primary);
   cursor: pointer;
@@ -1214,7 +1214,7 @@ export default {
 .mini-summary-card {
   padding: 14px;
   border-radius: var(--nexus-radius-lg);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   background: rgba(255, 255, 255, 0.02);
 }
 
@@ -1246,7 +1246,7 @@ export default {
 .session-card {
   padding: 16px;
   border-radius: var(--nexus-radius-lg);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   background: rgba(255, 255, 255, 0.02);
 }
 
@@ -1275,7 +1275,7 @@ export default {
 
 .discussion-answer {
   padding-top: 12px;
-  border-top: 1px solid var(--nexus-border);
+  border-top: var(--nexus-border-width) solid var(--nexus-border);
 }
 
 .discussion-answer span {
@@ -1300,7 +1300,7 @@ export default {
 .session-card-foot {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--nexus-border);
+  border-top: var(--nexus-border-width) solid var(--nexus-border);
 }
 
 .session-card.live {
@@ -1329,7 +1329,7 @@ export default {
 .checklist-item {
   padding: 12px 14px;
   border-radius: var(--nexus-radius);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   background: rgba(255, 255, 255, 0.02);
 }
 
@@ -1445,7 +1445,7 @@ export default {
   width: 100%;
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid hsla(220, 20%, 50%, 0.25);
+  border: var(--nexus-border-width) solid hsla(220, 20%, 50%, 0.25);
   background: hsla(220, 15%, 15%, 0.5);
   color: var(--nexus-text-primary);
   font-size: 14px;
@@ -1465,7 +1465,7 @@ export default {
   padding: 16px;
   background: hsla(220, 15%, 12%, 0.6);
   border-radius: 10px;
-  border: 1px solid hsla(220, 20%, 50%, 0.12);
+  border: var(--nexus-border-width) solid hsla(220, 20%, 50%, 0.12);
 }
 
 .doubt-input,
@@ -1473,7 +1473,7 @@ export default {
   width: 100%;
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid hsla(220, 20%, 50%, 0.2);
+  border: var(--nexus-border-width) solid hsla(220, 20%, 50%, 0.2);
   background: hsla(220, 15%, 10%, 0.5);
   color: var(--nexus-text-primary);
   font-size: 14px;
@@ -1508,7 +1508,7 @@ export default {
   padding: 14px 16px;
   border-radius: 10px;
   background: hsla(220, 15%, 14%, 0.55);
-  border: 1px solid hsla(220, 20%, 50%, 0.1);
+  border: var(--nexus-border-width) solid hsla(220, 20%, 50%, 0.1);
   transition: border-color 0.2s ease, background 0.2s ease;
   cursor: pointer;
 }
@@ -1602,7 +1602,7 @@ export default {
   font-weight: 700;
   background: hsla(220, 20%, 22%, 0.8);
   color: var(--nexus-text-secondary);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
 }
 .rec-badge--available {
   color: #4ade80;
@@ -1640,7 +1640,7 @@ export default {
   color: var(--nexus-text-secondary);
   margin-top: 6px;
   padding-top: 12px;
-  border-top: 1px solid var(--nexus-border);
+  border-top: var(--nexus-border-width) solid var(--nexus-border);
 }
 .note-rich-text--full h1,
 .note-rich-text--full h2,
@@ -1657,7 +1657,7 @@ export default {
 }
 .note-rich-text--full pre {
   background: hsla(220, 20%, 12%, 0.95);
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   border-radius: 8px;
   padding: 14px;
   overflow-x: auto;
@@ -1687,7 +1687,7 @@ export default {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
 }
 .badge--pending {
   color: #f59e0b;
@@ -1716,7 +1716,7 @@ export default {
 .ann-card {
   padding: 16px 20px;
   border-radius: 10px;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   background: hsla(220, 15%, 14%, 0.55);
 }
 .ann-header {

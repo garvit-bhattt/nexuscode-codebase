@@ -430,7 +430,7 @@ export default {
   font-size: 13px;
   font-weight: 600;
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
 }
 
 .pro-status-pill {
@@ -478,7 +478,7 @@ export default {
   height: 100%; // Fill the container height
   background: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(40px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
   border-radius: 24px;
   padding: 40px;
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
@@ -547,7 +547,7 @@ export default {
   margin-bottom: 16px;
   /deep/ .ivu-input {
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     color: #fff;
     height: 52px;
@@ -597,7 +597,7 @@ export default {
 
   &.secondary-pro {
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
     color: #fff;
 
     &:hover {
@@ -651,7 +651,7 @@ export default {
 // Gatekeeper Styles
 .pro-desktop-warning {
   background: rgba(99, 102, 241, 0.1);
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  border: var(--nexus-border-width) solid rgba(99, 102, 241, 0.2);
   border-radius: 12px;
   padding: 12px;
   color: #818cf8;
@@ -671,7 +671,7 @@ export default {
 .pro-download-area {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 
   p {
     font-size: 12px;
@@ -743,7 +743,7 @@ export default {
 
   /deep/ pre {
     background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
     padding: 24px;
     border-radius: 16px;
     margin: 32px 0;

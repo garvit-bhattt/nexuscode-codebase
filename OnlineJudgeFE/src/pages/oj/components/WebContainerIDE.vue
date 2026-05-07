@@ -598,7 +598,7 @@ export default {
     justify-content: space-between;
     background: rgba(15, 15, 18, 0.6);
     backdrop-filter: blur(12px) saturate(180%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
     padding: 0 8px;
     border-radius: 14px 14px 0 0;
     
@@ -611,7 +611,7 @@ export default {
       .layout-close {
         margin-left: 4px;
         padding-left: 12px;
-        border-left: 1px solid rgba(255, 255, 255, 0.1);
+        border-left: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
         opacity: 0.5;
         transition: opacity 0.2s;
         &:hover { opacity: 1; }
@@ -623,7 +623,7 @@ export default {
     height: 36px;
     background: rgba(15, 15, 18, 0.82);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.06);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -770,7 +770,7 @@ export default {
     height: 28px;
     padding: 0 12px;
     border-radius: 6px;
-    border: 1px solid transparent;
+    border: var(--nexus-border-width) solid transparent;
     display: flex;
     align-items: center;
     gap: 6px;

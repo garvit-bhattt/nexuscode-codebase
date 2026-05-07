@@ -123,7 +123,7 @@ export default {
     padding: 12px 24px;
     border-radius: 12px;
     background: rgba(255, 107, 53, 0.1);
-    border: 2px solid rgba(255, 107, 53, 0.3);
+    border: var(--nexus-border-width) solid rgba(255, 107, 53, 0.3);
 }
 
 .timer-small {
@@ -131,7 +131,7 @@ export default {
     padding: 6px 12px;
     border-radius: 8px;
     background: rgba(255, 107, 53, 0.08);
-    border: 1px solid rgba(255, 107, 53, 0.2);
+    border: var(--nexus-border-width) solid rgba(255, 107, 53, 0.2);
 }
 
 // Urgency states

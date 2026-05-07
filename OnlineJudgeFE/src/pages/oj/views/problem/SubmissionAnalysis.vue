@@ -154,7 +154,7 @@ export default {
 .submission-analysis {
   margin: 20px 0 40px; // More vertical air
   background: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
@@ -167,7 +167,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   position: relative;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05); // Header divider
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05); // Header divider
 
   &::before {
     content: '';
@@ -230,7 +230,7 @@ export default {
 
 .attempt-badge {
   background: rgba(30, 41, 59, 0.6); // Darker background
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
   padding: 10px 20px;
   border-radius: 14px;
   display: flex;
@@ -263,7 +263,7 @@ export default {
 
 .metric-card {
   background: rgba(30, 41, 59, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
   border-radius: 18px;
   padding: 24px; // Increased padding
   display: flex;
@@ -286,7 +286,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 }
 
 .metric-info {
@@ -350,7 +350,7 @@ export default {
 
   .cta-inner {
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(139, 92, 246, 0.08));
-    border: 1px solid rgba(59, 130, 246, 0.2); // Solid but faint border
+    border: var(--nexus-border-width) solid rgba(59, 130, 246, 0.2); // Solid but faint border
     padding: 20px 24px; // Increased padding
     border-radius: 18px;
     display: flex;
@@ -386,7 +386,7 @@ export default {
 }
 
 .analysis-code-preview {
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
   background: #0f172a; // Dark background for code
   padding: 0 10px; // Inner padding for code box
 }

@@ -627,7 +627,7 @@ export default {
 
     .divider {
       border: 0;
-      border-top: 1px solid #ebeef5;
+      border-top: var(--nexus-border-width) solid #ebeef5;
       margin: 15px 0;
     }
 
@@ -662,7 +662,7 @@ export default {
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
-      border-bottom: 1px solid #f0f2f5;
+      border-bottom: var(--nexus-border-width) solid #f0f2f5;
 
       &:last-child {
         border-bottom: none;
@@ -693,7 +693,7 @@ export default {
   .activity-item {
     display: flex;
     padding: 15px 0;
-    border-bottom: 1px solid #f0f2f5;
+    border-bottom: var(--nexus-border-width) solid #f0f2f5;
     transition: background 0.2s ease;
 
     &:hover {
@@ -807,7 +807,7 @@ export default {
   .slo-warnings {
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px solid #f0f2f5;
+    border-top: var(--nexus-border-width) solid #f0f2f5;
   }
 
   .slo-warning-item {

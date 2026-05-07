@@ -172,7 +172,7 @@ export default {
 .rail-logo {
   padding: 16px;
   text-align: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.1);
 
   img {
     width: 36px;
@@ -217,7 +217,7 @@ export default {
   &.active {
     color: @primary-color;
     background: rgba(64, 158, 255, 0.1);
-    border-left: 3px solid @primary-color;
+    border-left: var(--nexus-border-width) solid @primary-color;
     padding-left: 15px;
   }
 }
@@ -284,7 +284,7 @@ export default {
 }
 
 .rail-group {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
 }
 
 // Slide transition

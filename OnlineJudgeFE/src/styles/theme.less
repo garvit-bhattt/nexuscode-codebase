@@ -217,7 +217,7 @@ h1, h2, h3, h4, .serif-heading {
 /* Cards */
 .ivu-card, .nexus-card {
   background: var(--nexus-surface) !important;
-  border: 1px solid var(--nexus-border) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border) !important;
   border-radius: var(--nexus-radius-lg) !important;
   box-shadow: var(--nexus-ring) !important;
   color: var(--nexus-text-primary) !important;
@@ -230,7 +230,7 @@ h1, h2, h3, h4, .serif-heading {
 }
 
 .ivu-card-head {
-  border-bottom: 1px solid var(--nexus-border) !important;
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border) !important;
   background-color: transparent !important;
   p {
     color: #fff !important;
@@ -243,7 +243,7 @@ h1, h2, h3, h4, .serif-heading {
   transition: var(--nexus-transition) !important;
   font-weight: 600 !important;
   letter-spacing: 0.02em !important;
-  border: 1px solid var(--nexus-border) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border) !important;
   background: var(--nexus-surface) !important;
   color: var(--nexus-text-primary) !important;
   box-shadow: none !important;
@@ -285,7 +285,7 @@ h1, h2, h3, h4, .serif-heading {
 /* Inputs */
 .ivu-input {
   background-color: var(--nexus-surface) !important;
-  border: 1px solid var(--nexus-border) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border) !important;
   color: var(--nexus-text-primary) !important;
   border-radius: var(--nexus-radius-lg) !important;
   box-shadow: none !important;
@@ -302,13 +302,13 @@ h1, h2, h3, h4, .serif-heading {
   background-color: var(--nexus-surface) !important;
   backdrop-filter: blur(var(--nexus-blur)) !important;
   -webkit-backdrop-filter: blur(var(--nexus-blur)) !important;
-  border: 1px solid var(--nexus-border) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border) !important;
   box-shadow: 0 20px 40px rgba(0,0,0,0.5), var(--nexus-ring) !important;
   border-radius: var(--nexus-radius-lg) !important;
 }
 
 .ivu-modal-header {
-  border-bottom: 1px solid var(--nexus-border) !important;
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border) !important;
   background-color: transparent !important;
   .ivu-modal-header-inner {
     color: var(--nexus-text-primary) !important;
@@ -320,7 +320,7 @@ h1, h2, h3, h4, .serif-heading {
   background-color: var(--nexus-surface) !important;
   backdrop-filter: blur(var(--nexus-blur)) !important;
   -webkit-backdrop-filter: blur(var(--nexus-blur)) !important;
-  border: 1px solid var(--nexus-border) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border) !important;
   box-shadow: 0 10px 30px rgba(0,0,0,0.4), var(--nexus-ring) !important;
   padding: 8px !important;
   border-radius: var(--nexus-radius-lg) !important;
@@ -338,7 +338,7 @@ h1, h2, h3, h4, .serif-heading {
 .ivu-menu-horizontal .ivu-menu-item,
 .ivu-menu-horizontal .ivu-menu-submenu-title {
   color: var(--nexus-text-secondary) !important;
-  border-bottom: 1px solid transparent !important;
+  border-bottom: var(--nexus-border-width) solid transparent !important;
   border-radius: var(--nexus-radius) !important;
   transition: var(--nexus-transition) !important;
 }
@@ -353,7 +353,7 @@ h1, h2, h3, h4, .serif-heading {
 .ivu-menu-horizontal .ivu-menu-item-active,
 .ivu-menu-horizontal .ivu-menu-item-selected {
   color: var(--nexus-text-primary) !important;
-  border-bottom: 1px solid var(--nexus-primary) !important;
+  border-bottom: var(--nexus-border-width) solid var(--nexus-primary) !important;
   background: rgba(255, 255, 255, 0.02) !important;
 }
 
@@ -369,12 +369,12 @@ h1, h2, h3, h4, .serif-heading {
   th {
     background-color: rgba(255, 255, 255, 0.03) !important;
     color: var(--nexus-text-secondary) !important;
-    border-bottom: 1px solid var(--nexus-border) !important;
+    border-bottom: var(--nexus-border-width) solid var(--nexus-border) !important;
   }
 
   td {
     background-color: transparent !important;
-    border-bottom: 1px solid var(--nexus-border) !important;
+    border-bottom: var(--nexus-border-width) solid var(--nexus-border) !important;
   }
 
   tr:hover td {
@@ -535,7 +535,7 @@ html, body {
   background: rgba(9, 9, 11, 0.8) !important; /* Zinc-950 base */
   backdrop-filter: blur(var(--nexus-blur)) saturate(150%) !important;
   -webkit-backdrop-filter: blur(var(--nexus-blur)) saturate(150%) !important;
-  border: 1px solid var(--nexus-border) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border) !important;
   box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
 }
 

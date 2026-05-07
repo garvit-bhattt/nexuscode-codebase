@@ -465,7 +465,7 @@ export default {
   flex: 1;
   min-width: 0;
   background: var(--nexus-surface);
-  border: 3px solid var(--nexus-border-solid);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
   box-shadow: var(--nexus-shadow-brutal);
   padding: 24px;
 }
@@ -485,7 +485,7 @@ export default {
 /* Sidebar cards */
 .sidebar-widget {
   background: var(--nexus-surface);
-  border: 3px solid var(--nexus-border-solid);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
   box-shadow: var(--nexus-shadow-brutal);
   padding: 20px;
   transition: var(--nexus-transition);
@@ -504,7 +504,7 @@ export default {
   align-items: center;
   margin-bottom: 20px;
   padding-bottom: 16px;
-  border-bottom: 2px solid var(--nexus-border);
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border);
 }
 
 .section-title {
@@ -532,7 +532,7 @@ export default {
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 2px solid var(--nexus-border) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border) !important;
   border-radius: 0 !important;
   color: var(--nexus-text-secondary);
   transition: var(--nexus-transition);
@@ -572,7 +572,7 @@ export default {
   align-items: flex-start;
   gap: 12px;
   padding: 20px;
-  border: 2px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   cursor: pointer;
   transition: var(--nexus-transition);
   position: relative;
@@ -645,7 +645,7 @@ export default {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   color: var(--nexus-text-secondary);
   transition: var(--nexus-transition);
 
@@ -740,7 +740,7 @@ export default {
   align-items: center;
   gap: 8px;
   padding: 6px 14px;
-  border: 1px solid var(--nexus-primary);
+  border: var(--nexus-border-width) solid var(--nexus-primary);
   color: var(--nexus-primary);
   font-family: var(--font-body, 'JetBrains Mono', monospace);
   font-size: 12px;
@@ -776,7 +776,7 @@ export default {
 .stat-item {
   text-align: center;
   padding: 12px;
-  border: 1px solid var(--nexus-border);
+  border: var(--nexus-border-width) solid var(--nexus-border);
   background: rgba(var(--nexus-primary-rgb), 0.04);
 
   .stat-value {
@@ -819,7 +819,7 @@ export default {
 /* iView Component overrides */
 :deep(.ivu-input) {
   background: var(--nexus-surface) !important;
-  border: 2px solid var(--nexus-border-solid) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
   color: var(--nexus-text-primary) !important;
 
@@ -828,14 +828,14 @@ export default {
 
 :deep(.ivu-select-selection) {
   background: var(--nexus-surface) !important;
-  border: 2px solid var(--nexus-border-solid) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
   color: var(--nexus-text-primary) !important;
 }
 
 :deep(.ivu-btn-default) {
   background: transparent !important;
-  border: 2px solid var(--nexus-border-solid) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
   color: var(--nexus-text-secondary) !important;
 
@@ -848,7 +848,7 @@ export default {
 
 :deep(.ivu-tag) {
   background: rgba(var(--nexus-primary-rgb), 0.1) !important;
-  border: 1px solid var(--nexus-primary) !important;
+  border: var(--nexus-border-width) solid var(--nexus-primary) !important;
   border-radius: 0 !important;
   color: var(--nexus-primary) !important;
   font-family: var(--font-body, 'JetBrains Mono', monospace) !important;
@@ -861,7 +861,7 @@ export default {
 /* Global modal & dropdown overrides — Terracotta Forge */
 .ivu-dropdown-menu {
   background: var(--nexus-surface) !important;
-  border: 2px solid var(--nexus-border-solid) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
   box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.5) !important;
   padding: 6px 0 !important;
@@ -894,7 +894,7 @@ export default {
 
 .ivu-modal {
   background: var(--nexus-surface) !important;
-  border: 3px solid var(--nexus-border-solid) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
   box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.6) !important;
 }
@@ -905,7 +905,7 @@ export default {
 
 .ivu-modal-header {
   background: var(--nexus-bg) !important;
-  border-bottom: 2px solid var(--nexus-border-solid) !important;
+  border-bottom: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   padding: 16px 20px !important;
   border-radius: 0 !important;
 }
@@ -935,7 +935,7 @@ export default {
 
 .ivu-modal .ivu-input {
   background: var(--nexus-bg) !important;
-  border: 2px solid var(--nexus-border-solid) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
   color: var(--nexus-text-primary) !important;
 }
@@ -948,7 +948,7 @@ export default {
 .ivu-modal .ivu-input-textarea textarea {
   background: var(--nexus-bg) !important;
   color: var(--nexus-text-primary) !important;
-  border: 2px solid var(--nexus-border-solid) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
 }
 
@@ -956,7 +956,7 @@ export default {
 
 .ivu-select-dropdown {
   background: var(--nexus-surface) !important;
-  border: 2px solid var(--nexus-border-solid) !important;
+  border: var(--nexus-border-width) solid var(--nexus-border-solid) !important;
   border-radius: 0 !important;
   box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.5) !important;
 }
