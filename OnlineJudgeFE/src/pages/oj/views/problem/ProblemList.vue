@@ -1141,10 +1141,10 @@ export default {
   .title-txt {
     color: var(--nexus-text-primary);
     font-family: var(--font-subheading, 'Inter', sans-serif);
-    font-weight: 800;
-    font-size: 18px;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
     transition: color 0.2s;
   }
 
@@ -1249,10 +1249,10 @@ export default {
     /* Card view title — same Tier 1 scale as table */
     .problem-title {
       font-family: var(--font-subheading, 'Inter', sans-serif);
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      line-height: 1.2;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
       color: var(--nexus-text-primary);
       flex: 1;
     }
