@@ -858,15 +858,16 @@ export default {
     &::-webkit-scrollbar { display: none; }
   }
 
+  /* Tier 2: Category selector buttons — 11px caps mono */
   .topic-btn {
     background: transparent;
     border: 2px solid var(--nexus-border);
-    padding: 8px 20px;
-    font-family: var(--font-subheading, 'Inter', sans-serif);
-    font-size: 13px;
+    padding: 6px 16px;
+    font-family: var(--font-body, 'JetBrains Mono', monospace);
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
     color: var(--nexus-text-secondary);
     cursor: pointer;
     transition: var(--nexus-transition);
@@ -883,6 +884,7 @@ export default {
       border-color: var(--nexus-primary-dark);
       color: var(--nexus-bg);
       box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.5);
+      font-size: 11px;
     }
   }
 }
@@ -909,21 +911,22 @@ export default {
   &::-webkit-scrollbar-thumb { background: var(--nexus-border); }
 }
 
+/* Tier 3: Tag cloud pills — 10px micro-caps */
 .nexus-glass-pill {
   background: transparent;
   border: 1px solid var(--nexus-border);
-  padding: 6px 14px;
-  font-size: 12px;
+  padding: 4px 10px;
+  font-size: 10px;
   font-weight: 700;
   font-family: var(--font-body, 'JetBrains Mono', monospace);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--nexus-text-secondary);
+  letter-spacing: 0.07em;
+  color: var(--nexus-text-muted);
   cursor: pointer;
   transition: var(--nexus-transition);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   white-space: nowrap;
 
   &:hover {
@@ -954,12 +957,12 @@ export default {
   background: transparent;
   color: var(--nexus-danger);
   border: 1px solid var(--nexus-danger);
-  padding: 5px 14px;
+  padding: 4px 12px;
   font-family: var(--font-body, 'JetBrains Mono', monospace);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.07em;
   cursor: pointer;
   transition: var(--nexus-transition);
   white-space: nowrap;
@@ -987,21 +990,22 @@ export default {
     align-items: center;
     gap: 10px;
 
+    /* Tier 2: Filter/sort controls — 11px Inter caps */
     .sort-trigger {
       display: flex;
       align-items: center;
       gap: 8px;
       background: transparent;
       border: 2px solid var(--nexus-border);
-      padding: 8px 16px;
+      padding: 6px 14px;
       color: var(--nexus-text-secondary);
       cursor: pointer;
       transition: var(--nexus-transition);
       font-family: var(--font-subheading, 'Inter', sans-serif);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.07em;
 
       &:hover {
         border-color: var(--nexus-primary);
@@ -1034,17 +1038,20 @@ export default {
           background: rgba(var(--nexus-primary-rgb), 0.08);
         }
 
+        /* Limit value — prominent mono number */
         .limit-val {
-          font-weight: 700;
+          font-weight: 900;
           color: var(--nexus-primary);
-          font-family: var(--font-body, 'JetBrains Mono', monospace);
-          font-size: 14px;
+          font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+          font-size: 16px;
+          line-height: 1;
         }
 
         .limit-unit {
-          font-size: 10px;
+          font-size: 9px;
           text-transform: uppercase;
           font-weight: 700;
+          letter-spacing: 0.1em;
           color: var(--nexus-text-muted);
         }
       }
@@ -1058,20 +1065,22 @@ export default {
   background: transparent;
 }
 
+/* Tier 4: Column headers — 9px ultra-spaced caps, recedes behind content */
 .nexus-grid-header {
   display: grid;
   grid-template-columns: 70px 1fr 110px 110px;
   background: var(--nexus-bg);
   border-bottom: 3px solid var(--nexus-border-solid);
-  padding: 14px 16px;
+  padding: 10px 16px;
 
   div {
-    color: var(--nexus-text-secondary);
-    font-family: var(--font-subheading, 'Inter', sans-serif);
-    font-size: 11px;
+    color: var(--nexus-text-muted);
+    font-family: var(--font-body, 'JetBrains Mono', monospace);
+    font-size: 9px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.15em;
+    opacity: 0.7;
   }
 }
 
@@ -1123,54 +1132,63 @@ export default {
   }
 }
 
+/* Tier 1: Problem title — dominant, 18px bold Inter. Biggest element on the row. */
 .cell-title {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 
   .title-txt {
     color: var(--nexus-text-primary);
     font-family: var(--font-subheading, 'Inter', sans-serif);
-    font-weight: 700;
-    font-size: 15px;
+    font-weight: 800;
+    font-size: 18px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
     transition: color 0.2s;
   }
 
   .row-tags {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     opacity: 0;
     transition: opacity 0.2s;
   }
 
+  /* Tier 5: Inline hover tags — 9px, absolute smallest, pure metadata */
   .mini-tag {
-    font-size: 10px;
-    padding: 0 6px;
-    background: rgba(var(--nexus-primary-rgb), 0.1);
+    font-size: 9px;
+    padding: 1px 6px;
+    background: rgba(var(--nexus-primary-rgb), 0.08);
     border: 1px solid var(--nexus-border);
-    color: var(--nexus-text-secondary);
+    color: var(--nexus-text-muted);
     font-family: var(--font-body, 'JetBrains Mono', monospace);
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
   }
 }
 
+/* Tier 3: Acceptance rate — mono, slightly smaller than title, clearly secondary */
 .acc-value {
   color: var(--nexus-text-secondary);
   font-family: var(--font-body, 'JetBrains Mono', monospace);
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 /* Hexagonal Difficulty Badge */
+/* Difficulty hex badge — slightly larger to balance the bigger title */
 .diff-badge {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   display: flex;
   justify-content: center;
   align-items: center;
   font-family: var(--font-heading, 'Space Grotesk', sans-serif);
   font-weight: 900;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--nexus-bg);
   clip-path: polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%);
 
@@ -1228,10 +1246,13 @@ export default {
     align-items: flex-start;
     margin-bottom: 12px;
 
+    /* Card view title — same Tier 1 scale as table */
     .problem-title {
       font-family: var(--font-subheading, 'Inter', sans-serif);
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
       color: var(--nexus-text-primary);
       flex: 1;
     }
@@ -1252,14 +1273,17 @@ export default {
     border-top: 1px solid var(--nexus-border);
 
     .acceptance {
-      font-size: 12px;
+      font-size: 10px;
       color: var(--nexus-text-muted);
       font-family: var(--font-body, 'JetBrains Mono', monospace);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
 
       .value {
-        color: var(--nexus-text-primary);
+        color: var(--nexus-text-secondary);
         font-weight: 700;
         margin-left: 4px;
+        font-size: 12px;
       }
     }
   }
@@ -1294,13 +1318,14 @@ export default {
     padding-bottom: 12px;
     border-bottom: 2px solid var(--nexus-border);
 
+    /* Sidebar widget headers — small heading label */
     h3 {
       font-family: var(--font-heading, 'Space Grotesk', sans-serif);
-      font-size: 14px;
+      font-size: 11px;
       font-weight: 900;
       color: var(--nexus-primary);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.1em;
     }
 
     .header-content {
@@ -1309,13 +1334,15 @@ export default {
       gap: 8px;
     }
 
+    /* Streak number — large and prominent to feel like a stat */
     .streak-count {
-      font-family: var(--font-body, 'JetBrains Mono', monospace);
-      font-size: 12px;
-      font-weight: 700;
+      font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+      font-size: 18px;
+      font-weight: 900;
       color: var(--nexus-warning);
-      border: 1px solid var(--nexus-border);
-      padding: 3px 10px;
+      border: 1px solid var(--nexus-warning);
+      padding: 2px 10px;
+      line-height: 1.2;
     }
   }
 }
