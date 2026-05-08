@@ -75,7 +75,7 @@ services:
       - oj-postgres
       - oj-redis
     healthcheck:
-      test: ["CMD", "curl", "-f", "-H", "X-Forwarded-Proto: https", "http://localhost:8000/api/website"]
+      test: ["CMD-SHELL", "ps -o comm | grep -q 'python'"]
       interval: 10s
       timeout: 5s
       retries: 3

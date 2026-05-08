@@ -350,7 +350,7 @@ if SENTRY_DSN:
 # --- Network Configuration (Phase 2 Stability) ---
 # Hardcoded to production domains for safety
 CSRF_TRUSTED_ORIGINS = ["https://app.nexuscode.codes", "https://nexuscode.codes", "http://localhost:8080"]
-ALLOWED_HOSTS = ["nexuscode.codes", "app.nexuscode.codes", "vultr.nexuscode.codes"]
+ALLOWED_HOSTS = ["nexuscode.codes", "app.nexuscode.codes", "vultr.nexuscode.codes", "localhost", "127.0.0.1"]
 
 cookie_secure_override = str(get_env("COOKIE_SECURE_OVERRIDE", "")).strip().lower()
 if cookie_secure_override in ["true", "1", "yes", "on"]:
