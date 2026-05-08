@@ -8,6 +8,8 @@ services:
       - ./data/postgres:/var/lib/postgresql/data
     ports:
       - "5433:5432"
+    networks:
+      - oj-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U oj -d oj"]
       interval: 10s
@@ -19,6 +21,8 @@ services:
     container_name: oj-redis
     volumes:
       - ./data/redis:/data
+    networks:
+      - oj-network
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -49,6 +53,8 @@ services:
     environment:
       - OJ_ENV=production
       - DATA_DIR=/data
+      - POSTGRES_HOST=oj-postgres
+      - REDIS_HOST=oj-redis
     volumes:
       - ./data/backend:/data
     ports:
@@ -78,6 +84,8 @@ services:
     environment:
       - OJ_ENV=production
       - DATA_DIR=/data
+      - POSTGRES_HOST=oj-postgres
+      - REDIS_HOST=oj-redis
     volumes:
       - ./data/backend:/data
     deploy:
