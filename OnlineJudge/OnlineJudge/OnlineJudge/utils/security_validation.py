@@ -133,11 +133,14 @@ class SecurityValidator:
         """
         if self.is_production:
             # Check SECURE_SSL_REDIRECT
-            if not getattr(settings, 'SECURE_SSL_REDIRECT', False):
+            # When SECURE_PROXY_SSL_HEADER is set, a reverse proxy (nginx/cloudflare)
+            # handles SSL termination, so SECURE_SSL_REDIRECT=False is correct.
+            has_proxy_ssl = getattr(settings, 'SECURE_PROXY_SSL_HEADER', None) is not None
+            if not getattr(settings, 'SECURE_SSL_REDIRECT', False) and not has_proxy_ssl:
                 self._add_error(
                     'SECURE_SSL_REDIRECT',
-                    'HTTPS redirect is not enabled in production',
-                    'Set SECURE_SSL_REDIRECT=True in production settings'
+                    'HTTPS redirect is not enabled and no SSL proxy header is configured',
+                    'Set SECURE_SSL_REDIRECT=True or configure SECURE_PROXY_SSL_HEADER for reverse proxy'
                 )
             
             # Check SESSION_COOKIE_SECURE
