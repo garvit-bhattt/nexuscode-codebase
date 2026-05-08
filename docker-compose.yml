@@ -121,7 +121,7 @@ services:
     container_name: nexus-proxy
     volumes:
       - ./nginx-simple.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./data/backend/public:/usr/share/nginx/html:ro
+      - ./OnlineJudgeFE/dist:/usr/share/nginx/html:ro
     ports:
       - "80:80"
     depends_on:
