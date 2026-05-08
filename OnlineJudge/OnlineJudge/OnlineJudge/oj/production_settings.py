@@ -82,5 +82,5 @@ SECURE_HSTS_PRELOAD = True
 # SESSION_COOKIE_DOMAIN = "app.nexuscode.codes"
 # CSRF_COOKIE_DOMAIN = "app.nexuscode.codes"
 
-DATA_DIR = get_env("DATA_DIR", "/app/data")
+DATA_DIR = get_env("DATA_DIR", "/data")
 
