@@ -42,8 +42,8 @@ services:
   oj-backend:
     image: nexuscode-codebase-oj-backend
     build:
-      context: .
-      dockerfile: OnlineJudge/OnlineJudge/OnlineJudge/Dockerfile
+      context: ./OnlineJudge/OnlineJudge/OnlineJudge
+      dockerfile: Dockerfile
     env_file:
       - .env
     environment:
@@ -70,8 +70,8 @@ services:
   oj-worker:
     image: nexuscode-codebase-oj-worker
     build:
-      context: .
-      dockerfile: OnlineJudge/OnlineJudge/OnlineJudge/Dockerfile
+      context: ./OnlineJudge/OnlineJudge/OnlineJudge
+      dockerfile: Dockerfile
     command: python manage.py rundramatiq --processes 1 --threads 4
     env_file:
       - .env

@@ -14,7 +14,11 @@ from copy import deepcopy
 from utils.shortcuts import get_env
 from utils.env_config import EnvConfigManager
 
-# Environment-specific settings will be imported at the end of this file to allow overrides
+production_env = get_env("OJ_ENV", "dev") == "production"
+if production_env:
+    from .production_settings import *
+else:
+    from .dev_settings import *
 
 
 # Load SECRET_KEY from environment with validation
@@ -320,7 +324,7 @@ CORS_ALLOW_ALL_ORIGINS = False
 CORS_ORIGIN_ALLOW_ALL = False
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = ["https://app.nexuscode.codes", "https://nexuscode.codes"]
-SECURE_SSL_REDIRECT = True
+# SECURE_SSL_REDIRECT is set in production_settings.py (False, because nginx/cloudflare handles SSL)
 
 # Security Headers
 SECURE_BROWSER_XSS_FILTER = True
@@ -347,7 +351,7 @@ if SENTRY_DSN:
 # --- Network Configuration (Phase 2 Stability) ---
 # Hardcoded to production domains for safety
 CSRF_TRUSTED_ORIGINS = ["https://app.nexuscode.codes", "https://nexuscode.codes", "http://localhost:8080"]
-ALLOWED_HOSTS = ["nexuscode.codes", "app.nexuscode.codes", "vultr.nexuscode.codes", "localhost", "127.0.0.1"]
+# ALLOWED_HOSTS is set in production_settings.py (includes localhost for health checks)
 
 cookie_secure_override = str(get_env("COOKIE_SECURE_OVERRIDE", "")).strip().lower()
 if cookie_secure_override in ["true", "1", "yes", "on"]:
@@ -515,9 +519,3 @@ if not production_env:
     if warnings:
         print("\nNOTE: Security warnings detected - review for additional security improvements", file=sys.stderr)
 
-# Import environment-specific settings at the end to allow them to override the defaults above
-production_env = get_env("OJ_ENV", "dev") == "production"
-if production_env:
-    from .production_settings import *
-else:
-    from .dev_settings import *
