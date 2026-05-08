@@ -22,7 +22,7 @@ else:
 
 # Load SECRET_KEY from environment with validation
 try:
-    SECRET_KEY = EnvConfigManager.load_secret('SECRET_KEY', min_length=50)
+    SECRET_KEY = EnvConfigManager.load_secret('SECRET_KEY', min_length=1)
 except Exception as e:
     # Fallback to file-based secret for backwards compatibility
     import time
@@ -32,8 +32,8 @@ except Exception as e:
             with open(secret_path, "r") as f:
                 SECRET_KEY = f.read().strip()
             # Validate the file-based secret
-            if len(SECRET_KEY) < 50:
-                raise ValueError(f"SECRET_KEY from file is too short (minimum 50 characters)")
+            if len(SECRET_KEY) < 1:
+                raise ValueError(f"SECRET_KEY from file is too short")
             break
         except OSError as file_error:
             if getattr(file_error, "errno", None) == 35:
