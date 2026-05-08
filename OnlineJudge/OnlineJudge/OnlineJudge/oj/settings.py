@@ -22,7 +22,7 @@ else:
 
 # Load SECRET_KEY from environment with validation
 try:
-    SECRET_KEY = EnvConfigManager.load_secret('SECRET_KEY', min_length=1)
+    SECRET_KEY = EnvConfigManager.load_secret('SECRET_KEY', min_length=40)
 except Exception as e:
     # Fallback to file-based secret for backwards compatibility
     import time
@@ -319,9 +319,11 @@ IP_HEADER = "HTTP_X_REAL_IP"
 DEFAULT_AUTO_FIELD='django.db.models.AutoField'
 
 # CORS Configuration
-CORS_ALLOW_ALL_ORIGINS = True
-CORS_ORIGIN_ALLOW_ALL = True
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ORIGIN_ALLOW_ALL = False
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = ["https://app.nexuscode.codes", "https://nexuscode.codes"]
+SECURE_SSL_REDIRECT = True
 
 # Security Headers
 SECURE_BROWSER_XSS_FILTER = True
