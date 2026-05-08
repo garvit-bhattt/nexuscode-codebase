@@ -381,7 +381,7 @@ export default {
 
 .hero-section {
   text-align: center;
-  padding: 100px 0 48px;
+  padding: 140px 0 80px;
 
   .hero-trophy { margin-bottom: 20px; }
 

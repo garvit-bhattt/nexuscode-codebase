@@ -24,7 +24,7 @@
 
 <!-- Info Panel -->
     <div class="info-panel nexus-panel" :style="{ width: sidePanelWidth + '%' }">
-      <div class="panel-header">
+      <div class="panel-header nexus-forge-header">
         <span class="panel-title">{{ activeTabTitle }}</span>
         <div class="difficulty-badge" :class="problem.difficulty.toLowerCase()">
           {{ problem.difficulty }}
@@ -231,17 +231,14 @@
     <div class="workspace-area">
       <!-- Editor Stage -->
       <div class="editor-stage">
-        <div class="stage-header">
+        <div class="stage-header nexus-forge-header">
           <div class="language-label">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
             <span>SQL Query</span>
           </div>
           <div class="stage-actions">
-            <!-- <button class="action-btn run" @click="handleRunCode" :loading="submitting">
-              <Icon type="ios-play" /> Run Query
-            </button> -->
-            <button class="action-btn submit" @click="handleSubmitCode" :loading="submitting">
-              <Icon type="ios-cloud-upload" /> Submit
+            <button class="action-btn submit nexus-forge-btn-primary" @click="handleSubmitCode" :loading="submitting">
+              <Icon type="ios-cloud-upload" /> Submit Query
             </button>
           </div>
         </div>
@@ -257,7 +254,7 @@
 
       <!-- Result Stage -->
       <div class="result-stage nexus-panel">
-        <div class="stage-header">
+        <div class="stage-header nexus-forge-header">
           <span class="stage-title">Execution Results</span>
           <div v-if="resultStatus" class="status-badge" :class="resultStatus.type">
             {{ resultStatus.text }}
@@ -1283,5 +1280,136 @@ export default {
   gap: 4px;
 }
 .copy-tiny-btn:hover { color: #fff; }
+
+/* Terracotta Forge Design System Overrides */
+.nexus-forge-header {
+  border-bottom: 3px solid #1a1a1a !important;
+  background: #0a0a0a !important;
+  display: flex;
+  align-items: center;
+}
+
+.info-panel .panel-header.nexus-forge-header {
+  height: 56px !important;
+  padding: 0 16px !important;
+}
+
+.editor-stage .stage-header.nexus-forge-header {
+  height: 52px !important;
+  padding: 0 16px !important;
+}
+
+.result-stage .stage-header.nexus-forge-header {
+  height: 48px !important;
+  padding: 0 16px !important;
+}
+
+.panel-content {
+  padding: 16px !important;
+}
+
+.tab-content {
+  padding: 0 !important;
+}
+
+.action-btn {
+  height: 36px !important;
+  padding: 0 20px !important;
+  border: 3px solid !important;
+  border-radius: 0 !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  transition: all 0.2s !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.nexus-forge-btn-primary {
+  background: #c96442 !important;
+  border-color: #c96442 !important;
+  color: #0a0a0a !important;
+  box-shadow: 4px 4px 0 rgba(201, 100, 66, 0.3) !important;
+  
+  &:hover {
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 6px 6px 0 rgba(201, 100, 66, 0.4) !important;
+  }
+  
+  &:active {
+    transform: translate(0, 0) !important;
+    box-shadow: 2px 2px 0 rgba(201, 100, 66, 0.2) !important;
+  }
+}
+
+.problem-title {
+  font-size: 28px !important;
+  font-weight: 900 !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  margin-bottom: 16px !important;
+}
+
+.section-title {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  margin-bottom: 12px !important;
+}
+
+.nexus-info-grid {
+  gap: 12px !important;
+  .info-card {
+    padding: 12px !important;
+  }
+}
+
+.submission-row {
+  height: 56px !important;
+  padding: 8px 12px !important;
+}
+
+.inner-tabs .inner-tab {
+  height: 40px !important;
+  padding: 8px 16px !important;
+}
+
+.table-definition {
+  border: 3px solid #1a1a1a !important;
+  border-radius: 0 !important;
+  margin-bottom: 12px !important;
+  background: #0d0d0d !important;
+  
+  .table-header {
+    background: #1a1a1a !important;
+    height: 40px !important;
+    padding: 0 12px !important;
+    border-radius: 0 !important;
+  }
+  
+  .column-item {
+    height: 32px !important;
+    padding: 0 12px !important;
+    border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+  }
+}
+
+.result-table {
+  border: 3px solid #1a1a1a !important;
+  
+  thead th {
+    background: #1a1a1a !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+  }
+  
+  tbody td {
+    height: 32px !important;
+    padding: 0 12px !important;
+    border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+  }
+}
 
 </style>

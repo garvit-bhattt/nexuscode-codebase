@@ -1232,6 +1232,7 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding-top: 64px;
   padding-bottom: 40px;
   position: relative;
   /* For absolute positioning of particles/aurora */

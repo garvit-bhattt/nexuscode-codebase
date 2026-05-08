@@ -963,7 +963,7 @@ export default {
 .left-column-wrapper {
   flex: 1;
   min-width: 0;
-  margin-top: 82px;
+  margin-top: 140px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1465,7 +1465,7 @@ export default {
   flex-direction: column;
   gap: 20px;
   position: sticky;
-  top: 100px;
+  top: 140px;
   align-self: flex-start;
   max-height: calc(100vh - 120px);
 

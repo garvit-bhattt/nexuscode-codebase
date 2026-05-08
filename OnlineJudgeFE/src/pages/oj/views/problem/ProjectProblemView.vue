@@ -471,14 +471,11 @@ export default {
 .project-problem-view {
   position: relative;
   width: 100%;
-  height: calc(100vh - 50px);
-  margin-top: 50px;
-  padding: 6px;
-  gap: 6px;
-  background:
-    radial-gradient(circle at top left, rgba(99, 102, 241, 0.18), transparent 34%),
-    radial-gradient(circle at 88% 10%, rgba(244, 63, 94, 0.14), transparent 28%),
-    linear-gradient(180deg, #050505 0%, #09090b 100%);
+  height: calc(100vh - 64px);
+  margin-top: 64px;
+  padding: 8px;
+  gap: 8px;
+  background: var(--nexus-bg);
   overflow: hidden;
   display: flex;
 }
@@ -488,10 +485,8 @@ export default {
   width: 56px;
   height: 100%;
   box-sizing: border-box;
-  background: rgba(9, 9, 11, 0.94);
-  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  background: var(--nexus-surface-deep);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -501,67 +496,57 @@ export default {
   overflow: hidden;
 
   .dock-item {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
-    color: rgba(255, 255, 255, 0.68) !important;
+    color: var(--nexus-text-muted) !important;
     border: var(--nexus-border-width) solid transparent;
-    background: rgba(255, 255, 255, 0.02);
+    background: transparent;
     cursor: pointer;
     margin-bottom: 12px;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: var(--nexus-transition);
     position: relative;
-
-    i { 
-      font-size: 22px; 
-      color: inherit !important; 
-    }
 
     .dock-svg {
       stroke: currentColor;
     }
 
     &:hover {
-      color: #ffffff !important;
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.08);
+      color: var(--nexus-primary) !important;
+      background: rgba(var(--nexus-primary-rgb), 0.08);
+      border-color: var(--nexus-primary);
     }
 
     &.active {
-      color: #ffffff !important;
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.1);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      color: var(--nexus-bg) !important;
+      background: var(--nexus-primary);
+      border-color: var(--nexus-primary-dark);
+      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.3);
     }
 
     .task-badge {
       position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 6px;
-      height: 6px;
-      background: #10b981;
-      border-radius: 50%;
-      border: var(--nexus-border-width) solid #09090b;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      background: var(--nexus-success);
+      border: 1.5px solid var(--nexus-bg);
     }
   }
 
   .dock-spacer { flex: 1; }
-  .settings-item { margin-bottom: 0; }
 }
 
 /* Side Panel */
 .side-panel {
-  width: auto;
   height: 100%;
   box-sizing: border-box;
-  background: rgba(9, 9, 11, 0.94);
-  border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  background: var(--nexus-surface);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
+  box-shadow: var(--nexus-shadow-brutal);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -570,48 +555,48 @@ export default {
 
   .panel-header {
     height: 48px;
-    padding: 0 20px;
+    padding: 0 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.02);
+    border-bottom: var(--nexus-border-width) solid var(--nexus-border-solid);
+    background: var(--nexus-surface-deep);
 
     .panel-title {
+      font-family: var(--font-heading, 'Space Grotesk', sans-serif);
       font-size: 11px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.55);
+      font-weight: 900;
+      color: var(--nexus-text-primary);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.1em;
     }
 
     .panel-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .panel-count {
+      font-family: var(--font-body, 'JetBrains Mono', monospace);
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: rgba(255, 255, 255, 0.28);
+      color: var(--nexus-text-muted);
     }
 
     .pin-icon {
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.35);
+      color: var(--nexus-text-muted);
       cursor: pointer;
-      transition: color 0.2s, transform 0.2s;
-      &:hover { color: #f43f5e; transform: translateY(-1px); }
+      transition: var(--nexus-transition);
+      &:hover { color: var(--nexus-primary); transform: scale(1.1); }
     }
   }
 
   .panel-content {
     flex: 1;
     overflow-y: auto;
-    padding: 18px;
+    padding: 20px;
   }
 }
 
@@ -619,64 +604,65 @@ export default {
   position: relative;
   z-index: 5;
   flex-shrink: 0;
-  width: 8px;
+  width: 6px;
   height: 100%;
   background: transparent;
   cursor: col-resize;
-  margin-left: 0;
-  margin-right: 0;
-  touch-action: none;
-  transition: background 0.2s;
+  transition: var(--nexus-transition);
 
   &::before {
     content: '';
     position: absolute;
-    top: 10px;
-    bottom: 10px;
-    left: 50%;
-    width: 2px;
+    top: 0; bottom: 0; left: 50%; width: 1px;
     transform: translateX(-50%);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    transition: all 0.2s ease;
+    background: var(--nexus-border);
   }
 
-  &:hover::before {
-    background: rgba(99, 102, 241, 0.75);
-    box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.2), 0 0 12px rgba(99, 102, 241, 0.35);
+  &:hover::before, &.active::before {
+    width: 2px;
+    background: var(--nexus-primary);
+    box-shadow: 0 0 10px rgba(var(--nexus-primary-rgb), 0.5);
   }
-
-    &.active::before {
-      background: rgba(99, 102, 241, 0.9);
-      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.25), 0 0 14px rgba(99, 102, 241, 0.45);
-    }
 }
 
 /* Content Styles */
 .description-tab {
   .problem-title {
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 16px;
-    color: #fafafa;
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: 24px;
+    font-weight: 900;
+    margin-bottom: 20px;
+    color: var(--nexus-text-primary);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
   }
 
   .drawer-info-bar {
     display: flex;
-    gap: 16px;
-    margin-bottom: 32px;
+    gap: 12px;
+    margin-bottom: 24px;
     
     .info-card {
-      background: #09090b;
-      border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
-      padding: 8px 12px;
-      border-radius: 12px;
+      background: var(--nexus-surface-deep);
+      border: var(--nexus-border-width) solid var(--nexus-border);
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
 
-      .label { font-size: 9px; color: #71717a; text-transform: uppercase; font-weight: 600; }
-      .value { font-size: 12px; color: #e4e4e7; font-weight: 600; }
+      .label { 
+        font-family: var(--font-body, 'JetBrains Mono', monospace);
+        font-size: 9px; 
+        color: var(--nexus-text-muted); 
+        text-transform: uppercase; 
+        font-weight: 700; 
+      }
+      .value { 
+        font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+        font-size: 13px; 
+        color: var(--nexus-text-primary); 
+        font-weight: 800; 
+      }
     }
   }
 }
@@ -684,26 +670,28 @@ export default {
 /* Tasks Tab */
 .tasks-tab {
   .tasks-overview {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
     
     .progress-text {
       display: block;
+      font-family: var(--font-body, 'JetBrains Mono', monospace);
       font-size: 11px;
-      font-weight: 600;
-      color: #a1a1aa;
-      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--nexus-text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 10px;
     }
 
     .progress-bar-bg {
       height: 4px;
-      background: #18181b;
-      border-radius: 2px;
-      overflow: hidden;
+      background: var(--nexus-surface-deep);
+      border: 1px solid var(--nexus-border);
       
       .progress-bar-fill {
         height: 100%;
-        background: #10b981;
-        transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        background: var(--nexus-success);
+        box-shadow: 0 0 10px var(--nexus-success);
+        transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
       }
     }
   }
@@ -711,41 +699,60 @@ export default {
   .task-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
 
     .task-item {
       display: flex;
       gap: 16px;
       padding: 16px;
-      background: #09090b;
-      border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      transition: all 0.2s;
+      background: var(--nexus-surface-deep);
+      border: var(--nexus-border-width) solid var(--nexus-border);
+      transition: var(--nexus-transition);
 
       &:hover {
-        border-color: #27272a;
-        background: #0c0c0e;
+        border-color: var(--nexus-primary);
+        background: rgba(var(--nexus-primary-rgb), 0.04);
       }
 
       &.completed {
-        background: rgba(16, 185, 129, 0.02);
-        border-color: rgba(16, 185, 129, 0.1);
+        border-color: var(--nexus-success);
+        background: rgba(var(--nexus-success-rgb), 0.02);
         
-        .task-title { color: #a1a1aa; text-decoration: line-through; }
-        .task-desc { opacity: 0.5; }
+        .task-title { color: var(--nexus-text-muted); text-decoration: line-through; }
+        .task-desc { opacity: 0.6; }
       }
 
       .task-status {
         flex-shrink: 0;
         padding-top: 2px;
         
-        .status-dot { width: 14px; height: 14px; border: var(--nexus-border-width) solid #27272a; border-radius: 50%; }
-        .status-icon.success { color: #10b981; font-size: 18px; line-height: 1; }
+        .status-dot { width: 14px; height: 14px; border: 2px solid var(--nexus-border); }
+        .status-spinner {
+           width: 14px; height: 14px;
+           border: 2px solid var(--nexus-primary);
+           border-top-color: transparent;
+           border-radius: 50%;
+           animation: spin 1s linear infinite;
+        }
+        .status-icon.success { color: var(--nexus-success); font-size: 18px; }
       }
 
       .task-body {
-        .task-title { display: block; font-size: 13px; font-weight: 600; color: #e4e4e7; margin-bottom: 4px; }
-        .task-desc { font-size: 11px; color: #71717a; line-height: 1.5; }
+        .task-title { 
+          display: block; 
+          font-family: var(--font-subheading, 'Inter', sans-serif);
+          font-size: 14px; 
+          font-weight: 800; 
+          color: var(--nexus-text-primary); 
+          margin-bottom: 4px; 
+          text-transform: uppercase;
+        }
+        .task-desc { 
+          font-family: var(--font-body, 'JetBrains Mono', monospace);
+          font-size: 11px; 
+          color: var(--nexus-text-muted); 
+          line-height: 1.5; 
+        }
       }
     }
   }
@@ -767,25 +774,37 @@ export default {
   min-height: 0;
   position: relative;
   box-sizing: border-box;
-  padding: 4px;
-  border-radius: 22px;
-  overflow: hidden;
-  background: linear-gradient(180deg, rgba(15, 15, 18, 0.96), rgba(9, 9, 11, 0.94));
-  // border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  background: var(--nexus-surface-deep);
+  border: var(--nexus-border-width) solid var(--nexus-border-solid);
+  box-shadow: var(--nexus-shadow-brutal);
 }
 
-.workspace-stage.solo-editor-stage {
-  padding: 0;
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 /deep/ .nexus-markdown {
+  font-family: var(--font-body, 'JetBrains Mono', monospace);
   font-size: 13px;
   line-height: 1.7;
-  color: #a1a1aa;
+  color: var(--nexus-text-secondary);
   
-  h2, h3 { color: #e4e4e7; font-size: 15px; margin: 24px 0 12px; }
+  h2, h3 { 
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    color: var(--nexus-text-primary); 
+    font-size: 16px; 
+    font-weight: 900;
+    margin: 24px 0 12px; 
+    text-transform: uppercase;
+  }
   p { margin-bottom: 16px; }
   ul { padding-left: 20px; margin-bottom: 16px; }
+  
+  code {
+    background: var(--nexus-surface) !important;
+    color: var(--nexus-primary) !important;
+    padding: 2px 6px !important;
+    border: 1px solid var(--nexus-border) !important;
+  }
 }
 </style>

@@ -54,29 +54,35 @@ All problem pages follow a **split-panel layout** with:
 
 ### Current Pain Points
 
-#### 1. **Excessive Padding**
+#### 1. **Cluttered Layout & Unprofessional Appearance**
+- Unnecessary gaps throughout the interface
+- Inconsistent spacing between components
+- Layout doesn't convey premium, professional feel
+- Overall "bad vibes" from visual inconsistency
+
+#### 2. **Excessive Padding**
 - Panel headers have 24px padding (too much)
 - Content sections have inconsistent spacing
 - Terminal/result areas have unnecessary margins
 - Overall feeling of "wasted space"
 
-#### 2. **Button Placement Issues**
+#### 3. **Button Placement Issues**
 - Action buttons (Run, Submit) sometimes hidden or hard to reach
 - Reset button placement inconsistent
 - Language selector takes too much space
 - Settings/options buttons scattered
 
-#### 3. **Inconsistent Spacing**
+#### 4. **Inconsistent Spacing**
 - Problem description sections have varying gaps
 - Sample input/output boxes have different padding
 - Info cards have uneven margins
 - Submission rows have inconsistent heights
 
-#### 4. **Visual Hierarchy Problems**
+#### 5. **Visual Hierarchy Problems**
 - Difficulty badges sometimes too prominent
-- Contest timer placement varies
+- Contest timer missing (needs to be added)
 - Status indicators compete for attention
-- Tab navigation not always clear
+- Sidebar navigation not professional enough
 
 ---
 
@@ -250,13 +256,35 @@ Same as DSA Problem Page with SQL-specific adaptations.
 
 ---
 
-### 3. Contest DSA Page
+### Contest Pages
 
-**File:** `OnlineJudgeFE/src/pages/oj/views/problem/ContestProblem.vue`
+**Key Requirements:**
+- Contest pages must have restrictions to prevent cheating
+- Editorial and Discussion tabs only visible after contest ends
+- Timer/countdown must be prominently displayed
+- No leaderboard visible while solving (prevents distraction)
 
-#### Layout Structure
+**New Feature: Timer System**
+Contest pages need a professional timer component with:
+1. **Start Timer Button** - Manual countdown start
+2. **Preset Timers** - Quick selection (30min, 1hr, 2hr, 3hr)
+3. **Clock Display** - Always visible in header
+4. **Warning States** - Visual alerts when time running low
 
-Same as DSA Problem Page with contest-specific additions.
+**Timer Specifications:**
+```
+Position: Right section of panel header
+Display: HH:MM:SS format
+Size: 100px width, 36px height
+States:
+  - Normal: White text
+  - Warning (<10min): Orange/terracotta text
+  - Critical (<5min): Red text, pulsing animation
+Controls:
+  - Start/Pause button
+  - Reset button
+  - Preset dropdown (30m, 1h, 2h, 3h)
+```
 
 #### Left Panel Additions
 

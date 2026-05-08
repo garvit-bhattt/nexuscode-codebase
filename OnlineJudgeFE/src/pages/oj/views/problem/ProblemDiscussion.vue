@@ -224,21 +224,20 @@ export default {
 
 <style scoped lang="less">
 .problem-discussion {
-    padding: 10px;
-    font-family: inherit;
+    padding: 16px;
+    background: transparent;
 }
 
 .nexus-glass-card {
-    background: rgba(255, 255, 255, 0.02);
-    border: var(--nexus-border-width) solid rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    transition: all 0.2s ease;
-    overflow: hidden;
+    background: var(--nexus-surface);
+    border: var(--nexus-border-width) solid var(--nexus-border-solid);
+    box-shadow: var(--nexus-shadow-brutal);
+    transition: var(--nexus-transition);
 }
 
 .cta-accent {
     position: relative;
-    border: var(--nexus-border-width) solid rgba(99, 102, 241, 0.2);
+    border: var(--nexus-border-width) solid var(--nexus-primary);
     margin-bottom: 24px;
 }
 
@@ -246,7 +245,7 @@ export default {
     content: '';
     position: absolute;
     top: 0; left: 0; width: 4px; height: 100%;
-    background: linear-gradient(180deg, #6366f1, #8b5cf6);
+    background: var(--nexus-primary);
 }
 
 .glass-inner-padding {
@@ -254,9 +253,12 @@ export default {
 }
 
 .section-title {
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
     font-size: 20px;
-    font-weight: 700;
-    color: #fafafa;
+    font-weight: 900;
+    color: var(--nexus-text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     margin-bottom: 8px;
 }
 
@@ -268,167 +270,152 @@ export default {
 }
 
 .cta-text p {
-    color: #a1a1aa;
-    font-size: 14px;
+    color: var(--nexus-text-secondary);
+    font-family: var(--font-body, 'JetBrains Mono', monospace);
+    font-size: 13px;
     margin: 0;
 }
 
 .community-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: #71717a;
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--nexus-primary);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 16px;
+    letter-spacing: 0.15em;
+    margin-bottom: 20px;
 }
 
 .loading-state {
     text-align: center;
     padding: 60px 0;
-    color: #6366f1;
+    color: var(--nexus-primary);
 }
 
 .nexus-btn-primary {
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
-    color: white !important;
-    border: none !important;
-    padding: 0 20px !important;
-    border-radius: 8px !important;
-    font-weight: 600 !important;
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2) !important;
-    transition: all 0.2s ease !important;
-    height: 40px !important;
+    background: var(--nexus-primary) !important;
+    color: var(--nexus-bg) !important;
+    border: var(--nexus-border-width) solid var(--nexus-primary-dark) !important;
+    border-radius: 0 !important;
+    font-family: var(--font-subheading, 'Inter', sans-serif) !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.3) !important;
+    height: 44px !important;
 }
 
 .nexus-btn-primary:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3) !important;
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.4) !important;
 }
 
 .nexus-btn-ghost {
     background: transparent !important;
-    border: var(--nexus-border-width) solid #6366f1 !important;
-    color: #6366f1 !important;
-    font-weight: 600 !important;
-    border-radius: 8px !important;
-    transition: all 0.2s ease !important;
+    border: var(--nexus-border-width) solid var(--nexus-primary) !important;
+    color: var(--nexus-primary) !important;
+    border-radius: 0 !important;
+    font-family: var(--font-subheading, 'Inter', sans-serif) !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    transition: var(--nexus-transition) !important;
 }
 
 .nexus-btn-ghost:hover {
-    background: rgba(99, 102, 241, 0.1) !important;
-}
-
-.empty-state {
-    margin-top: 10px;
+    background: rgba(var(--nexus-primary-rgb), 0.1) !important;
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 4px 4px 0px rgba(var(--nexus-primary-rgb), 0.2) !important;
 }
 
 .empty-box {
     text-align: center;
-    padding: 40px 20px;
-    border: 1px dashed rgba(255, 255, 255, 0.1);
+    padding: 40px 24px;
+    border: var(--nexus-border-width) dashed var(--nexus-border);
 }
 
 .empty-box h3 {
-    color: #fafafa;
-    font-weight: 600;
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    color: var(--nexus-text-primary);
+    font-weight: 900;
     margin: 16px 0 8px 0;
 }
 
 .empty-box p {
-    color: #71717a;
-    margin-bottom: 20px;
-}
-
-.empty-icon {
-    color: rgba(255, 255, 255, 0.1);
-}
-
-.threads-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.nexus-thought-card {
-    cursor: pointer;
-}
-
-.nexus-thought-card:hover {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(99, 102, 241, 0.3);
+    color: var(--nexus-text-muted);
+    font-family: var(--font-body, 'JetBrains Mono', monospace);
+    font-size: 13px;
 }
 
 .thought-header {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: var(--nexus-border-width) solid var(--nexus-border);
 }
 
 .user-avatar {
-    background: rgba(99, 102, 241, 0.2) !important;
-    color: #818cf8 !important;
-    font-weight: 700;
-}
-
-.user-meta {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+    background: var(--nexus-primary) !important;
+    color: var(--nexus-bg) !important;
+    border-radius: 0 !important;
+    font-weight: 900;
 }
 
 .username {
-    font-weight: 600;
-    color: #fafafa;
+    font-family: var(--font-subheading, 'Inter', sans-serif);
+    font-weight: 800;
+    color: var(--nexus-text-primary);
+    font-size: 14px;
 }
 
 .timestamp {
-    font-size: 12px;
-    color: #71717a;
+    font-family: var(--font-body, 'JetBrains Mono', monospace);
+    font-size: 11px;
+    color: var(--nexus-text-muted);
+    text-transform: uppercase;
 }
 
 .thought-votes {
-    background: rgba(99, 102, 241, 0.1);
+    background: rgba(var(--nexus-primary-rgb), 0.08);
     padding: 4px 12px;
-    border-radius: 20px;
-    color: #818cf8;
-    font-weight: 600;
+    border: var(--nexus-border-width) solid var(--nexus-border);
+    color: var(--nexus-primary);
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-weight: 900;
     font-size: 13px;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
 }
 
 .thought-title {
+    font-family: var(--font-subheading, 'Inter', sans-serif);
     font-size: 18px;
-    font-weight: 600;
-    color: #fafafa;
-    margin-bottom: 10px;
+    font-weight: 800;
+    color: var(--nexus-text-primary);
+    margin-bottom: 12px;
 }
 
 .thought-excerpt {
     font-size: 14px;
-    color: #a1a1aa;
-    max-height: 200px;
+    color: var(--nexus-text-secondary);
+    max-height: 180px;
     overflow: hidden;
     position: relative;
 
     /deep/ pre {
-        background: #1e1e1e !important;
+        background: var(--nexus-surface-deep) !important;
         padding: 16px;
-        border-radius: 8px;
-        margin: 10px 0;
-        border: var(--nexus-border-width) solid rgba(255,255,255,0.05);
+        border: var(--nexus-border-width) solid var(--nexus-border);
+        margin: 12px 0;
     }
 
     &::after {
         content: '';
         position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: 60px;
-        background: linear-gradient(transparent, #151515);
+        bottom: 0; left: 0; width: 100%; height: 60px;
+        background: linear-gradient(transparent, var(--nexus-surface));
     }
 }
 
@@ -436,24 +423,32 @@ export default {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 13px;
-    margin-top: 15px;
-    color: #71717a;
+    font-size: 12px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: var(--nexus-border-width) solid var(--nexus-border);
+    color: var(--nexus-text-muted);
+    font-family: var(--font-body, 'JetBrains Mono', monospace);
+    text-transform: uppercase;
+    font-weight: 600;
 }
 
 .read-more {
-    color: #818cf8;
-    font-weight: 600;
+    color: var(--nexus-primary);
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .fade-slide-enter-active,
 .fade-slide-leave-active {
-    transition: all 0.3s;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .fade-slide-enter,
 .fade-slide-leave-to {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-8px);
 }
 </style>

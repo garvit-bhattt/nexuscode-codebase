@@ -63,7 +63,7 @@
 
           <!-- Left Panel: Problem Discovery -->
           <div class="problem-intel nexus-panel" :style="{ width: leftPanelWidth + '%' }">
-        <div class="panel-header">
+        <div class="panel-header nexus-forge-header">
           <span class="panel-title">{{ activeTabTitle }}</span>
           <div class="header-right">
             <div v-if="problem.difficulty" class="difficulty-badge" :class="problem.difficulty.toLowerCase()">
@@ -370,7 +370,7 @@
       <div class="workspace-area">
         <!-- Editor Stage -->
         <div class="editor-stage">
-          <div class="stage-header">
+          <div class="stage-header nexus-forge-header">
             <div class="language-label">
               <NexusLanguageSelector :value="language" :languages="problem.languages.filter(l => l !== 'Python2')"
                 @on-change="onChangeLang">
@@ -383,7 +383,7 @@
                 <span v-if="!syncing">Saved</span>
                 <span v-else>Saving...</span>
               </div>
-              <button class="icon-btn nexus-reset-btn" @click="onResetToTemplate" title="Reset Code" style="margin-right: 8px;">
+              <button class="icon-btn nexus-reset-btn nexus-forge-btn-icon" @click="onResetToTemplate" title="Reset Code">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M4.06189 13C4.02104 12.6724 4 12.3387 4 12C4 7.58172 7.58172 4 12 4C14.5006 4 16.7332 5.14727 18.2002 6.94488" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
                   <path d="M19.9381 11C19.979 11.3276 20 11.6613 20 12C20 16.4183 16.4183 20 12 20C9.49942 20 7.26677 18.8527 5.7998 17.0551" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -391,10 +391,10 @@
                   <path d="M21 7L18 7L18 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </button>
-              <button class="action-btn run" @click="runCode" :disabled="submitting || runningCode">
+              <button class="action-btn run nexus-forge-btn-secondary" @click="runCode" :disabled="submitting || runningCode">
                 <Icon type="ios-play" /> Run Code
               </button>
-              <button class="action-btn submit" @click="submitCode" :disabled="submitting || runningCode">
+              <button class="action-btn submit nexus-forge-btn-primary" @click="submitCode" :disabled="submitting || runningCode">
                 <Icon type="ios-cloud-upload" /> Submit
               </button>
             </div>
@@ -407,7 +407,7 @@
 
         <!-- Terminal Panel (Hidden for Project Type because it has its own) -->
         <div v-if="problem.problem_type !== 'Project'" class="result-stage">
-          <div class="stage-header">
+          <div class="stage-header nexus-forge-header">
             <div class="terminal-tabs">
               <button class="term-tab" :class="{ 'active': terminalTab === 'console' }"
                 @click="terminalTab = 'console'">
@@ -4525,4 +4525,145 @@ export default {
 .fade-fast-leave-to {
   opacity: 0;
 }
+/* Terracotta Forge Design System Overrides */
+.nexus-forge-header {
+  border-bottom: 3px solid #1a1a1a !important;
+  background: #0a0a0a !important;
+  display: flex;
+  align-items: center;
+}
+
+.problem-intel .panel-header.nexus-forge-header {
+  height: 56px !important;
+  padding: 0 16px !important;
+}
+
+.editor-stage .stage-header.nexus-forge-header {
+  height: 52px !important;
+  padding: 0 16px !important;
+}
+
+.result-stage .stage-header.nexus-forge-header {
+  height: 48px !important;
+  padding: 0 16px !important;
+}
+
+.panel-content {
+  padding: 16px !important;
+}
+
+.content-section {
+  margin-bottom: 20px !important;
+}
+
+.action-btn {
+  height: 36px !important;
+  padding: 0 20px !important;
+  border: 3px solid !important;
+  border-radius: 0 !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  transition: all 0.2s !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.nexus-forge-btn-primary {
+  background: #c96442 !important;
+  border-color: #c96442 !important;
+  color: #0a0a0a !important;
+  box-shadow: 4px 4px 0 rgba(201, 100, 66, 0.3) !important;
+  
+  &:hover {
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 6px 6px 0 rgba(201, 100, 66, 0.4) !important;
+  }
+  
+  &:active {
+    transform: translate(0, 0) !important;
+    box-shadow: 2px 2px 0 rgba(201, 100, 66, 0.2) !important;
+  }
+}
+
+.nexus-forge-btn-secondary {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #e4e4e7 !important;
+  
+  &:hover {
+    border-color: #c96442 !important;
+    color: #c96442 !important;
+  }
+}
+
+.nexus-forge-btn-icon {
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border: 2px solid rgba(255, 255, 255, 0.15) !important;
+  background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 0 !important;
+  color: #8b949e !important;
+  
+  &:hover {
+    border-color: #c96442 !important;
+    color: #c96442 !important;
+  }
+}
+
+.sample-box {
+  padding: 12px !important;
+  header {
+    height: 36px !important;
+  }
+}
+
+.nexus-info-grid {
+  gap: 12px !important;
+  .info-card {
+    padding: 12px !important;
+  }
+}
+
+.submission-row {
+  height: 56px !important;
+  padding: 8px 12px !important;
+}
+
+.inner-tabs .inner-tab {
+  height: 40px !important;
+  padding: 8px 16px !important;
+}
+
+.terminal-tabs .term-tab {
+  height: 32px !important;
+  padding: 0 16px !important;
+  border-radius: 0 !important;
+  
+  &.active {
+    border-bottom: 3px solid #c96442 !important;
+  }
+}
+
+.problem-title {
+  font-size: 28px !important;
+  font-weight: 900 !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  margin-bottom: 16px !important;
+}
+
+.section-heading {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  margin-bottom: 12px !important;
+}
+
 </style>

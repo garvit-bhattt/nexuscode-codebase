@@ -693,7 +693,7 @@ export default {
   gap: 24px;
   max-width: 1500px;
   margin: 0 auto;
-  padding: 120px 24px 60px;
+  padding: 140px 24px 60px;
 }
 
 /* Sidebar */
@@ -703,7 +703,7 @@ export default {
 
   .sidebar-content {
     position: sticky;
-    top: 120px;
+    top: 140px;
     background: var(--nexus-surface);
     border: var(--nexus-border-width) solid var(--nexus-border-solid);
     box-shadow: var(--nexus-shadow-brutal);
