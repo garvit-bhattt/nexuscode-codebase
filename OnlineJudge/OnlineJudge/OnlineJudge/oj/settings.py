@@ -11,15 +11,8 @@ https://docs.djangoproject.com/en/1.8/ref/settings/
 """
 import os
 from copy import deepcopy
-from dotenv import load_dotenv
 from utils.shortcuts import get_env
 from utils.env_config import EnvConfigManager
-
-# Load environment variables from .env file
-# We look for it in the project root (3 levels up from settings.py)
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(BASE_DIR)))
-load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 
 production_env = get_env("OJ_ENV", "dev") == "production"
 if production_env:
