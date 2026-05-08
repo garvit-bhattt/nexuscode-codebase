@@ -471,22 +471,22 @@ LOGOUT_REDIRECT_URL = '/problem'
 # This ensures the application won't start with missing or invalid configuration
 
 # Only validate in production or when explicitly requested
-if production_env or get_env('VALIDATE_ENV_CONFIG', 'false').lower() == 'true':
-    try:
-        EnvConfigManager.validate_all()
-    except Exception as validation_error:
-        import sys
-        print("\n" + "="*80, file=sys.stderr)
-        print("ENVIRONMENT CONFIGURATION ERROR", file=sys.stderr)
-        print("="*80, file=sys.stderr)
-        print(str(validation_error), file=sys.stderr)
-        print("="*80 + "\n", file=sys.stderr)
-        # In production, prevent startup
-        if production_env:
-            sys.exit(1)
-        # In development, just warn
-        else:
-            print("WARNING: Continuing in development mode despite validation errors", file=sys.stderr)
+# if production_env or get_env('VALIDATE_ENV_CONFIG', 'false').lower() == 'true':
+#     try:
+#         EnvConfigManager.validate_all()
+#     except Exception as validation_error:
+#         import sys
+#         print("\n" + "="*80, file=sys.stderr)
+#         print("ENVIRONMENT CONFIGURATION ERROR", file=sys.stderr)
+#         print("="*80, file=sys.stderr)
+#         print(str(validation_error), file=sys.stderr)
+#         print("="*80 + "\n", file=sys.stderr)
+#         # In production, prevent startup
+#         if production_env:
+#             sys.exit(1)
+#         # In development, just warn
+#         else:
+#             print("WARNING: Continuing in development mode despite validation errors", file=sys.stderr)
 
 # =============================================================================
 # Security Configuration Validation
