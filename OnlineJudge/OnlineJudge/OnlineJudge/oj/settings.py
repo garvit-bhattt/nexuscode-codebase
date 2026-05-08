@@ -348,7 +348,7 @@ if SENTRY_DSN:
 # --- Network Configuration (Phase 2 Stability) ---
 # Hardcoded to production domains for safety
 CSRF_TRUSTED_ORIGINS = ["https://app.nexuscode.codes", "https://nexuscode.codes", "http://localhost:8080"]
-ALLOWED_HOSTS = ["nexuscode.codes", "app.nexuscode.codes", "*"]
+ALLOWED_HOSTS = ["nexuscode.codes", "app.nexuscode.codes", "vultr.nexuscode.codes"]
 
 cookie_secure_override = str(get_env("COOKIE_SECURE_OVERRIDE", "")).strip().lower()
 if cookie_secure_override in ["true", "1", "yes", "on"]:
@@ -358,9 +358,9 @@ elif cookie_secure_override in ["false", "0", "no", "off"]:
 else:
     cookie_secure = production_env
 
-CSRF_COOKIE_SECURE = cookie_secure
-SESSION_COOKIE_SECURE = cookie_secure
-CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_HTTPONLY = True
 # ----------------------------------
 
 # Authentication
@@ -378,8 +378,8 @@ AUTHENTICATION_BACKENDS = (
 #     CSRF_COOKIE_DOMAIN = None
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
-SESSION_COOKIE_SECURE = False  # Set to True in production with HTTPS
-CSRF_COOKIE_SECURE = False    # Set to True in production with HTTPS
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 
 # Social Registration Settings
 # Social Registration Settings
