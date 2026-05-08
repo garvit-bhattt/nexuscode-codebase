@@ -37,7 +37,13 @@ REDIS_URL = f"redis://{auth}{REDIS_CONF['host']}:{REDIS_CONF['port']}"
 
 DEBUG = False
 
-ALLOWED_HOSTS = get_env("ALLOWED_HOSTS", "nexuscode.codes,app.nexuscode.codes").split(",")
+# Allow local health checks and loopback probes even when running in production containers.
+_allowed_hosts = get_env("ALLOWED_HOSTS", "nexuscode.codes,app.nexuscode.codes").split(",")
+ALLOWED_HOSTS = list(dict.fromkeys([
+    host.strip()
+    for host in _allowed_hosts
+    if host.strip()
+] + ["localhost", "127.0.0.1"]))
 
 # Build CSRF trusted origins from environment + auto-detected local IPs
 _env_origins = get_env("CSRF_TRUSTED_ORIGINS", "")
