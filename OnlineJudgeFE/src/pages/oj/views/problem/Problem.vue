@@ -41,7 +41,7 @@
           />
 
           <!-- Standard Split-Screen Layout for Algo/Standard Types -->
-          <div v-else class="nexus-problem-container flex-container">
+          <div v-else class="nexus-problem-container flex-container standard-algo-view">
           <!-- Nexus Dock (Side Navigation) -->
           <div class="nexus-dock">
             <div class="dock-item" :class="{ active: activePanel === 'description' }" @click="activePanel = 'description'" title="Description">
@@ -70,15 +70,6 @@
               {{ problem.difficulty }}
             </div>
 
-            <Button 
-              v-if="problem.active_session" 
-              type="default" 
-              size="small" 
-              disabled
-              icon="el-icon-video-camera">
-              Live classes paused
-            </Button>
-
             <template v-if="isContestMode">
               <div class="contest-mini-controls">
                 <Tooltip content="Back to Lobby">
@@ -93,11 +84,6 @@
                 <div class="contest-mini-timer" :class="{ 'warning': contestStatus === 1 }">
                   <Icon type="ios-time-outline" />
                   <span>{{ countdown }}</span>
-                </div>
-                <!-- Practice Mode Badge -->
-                <div v-if="contestEnded && isPracticeMode" class="practice-mode-badge pulse-tiny">
-                  <Icon type="ios-flask" />
-                  <span>Practice Mode</span>
                 </div>
               </div>
             </template>
@@ -231,7 +217,7 @@
                   <div v-else-if="editorial" class="markdown-body" v-html="editorial"></div>
                   <div v-else class="empty-state">
                     <p>Solve this problem to unlock the solution.</p>
-                    <Button type="primary" ghost @click="loadEditorial">Unlock Editorial</Button>
+                    <button class="action-btn unlock-btn" @click="loadEditorial">Unlock Editorial</button>
                   </div>
                 </div>
               </template>
@@ -2230,16 +2216,17 @@ export default {
 @import "~@/styles/theme.less";
 
 .nexus-problem-container {
-  display: flex;
-  height: 100vh;
-  /* 100vh - (ProblemNavBar: 50px + 10px space) */
+  position: relative;
   width: 100%;
-  padding: 60px 16px 16px;
-  gap: 12px;
-  background: transparent;
-  box-sizing: border-box;
+  height: calc(100vh - 50px);
+  margin-top: 50px;
+  padding: 8px;
+  gap: 8px;
+  background: #09090b;
+  display: flex;
   overflow: hidden;
-  color: #f8fafc;
+  color: #e4e4e7;
+  box-sizing: border-box;
 }
 
 /* Nexus Dock */
@@ -4610,6 +4597,61 @@ export default {
   align-items: center !important;
   justify-content: center !important;
   border-radius: 0 !important;
+}
+
+.nexus-forge-header {
+  border-bottom: 3px solid #1a1a1a !important;
+  background: #0a0a0a !important;
+  display: flex;
+  align-items: center;
+  height: 48px !important;
+  padding: 0 16px !important;
+
+  .panel-title, .stage-title {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1px !important;
+    color: #71717a !important;
+  }
+}
+
+.action-btn {
+  height: 36px !important;
+  padding: 0 20px !important;
+  border: 3px solid !important;
+  border-radius: 0 !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  transition: all 0.2s !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.nexus-forge-btn-primary {
+  background: #c96442 !important;
+  border-color: #c96442 !important;
+  color: #0a0a0a !important;
+  box-shadow: 4px 4px 0 rgba(201, 100, 66, 0.3) !important;
+  
+  &:hover {
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 6px 6px 0 rgba(201, 100, 66, 0.4) !important;
+  }
+  
+  &:active {
+    transform: translate(0, 0) !important;
+    box-shadow: 2px 2px 0 rgba(201, 100, 66, 0.2) !important;
+  }
+}
+
+.nexus-forge-btn-secondary {
+  background: #1a1a1a !important;
+  border-color: #333 !important;
   color: #8b949e !important;
   
   &:hover {

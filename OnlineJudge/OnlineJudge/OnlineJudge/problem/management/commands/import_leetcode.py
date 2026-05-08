@@ -1926,9 +1926,14 @@ _global_pick = 0
 
         # Handle intersection in linked lists if 'intersectVal' is provided
         type_checks += "    if 'intersectVal' in res and res['intersectVal'] != 0:\n"
-        type_checks += "        intersect_node = _resolve_list_node(res.get('listA') or res.get('headA') or res.get('head'), res['intersectVal'])\n"
+        type_checks += "        targetA = res.get('listA') or res.get('headA') or res.get('head')\n"
+        type_checks += "        intersect_node = None\n"
+        type_checks += "        try:\n"
+        type_checks += "            if 'skipA' in res: intersect_node = _resolve_list_node(targetA, index=int(res['skipA']))\n"
+        type_checks += "            else: intersect_node = _resolve_list_node(targetA, res['intersectVal'])\n"
+        type_checks += "        except: pass\n"
         type_checks += "        if intersect_node:\n"
-        type_checks += "            skipB = res.get('skipB', 0)\n"
+        type_checks += "            skipB = int(res.get('skipB', 0))\n"
         type_checks += "            targetB = res.get('listB') or res.get('headB')\n"
         type_checks += "            if skipB == 0: \n"
         type_checks += "                if 'listB' in res: res['listB'] = intersect_node\n"
@@ -2097,14 +2102,16 @@ _global_pick = 0
             args = []
             param_values = list(params.values())
             for i, arg_name in enumerate({arg_names}):
-                if arg_name in params:
+                if "__vals__" in params and i < len(params["__vals__"]):
+                    args.append(params["__vals__"][i])
+                elif arg_name in params:
                     args.append(params[arg_name])
                 elif arg_name == 'headA' and 'listA' in params:
                     args.append(params['listA'])
                 elif arg_name == 'headB' and 'listB' in params:
                     args.append(params['listB'])
-                elif i < len(param_values) and len(params) == len({arg_names}):
-                    args.append(param_values[i])
+                elif not params.get("__vals__") and i < len(params):
+                    args.append(list(params.values())[i])
                 elif arg_name == 'n' and '_global_graph' in globals() and _global_graph:
                     args.append(len(_global_graph))
                 elif "raw" in params and i == 0:
@@ -2122,6 +2129,17 @@ def parse_input(line):
     res = {{}}
     line = line.strip()
     if not line: return res
+    # Handle multi-line input (Standard LC format: each line is an argument)
+    if '=' not in line and '\n' in line:
+        lines = [l.strip() for l in line.split('\n') if l.strip()]
+        res["__vals__"] = []
+        for l in lines:
+            try:
+                res["__vals__"].append(json.loads(l.replace("'", '"')))
+            except:
+                res["__vals__"].append(l.strip('"'))
+        return res
+
     if '=' not in line:
         try:
             res["raw"] = json.loads(line.replace("'", '"'))

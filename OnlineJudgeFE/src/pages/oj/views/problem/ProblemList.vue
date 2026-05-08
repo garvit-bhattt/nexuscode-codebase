@@ -4,8 +4,8 @@
       <!-- Left Column Wrapper -->
       <div class="left-column-wrapper">
         <!-- Banner Cards Carousel (above problem list card) -->
-        <div class="forge-banners-viewport" 
-             @mouseenter="stopAutoScroll" 
+        <div class="forge-banners-viewport"
+             @mouseenter="stopAutoScroll"
              @mouseleave="startAutoScroll">
           <div class="forge-banners-grid" ref="bannerScroll">
             <div class="forge-banner-card sql-50" @click="handleBannerClick('sql-50')">
@@ -820,10 +820,10 @@ export default {
       this.bannerInterval = setInterval(() => {
         const el = this.$refs.bannerScroll
         if (!el) return
-        
+
         const cardWidth = el.querySelector('.forge-banner-card').offsetWidth + 16
         const maxScroll = el.scrollWidth - el.clientWidth
-        
+
         if (el.scrollLeft >= maxScroll - 10) {
           el.scrollTo({ left: 0, behavior: 'smooth' })
         } else {
@@ -963,7 +963,7 @@ export default {
 .left-column-wrapper {
   flex: 1;
   min-width: 0;
-  margin-top: 140px;
+  margin-top: 82px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1465,7 +1465,7 @@ export default {
   flex-direction: column;
   gap: 20px;
   position: sticky;
-  top: 140px;
+  top: 100px;
   align-self: flex-start;
   max-height: calc(100vh - 120px);
 
@@ -1817,7 +1817,7 @@ export default {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   padding-bottom: 10px;
-  
+
   &::-webkit-scrollbar {
     display: none;
   }
@@ -1848,7 +1848,7 @@ export default {
   z-index: 1;
   pointer-events: none;
   transform: translate(20%, -20%);
-  
+
   .graphic-svg {
     width: 100%;
     height: 100%;
@@ -1860,12 +1860,12 @@ export default {
   top: 0; left: 0; right: 0; bottom: 0;
   background: linear-gradient(rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.8) 100%);
   z-index: 2;
-  
+
   &::after {
     content: '';
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    background-image: 
+    background-image:
       radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
     background-size: 20px 20px;
     pointer-events: none;
