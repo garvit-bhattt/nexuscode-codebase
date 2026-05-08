@@ -46,6 +46,9 @@ services:
       dockerfile: Dockerfile
     env_file:
       - .env
+    environment:
+      - OJ_ENV=production
+      - DATA_DIR=/data
     volumes:
       - ./data/backend:/data
     ports:
@@ -72,6 +75,9 @@ services:
     command: python manage.py rundramatiq --processes 1 --threads 4
     env_file:
       - .env
+    environment:
+      - OJ_ENV=production
+      - DATA_DIR=/data
     volumes:
       - ./data/backend:/data
     deploy:
