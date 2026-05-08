@@ -14,11 +14,8 @@ from copy import deepcopy
 from utils.shortcuts import get_env
 from utils.env_config import EnvConfigManager
 
-production_env = get_env("OJ_ENV", "dev") == "production"
-if production_env:
-    from .production_settings import *
-else:
-    from .dev_settings import *
+# Environment-specific settings will be imported at the end of this file to allow overrides
+
 
 # Load SECRET_KEY from environment with validation
 try:
@@ -517,3 +514,10 @@ if not production_env:
         print("These errors MUST be fixed before deploying to production", file=sys.stderr)
     if warnings:
         print("\nNOTE: Security warnings detected - review for additional security improvements", file=sys.stderr)
+
+# Import environment-specific settings at the end to allow them to override the defaults above
+production_env = get_env("OJ_ENV", "dev") == "production"
+if production_env:
+    from .production_settings import *
+else:
+    from .dev_settings import *
