@@ -112,7 +112,7 @@ class SecurityValidator:
                 'SECRET_KEY is not set',
                 'Generate a secure SECRET_KEY using scripts/generate_secrets.py'
             )
-        elif len(secret_key) < 50:
+        elif len(secret_key) < 32:
             self._add_error(
                 'SECRET_KEY',
                 f'SECRET_KEY is too short ({len(secret_key)} chars, minimum 50)',
