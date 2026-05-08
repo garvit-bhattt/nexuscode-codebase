@@ -74,6 +74,12 @@ services:
     depends_on:
       - oj-postgres
       - oj-redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-H", "X-Forwarded-Proto: https", "http://localhost:8000/api/website"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   oj-worker:
     image: nexuscode-codebase-oj-worker
@@ -103,6 +109,12 @@ services:
     depends_on:
       - oj-postgres
       - oj-redis
+    healthcheck:
+      test: ["CMD-SHELL", "ps aux | grep -v grep | grep -q 'rundramatiq'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   judge-server:
     image: oj-judge-server:latest
