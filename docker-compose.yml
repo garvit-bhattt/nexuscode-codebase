@@ -107,7 +107,8 @@ services:
   judge-server:
     image: oj-judge-server:latest
     build:
-      context: ./JudgeServer
+      context: .
+      dockerfile: JudgeServer/Dockerfile
     volumes:
       - ./data/backend/test_case:/test_case
       - ./data/backend/log:/log
