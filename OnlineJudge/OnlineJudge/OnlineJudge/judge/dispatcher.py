@@ -585,14 +585,11 @@ class JudgeDispatcher(DispatcherBase):
 
         language = self.submission.language
         
-        # --- [Universal SQL Auto-Detection Fix] ---
-        # If code contains SQL keywords or language is SQL, force our robust SQL executor
-        code_upper = self.submission.code.upper()
-        sql_keywords = ["SELECT", "WITH", "CREATE", "INSERT", "UPDATE", "DELETE"]
-        if self.submission.language == "SQL" or any(x in code_upper for x in sql_keywords):
-            logger.info(f"🔍 AUTO-DETECT | SQL routing triggered | Language: {self.submission.language}")
+        # --- [Universal SQL Routing] ---
+        # Respect the selected language. Only force SQL routing if language is explicitly SQL.
+        if self.submission.language == "SQL":
             language = "SQL"
-        # ------------------------------------------
+        # -------------------------------
         
         sub_config = list(filter(lambda item: language == item["name"], SysOptions.languages))[0]
         spj_config = {}
