@@ -162,8 +162,7 @@
                     <div class="rank-number">{{ scrambledRank || 'R#' + (profile.rank || '???') }}</div>
                   </div>
                   <div v-if="profile.rank !== undefined && profile.rank_delta !== undefined && profile.rank_delta !== 0"
-                       class="rank-delta"
-                       :class="profile.rank_delta > 0 ? 'positive' : 'negative'">
+                    class="rank-delta" :class="profile.rank_delta > 0 ? 'positive' : 'negative'">
                     {{ profile.rank_delta > 0 ? '+' : '' }}{{ profile.rank_delta }} Δ
                   </div>
                 </div>
@@ -694,7 +693,7 @@ export default {
   gap: 24px;
   max-width: 1500px;
   margin: 0 auto;
-  padding: 24px 24px 60px;
+  padding: 120px 24px 60px;
 }
 
 /* Sidebar */
@@ -734,7 +733,9 @@ export default {
       border: var(--nexus-border-width) solid var(--nexus-border-solid);
     }
 
-    .avatar-glow { display: none; }
+    .avatar-glow {
+      display: none;
+    }
   }
 
   .username {
@@ -814,14 +815,21 @@ export default {
   cursor: pointer;
   transition: var(--nexus-transition);
 
-  svg { stroke: var(--nexus-text-secondary); transition: var(--nexus-transition); }
+  svg {
+    stroke: var(--nexus-text-secondary);
+    transition: var(--nexus-transition);
+  }
 
-  &:hover, &.active {
+  &:hover,
+  &.active {
     color: var(--nexus-primary);
     border-color: var(--nexus-primary);
     background: rgba(var(--nexus-primary-rgb), 0.08);
     transform: translateX(4px);
-    svg { stroke: var(--nexus-primary); }
+
+    svg {
+      stroke: var(--nexus-primary);
+    }
   }
 
   &.active {
@@ -832,8 +840,15 @@ export default {
   &.logout {
     color: var(--nexus-danger);
     margin-top: auto;
-    svg { stroke: var(--nexus-danger); }
-    &:hover { border-color: var(--nexus-danger); background: rgba(239, 68, 68, 0.08); }
+
+    svg {
+      stroke: var(--nexus-danger);
+    }
+
+    &:hover {
+      border-color: var(--nexus-danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
   }
 }
 
@@ -869,15 +884,36 @@ export default {
     border-style: solid;
     opacity: 0.6;
 
-    &.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-    &.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
-    &.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
-    &.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+    &.tl {
+      top: -1px;
+      left: -1px;
+      border-width: 2px 0 0 2px;
+    }
+
+    &.tr {
+      top: -1px;
+      right: -1px;
+      border-width: 2px 2px 0 0;
+    }
+
+    &.bl {
+      bottom: -1px;
+      left: -1px;
+      border-width: 0 0 2px 2px;
+    }
+
+    &.br {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 2px 2px 0;
+    }
   }
 }
 
 /* Hero Stats Row */
-.hero-stats-row { margin-bottom: 20px; }
+.hero-stats-row {
+  margin-bottom: 20px;
+}
 
 .stats-row-nexus {
   display: grid;
@@ -995,14 +1031,27 @@ export default {
       font-family: var(--font-body, 'JetBrains Mono', monospace);
       font-size: 10px;
 
-      .numerator { color: var(--nexus-primary); font-weight: 700; }
-      .divider { color: var(--nexus-text-muted); }
-      .denominator { color: var(--nexus-text-muted); }
+      .numerator {
+        color: var(--nexus-primary);
+        font-weight: 700;
+      }
+
+      .divider {
+        color: var(--nexus-text-muted);
+      }
+
+      .denominator {
+        color: var(--nexus-text-muted);
+      }
     }
   }
 }
 
-.dual-pulse { display: none; } /* Removed for forge aesthetic */
+.dual-pulse {
+  display: none;
+}
+
+/* Removed for forge aesthetic */
 
 /* Rank Shield */
 .shield-container {
@@ -1040,8 +1089,15 @@ export default {
     padding: 3px 10px;
     border: var(--nexus-border-width) solid;
 
-    &.positive { border-color: var(--nexus-success); color: var(--nexus-success); }
-    &.negative { border-color: var(--nexus-danger); color: var(--nexus-danger); }
+    &.positive {
+      border-color: var(--nexus-success);
+      color: var(--nexus-success);
+    }
+
+    &.negative {
+      border-color: var(--nexus-danger);
+      color: var(--nexus-danger);
+    }
   }
 }
 
@@ -1073,7 +1129,9 @@ export default {
         flex: 1;
         background: var(--nexus-border);
 
-        &.filled { background: currentColor; }
+        &.filled {
+          background: currentColor;
+        }
       }
     }
 
@@ -1086,14 +1144,24 @@ export default {
       white-space: nowrap;
     }
 
-    &.easy { color: var(--nexus-success); }
-    &.mid { color: var(--nexus-warning); }
-    &.hard { color: var(--nexus-danger); }
+    &.easy {
+      color: var(--nexus-success);
+    }
+
+    &.mid {
+      color: var(--nexus-warning);
+    }
+
+    &.hard {
+      color: var(--nexus-danger);
+    }
   }
 }
 
 /* Data Stream BG */
-.data-stream-bg { display: none; }
+.data-stream-bg {
+  display: none;
+}
 
 /* Recent Activity */
 .recent-activity-section {
@@ -1128,20 +1196,43 @@ export default {
 }
 
 @keyframes forge-fadein {
-  from { opacity: 0; transform: translateX(-8px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-.trace-guide { display: flex; align-items: center; gap: 0; position: relative; }
-.trace-line { display: none; }
+.trace-guide {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  position: relative;
+}
+
+.trace-line {
+  display: none;
+}
+
 .trace-node {
-  width: 10px; height: 10px;
+  width: 10px;
+  height: 10px;
   border: var(--nexus-border-width) solid var(--nexus-primary);
   background: rgba(var(--nexus-primary-rgb), 0.2);
   flex-shrink: 0;
 }
-.trace-horizontal { display: none; }
-.pulse-node { display: none; }
+
+.trace-horizontal {
+  display: none;
+}
+
+.pulse-node {
+  display: none;
+}
 
 .log-time {
   font-family: var(--font-body, 'JetBrains Mono', monospace);
@@ -1186,18 +1277,32 @@ export default {
   white-space: nowrap;
 
   .status-marker {
-    width: 5px; height: 5px;
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
     background: currentColor;
     flex-shrink: 0;
   }
 
-  &.success { border-color: var(--nexus-success); color: var(--nexus-success); }
-  &.warning { border-color: var(--nexus-warning); color: var(--nexus-warning); }
-  &.error { border-color: var(--nexus-danger); color: var(--nexus-danger); }
+  &.success {
+    border-color: var(--nexus-success);
+    color: var(--nexus-success);
+  }
+
+  &.warning {
+    border-color: var(--nexus-warning);
+    color: var(--nexus-warning);
+  }
+
+  &.error {
+    border-color: var(--nexus-danger);
+    color: var(--nexus-danger);
+  }
 }
 
-.log-trace-link { color: var(--nexus-text-muted); }
+.log-trace-link {
+  color: var(--nexus-text-muted);
+}
 
 .empty-logs {
   text-align: center;
@@ -1214,13 +1319,23 @@ export default {
   font-size: 16px;
   opacity: 0.7;
 
-  &.pulse-glow { color: var(--nexus-primary); }
-  &.globe-spin { color: var(--nexus-info); }
-  &.up.neon { color: var(--nexus-success); }
+  &.pulse-glow {
+    color: var(--nexus-primary);
+  }
+
+  &.globe-spin {
+    color: var(--nexus-info);
+  }
+
+  &.up.neon {
+    color: var(--nexus-success);
+  }
 }
 
 /* Settings View */
-.settings-view { width: 100%; }
+.settings-view {
+  width: 100%;
+}
 
 .settings-card {
   padding: 0;
@@ -1237,7 +1352,9 @@ export default {
     color: var(--nexus-primary);
   }
 
-  .settings-content { padding: 24px; }
+  .settings-content {
+    padding: 24px;
+  }
 }
 
 /* Dashboard animate */
@@ -1273,7 +1390,9 @@ export default {
     align-items: center;
     gap: 10px;
 
-    .dot-grid-icon { color: var(--nexus-primary); }
+    .dot-grid-icon {
+      color: var(--nexus-primary);
+    }
 
     .modal-title {
       font-family: var(--font-heading, 'Space Grotesk', sans-serif);
@@ -1296,11 +1415,16 @@ export default {
     cursor: pointer;
     transition: var(--nexus-transition);
 
-    &:hover { border-color: var(--nexus-danger); color: var(--nexus-danger); }
+    &:hover {
+      border-color: var(--nexus-danger);
+      color: var(--nexus-danger);
+    }
   }
 }
 
-.modal-hud-body { padding: 8px; }
+.modal-hud-body {
+  padding: 8px;
+}
 
 .modal-loading-pane {
   display: flex;
@@ -1318,7 +1442,10 @@ export default {
   }
 }
 
-.modal-scroll-pane { max-height: 70vh; overflow-y: auto; }
+.modal-scroll-pane {
+  max-height: 70vh;
+  overflow-y: auto;
+}
 
 /* Meta Grid */
 .meta-list.horizontal-grid {
@@ -1337,18 +1464,37 @@ export default {
   gap: 6px;
   transition: var(--nexus-transition);
 
-  &:hover { border-color: var(--nexus-primary); }
+  &:hover {
+    border-color: var(--nexus-primary);
+  }
 
   .item-icon {
     font-size: 20px;
     color: var(--nexus-text-secondary);
 
-    &.verdict.success { color: var(--nexus-success); }
-    &.verdict.error { color: var(--nexus-danger); }
-    &.verdict.warning { color: var(--nexus-warning); }
-    &.performance { color: var(--nexus-warning); }
-    &.memory { color: var(--nexus-info); }
-    &.environment { color: var(--nexus-primary); }
+    &.verdict.success {
+      color: var(--nexus-success);
+    }
+
+    &.verdict.error {
+      color: var(--nexus-danger);
+    }
+
+    &.verdict.warning {
+      color: var(--nexus-warning);
+    }
+
+    &.performance {
+      color: var(--nexus-warning);
+    }
+
+    &.memory {
+      color: var(--nexus-info);
+    }
+
+    &.environment {
+      color: var(--nexus-primary);
+    }
   }
 
   .item-info .item-name {
@@ -1366,10 +1512,21 @@ export default {
     color: var(--nexus-text-primary);
     text-transform: uppercase;
 
-    &.success { color: var(--nexus-success); }
-    &.error { color: var(--nexus-danger); }
-    &.warning { color: var(--nexus-warning); }
-    &.highlight { color: var(--nexus-primary); }
+    &.success {
+      color: var(--nexus-success);
+    }
+
+    &.error {
+      color: var(--nexus-danger);
+    }
+
+    &.warning {
+      color: var(--nexus-warning);
+    }
+
+    &.highlight {
+      color: var(--nexus-primary);
+    }
   }
 }
 
@@ -1431,17 +1588,31 @@ export default {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 
-  .dim { opacity: 0.5; }
-  .brand-badge { color: var(--nexus-primary); font-weight: 700; }
+  .dim {
+    opacity: 0.5;
+  }
+
+  .brand-badge {
+    color: var(--nexus-primary);
+    font-weight: 700;
+  }
 }
 
 .nexus-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--nexus-primary) transparent;
 
-  &::-webkit-scrollbar { width: 4px; }
-  &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb { background: var(--nexus-primary); }
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--nexus-primary);
+  }
 }
 </style>
 
@@ -1484,4 +1655,3 @@ body.nexus-modal-open .dashboard-container {
   transition: filter 0.3s ease !important;
 }
 </style>
-

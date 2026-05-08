@@ -1,9 +1,103 @@
 <template>
   <div class="problem-list-container" :key="$route.fullPath">
     <div class="page-content">
-      <!-- Left Column: Problem List & Filters -->
-      <div class="main-column nexus-glass-card">
-        <div class="glass-inner-padding">
+      <!-- Left Column Wrapper -->
+      <div class="left-column-wrapper">
+        <!-- Banner Cards Carousel (above problem list card) -->
+        <div class="forge-banners-viewport" 
+             @mouseenter="stopAutoScroll" 
+             @mouseleave="startAutoScroll">
+          <div class="forge-banners-grid" ref="bannerScroll">
+            <div class="forge-banner-card sql-50" @click="handleBannerClick('sql-50')">
+              <div class="banner-graphic">
+                <svg viewBox="0 0 100 100" class="graphic-svg">
+                  <rect x="30" y="20" width="40" height="10" fill="currentColor" opacity="0.8"/>
+                  <rect x="30" y="35" width="40" height="10" fill="currentColor" opacity="0.6"/>
+                  <rect x="30" y="50" width="40" height="10" fill="currentColor" opacity="0.4"/>
+                  <circle cx="50" cy="80" r="15" stroke="currentColor" stroke-width="2" fill="none"/>
+                </svg>
+              </div>
+              <div class="banner-overlay"></div>
+              <div class="banner-content">
+                <span class="banner-label">COLLECTION 01</span>
+                <h3 class="banner-title">SQL MASTERY</h3>
+                <p class="banner-desc">Crack the top 50 industrial queries.</p>
+              </div>
+              <div class="banner-badge">NEW</div>
+            </div>
+
+            <div class="forge-banner-card top-150" @click="handleBannerClick('top-150')">
+              <div class="banner-graphic">
+                <svg viewBox="0 0 100 100" class="graphic-svg">
+                  <path d="M50 10L60 40L90 40L65 60L75 90L50 70L25 90L35 60L10 40L40 40Z" fill="currentColor" opacity="0.2"/>
+                  <text x="50" y="60" text-anchor="middle" font-size="24" font-weight="900" fill="currentColor">150</text>
+                </svg>
+              </div>
+              <div class="banner-overlay"></div>
+              <div class="banner-content">
+                <span class="banner-label">INTERVIEW PREP</span>
+                <h3 class="banner-title">TOP 150</h3>
+                <p class="banner-desc">Essential problems for elite roles.</p>
+              </div>
+            </div>
+
+            <div class="forge-banner-card leetcode-75" @click="handleBannerClick('leetcode-75')">
+              <div class="banner-graphic">
+                <svg viewBox="0 0 100 100" class="graphic-svg">
+                  <path d="M50 10L85 30V70L50 90L15 70V30L50 10Z" stroke="currentColor" stroke-width="2" fill="none"/>
+                  <path d="M50 25L72 38V62L50 75L28 62V38L50 25Z" fill="currentColor" opacity="0.3"/>
+                  <text x="50" y="58" text-anchor="middle" font-size="20" font-weight="900" fill="currentColor">75</text>
+                </svg>
+              </div>
+              <div class="banner-overlay"></div>
+              <div class="banner-content">
+                <span class="banner-label">SYSTEMATIC PATH</span>
+                <h3 class="banner-title">NEXUS 75</h3>
+                <p class="banner-desc">The core 75 problems for mastery.</p>
+              </div>
+              <div class="banner-badge live">LIVE</div>
+            </div>
+
+            <div class="forge-banner-card graph-mastery" @click="handleBannerClick('graph')">
+              <div class="banner-graphic">
+                <svg viewBox="0 0 100 100" class="graphic-svg">
+                  <circle cx="30" cy="30" r="5" fill="currentColor"/>
+                  <circle cx="70" cy="30" r="5" fill="currentColor"/>
+                  <circle cx="50" cy="70" r="5" fill="currentColor"/>
+                  <line x1="30" y1="30" x2="70" y2="30" stroke="currentColor" stroke-width="2"/>
+                  <line x1="70" y1="30" x2="50" y2="70" stroke="currentColor" stroke-width="2"/>
+                  <line x1="50" y1="70" x2="30" y2="30" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="banner-overlay"></div>
+              <div class="banner-content">
+                <span class="banner-label">ADVANCED DATA</span>
+                <h3 class="banner-title">GRAPHS</h3>
+                <p class="banner-desc">Master traversals & paths.</p>
+              </div>
+            </div>
+
+            <div class="forge-banner-card daily-challenge" @click="handleBannerClick('daily')">
+              <div class="banner-graphic">
+                <svg viewBox="0 0 100 100" class="graphic-svg">
+                  <path d="M50 10C50 10 20 40 20 65C20 81.5 33.4 95 50 95C66.6 95 80 81.5 80 65C80 40 50 10 50 10Z" fill="currentColor" opacity="0.3"/>
+                  <path d="M50 30C50 30 35 50 35 65C35 73.3 41.7 80 50 80C58.3 80 65 73.3 65 65C65 50 50 30 50 30Z" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="banner-overlay"></div>
+              <div class="banner-content">
+                <span class="banner-label">MAINTAIN STREAK</span>
+                <h3 class="banner-title">DAILY HUB</h3>
+                <p class="banner-desc">May 08: Solve to keep 🔥</p>
+              </div>
+              <div class="banner-progress"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Problem List Card -->
+        <div class="main-column nexus-glass-card">
+          <div class="glass-inner-padding">
           <!-- Top Topic Buttons -->
           <div class="topic-bar">
             <div class="topic-scroll-container">
@@ -187,6 +281,7 @@
               </button>
             </div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -397,7 +492,8 @@ export default {
       currentStreak: 0,
       submissionDates: new Set(),
       viewDate: new Date(), // Date tracking the month being viewed
-      activeTopic: '' // Hardcoded topic filter: '', 'Algorithms', 'Databases'
+      activeTopic: '', // Hardcoded topic filter: '', 'Algorithms', 'Databases'
+      bannerInterval: null // Timer for auto-scrolling
     }
   },
   mounted() {
@@ -409,6 +505,10 @@ export default {
     if (this.isAuthenticated) {
       this.$store.dispatch('getProfile')
     }
+    this.startAutoScroll()
+  },
+  beforeDestroy() {
+    this.stopAutoScroll()
   },
   methods: {
     init(simulate = false) {
@@ -709,6 +809,33 @@ export default {
       const currentIndex = limits.indexOf(this.query.limit)
       const nextIndex = (currentIndex + 1) % limits.length
       this.changeLimit(limits[nextIndex])
+    },
+    handleBannerClick(type) {
+      this.$Notice.info({
+        title: 'Collection Selected',
+        desc: `Navigating to ${type.toUpperCase()} pathway...`
+      })
+    },
+    startAutoScroll() {
+      this.bannerInterval = setInterval(() => {
+        const el = this.$refs.bannerScroll
+        if (!el) return
+        
+        const cardWidth = el.querySelector('.forge-banner-card').offsetWidth + 16
+        const maxScroll = el.scrollWidth - el.clientWidth
+        
+        if (el.scrollLeft >= maxScroll - 10) {
+          el.scrollTo({ left: 0, behavior: 'smooth' })
+        } else {
+          el.scrollBy({ left: cardWidth, behavior: 'smooth' })
+        }
+      }, 4000) // Scroll every 4s for comfortable browsing
+    },
+    stopAutoScroll() {
+      if (this.bannerInterval) {
+        clearInterval(this.bannerInterval)
+        this.bannerInterval = null
+      }
     }
   },
   computed: {
@@ -833,9 +960,16 @@ export default {
   margin: 0 auto;
 }
 
-.main-column {
+.left-column-wrapper {
   flex: 1;
+  min-width: 0;
   margin-top: 82px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.main-column {
   min-width: 0;
   background: var(--nexus-surface);
   border: var(--nexus-border-width) solid var(--nexus-border-solid);
@@ -1669,4 +1803,178 @@ export default {
   letter-spacing: 0.05em !important;
   border-radius: 0 !important;
 }
+/* Banner Cards Section */
+.forge-banners-viewport {
+  margin-bottom: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.forge-banners-grid {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 10px;
+  
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.forge-banner-card {
+  flex: 0 0 calc(33.33% - 11px); /* Show ~3 cards at a time to enable scrolling */
+  scroll-snap-align: start;
+  position: relative;
+  height: 200px;
+  background-color: #0d1117;
+  border: var(--nexus-border-width) solid var(--nexus-border);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px;
+}
+
+.banner-graphic {
+  position: absolute;
+  top: 0; right: 0;
+  width: 150px;
+  height: 150px;
+  opacity: 0.8;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate(20%, -20%);
+  
+  .graphic-svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.banner-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.8) 100%);
+  z-index: 2;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
+    background-size: 20px 20px;
+    pointer-events: none;
+  }
+}
+
+.banner-content {
+  position: relative;
+  z-index: 3;
+}
+
+.banner-label {
+  font-family: var(--font-body, 'JetBrains Mono', monospace);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: var(--nexus-primary);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.banner-title {
+  font-family: var(--font-subheading, 'Inter', sans-serif);
+  font-size: 28px;
+  font-weight: 900;
+  color: #fff;
+  margin: 0;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+}
+
+.banner-desc {
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  margin: 8px 0 0 0;
+  line-height: 1.4;
+  max-width: 80%;
+}
+
+.banner-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 4px 10px;
+  background: var(--nexus-primary);
+  color: #000;
+  font-size: 10px;
+  font-weight: 900;
+  z-index: 4;
+  text-transform: uppercase;
+
+  &.live {
+    background: transparent;
+    color: var(--nexus-primary);
+    border: 1.5px solid var(--nexus-primary);
+    animation: blink 2s infinite;
+  }
+}
+
+.banner-progress {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 3px; width: 60%;
+  background: var(--nexus-primary);
+  z-index: 5;
+  box-shadow: 0 0 15px var(--nexus-primary);
+}
+
+/* Specific Card Themes (Abstract CSS) */
+.sql-50 {
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+  border-bottom: 3px solid #6366f1;
+  color: #a5b4fc;
+  &:hover { box-shadow: 0 0 30px rgba(99, 102, 241, 0.4); transform: translateY(-4px); }
+}
+
+.top-150 {
+  background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+  border-bottom: 3px solid #f59e0b;
+  color: #fcd34d;
+  &:hover { box-shadow: 0 0 30px rgba(245, 158, 11, 0.4); transform: translateY(-4px); }
+}
+
+.leetcode-75 {
+  background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+  border-bottom: 3px solid #10b981;
+  color: #6ee7b7;
+  &:hover { box-shadow: 0 0 30px rgba(16, 185, 129, 0.4); transform: translateY(-4px); }
+}
+
+.graph-mastery {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+  border-bottom: 3px solid #3b82f6;
+  color: #93c5fd;
+  &:hover { box-shadow: 0 0 30px rgba(59, 130, 246, 0.4); transform: translateY(-4px); }
+}
+
+.daily-challenge {
+  background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%);
+  border-bottom: 3px solid #8b5cf6;
+  color: #c4b5fd;
+  &:hover { box-shadow: 0 0 30px rgba(139, 92, 246, 0.4); transform: translateY(-4px); }
+}
+
+@keyframes blink {
+  0% { opacity: 1; }
+  50% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
 </style>
