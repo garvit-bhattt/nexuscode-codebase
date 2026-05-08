@@ -19,12 +19,13 @@ services:
   oj-redis:
     image: redis:7-alpine
     container_name: oj-redis
+    command: redis-server --requirepass "ChangeThisToSecureRedisP@ss2024!" --appendonly yes
     volumes:
       - ./data/redis:/data
     networks:
       - oj-network
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "ChangeThisToSecureRedisP@ss2024!", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
