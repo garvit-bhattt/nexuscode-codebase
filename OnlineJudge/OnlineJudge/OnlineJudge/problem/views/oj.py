@@ -79,7 +79,7 @@ class ProblemAPI(APIView):
 
             try:
                 # Optimized: prefetch tags to avoid N+1 and select_related for creator
-                if request.user.is_admin_role():
+                if request.user.is_authenticated and request.user.is_admin_role():
                     problem = Problem.objects.select_related("created_by") \
                         .prefetch_related("tags") \
                         .get(_id=problem_id, contest_id__isnull=True)
