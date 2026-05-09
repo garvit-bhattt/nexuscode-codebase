@@ -135,6 +135,7 @@ services:
     volumes:
       - ./nginx-simple.conf:/etc/nginx/conf.d/default.conf:ro
       - ./OnlineJudgeFE/dist:/usr/share/nginx/html:ro
+      - ./CompilerIDE/dist:/usr/share/nginx/compiler:ro
     ports:
       - "80:80"
     depends_on:

@@ -77,3 +77,62 @@ body {
 .status-pulse {
   animation: pulse-soft 2s infinite;
 }
+
+/* AI Content Markdown Styling */
+.ai-content pre {
+  background: rgba(0, 0, 0, 0.4);
+  padding: 0.85rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+}
+
+.ai-content code {
+  font-family: 'JetBrains Mono', monospace;
+  color: #ff9d80;
+  background: rgba(255, 157, 128, 0.1);
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+}
+
+.ai-content pre code {
+  background: transparent;
+  padding: 0;
+  color: #e5e7eb;
+}
+
+.ai-content p {
+  margin-bottom: 0.75rem;
+}
+
+.ai-content p:last-child {
+  margin-bottom: 0;
+}
+
+.ai-content strong {
+  color: #fff;
+  font-weight: 700;
+}
+
+.ai-content ul, .ai-content ol {
+  margin-left: 1.25rem;
+  margin-bottom: 0.75rem;
+  list-style-type: disc;
+}
+
+.ai-content ol {
+  list-style-type: decimal;
+}
+
+.ai-content li {
+  margin-bottom: 0.4rem;
+}
+
+.ai-content u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--terracotta);
+}
