@@ -43,7 +43,7 @@ ALLOWED_HOSTS = list(dict.fromkeys([
     host.strip()
     for host in _allowed_hosts
     if host.strip()
-] + ["localhost", "127.0.0.1"]))
+] + ["localhost", "127.0.0.1", "oj-backend"]))
 
 # Build CSRF trusted origins from environment + auto-detected local IPs
 _env_origins = get_env("CSRF_TRUSTED_ORIGINS", "")

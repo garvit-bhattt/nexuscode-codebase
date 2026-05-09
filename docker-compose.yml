@@ -97,7 +97,7 @@ services:
       - oj-postgres
       - oj-redis
     healthcheck:
-      test: ["CMD-SHELL", "ps -o comm | grep -q 'python'"]
+      test: ["CMD-SHELL", "ps | grep -q '[p]ython'"]
       interval: 10s
       timeout: 5s
       retries: 3
