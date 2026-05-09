@@ -68,7 +68,7 @@ services:
       - oj-postgres
       - oj-redis
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf -H 'Host: app.nexuscode.codes' -H 'X-Forwarded-Proto: https' http://localhost:8000/api/website || exit 1"]
+      test: ["CMD-SHELL", "curl -sf -H 'Host: localhost' http://localhost:8000/api/website || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
