@@ -140,6 +140,7 @@ services:
       - "80:80"
     depends_on:
       - oj-backend
+      - judge-server
     networks:
       - oj-network
 
