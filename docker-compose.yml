@@ -112,6 +112,8 @@ services:
       - .env
     environment:
       - BACKEND_URL=http://oj-backend:8000/api/judge_server_heartbeat
+      - REDIS_HOST=oj-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
     volumes:
       - ./data/judge_server/log:/var/log/judge_server
       - ./data/backend/test_case:/test_case:ro
