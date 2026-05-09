@@ -169,8 +169,11 @@ class Judge0Dispatcher(DispatcherBase):
     def __init__(self, submission, problem, code=None):
         super().__init__()
         self.submission = submission
-        self.problem = problem
-        self.code = code or submission.code
+        if isinstance(problem, (int, str)):
+            self.problem = Problem.objects.get(id=problem)
+        else:
+            self.problem = problem
+        self.code = code or self.submission.code
 
     def _map_status(self, judge0_status_id):
         # Maps Judge0 status to NexusCode JudgeStatus
@@ -299,7 +302,76 @@ class Judge0Dispatcher(DispatcherBase):
             logger.info(f"✅ ACCEPTED | All {total} test cases passed!")
         else:
             logger.info(f"📊 RESULT | {accepted}/{total} test cases passed")
-        return {"err": None, "data": results}
+    def poll_result(self, tokens, tc_indices, language_id, iteration=0):
+        from judge.tasks import poll_judge0_results_task
+        from submission.models import JudgeStatus
+
+        if iteration > 60:
+            logger.error(f"❌ TIMEOUT | Submission {self.submission.id} exceeded max polling iterations.")
+            Submission.objects.filter(id=self.submission.id).update(result=JudgeStatus.SYSTEM_ERROR)
+            return
+
+        queries = "&".join([f"tokens={t}" for t in tokens])
+        poll_url = urljoin(settings.JUDGE0_URL, f"submissions/batch?{queries}&base64_encoded=true&fields=token,stdout,stderr,status,memory,time,compile_output")
+        
+        try:
+            resp = requests.get(poll_url, timeout=15)
+            poll_resp = resp.json()
+            poll_data = poll_resp.get("submissions", [])
+            
+            if not poll_data:
+                logger.warning(f"⚠️ NO DATA | Polling returned no submissions for {self.submission.id}, retrying...")
+                poll_judge0_results_task.send_with_options(
+                    args=(self.submission.id, self.problem.id, tokens, tc_indices, language_id, iteration + 1),
+                    delay=3000
+                )
+                return
+
+            all_finished = True
+            for item in poll_data:
+                status_id = item.get("status", {}).get("id", 1) if item.get("status") else 1
+                if status_id <= 2: # In Queue or Processing
+                    all_finished = False
+                    break
+            
+            if not all_finished:
+                delay = 2000 if iteration < 5 else 5000
+                poll_judge0_results_task.send_with_options(
+                    args=(self.submission.id, self.problem.id, tokens, tc_indices, language_id, iteration + 1),
+                    delay=delay
+                )
+                return
+
+            # All finished! Map results
+            logger.info(f"✅ RESULTS READY | Mapping {len(poll_data)} test cases for Submission {self.submission.id}")
+            results = []
+            for i, resp_item in enumerate(poll_data):
+                status_id = resp_item["status"]["id"]
+                if status_id == 6: # Compile Error
+                    compile_output = base64.b64decode(resp_item.get("compile_output", "") or "").decode("utf-8", "ignore")
+                    JudgeDispatcher(self.submission.id, self.problem.id).update_submission_result({"err": "Compile Error", "data": compile_output})
+                    return
+
+                results.append({
+                    "test_case": tc_indices[i],
+                    "result": self._map_status(status_id),
+                    "cpu_time": int(float(resp_item.get("time") or 0) * 1000),
+                    "memory": int(resp_item.get("memory") or 0) * 1024,
+                    "output": base64.b64decode(resp_item.get("stdout", "") or "").decode("utf-8", "ignore"),
+                    "stderr": base64.b64decode(resp_item.get("stderr", "") or "").decode("utf-8", "ignore")
+                })
+            
+            # Final Hand-off to JudgeDispatcher for core update (includes universal normalization)
+            JudgeDispatcher(self.submission.id, self.problem.id).update_submission_result({"err": None, "data": results})
+            
+        except Exception as e:
+            logger.error(f"⚠️ POLLING EXCEPTION | {self.submission.id} | {e}")
+            poll_judge0_results_task.send_with_options(
+                args=(self.submission.id, self.problem.id, tokens, tc_indices, language_id, iteration + 1),
+                delay=5000
+            )
+
+
 
 
 class Judge0IdeDispatcher(Judge0Dispatcher):

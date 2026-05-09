@@ -18,7 +18,7 @@ def judge_task(submission_id, problem_id):
         
     logger = logging.getLogger("oj.judge")
     logger.info(f"👷 WORKER | Received judge_task | Submission: {submission_id}")
-    JudgeDispatcher(submission, problem_id).judge()
+    JudgeDispatcher(submission.id, problem_id).judge()
 
 
 @dramatiq.actor(queue_name="judge", **DRAMATIQ_WORKER_ARGS())
@@ -28,10 +28,9 @@ def process_pending_task_task():
 
 
 @dramatiq.actor(queue_name="judge0_poll", **DRAMATIQ_WORKER_ARGS())
-def poll_judge0_results_task(submission_id, problem_id, token):
-    from django.conf import settings
-    from judge.dispatcher import Judge0Dispatcher
+def poll_judge0_results_task(submission_id, problem_id, tokens, tc_indices, language_id, iteration=0):
     from submission.models import Submission
+    from judge.dispatcher import Judge0Dispatcher
     
     try:
         submission = Submission.objects.get(id=submission_id)
@@ -39,7 +38,8 @@ def poll_judge0_results_task(submission_id, problem_id, token):
         return
 
     logger = logging.getLogger("oj.judge")
-    logger.info(f"📡 WORKER | Polling Judge0 | Submission: {submission_id} | Token: {token}")
+    logger.info(f"📡 WORKER | Polling Judge0 | Submission: {submission_id} | Tokens: {len(tokens)}")
     
     dispatcher = Judge0Dispatcher(submission, problem_id)
-    dispatcher.poll_result(token)
+    dispatcher.poll_result(tokens, tc_indices, language_id, iteration)
+
