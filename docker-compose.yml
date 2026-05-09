@@ -110,6 +110,8 @@ services:
       dockerfile: JudgeServer/Dockerfile
     env_file:
       - .env
+    environment:
+      - BACKEND_URL=http://oj-backend:8000/api/judge_server_heartbeat
     volumes:
       - ./data/judge_server/log:/var/log/judge_server
       - ./data/backend/test_case:/test_case:ro
