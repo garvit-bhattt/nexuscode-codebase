@@ -1,10 +1,37 @@
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, AnonymousUser
 from django.conf import settings
 from django.db import models
 from utils.models import JSONField
 from .models_activity import AdminActivityLog
 from .models_report import StudentActivity, HealthAlert
 import uuid
+
+
+# Monkeypatch AnonymousUser to support custom role checks used in views/decorators
+def is_admin_role(self):
+    return False
+
+
+def is_admin(self):
+    return False
+
+
+def is_super_admin(self):
+    return False
+
+
+def is_contest_admin(self, contest):
+    return False
+
+
+def can_mgmt_all_problem(self):
+    return False
+
+
+AnonymousUser.is_admin_role = is_admin_role
+AnonymousUser.is_super_admin = is_super_admin
+AnonymousUser.is_contest_admin = is_contest_admin
+AnonymousUser.can_mgmt_all_problem = can_mgmt_all_problem
 
 
 class AdminType(object):
