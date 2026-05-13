@@ -19,7 +19,7 @@
 /* === NEXUS DOCK (SIDEBAR NAVIGATION) === */
 .nexus-dock {
   width: 52px;
-  background: rgba(26, 26, 26, 0.95);
+  background: rgba(255, 184, 184, 0.95);
   border: var(--nexus-border-width-thick) solid rgba(201, 100, 66, 0.15);
   display: flex;
   flex-direction: column;
@@ -40,7 +40,7 @@
     position: relative;
     transition: all 0.2s ease;
     border-left: 3px solid transparent;
-    
+
     .dock-svg {
       color: rgba(255, 255, 255, 0.5);
       transition: all 0.2s ease;
@@ -55,7 +55,7 @@
     &.active {
       border-left-color: var(--nexus-primary);
       background: rgba(201, 100, 66, 0.1);
-      
+
       .dock-svg {
         color: var(--nexus-primary);
       }
@@ -117,19 +117,19 @@
   letter-spacing: 1px;
   border: 2px solid;
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-  
+
   &.low {
     color: var(--nexus-success);
     border-color: var(--nexus-success);
     background: rgba(74, 222, 128, 0.1);
   }
-  
+
   &.mid {
     color: var(--nexus-warning);
     border-color: var(--nexus-warning);
     background: rgba(251, 191, 36, 0.1);
   }
-  
+
   &.high {
     color: var(--nexus-danger);
     border-color: var(--nexus-danger);
@@ -211,21 +211,21 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: 16px;
-  
+
   /* Custom scrollbar */
   &::-webkit-scrollbar {
     width: 8px;
   }
-  
+
   &::-webkit-scrollbar-track {
     background: rgba(26, 26, 26, 0.5);
   }
-  
+
   &::-webkit-scrollbar-thumb {
     background: rgba(201, 100, 66, 0.3);
     border: 2px solid transparent;
     background-clip: padding-box;
-    
+
     &:hover {
       background: rgba(201, 100, 66, 0.5);
       background-clip: padding-box;
