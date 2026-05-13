@@ -9,9 +9,13 @@
             </el-select>
           </el-col>
           <el-col :span="6">
-            <el-button v-if="isOrgAdmin" type="primary" icon="el-icon-plus" @click="openCreateDialog" :disabled="!selectedOrgId">
-              Create Batch
-            </el-button>
+            <el-tooltip v-if="canCreateBatch" :content="!selectedOrgId ? 'Please select an organization first' : 'Create a new batch'" placement="top">
+              <span>
+                <el-button type="primary" icon="el-icon-plus" @click="openCreateDialog" :disabled="!selectedOrgId" style="pointer-events: auto;">
+                  Create Batch
+                </el-button>
+              </span>
+            </el-tooltip>
           </el-col>
           <el-col :span="12">
             <el-input v-model="keyword" prefix-icon="el-icon-search" placeholder="Search Batches..."></el-input>
@@ -31,7 +35,7 @@
           <template slot-scope="{row}">
             <icon-btn name="Edit / Manage" icon="edit" @click.native="openEditDialog(row)"></icon-btn>
             <icon-btn name="Bulk Onboard" icon="plus" @click.native="openOnboardDialog(row)"></icon-btn>
-            <icon-btn v-if="isOrgAdmin" name="Delete" icon="trash" @click.native="deleteBatch(row.id)"></icon-btn>
+            <icon-btn v-if="canCreateBatch" name="Delete" icon="trash" @click.native="deleteBatch(row.id)"></icon-btn>
           </template>
         </el-table-column>
       </el-table>
@@ -162,11 +166,18 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex'
 import api from '../../api.js'
 import papa from 'papaparse'
 
 export default {
   name: 'BatchList',
+  computed: {
+    ...mapGetters(['isSuperAdmin', 'isOrgAdmin', 'user']),
+    canCreateBatch () {
+      return this.isSuperAdmin || this.isOrgAdmin
+    }
+  },
   data() {
     return {
       pageSize: 10,
@@ -229,7 +240,10 @@ export default {
       })
     },
     openCreateDialog() {
-      if (!this.selectedOrgId) return
+      if (!this.selectedOrgId) {
+        this.$warning('Please select an organization first before creating a batch.')
+        return
+      }
       this.isCreate = true
       this.activeTab = 'basic'
       this.currentBatch = { name: '', slug: '', organization_id: this.selectedOrgId }
