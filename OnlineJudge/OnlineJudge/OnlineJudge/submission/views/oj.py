@@ -150,7 +150,7 @@ class SubmissionAPI(CSRFExemptAPIView):
                                                    code=data["code"],
                                                    problem_id=problem.id,
                                                    submitted_files=submitted_files,
-                                                   ip=get_swarm_ip(request.user.id)[0] if any(request.user.email.endswith(suffix) for suffix in ["@nexuscode.in", "@nexuscode.bot", "@nexuscode.noid", "@example.com"]) else request.session.get("ip", request.META.get("REMOTE_ADDR", "127.0.0.1")),
+                                                   ip=get_swarm_ip(request.user.id)[0] if request.user.email and any(request.user.email.endswith(suffix) for suffix in ["@nexuscode.in", "@nexuscode.bot", "@nexuscode.noid", "@example.com"]) else request.session.get("ip", request.META.get("REMOTE_ADDR", "127.0.0.1")),
                                                    contest_id=data.get("contest_id"))
         except Exception as e:
             logger.exception(f"Submission Create Crash: {str(e)}")
