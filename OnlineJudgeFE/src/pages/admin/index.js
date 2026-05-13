@@ -18,7 +18,7 @@ import IconBtn from "./components/btn/IconBtn.vue";
 import Save from "./components/btn/Save.vue";
 import Cancel from "./components/btn/Cancel.vue";
 import "./style.less";
-// import './theme-flame.less'  // Disabled: Reverting to light mode
+import "./theme-flame.less";
 import ECharts from "vue-echarts/components/ECharts.vue";
 import "echarts/lib/chart/radar";
 import "echarts/lib/chart/bar";

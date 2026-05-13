@@ -15,10 +15,11 @@ export default {
 body {
   margin: 0;
   padding: 0;
-  font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+  font-family: "Outfit", "Inter", sans-serif;
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
-  background-color: #f0f2f5;
+  background-color: #050508 !important;
+  color: #ffffff;
 }
 
 #app {
@@ -26,5 +27,30 @@ body {
   top: 0;
   bottom: 0;
   width: 100%;
+}
+
+/* Global iView/ElementUI Overrides for Premium Admin */
+.el-card, .panel {
+  background: rgba(255, 255, 255, 0.03) !important;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+  color: #fff !important;
+}
+
+.el-table {
+  background: transparent !important;
+  color: #fff !important;
+  th {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #94a3b8 !important;
+  }
+  td {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  }
+  tr:hover td {
+    background: rgba(255, 255, 255, 0.02) !important;
+  }
 }
 </style>
