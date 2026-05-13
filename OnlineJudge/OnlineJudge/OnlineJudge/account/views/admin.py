@@ -10,7 +10,7 @@ from django.contrib.auth.hashers import make_password
 
 from submission.models import Submission, JudgeStatus
 from problem.models import Problem, ProblemTag, ProblemDifficulty
-from utils.api import APIView, validate_serializer
+from utils.api import APIView, validate_serializer, CSRFExemptAPIView
 from utils.shortcuts import rand_str, datetime2str
 
 from ..decorators import admin_role_required, super_admin_required
@@ -75,9 +75,6 @@ class UserAdminAPI(APIView):
             return self.error("User does not exist")
         if User.objects.filter(username=data["username"].lower()).exclude(id=user.id).exists():
             return self.error("Username already exists")
-        if User.objects.filter(email=data["email"].lower()).exclude(id=user.id).exists():
-            return self.error("Email already exists")
-
         pre_username = user.username
         user.username = data["username"].lower()
         user.email = data["email"].lower()
@@ -866,7 +863,7 @@ class AuditLogsAPI(APIView):
         # Format to match frontend expectations
         entries = [{
             'id': log.id,
-            'actor': log.username,
+            'actor': log.resource_name if log.action == 'LOGIN_FAILED' and log.username == 'Anonymous' else log.username,
             'action': log.get_action_display(),  # Use display name (e.g., "Created" not "CREATE")
             'model': log.resource_type,
             'object_repr': log.resource_name or f"{log.resource_type} #{log.resource_id}" if log.resource_id else "",
@@ -879,7 +876,7 @@ class AuditLogsAPI(APIView):
             'total': AdminActivityLog.objects.count()
         })
 
-class NoidConfigAPI(APIView):
+class NoidConfigAPI(CSRFExemptAPIView):
     @staticmethod
     def _parse_bool(value):
         if isinstance(value, bool):
@@ -907,8 +904,14 @@ class NoidConfigAPI(APIView):
         if not config:
             config = NoidGlobalConfig.objects.create()
         return self.success({
-            "creation_rate_per_hour": config.creation_rate_per_hour,
-            "submission_rate_per_hour": config.submission_rate_per_hour,
+            "daily_creation_limit": config.daily_creation_limit,
+            "submission_min_amount": config.submission_min_amount,
+            "submission_max_amount": config.submission_max_amount,
+            "wake_up_window_min_hours": config.wake_up_window_min_hours,
+            "wake_up_window_max_hours": config.wake_up_window_max_hours,
+            "max_concurrent_noids": config.max_concurrent_noids,
+            "daily_comment_limit": config.daily_comment_limit,
+            "community_noid_active": config.community_noid_active,
             "is_active": config.is_active
         })
 
@@ -919,14 +922,45 @@ class NoidConfigAPI(APIView):
         if not config:
             config = NoidGlobalConfig.objects.create()
 
-        if "creation_rate_per_hour" in data:
-            config.creation_rate_per_hour = float(data["creation_rate_per_hour"])
-        if "submission_rate_per_hour" in data:
-            config.submission_rate_per_hour = float(data["submission_rate_per_hour"])
+        changed_fields = []
+        if "daily_creation_limit" in data:
+            config.daily_creation_limit = int(data["daily_creation_limit"])
+            changed_fields.append("daily_creation_limit")
+        if "submission_min_amount" in data:
+            config.submission_min_amount = int(data["submission_min_amount"])
+            changed_fields.append("submission_min_amount")
+        if "submission_max_amount" in data:
+            config.submission_max_amount = int(data["submission_max_amount"])
+            changed_fields.append("submission_max_amount")
+        if "wake_up_window_min_hours" in data:
+            config.wake_up_window_min_hours = float(data["wake_up_window_min_hours"])
+            changed_fields.append("wake_up_window_min_hours")
+        if "wake_up_window_max_hours" in data:
+            config.wake_up_window_max_hours = float(data["wake_up_window_max_hours"])
+            changed_fields.append("wake_up_window_max_hours")
+        if "max_concurrent_noids" in data:
+            config.max_concurrent_noids = int(data["max_concurrent_noids"])
+            changed_fields.append("max_concurrent_noids")
+        if "daily_comment_limit" in data:
+            config.daily_comment_limit = int(data["daily_comment_limit"])
+            changed_fields.append("daily_comment_limit")
+        if "community_noid_active" in data:
+            val = data["community_noid_active"]
+            if isinstance(val, str):
+                config.community_noid_active = val.lower() in ("true", "1", "yes")
+            else:
+                config.community_noid_active = bool(val)
+            changed_fields.append("community_noid_active")
         if "is_active" in data:
-            config.is_active = self._parse_bool(data["is_active"])
+            val = data["is_active"]
+            if isinstance(val, str):
+                config.is_active = val.lower() in ("true", "1", "yes")
+            else:
+                config.is_active = bool(val)
+            changed_fields.append("is_active")
         config.save()
 
+        AdminActivityLog.log(request, "CONFIG_CHANGE", "NoidGlobalConfig", config.id, "Noid Global Config", {"changed_fields": changed_fields})
         return self.success()
 
 

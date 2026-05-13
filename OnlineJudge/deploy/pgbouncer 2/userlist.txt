@@ -1,0 +1,6 @@
+; PgBouncer userlist - format: "username" "password"
+; Password is MD5 hash: md5 + md5(password + username)
+; For user 'onlinejudge' with password 'onlinejudge':
+; md5(onlinejudgeonlinejudge) = md5 hash
+; We use plain text here and let auth_type=md5 handle it
+"onlinejudge" "onlinejudge"

@@ -3,35 +3,33 @@ import re
 import json
 import time
 import requests as req
+import subprocess
 
-# Mapping: LC-1 is problem ID 314
-START_LC_ID = 1
-END_LC_ID = 350
 SOLUTIONS_DIR = "/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/noids/data/solutions"
 CACHE_FILE = "/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudge/OnlineJudge/OnlineJudge/leetcode_folders.json"
+MAPPING_FILE = os.path.join(SOLUTIONS_DIR, "mapping.json")
 
-def get_db_mapping():
-    """Get the actual (ID, _id) mapping from the backend via docker exec shell."""
-    import subprocess
+def slugify(text):
+    text = text.lower()
+    text = re.sub(r'[^\w\s-]', '', text)
+    text = re.sub(r'[-\s]+', '-', text).strip('-')
+    return text
+
+def get_db_problems():
+    """Get all problems (id, _id, title) from the backend."""
     cmd = [
-        "docker", "exec", "v2-oj-backend-1", "python", "manage.py", "shell", "-c",
-        "from problem.models import Problem; import json; print(json.dumps({p._id: p.id for p in Problem.objects.all()}))"
+        "docker", "exec", "codebase-judge-system-v1-oj-backend-1", "python", "manage.py", "shell", "-c",
+        "from problem.models import Problem; import json; print(json.dumps([{'id': p.id, '_id': p._id, 'title': p.title} for p in Problem.objects.all()]))"
     ]
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
-        return {}
+        print(f"Error executing docker command: {result.stderr}")
+        return []
     output = result.stdout.strip()
-    match = re.search(r'\{.*\}', output)
-    return json.loads(match.group()) if match else {}
+    match = re.search(r'\[.*\]', output)
+    return json.loads(match.group()) if match else []
 
-os.makedirs(SOLUTIONS_DIR, exist_ok=True)
-
-leetcode_folders = {}
-if os.path.exists(CACHE_FILE):
-    with open(CACHE_FILE, "r") as f:
-        leetcode_folders = json.load(f)
-
-def fetch_solutions(lc_id):
+def fetch_solutions(lc_id, leetcode_folders):
     """Fetch Python3 and C++ solutions from doocs/leetcode README."""
     folder_name = leetcode_folders.get(str(lc_id))
     if not folder_name:
@@ -43,78 +41,108 @@ def fetch_solutions(lc_id):
     
     # Try fetching English README first
     readme_url = f"https://raw.githubusercontent.com/doocs/leetcode/main/solution/{range_str}/{folder_name.replace(' ', '%20')}/README_EN.md"
-    resp = req.get(readme_url, timeout=10)
-    
-    if resp.status_code != 200:
-        # Fallback to default README
-        readme_url = f"https://raw.githubusercontent.com/doocs/leetcode/main/solution/{range_str}/{folder_name.replace(' ', '%20')}/README.md"
+    try:
         resp = req.get(readme_url, timeout=10)
-    
-    if resp.status_code != 200:
+        if resp.status_code != 200:
+            readme_url = f"https://raw.githubusercontent.com/doocs/leetcode/main/solution/{range_str}/{folder_name.replace(' ', '%20')}/README.md"
+            resp = req.get(readme_url, timeout=10)
+        
+        if resp.status_code != 200:
+            return None, None
+        
+        content = resp.text
+        py_solution = extract_code(content, 'python')
+        cpp_solution = extract_code(content, 'cpp')
+        return py_solution, cpp_solution
+    except Exception as e:
+        print(f"Error fetching for LC-{lc_id}: {e}")
         return None, None
-    
-    content = resp.text
-    
-    # Extract Python3
-    py_solution = None
-    py_blocks = re.findall(r'```python\n(.*?)```', content, re.DOTALL)
-    if py_blocks:
-        for block in py_blocks:
-            if 'class Solution' in block:
-                py_solution = block.strip()
-                break
-        if not py_solution: py_solution = py_blocks[0].strip()
-        
-    # Extract C++
-    cpp_solution = None
-    cpp_blocks = re.findall(r'```cpp\n(.*?)```', content, re.DOTALL)
-    if cpp_blocks:
-        for block in cpp_blocks:
-            if 'class Solution' in block:
-                cpp_solution = block.strip()
-                break
-        if not cpp_solution: cpp_solution = cpp_blocks[0].strip()
-        
-    return py_solution, cpp_solution
+
+def extract_code(content, lang):
+    blocks = re.findall(rf'```{lang}\n(.*?)```', content, re.DOTALL)
+    if not blocks:
+        return None
+    for block in blocks:
+        if 'class Solution' in block:
+            return block.strip()
+    return blocks[0].strip()
 
 def main():
-    print(f"Seeding solutions for LC-{START_LC_ID} to LC-{END_LC_ID}...")
-    mapping = get_db_mapping()
-    if not mapping:
-        print("Warning: Could not fetch DB mapping. Falling back to offset 313 (risky).")
+    os.makedirs(SOLUTIONS_DIR, exist_ok=True)
     
+    if not os.path.exists(CACHE_FILE):
+        print(f"Error: {CACHE_FILE} not found!")
+        return
+
+    with open(CACHE_FILE, "r") as f:
+        leetcode_folders = json.load(f)
+    
+    problems = get_db_problems()
+    if not problems:
+        print("No problems found in DB.")
+        return
+        
+    print(f"Found {len(problems)} problems in DB.")
+    
+    mapping = {}
+    if os.path.exists(MAPPING_FILE):
+        try:
+            with open(MAPPING_FILE, "r") as f:
+                mapping = json.load(f)
+        except:
+            mapping = {}
+            
     success_count = 0
-    for lc_id in range(START_LC_ID, END_LC_ID + 1):
-        lc_id_str = f"LC-{lc_id}"
-        internal_id = mapping.get(lc_id_str, lc_id + 313) # Fallback to 313 if not in mapping
+    for p in problems:
+        db_id = str(p['id'])
+        display_id = p['_id']
+        title = p['title']
+        slug = slugify(title)
         
-        # Check if already exists to save time/requests
-        py_exists = os.path.exists(os.path.join(SOLUTIONS_DIR, f"{internal_id}.python3.txt"))
-        cpp_exists = os.path.exists(os.path.join(SOLUTIONS_DIR, f"{internal_id}.cpp.txt"))
-        
-        if py_exists and cpp_exists:
+        # Map display_id to LC ID
+        lc_id_match = re.search(r'(\d+)', display_id)
+        if not lc_id_match:
+            # Maybe it's a word-based ID like "wiggle"
+            # We can't easily map to LC ID without a more complex map, 
+            # but we can at least record the slug.
+            mapping[db_id] = {"slug": slug, "title": title}
             continue
             
-        py, cpp = fetch_solutions(lc_id)
+        lc_id = int(lc_id_match.group(1))
+        
+        # Save mapping
+        mapping[db_id] = {"slug": slug, "title": title}
+        
+        # Check if solutions already exist as slugs
+        py_path = os.path.join(SOLUTIONS_DIR, f"{slug}.python3.txt")
+        cpp_path = os.path.join(SOLUTIONS_DIR, f"{slug}.cpp.txt")
+        
+        if os.path.exists(py_path) or os.path.exists(cpp_path):
+            success_count += 1
+            continue
+            
+        py, cpp = fetch_solutions(lc_id, leetcode_folders)
         
         if py:
-            with open(os.path.join(SOLUTIONS_DIR, f"{internal_id}.python3.txt"), "w") as f:
+            with open(py_path, "w") as f:
                 f.write(py)
-        
         if cpp:
-            with open(os.path.join(SOLUTIONS_DIR, f"{internal_id}.cpp.txt"), "w") as f:
+            with open(cpp_path, "w") as f:
                 f.write(cpp)
-        
+                
         if py or cpp:
-            print(f"  LC-{lc_id} (ID:{internal_id}) Seeded: PY={'Yes' if py else 'No'}, CPP={'Yes' if cpp else 'No'}")
+            print(f"Seeded: {title} (LC-{lc_id}) -> {slug}")
             success_count += 1
         else:
-            print(f"  LC-{lc_id} (ID:{internal_id}) FAILED.")
+            print(f"Failed to fetch solutions for: {title} (LC-{lc_id})")
             
-        # Small delay to avoid overwhelming raw.githubusercontent.com
-        time.sleep(0.05)
+        # Small delay
+        time.sleep(0.02)
         
-    print(f"Seeding complete. Seeded {success_count} problems.")
+    with open(MAPPING_FILE, "w") as f:
+        json.dump(mapping, f, indent=2)
+        
+    print(f"\nComplete. {success_count} problems have solutions in {SOLUTIONS_DIR}")
 
 if __name__ == "__main__":
     main()

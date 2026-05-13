@@ -127,6 +127,12 @@ class CaptchaValidator(CaptchaManager):
 
     def is_required(self, request, endpoint: str) -> bool:
         if not self.enabled: return False
+        
+        # Bypass CAPTCHA for Noid requests
+        from utils.throttling import is_noid_request
+        if is_noid_request(request):
+            return False
+            
         if endpoint in ['register', 'password_reset']: return True
         if endpoint == 'login':
             ip = self._get_client_ip(request)

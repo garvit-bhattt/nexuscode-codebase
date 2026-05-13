@@ -265,9 +265,15 @@ class UserProfile(models.Model):
 
 
 class NoidGlobalConfig(models.Model):
-    creation_rate_per_hour = models.FloatField(default=0.0)
-    submission_rate_per_hour = models.FloatField(default=0.0)
     is_active = models.BooleanField(default=False)
+    daily_creation_limit = models.IntegerField(default=10)
+    submission_min_amount = models.IntegerField(default=1)
+    submission_max_amount = models.IntegerField(default=20)
+    wake_up_window_min_hours = models.FloatField(default=0.5)
+    wake_up_window_max_hours = models.FloatField(default=5.0)
+    max_concurrent_noids = models.IntegerField(default=10)
+    daily_comment_limit = models.IntegerField(default=10)
+    community_noid_active = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

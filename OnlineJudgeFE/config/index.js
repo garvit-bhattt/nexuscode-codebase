@@ -7,10 +7,10 @@ const commonProxy = {
   onProxyReq: (proxyReq, req, res) => {
     proxyReq.setHeader(
       "Referer",
-      process.env.TARGET || "http://host.docker.internal:8000"
+      process.env.TARGET || "http://localhost:8000"
     );
   },
-  target: process.env.TARGET || "http://host.docker.internal:8000",
+  target: process.env.TARGET || "http://localhost:8000",
   changeOrigin: true,
 };
 
@@ -48,7 +48,7 @@ module.exports = {
       "/accounts": commonProxy,
       "/public": commonProxy,
       "/ws": {
-        target: process.env.TARGET || "http://host.docker.internal:8000",
+        target: process.env.TARGET || "http://localhost:8000",
         changeOrigin: true,
         ws: true,
       },

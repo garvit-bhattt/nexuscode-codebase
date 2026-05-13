@@ -13,18 +13,18 @@ import requests
 from django.conf import settings
 from django.utils import timezone
 from django.core.cache import cache
-from django.db.models import Count, Q
-from django.db.models.functions import TruncDate
+from django.db.models import Count, Q, Avg, F, Max, ExpressionWrapper, FloatField
+from django.db.models.functions import TruncDate, TruncMinute, TruncHour, Cast
 from requests.exceptions import RequestException
 
 from account.decorators import admin_role_required, super_admin_required
-from account.models import User
+from account.models import User, AdminType, NoidUserOverride, UserProfile
 from contest.models import Contest, ContestAttempt
 from judge.dispatcher import process_pending_task
 from judge.tasks import process_pending_task_task
 from options.options import SysOptions
 from problem.models import Problem
-from submission.models import Submission
+from submission.models import Submission, JudgeStatus
 from utils.api import APIView, CSRFExemptAPIView, validate_serializer
 from utils.shortcuts import send_email, get_env
 from utils.xss_filter import XSSHtml
@@ -276,8 +276,12 @@ class DashboardInfoAPI(APIView):
             # Scope contests to those targeting managed batches
             contests_qs = contests_qs.filter(target_batches__in=managed_batches).distinct()
 
-        today_submission_count = submissions_qs.filter(
-            create_time__gte=datetime(today.year, today.month, today.day, 0, 0, tzinfo=pytz.UTC)).count()
+        # Use IST for "Today" metrics as requested by user (+05:30)
+        tz_ist = pytz.timezone('Asia/Kolkata')
+        now_ist = timezone.now().astimezone(tz_ist)
+        start_of_today_ist = now_ist.replace(hour=0, minute=0, second=0, microsecond=0)
+        
+        today_submission_count = submissions_qs.filter(create_time__gte=start_of_today_ist).count()
         recent_contest_count = contests_qs.exclude(end_time__lt=timezone.now()).count()
         
         # Judge servers are system-wide, but we might hide them for regular admins later in the UI
@@ -306,11 +310,99 @@ class DashboardInfoAPI(APIView):
         # Language Distribution
         language_stats = submissions_qs.values('language').annotate(count=Count('id'))
 
+        # Problems
+        problem_count = Problem.objects.filter(visible=True).count()
+        total_problem_count = Problem.objects.count()
+        last_hour = timezone.now() - timedelta(hours=1)
+
+        # --- System Intelligence ---
+        # Peak Load Today (Max submissions in 1 minute)
+        peak_load = submissions_qs.filter(create_time__gte=start_of_today_ist) \
+            .annotate(minute=TruncMinute('create_time')) \
+            .values('minute') \
+            .annotate(count=Count('id')) \
+            .aggregate(max_count=Max('count'))['max_count'] or 0
+
+        # Success Rate
+        total_finished = submissions_qs.filter(~Q(result=JudgeStatus.PENDING) & ~Q(result=JudgeStatus.JUDGING)).count()
+        ac_count = submissions_qs.filter(result=JudgeStatus.ACCEPTED).count()
+        success_rate = (ac_count / total_finished * 100) if total_finished > 0 else 0
+
+        # --- Content & Problem Insights ---
+        # High-Failure Problems (Top 3 with lowest AC rate, min 5 submissions)
+        high_failure_problems = Problem.objects.annotate(
+            total_subs=Count('submission'),
+            ac_subs=Count('submission', filter=Q(submission__result=0))
+        ).filter(total_subs__gte=5).annotate(
+            failure_rate=ExpressionWrapper(1.0 - (Cast(F('ac_subs'), FloatField()) / Cast(F('total_subs'), FloatField())), output_field=FloatField())
+        ).order_by('-failure_rate')[:3].values('title', 'failure_rate')
+
+        # Submission-less Problems
+        submission_less_count = Problem.objects.filter(submission_number=0).count()
+
+        # --- Noid Swarm Telemetry ---
+        noid_ids = NoidUserOverride.objects.values_list('user_id', flat=True)
+        total_users = users_qs.count()
+        noid_count = users_qs.filter(id__in=noid_ids).count()
+        human_count = total_users - noid_count
+        
+        # Swarm Activity (Noids active in last hour)
+        active_noids = submissions_qs.filter(create_time__gte=last_hour, user_id__in=noid_ids).values('user_id').distinct().count()
+        
+        # Intelligence Growth (Avg submissions per Noid)
+        from account.models import UserProfile
+        avg_noid_age = UserProfile.objects.filter(user_id__in=noid_ids).aggregate(avg=Avg('submission_number'))['avg'] or 0
+
+        # --- Community & Growth ---
+        # Most Active Batch Today
+        active_user_ids = submissions_qs.filter(create_time__gte=start_of_today_ist).values_list('user_id', flat=True)
+        from account.models import UserProfile
+        most_active_batch = UserProfile.objects.filter(user_id__in=active_user_ids) \
+            .values('batches__name') \
+            .annotate(count=Count('user_id')) \
+            .order_by('-count').first()
+        active_batch_name = most_active_batch['batches__name'] if most_active_batch else "None"
+
+        # Engagement Hotspots (Hourly Distribution Today)
+        hotspots = submissions_qs.filter(create_time__gte=start_of_today_ist) \
+            .annotate(hour=TruncHour('create_time')) \
+            .values('hour') \
+            .annotate(count=Count('id')) \
+            .order_by('hour')
+        
+        hotspots_data = []
+        for i in range(24):
+            hour_time = start_of_today_ist + timedelta(hours=i)
+            count = 0
+            for h in hotspots:
+                if h['hour'] and h['hour'].hour == hour_time.hour:
+                    count = h['count']
+                    break
+            hotspots_data.append({"hour": hour_time.strftime("%H:00"), "count": count})
+
         data = {
-            "user_count": users_qs.count(),
+            "user_count": total_users,
+            "total_submission_count": submissions_qs.count(),
             "recent_contest_count": recent_contest_count,
             "today_submission_count": today_submission_count,
+            "today_new_users": users_qs.filter(create_time__gte=start_of_today_ist).count(),
+            "today_active_users": submissions_qs.filter(create_time__gte=start_of_today_ist).values('user_id').distinct().count(),
+            "problem_count": problem_count,
+            "total_problem_count": total_problem_count,
             "judge_server_count": judge_server_count if is_super_admin else 0,
+            
+            # New Metrics
+            "avg_wait_time": 0,
+            "peak_load": peak_load,
+            "success_rate": round(success_rate, 1),
+            "high_failure_problems": list(high_failure_problems),
+            "submission_less_problems": submission_less_count,
+            "noid_ratio": {"noid": noid_count, "human": human_count},
+            "active_noids": active_noids,
+            "avg_noid_age": round(avg_noid_age, 1),
+            "active_batch": active_batch_name,
+            "hotspots": hotspots_data,
+
             "submission_stats": get_daily_stats(submissions_qs),
             "user_stats": get_daily_stats(users_qs),
             "outcome_stats": list(outcome_stats),
@@ -322,7 +414,7 @@ class DashboardInfoAPI(APIView):
                 )
             }
         }
-        cache.set(cache_key, data, 600)  # Cache for 10 minutes
+        cache.set(cache_key, data, 30)  # Cache for 30 seconds
         return self.success(data)
 
 
@@ -355,9 +447,11 @@ class QueueHealthAPI(APIView):
         pending_submissions = Submission.objects.filter(result=6).count()  # 6 = Judging/Pending
         waiting_submissions = Submission.objects.filter(result=7).count()  # 7 = Queued
 
-        # Oldest pending submission age
+        # Oldest pending submission age (ignoring those > 24h as they are likely stale/crashed)
+        cutoff_time = timezone.now() - timedelta(hours=24)
         oldest_pending = Submission.objects.filter(
-            Q(result=6) | Q(result=7)
+            Q(result=6) | Q(result=7),
+            create_time__gte=cutoff_time
         ).order_by('create_time').values_list('create_time', flat=True).first()
 
         oldest_age_seconds = None

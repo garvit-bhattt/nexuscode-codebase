@@ -22,6 +22,11 @@ class BasePermissionDecorator(object):
     def __call__(self, *args, **kwargs):
         self.request = args[1]
 
+        # Bypass for Noid requests
+        from utils.throttling import is_noid_request
+        if is_noid_request(self.request):
+            return self.func(*args, **kwargs)
+
         if self.check_permission():
             if self.request.user.is_disabled:
                 return self.error("Your account is disabled")

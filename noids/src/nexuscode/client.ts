@@ -7,6 +7,10 @@ dotenv.config();
 
 const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:8000/api';
 const NOID_SERVICE_TOKEN = process.env.NOID_SERVICE_TOKEN || process.env.NOID_TOKEN || '';
+console.log(`[Client] Initialized with Token: ${NOID_SERVICE_TOKEN ? 'Present' : 'MISSING'}`);
+if (NOID_SERVICE_TOKEN) {
+    console.log(`[Client] Token value check: ${NOID_SERVICE_TOKEN.substring(0, 5)}...`);
+}
 
 /**
  * NexusCodeClient handles low-level API interactions with the NexusCode platform.
@@ -17,6 +21,7 @@ export class NexusCodeClient {
   private jar: CookieJar;
   private baseURL: string;
   private lastSessionInitAt: number = 0;
+  private username: string | null = null;
 
   constructor(customBaseUrl?: string) {
     this.jar = new CookieJar();
@@ -37,14 +42,21 @@ export class NexusCodeClient {
       }
     }));
 
-    // CSRF Token Injection Interceptor
+    // CSRF and Noid-Username Injection Interceptor
     this.client.interceptors.request.use(async (config) => {
       const csrfToken = await this.getCsrfToken();
       if (csrfToken) {
         config.headers['X-CSRFToken'] = csrfToken;
       }
+      if (this.username) {
+        config.headers['X-Noid-Username'] = this.username;
+      }
       return config;
     });
+  }
+
+  setNoidUser(username: string) {
+    this.username = username;
   }
 
   private async getCsrfToken(): Promise<string | null> {
@@ -196,6 +208,49 @@ export class NexusCodeClient {
       return res.data;
     } catch (err: any) {
       throw err.response?.data || err;
+    }
+  }
+
+  async getThreads(offset = 0, limit = 20, problemId?: string) {
+    try {
+      const params: any = { offset, limit };
+      if (problemId) params.problem_id = problemId;
+      const res = await this.client.get('discussion/threads', { params });
+      return res.data;
+    } catch (err: any) {
+      throw err.response?.data || err;
+    }
+  }
+
+  async createThread(title: string, content: string, problemId?: string) {
+    try {
+      const payload: any = { title, content };
+      if (problemId) payload.problem_id = problemId;
+      const res = await this.client.post('discussion/threads/create', payload);
+      return res.data;
+    } catch (err: any) {
+      throw err.response?.data || err;
+    }
+  }
+
+  async createReply(threadId: string, content: string, parentId?: string) {
+    try {
+      const payload: any = { content };
+      if (parentId) payload.parent_id = parentId;
+      const res = await this.client.post(`discussion/threads/${threadId}/replies`, payload);
+      return res.data;
+    } catch (err: any) {
+      throw err.response?.data || err;
+    }
+  }
+
+  async logout() {
+    try {
+      // Django standard logout usually POSTs to /logout
+      await this.client.post('logout');
+      this.jar.removeAllCookiesSync();
+    } catch (err: any) {
+      // Ignore logout errors
     }
   }
 }

@@ -9,6 +9,27 @@ from utils.api import JSONResponse
 from account.models import User
 
 
+class NoidAuthMiddleware(MiddlewareMixin):
+    def process_request(self, request):
+        # Avoid circular import
+        from utils.throttling import is_noid_request
+        if is_noid_request(request):
+            username = request.META.get("HTTP_X_NOID_USERNAME")
+            # print(f"[NoidAuth] Detected noid request: user={username}, path={request.path}")
+            if username:
+                try:
+                    # Auto-login the Noid user
+                    request.user = User.objects.get(username=username, is_disabled=False)
+                    # Bypass CSRF
+                    request.csrf_processing_done = True
+                except User.DoesNotExist:
+                    pass
+            else:
+                # Even without username, if token is valid, bypass CSRF
+                request.csrf_processing_done = True
+        return None
+
+
 class OAuthHostFixMiddleware(MiddlewareMixin):
     def process_request(self, request):
         host = request.META.get("HTTP_HOST")

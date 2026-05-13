@@ -77,8 +77,8 @@ adduser -u 900 -S -G spj server 2>/dev/null || true
 # Create data directories if they don't exist
 mkdir -p $DATA/test_case
 chown -R server:spj $DATA 2>/dev/null || true
-find $DATA/test_case -type d -exec chmod 710 {} \; 2>/dev/null || true
-find $DATA/test_case -type f -exec chmod 640 {} \; 2>/dev/null || true
+# find $DATA/test_case -type d -exec chmod 710 {} \; 2>/dev/null || true
+# find $DATA/test_case -type f -exec chmod 640 {} \; 2>/dev/null || true
 
 # Start the command passed to docker (or default to daphne)
 if [ $# -eq 0 ]; then

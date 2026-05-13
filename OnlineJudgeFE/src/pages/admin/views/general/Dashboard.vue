@@ -1,28 +1,112 @@
 <template>
-  <div class="dashboard-wrapper">
-    <!-- Row 1: Key Statistics -->
+  <div class="dashboard-container">
+    <!-- Section 1: Platform Vitality -->
+    <h3 class="section-header"><i class="el-icon-fa-dashboard"></i> Platform Vitality</h3>
     <el-row :gutter="20" class="row-margin">
-      <el-col :sm="12" :md="6" v-if="isSuperAdmin">
-        <info-card color="#909399" icon="el-icon-fa-users" message="Total Users" iconSize="30px"
+      <el-col :sm="12" :md="6">
+        <info-card color="#409EFF" icon="el-icon-fa-users" message="Total Users"
           :value="infoData.user_count"></info-card>
       </el-col>
       <el-col :sm="12" :md="6">
-        <info-card color="#67C23A" icon="el-icon-fa-list" message="Today Submissions"
-          :value="infoData.today_submission_count"></info-card>
+        <info-card color="#67C23A" icon="el-icon-fa-list-alt" message="Total Submissions"
+          :value="infoData.total_submission_count"></info-card>
       </el-col>
       <el-col :sm="12" :md="6">
-        <info-card color="#409EFF" icon="el-icon-fa-trophy" message="Recent Contests"
+        <info-card color="#E6A23C" icon="el-icon-fa-trophy" message="Recent Contests"
           :value="infoData.recent_contest_count"></info-card>
       </el-col>
-      <el-col :sm="12" :md="6" v-if="isSuperAdmin">
-        <info-card color="#E6A23C" icon="el-icon-fa-server" message="Judge Servers"
-          :value="infoData.judge_server_count"></info-card>
+      <el-col :sm="12" :md="6">
+        <info-card color="#F56C6C" icon="el-icon-fa-question-circle" message="Visible Problems"
+          :value="infoData.problem_count + ' / ' + infoData.total_problem_count"></info-card>
       </el-col>
     </el-row>
 
-    <!-- Row 2: System Health (Queue SLO + Noid Telemetry) -->
+    <!-- Section 2: Real-time Engagement -->
+    <h3 class="section-header"><i class="el-icon-fa-bolt"></i> Real-time Engagement</h3>
+    <el-row :gutter="20" class="row-margin">
+      <el-col :sm="12" :md="6">
+        <info-card color="#67C23A" icon="el-icon-fa-send" message="Today's Submissions"
+          :value="infoData.today_submission_count"></info-card>
+      </el-col>
+      <el-col :sm="12" :md="6">
+        <info-card color="#9C27B0" icon="el-icon-fa-user-plus" message="New Users Today"
+          :value="infoData.today_new_users"></info-card>
+      </el-col>
+      <el-col :sm="12" :md="6">
+        <info-card color="#FF9800" icon="el-icon-fa-user-circle" message="Active Users Today"
+          :value="infoData.today_active_users"></info-card>
+      </el-col>
+      <el-col :sm="12" :md="6">
+        <info-card color="#F44336" icon="el-icon-fa-users" message="Most Active Batch"
+          :value="infoData.active_batch"></info-card>
+      </el-col>
+    </el-row>
+
+    <!-- Section 3: System Intelligence -->
+    <h3 class="section-header"><i class="el-icon-fa-lightbulb-o"></i> System Intelligence</h3>
+    <el-row :gutter="20" class="row-margin">
+      <el-col :sm="12" :md="8">
+        <info-card color="#00BCD4" icon="el-icon-fa-clock-o" message="Avg Wait Time"
+          :value="infoData.avg_wait_time + 's'"></info-card>
+      </el-col>
+      <el-col :sm="12" :md="8">
+        <info-card color="#FF5722" icon="el-icon-fa-area-chart" message="Peak Load (Minute)"
+          :value="infoData.peak_load"></info-card>
+      </el-col>
+      <el-col :sm="12" :md="8">
+        <info-card color="#4CAF50" icon="el-icon-fa-check-circle" message="Success Rate (Global)"
+          :value="infoData.success_rate + '%'"></info-card>
+      </el-col>
+    </el-row>
+
+    <!-- Section 4: Noid Swarm Telemetry -->
+    <h3 class="section-header"><i class="el-icon-fa-eye"></i> Noid Swarm Telemetry</h3>
+    <el-row :gutter="20" class="row-margin">
+      <el-col :sm="12" :md="8">
+        <el-card class="shadow-card" :body-style="{ padding: '0px' }">
+          <div class="card-header">Noid vs Human Ratio</div>
+          <div class="chart-container">
+            <ECharts :options="noidRatioChartOption" style="width: 100%; height: 180px;" :autoresize="true"></ECharts>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :sm="12" :md="8">
+        <info-card color="#607D8B" icon="el-icon-fa-plug" message="Active Noids (1h)"
+          :value="infoData.active_noids"></info-card>
+        <div style="margin-top: 20px;"></div>
+        <info-card color="#795548" icon="el-icon-fa-graduation-cap" message="Intelligence Growth (Avg Age)"
+          :value="infoData.avg_noid_age"></info-card>
+      </el-col>
+      <el-col :sm="12" :md="8">
+        <el-card class="shadow-card">
+          <div slot="header" class="card-header">High-Failure Problems</div>
+          <el-table :data="infoData.high_failure_problems" style="width: 100%" size="small">
+            <el-table-column prop="title" label="Problem"></el-table-column>
+            <el-table-column label="Failure Rate">
+              <template slot-scope="scope">
+                <el-progress :percentage="Math.round(scope.row.failure_rate * 100)" color="#F44336"></el-progress>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <!-- Section 5: Engagement Hotspots -->
+    <h3 class="section-header"><i class="el-icon-fa-fire"></i> Engagement Hotspots</h3>
+    <el-row :gutter="20" class="row-margin">
+      <el-col :span="24">
+        <el-card class="shadow-card">
+          <div class="chart-container-large">
+            <ECharts :options="hotspotsChartOption" style="width: 100%; height: 300px;" :autoresize="true"></ECharts>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <!-- Row 2: System Health (Queue SLO) -->
     <el-row :gutter="20" class="row-margin" v-if="isSuperAdmin">
-      <el-col :md="12">
+      <el-col :span="24">
         <panel>
           <span slot="title">
             <i class="el-icon-fa-heartbeat"></i> Queue Health
@@ -58,24 +142,13 @@
           </div>
         </panel>
       </el-col>
-      <el-col :md="12">
-        <panel>
-          <span slot="title">
-            <i class="el-icon-fa-bar-chart"></i> Noid Language Ratio
-          </span>
-          <div class="chart-container">
-            <ECharts :options="noidRatioChartOptions" style="width: 100%; height: 240px;" :autoresize="true"></ECharts>
-          </div>
-        </panel>
-      </el-col>
     </el-row>
-
 
     <!-- Row 4: Main Growth Trend -->
     <el-row :gutter="20" class="row-margin">
       <el-col :span="24">
         <panel :title="'Submission and User Growth (Last 14 Days)'">
-          <div class="chart-container">
+          <div class="chart-container-large">
             <ECharts :options="chartOptions" style="width: 100%; height: 350px;" :autoresize="true"></ECharts>
           </div>
         </panel>
@@ -86,14 +159,14 @@
     <el-row :gutter="20" class="row-margin">
       <el-col :md="12">
         <panel :title="'Submission Outcomes'">
-          <div class="chart-container">
+          <div class="chart-container-large">
             <ECharts :options="outcomeChartOptions" style="width: 100%; height: 300px;" :autoresize="true"></ECharts>
           </div>
         </panel>
       </el-col>
       <el-col :md="12">
         <panel :title="'Language Distribution'">
-          <div class="chart-container">
+          <div class="chart-container-large">
             <ECharts :options="languageChartOptions" style="width: 100%; height: 300px;" :autoresize="true"></ECharts>
           </div>
         </panel>
@@ -214,8 +287,25 @@ export default {
   data() {
     return {
       infoData: {
+        user_count: 0,
+        total_submission_count: 0,
+        recent_contest_count: 0,
         today_submission_count: 0,
+        today_new_users: 0,
+        today_active_users: 0,
+        problem_count: 0,
+        total_problem_count: 0,
         judge_server_count: 0,
+        avg_wait_time: 0,
+        peak_load: 0,
+        success_rate: 0,
+        high_failure_problems: [],
+        submission_less_problems: 0,
+        noid_ratio: {noid: 0, human: 0},
+        active_noids: 0,
+        avg_noid_age: 0,
+        active_batch: "None",
+        hotspots: [],
         env: {}
       },
       session: {},
@@ -231,196 +321,127 @@ export default {
         slo: { status: 'unknown', warnings: [] }
       },
       queueHealthPollInterval: null,
-      // Noid Ratio Chart
-      noidRatioChartOptions: {
-        tooltip: {
-          trigger: 'item',
-          formatter: '{a} <br/>{b} : {c} ({d}%)'
-        },
-        series: [
-          {
-            name: 'Language',
-            type: 'pie',
-            radius: ['40%', '70%'],
-            center: ['50%', '50%'],
-            avoidLabelOverlap: false,
-            itemStyle: {
-              borderRadius: 8,
-              borderColor: '#fff',
-              borderWidth: 2
-            },
-            label: {
-              show: true,
-              formatter: '{b}: {d}%'
-            },
-            data: []
-          }
-        ]
-      },
+      // Charts data
       chartOptions: {
-        tooltip: {
-          trigger: 'axis'
-        },
-        legend: {
-          data: ['Submissions', 'Users'],
-          top: '0px'
-        },
-        grid: {
-          left: '3%',
-          right: '4%',
-          bottom: '3%',
-          containLabel: true
-        },
-        xAxis: {
-          type: 'category',
-          boundaryGap: false,
-          data: []
-        },
-        yAxis: {
-          type: 'value'
-        },
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['Submissions', 'Users'], top: '0px' },
+        grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+        xAxis: { type: 'category', boundaryGap: false, data: [] },
+        yAxis: { type: 'value' },
         series: [
-          {
-            name: 'Submissions',
-            type: 'line',
-            smooth: true,
-            data: [],
-            itemStyle: { color: '#67C23A' },
-            areaStyle: {
-              normal: {
-                color: {
-                  type: 'linear',
-                  x: 0, y: 0, x2: 0, y2: 1,
-                  colorStops: [{ offset: 0, color: 'rgba(103, 194, 58, 0.3)' }, { offset: 1, color: 'rgba(103, 194, 58, 0)' }]
-                }
-              }
-            }
-          },
-          {
-            name: 'Users',
-            type: 'line',
-            smooth: true,
-            data: [],
-            itemStyle: { color: '#909399' },
-            areaStyle: {
-              normal: {
-                color: {
-                  type: 'linear',
-                  x: 0, y: 0, x2: 0, y2: 1,
-                  colorStops: [{ offset: 0, color: 'rgba(144, 147, 153, 0.3)' }, { offset: 1, color: 'rgba(144, 147, 153, 0)' }]
-                }
-              }
-            }
-          }
+          { name: 'Submissions', type: 'line', smooth: true, data: [], itemStyle: { color: '#67C23A' } },
+          { name: 'Users', type: 'line', smooth: true, data: [], itemStyle: { color: '#909399' } }
         ]
       },
       outcomeChartOptions: {
-        tooltip: {
-          trigger: 'item',
-          formatter: '{a} <br/>{b} : {c} ({d}%)'
-        },
-        legend: {
-          orient: 'vertical',
-          left: 'left',
-          data: ['AC', 'WA', 'TLE', 'RE', 'CE', 'Others']
-        },
-        series: [
-          {
-            name: 'Outcome',
-            type: 'pie',
-            radius: ['40%', '70%'],
-            center: ['60%', '50%'],
-            avoidLabelOverlap: false,
-            itemStyle: {
-              borderRadius: 10,
-              borderColor: '#fff',
-              borderWidth: 2
-            },
-            label: {
-              show: false,
-              position: 'center'
-            },
-            emphasis: {
-              label: {
-                show: true,
-                fontSize: '20',
-                fontWeight: 'bold'
-              }
-            },
-            labelLine: {
-              show: false
-            },
-            data: []
-          }
-        ]
+        tooltip: { trigger: 'item', formatter: '{a} <br/>{b} : {c} ({d}%)' },
+        series: [{ name: 'Outcome', type: 'pie', radius: ['40%', '70%'], data: [] }]
       },
       languageChartOptions: {
-        tooltip: {
-          trigger: 'item',
-          formatter: '{a} <br/>{b} : {c} ({d}%)'
+        tooltip: { trigger: 'item', formatter: '{a} <br/>{b} : {c} ({d}%)' },
+        series: [{ name: 'Language', type: 'pie', radius: '70%', data: [] }]
+      }
+    }
+  },
+  computed: {
+    ...mapGetters(['profile', 'user', 'isSuperAdmin', 'isAdminRole']),
+    browser() {
+      let b = browserDetector(this.session.user_agent)
+      if (b.name && b.version) {
+        return b.name + ' ' + b.version
+      } else {
+        return 'Unknown'
+      }
+    },
+    https() {
+      return document.location.protocol === 'https:'
+    },
+    forceHttps() {
+      return !!this.infoData.env.FORCE_HTTPS
+    },
+    cdn() {
+      return !!normalizeStaticCdnHost(this.infoData.env.STATIC_CDN_HOST)
+    },
+    filteredLogs() {
+      if (this.activityFilter === 'all') return this.auditLogs
+      if (this.activityFilter === 'login') return this.auditLogs.filter(l => l.action.includes('Login'))
+      if (this.activityFilter === 'changes') return this.auditLogs.filter(l => !l.action.includes('Login'))
+      return this.auditLogs
+    },
+    sloTagType() {
+      const status = this.queueHealth.slo.status
+      if (status === 'healthy') return 'success'
+      if (status === 'warning') return 'warning'
+      if (status === 'critical') return 'danger'
+      return 'info'
+    },
+    noidRatioChartOption() {
+      return {
+        tooltip: { trigger: 'item', formatter: '{a} <br/>{b} : {c} ({d}%)' },
+        series: [{
+          name: 'Noid Distribution',
+          type: 'pie',
+          radius: ['50%', '70%'],
+          avoidLabelOverlap: false,
+          label: { show: false, position: 'center' },
+          emphasis: { label: { show: true, fontSize: '16', fontWeight: 'bold' } },
+          labelLine: { show: false },
+          data: [
+            { value: this.infoData.noid_ratio.noid, name: 'Noids', itemStyle: { color: '#607D8B' } },
+            { value: this.infoData.noid_ratio.human, name: 'Humans', itemStyle: { color: '#2196F3' } }
+          ]
+        }]
+      }
+    },
+    hotspotsChartOption() {
+      return {
+        tooltip: { trigger: 'axis' },
+        grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: this.infoData.hotspots.map(h => h.hour),
+          axisLine: { lineStyle: { color: '#90A4AE' } }
         },
-        series: [
-          {
-            name: 'Language',
-            type: 'pie',
-            radius: '70%',
-            center: ['50%', '50%'],
-            roseType: 'radius',
-            itemStyle: {
-              borderRadius: 8
-            },
-            data: []
-          }
-        ]
+        yAxis: { type: 'value', axisLine: { lineStyle: { color: '#90A4AE' } } },
+        series: [{
+          data: this.infoData.hotspots.map(h => h.count),
+          type: 'bar',
+          itemStyle: { color: '#F44336' },
+          barWidth: '40%'
+        }]
       }
     }
   },
   mounted() {
-    if (this.isAdminRole) {
-      api.getDashboardInfo().then(resp => {
-        this.infoData = resp.data.data
-        this.updateChartData()
-      }, () => {
-      })
-    }
-    api.getSessions().then(resp => {
-      this.parseSession(resp.data.data)
-    }, () => {
-    })
+    this.refreshData()
     if (this.isSuperAdmin) {
-      this.fetchAuditLogs()
-      // Poll for updates every 30 seconds
-      this.pollInterval = setInterval(() => {
-        this.fetchAuditLogs()
-      }, 30000)
-
-      // Queue health polling
+      this.pollInterval = setInterval(this.refreshData, 30000)
       this.fetchQueueHealth()
-      this.queueHealthPollInterval = setInterval(() => {
-        this.fetchQueueHealth()
-      }, 15000) // every 15 seconds
+      this.queueHealthPollInterval = setInterval(this.fetchQueueHealth, 15000)
     }
   },
   beforeDestroy() {
-    if (this.pollInterval) {
-      clearInterval(this.pollInterval)
-    }
-    if (this.queueHealthPollInterval) {
-      clearInterval(this.queueHealthPollInterval)
-    }
+    clearInterval(this.pollInterval)
+    clearInterval(this.queueHealthPollInterval)
   },
   methods: {
+    refreshData() {
+      if (this.isAdminRole) {
+        api.getDashboardInfo().then(resp => {
+          this.infoData = resp.data.data
+          this.updateChartData()
+        })
+      }
+      api.getSessions().then(resp => {
+        this.parseSession(resp.data.data)
+      })
+      if (this.isSuperAdmin) {
+        this.fetchAuditLogs()
+      }
+    },
     updateChartData() {
       if (!this.infoData.submission_stats || !this.infoData.user_stats) return
-      if (this.infoData.language_stats) {
-        const noidColors = { 'Python3': '#3776AB', 'C++': '#00599C', 'Java': '#ED8B00', 'C': '#A8B9CC' }
-        this.noidRatioChartOptions.series[0].data = this.infoData.language_stats.map(s => ({
-          name: s.language,
-          value: s.count,
-          itemStyle: { color: noidColors[s.language] || '#909399' }
-        }))
-      }
-
+      
       // Update Main Line Chart
       this.chartOptions.xAxis.data = this.infoData.submission_stats.map(s => {
         const parts = s.date.split('-')
@@ -438,7 +459,6 @@ export default {
         '-2': { label: 'CE', color: '#909399' },
         4: { label: 'RE', color: '#F56C6C' }
       }
-
       const outcomes = {}
       this.infoData.outcome_stats.forEach(s => {
         const mapped = statusMap[s.result] || { label: 'Others', color: '#DCDFE6' }
@@ -447,381 +467,156 @@ export default {
         }
         outcomes[mapped.label].value += s.count
       })
-
       this.outcomeChartOptions.series[0].data = Object.keys(outcomes).map(k => ({
-        name: k,
-        value: outcomes[k].value,
-        itemStyle: outcomes[k].itemStyle
+        name: k, value: outcomes[k].value, itemStyle: outcomes[k].itemStyle
       }))
 
       // Update Language Pie Chart
-      const colors = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#B388FF', '#FF80AB', '#00B8D4', '#64DD17', '#FFD600']
-      this.languageChartOptions.series[0].data = this.infoData.language_stats.map((s, index) => ({
-        name: s.language,
-        value: s.count,
-        itemStyle: { color: colors[index % colors.length] }
+      const colors = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#B388FF', '#FF80AB']
+      this.languageChartOptions.series[0].data = this.infoData.language_stats.map((s, idx) => ({
+        name: s.language, value: s.count, itemStyle: { color: colors[idx % colors.length] }
       }))
     },
-    parseSession(sessions) {
-      let session = sessions[0]
-      if (sessions.length > 1) {
-        session = sessions.filter(s => !s.current_session).sort((a, b) => {
-          return a.last_activity < b.last_activity
-        })[0]
-      }
-      this.session = session
-    },
     fetchAuditLogs() {
-      api.getAuditLogs(30, 0).then(resp => {
-        this.loadingLogs = false
-        if (resp.data.data && resp.data.data.entries) {
-          this.auditLogs = resp.data.data.entries
-        }
-      }, () => {
+      this.loadingLogs = true
+      api.getAuditLogs({offset: 0, limit: 10}).then(resp => {
+        this.auditLogs = resp.data.data.entries
         this.loadingLogs = false
       })
-    },
-    isLoginAction(action) {
-      return ['Login', 'Logout', 'Login Failed'].includes(action)
-    },
-    getActionClass(action) {
-      const classes = {
-        'Created': 'action-create',
-        'Updated': 'action-update',
-        'Deleted': 'action-delete',
-        'Login': 'action-login',
-        'Logout': 'action-logout',
-        'Login Failed': 'action-danger'
-      }
-      return classes[action] || 'action-default'
-    },
-    getActionTextClass(action) {
-      if (action === 'Login Failed') return 'text-danger'
-      if (action === 'Deleted') return 'text-danger'
-      if (action === 'Login') return 'text-success'
-      return ''
-    },
-    getActionIcon(action) {
-      const icons = {
-        'Created': 'el-icon-fa-plus',
-        'Updated': 'el-icon-fa-pencil',
-        'Deleted': 'el-icon-fa-trash',
-        'Login': 'el-icon-fa-sign-in',
-        'Logout': 'el-icon-fa-sign-out',
-        'Login Failed': 'el-icon-fa-ban'
-      }
-      return icons[action] || 'el-icon-fa-info'
-    },
-    formatTime(timestamp) {
-      const date = new Date(timestamp)
-      const now = new Date()
-      const diff = (now - date) / 1000
-
-      if (diff < 60) return 'Just now'
-      if (diff < 3600) return Math.floor(diff / 60) + ' min ago'
-      if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago'
-      return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     },
     fetchQueueHealth() {
       this.loadingQueueHealth = true
       api.getQueueHealth().then(resp => {
-        this.loadingQueueHealth = false
-        if (resp.data.data) {
-          this.queueHealth = resp.data.data
-        }
-      }).catch(() => {
+        this.queueHealth = resp.data.data
         this.loadingQueueHealth = false
       })
     },
-    formatDuration(seconds) {
-      if (seconds === null || seconds === undefined) return '-'
-      if (seconds < 60) return seconds + 's'
-      if (seconds < 3600) return Math.floor(seconds / 60) + 'm ' + (seconds % 60) + 's'
-      return Math.floor(seconds / 3600) + 'h ' + Math.floor((seconds % 3600) / 60) + 'm'
-    }
-  },
-  computed: {
-    ...mapGetters(['profile', 'user', 'isSuperAdmin', 'isAdminRole']),
-    cdn() {
-      return normalizeStaticCdnHost(this.infoData.env.STATIC_CDN_HOST)
+    parseSession(sessions) {
+      this.session = sessions[0]
     },
-    https() {
-      return document.URL.slice(0, 5) === 'https'
+    formatTime(t) {
+      return new Date(t).toLocaleString()
     },
-    forceHttps() {
-      return this.infoData.env.FORCE_HTTPS
+    formatDuration(s) {
+      if (s < 60) return s + 's'
+      return Math.floor(s / 60) + 'm ' + (s % 60) + 's'
     },
-    browser() {
-      let b = browserDetector(this.session.user_agent)
-      if (b.name && b.version) {
-        return b.name + ' ' + b.version
-      } else {
-        return 'Unknown'
-      }
+    isLoginAction(a) { return a.includes('Login') },
+    getActionClass(a) {
+      if (a.includes('Login')) return 'icon-login'
+      if (a.includes('Create')) return 'icon-create'
+      return 'icon-update'
     },
-    os() {
-      let b = browserDetector(this.session.user_agent)
-      return b.os ? b.os : 'Unknown'
+    getActionIcon(a) {
+      if (a.includes('Login')) return 'el-icon-fa-sign-in'
+      if (a.includes('Create')) return 'el-icon-fa-plus'
+      return 'el-icon-fa-edit'
     },
-    filteredLogs() {
-      if (this.activityFilter === 'all') {
-        return this.auditLogs
-      } else if (this.activityFilter === 'login') {
-        return this.auditLogs.filter(log => this.isLoginAction(log.action))
-      } else {
-        return this.auditLogs.filter(log => !this.isLoginAction(log.action))
-      }
-    },
-    sloTagType() {
-      const status = this.queueHealth.slo ? this.queueHealth.slo.status : 'unknown'
-      if (status === 'healthy') return 'success'
-      if (status === 'warning') return 'warning'
-      if (status === 'critical') return 'danger'
-      return 'info'
+    getActionTextClass(a) {
+      if (a.includes('Login')) return 'text-success'
+      if (a.includes('Create')) return 'text-primary'
+      return 'text-warning'
     }
   }
 }
 </script>
 
-<style lang="less">
-.dashboard-wrapper {
-  padding: 10px;
 
-  .row-margin {
-    margin-bottom: 25px;
+<style scoped lang="less">
+  .dashboard-container {
+    padding: 20px;
+    background: #f8f9fa;
+  }
+
+  .section-header {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 25px 0 15px;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    i { margin-right: 10px; color: #409EFF; }
+  }
+
+  .row-margin { margin-bottom: 25px; }
+
+  .chart-container { height: 180px; width: 100%; }
+  .chart-container-large { height: 300px; width: 100%; }
+
+  .card-header {
+    font-size: 14px;
+    font-weight: 600;
+    color: #546E7A;
+    padding: 15px;
+    border-bottom: 1px solid #ECEFF1;
   }
 
   .shadow-card {
     border: none;
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    transition: all 0.3s ease;
-
-    &:hover {
-      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-    }
+    border-radius: 12px;
+    transition: transform 0.3s ease;
+    &:hover { transform: translateY(-3px); }
   }
 
-  .admin-info {
-    margin-bottom: 20px;
-
-    .profile-header {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding: 10px 0;
-
-      .avatar {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      }
-
-      .admin-info-name {
-        font-size: 22px;
-        font-weight: 700;
-        margin: 0 0 8px 0;
-        color: #303133;
-      }
-    }
-
-    .divider {
-      border: 0;
-      border-top: var(--nexus-border-width) solid #ebeef5;
-      margin: 15px 0;
-    }
-
-    .section-subtitle {
-      font-size: 14px;
-      font-weight: 600;
-      color: #909399;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .compact-form {
-      .el-form-item {
-        margin-bottom: 2px;
-
-        /deep/ .el-form-item__label {
-          color: #909399;
-        }
-      }
-
-      .meta-text {
-        color: #606266;
-        font-weight: 500;
-      }
-    }
-  }
-
-  .sys-overview {
-    .overview-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: var(--nexus-border-width) solid #f0f2f5;
-
-      &:last-child {
-        border-bottom: none;
-      }
-
-      span {
-        font-size: 13px;
-        color: #606266;
-        font-weight: 500;
-      }
-    }
-  }
-
-  .activity-feed {
-    max-height: 500px;
-    overflow-y: auto;
-    padding-right: 5px;
-
-    &::-webkit-scrollbar {
-      width: 5px;
-    }
-    &::-webkit-scrollbar-thumb {
-      background: #dcdfe6;
-      border-radius: 10px;
-    }
-  }
-
-  .activity-item {
-    display: flex;
-    padding: 15px 0;
-    border-bottom: var(--nexus-border-width) solid #f0f2f5;
-    transition: background 0.2s ease;
-
-    &:hover {
-      background: #fafafa;
-    }
-
-    &:last-child {
-      border-bottom: none;
-    }
-  }
-
-  .activity-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 15px;
-    flex-shrink: 0;
-
-    i { color: #fff; font-size: 16px; }
-
-    &.action-create { background: linear-gradient(135deg, #67C23A, #85ce61); }
-    &.action-update { background: linear-gradient(135deg, #E6A23C, #ebb563); }
-    &.action-delete { background: linear-gradient(135deg, #F56C6C, #f78989); }
-    &.action-login { background: linear-gradient(135deg, #409EFF, #66b1ff); }
-    &.action-logout { background: linear-gradient(135deg, #909399, #a6a9ad); }
-    &.action-danger { background: linear-gradient(135deg, #F56C6C, #f78989); }
-    &.action-default { background: #909399; }
-  }
-
-  .activity-content {
-    flex: 1;
-    min-width: 0;
-
-    .activity-header {
-      margin-bottom: 6px;
-      .activity-actor { font-weight: 600; color: #303133; }
-      .activity-action { margin: 0 6px; font-weight: 500; }
-      .text-danger { color: #F56C6C; }
-      .text-success { color: #67C23A; }
-      .activity-model {
-        background: #f4f4f5;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 11px;
-        color: #909399;
-        font-weight: 600;
-      }
-    }
-
-    .activity-object {
-      color: #606266;
-      font-size: 13px;
-      margin-bottom: 4px;
-    }
-
-    .activity-meta {
-      display: flex;
-      gap: 15px;
-      span { font-size: 12px; color: #c0c4cc; i { margin-right: 4px; } }
-      .activity-ip { color: #909399; font-family: 'Courier New', Courier, monospace; }
-    }
-  }
-
-  // Queue Health Styles
   .health-grid {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    padding: 10px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 15px;
+    text-align: center;
   }
 
   .health-item {
-    text-align: center;
-    flex: 1;
-    min-width: 80px;
-
-    .health-label {
-      font-size: 12px;
-      color: #909399;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .health-value {
-      font-size: 28px;
-      font-weight: 700;
-      color: #67C23A;
-      line-height: 1.2;
-
-      &.health-warn {
-        color: #E6A23C;
-      }
-
-      &.health-crit {
-        color: #F56C6C;
-      }
-    }
-
-    .health-sub {
-      font-size: 11px;
-      color: #c0c4cc;
-      margin-top: 2px;
-    }
+    background: #fdfdfe;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #f1f3f5;
   }
 
-  .slo-warnings {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: var(--nexus-border-width) solid #f0f2f5;
+  .health-label { font-size: 11px; text-transform: uppercase; color: #868e96; }
+  .health-value { font-size: 20px; font-weight: 700; color: #212529; margin: 4px 0; }
+  .health-sub { font-size: 10px; color: #adb5bd; }
+
+  .health-warn { color: #E6A23C !important; }
+  .health-crit { color: #F56C6C !important; }
+
+  .activity-feed { max-height: 400px; overflow-y: auto; }
+  .activity-item {
+    display: flex;
+    padding: 12px;
+    border-bottom: 1px solid #f1f3f5;
+    &:last-child { border-bottom: none; }
   }
 
-  .slo-warning-item {
-    padding: 6px 10px;
-    margin-bottom: 4px;
-    background: #fdf6ec;
-    border-radius: 4px;
-    font-size: 12px;
-    color: #E6A23C;
-
-    i {
-      margin-right: 4px;
-    }
+  .activity-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    flex-shrink: 0;
   }
 
-}
+  .icon-login { background: #e8f5e9; color: #4caf50; }
+  .icon-create { background: #e3f2fd; color: #2196f3; }
+  .icon-update { background: #fff3e0; color: #ff9800; }
+
+  .activity-content { flex: 1; }
+  .activity-actor { font-weight: 600; color: #2c3e50; }
+  .activity-action { margin: 0 4px; font-size: 13px; }
+  .activity-object { font-size: 14px; color: #606266; margin: 2px 0; }
+  .activity-meta { font-size: 11px; color: #909399; }
+
+  .profile-header {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    .avatar { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .profile-title { margin-left: 15px; .admin-info-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; } }
+  }
+
+  .divider { border: 0; border-top: 1px solid #f1f3f5; margin: 15px 0; }
+  .sys-overview { margin-top: 20px; .overview-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; } }
 </style>

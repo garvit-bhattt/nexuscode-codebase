@@ -16,126 +16,77 @@
             <p style="margin-top: 20px; color: #666;">Loading discussion...</p>
           </div>
 
-          <!-- Thread Header -->
-          <div v-else-if="thread" class="thread-header">
-            <div class="thread-status-badges">
-              <Tag v-if="thread.is_pinned" color="warning">
-                <Icon type="md-pin" /> Pinned
-              </Tag>
-              <Tag v-if="thread.is_locked" color="error">
-                <Icon type="md-lock" /> Locked
-              </Tag>
-              <Tag v-if="thread.accepted_reply_id" color="success">
-                <Icon type="md-checkmark-circle" /> Solved
-              </Tag>
-              <Tag :color="getTypeColor(thread.discussion_type)">{{ thread.discussion_type }}</Tag>
-            </div>
-
-            <h1 class="thread-title">{{ thread.title }}</h1>
-
-            <div class="thread-tags">
-              <Tag v-for="tag in thread.tags" :key="tag.id" class="tag-item">{{ tag.name }}</Tag>
-            </div>
-
-            <div class="thread-meta">
-              <Avatar class="author-avatar">{{ thread.author_name ? thread.author_name[0].toUpperCase() : 'U' }}
-              </Avatar>
-              <div class="author-info">
-                <div class="author-name">{{ thread.author_name }}</div>
-                <div class="thread-stats">
-                  <span>
-                    <Icon type="md-time" /> {{ formatTime(thread.created_at) }}
-                  </span>
-                  <span>
-                    <Icon type="md-eye" /> {{ thread.view_count }} views
-                  </span>
-                  <span>
-                    <Icon type="md-chatbubbles" /> {{ thread.reply_count }} replies
-                  </span>
-                </div>
-              </div>
-
-              <div class="thread-actions" v-if="isAuthenticated">
-                <Button @click="handleBookmark" :type="thread.is_bookmarked ? 'primary' : 'default'" icon="md-bookmark">
-                  {{ thread.is_bookmarked ? 'Bookmarked' : 'Bookmark' }}
-                </Button>
-                <Button @click="handleSubscribe" :type="thread.is_subscribed ? 'primary' : 'default'"
-                  icon="md-notifications">
-                  {{ thread.is_subscribed ? 'Subscribed' : 'Subscribe' }}
-                </Button>
-                <Dropdown v-if="canEditThread" @on-click="handleThreadAction">
-                  <Button icon="md-more">
-                    <Icon type="ios-arrow-down"></Icon>
-                  </Button>
-                  <DropdownMenu slot="list">
-                    <DropdownItem name="edit">Edit</DropdownItem>
-                    <DropdownItem name="delete" divided style="color: #ed4014">Delete</DropdownItem>
-                  </DropdownMenu>
-                </Dropdown>
-              </div>
-            </div>
+          <!-- Thread Header: Heading Only -->
+          <div v-else-if="thread" class="thread-title-section">
+            <h1 class="thread-title-large">{{ thread.title }}</h1>
           </div>
 
-          <div v-if="!loading && thread" class="nexus-divider"></div>
+          <div v-if="!loading && thread" class="nexus-full-divider"></div>
 
           <!-- Thread Content -->
-          <div v-if="!loading && thread" class="thread-content">
-            <div class="content-body">
-              <div class="markdown-content" v-html="renderMarkdown(thread.content)"></div>
-              <div v-if="thread.problem_id" class="related-problem">
-                <div class="nexus-divider-with-text"><span>Related Problem</span></div>
-                <Button @click="gotoProblem(thread.problem_id)" type="primary" ghost>
-                  <Icon type="md-link" /> Problem: {{ thread.problem_title }}
-                </Button>
-              </div>
-              <!-- Vote Section - Below Content -->
-              <div class="thread-vote-section">
-                <span class="vote-label">Was this helpful?</span>
-                <VoteButtons :upvote-count="thread.upvote_count || 0" :downvote-count="thread.downvote_count || 0"
-                  :user-vote="thread.user_vote || 0" :horizontal="true"
-                  @vote="handleVote('thread', thread.id, $event)" />
-              </div>
+          <div v-if="!loading && thread" class="thread-main-content">
+            <div class="markdown-content-large" v-html="renderMarkdown(thread.content)"></div>
+            <div v-if="thread.problem_id" class="problem-ref-box">
+              <Button @click="gotoProblem(thread.problem_id)" type="primary" ghost icon="md-link">
+                Problem: {{ thread.problem_title }}
+              </Button>
             </div>
           </div>
 
-          <div class="nexus-divider"></div>
+          <div v-if="!loading && thread" class="nexus-full-divider"></div>
+
+          <!-- Author Details: Below Content -->
+          <div v-if="!loading && thread" class="thread-author-section">
+            <div class="author-profile-minimal">
+              <Avatar class="minimal-avatar">{{ thread.author_name ? thread.author_name[0].toUpperCase() : 'U' }}</Avatar>
+              <div class="minimal-details">
+                <div class="minimal-author-name">Post by {{ thread.author_name }}</div>
+                <div class="minimal-meta">
+                  <span>{{ formatTime(thread.created_at) }}</span>
+                  <span class="dot-separator">•</span>
+                  <span>{{ thread.view_count }} views</span>
+                </div>
+              </div>
+            </div>
+            <div class="thread-meta-actions" v-if="isAuthenticated">
+              <Button @click="handleBookmark" :type="thread.is_bookmarked ? 'primary' : 'text'" icon="md-bookmark" size="small">
+                {{ thread.is_bookmarked ? 'Bookmarked' : 'Bookmark' }}
+              </Button>
+              <Button @click="handleSubscribe" :type="thread.is_subscribed ? 'primary' : 'text'" icon="md-notifications" size="small">
+                {{ thread.is_subscribed ? 'Subscribed' : 'Subscribe' }}
+              </Button>
+            </div>
+          </div>
+
+          <div v-if="!loading && thread" class="nexus-full-divider"></div>
 
           <!-- Replies Section -->
-          <div class="replies-section">
-            <h3 class="replies-title">
-              <Icon type="md-chatbubbles" /> {{ (thread && thread.reply_count) || 0 }} Replies
-            </h3>
-
-            <!-- Reply Form -->
-            <div v-if="isAuthenticated && thread && !thread.is_locked" class="reply-form">
-              <Form :model="replyForm">
-                <FormItem>
-                  <Input v-model="replyForm.content" type="textarea" :autosize="{ minRows: 4, maxRows: 20 }"
-                    placeholder="Write your reply... (Markdown supported)" class="reply-textarea" />
-                </FormItem>
-                <FormItem>
+          <div class="replies-vertical-section">
+            <div class="reply-input-area">
+              <h3 class="section-heading">Post a Reply</h3>
+              <div v-if="isAuthenticated && thread && !thread.is_locked" class="vertical-reply-form">
+                <Input v-model="replyForm.content" type="textarea" :autosize="{ minRows: 3, maxRows: 10 }"
+                  placeholder="Write your thoughts..." class="clean-textarea" />
+                <div class="form-actions">
                   <Button type="primary" @click="handleCreateReply(null)" :loading="submitting" icon="md-send">
                     Post Reply
                   </Button>
-                </FormItem>
-              </Form>
+                </div>
+              </div>
+              <Alert v-else-if="thread && thread.is_locked" type="warning" show-icon>This discussion is locked.</Alert>
+              <p v-else class="login-prompt">Please login to reply.</p>
             </div>
 
-            <Alert v-if="thread && thread.is_locked" type="warning" show-icon>
-              This discussion is locked. No new replies can be added.
-            </Alert>
+            <div class="nexus-full-divider"></div>
 
-            <!-- Replies List -->
-            <div class="replies-list">
-              <ReplyItem v-for="reply in replies" :key="reply.id" :reply="reply"
-                :thread-author-id="thread && thread.author_id" :accepted-reply-id="thread && thread.accepted_reply_id"
-                @vote="handleVote('reply', reply.id, $event)" @reply="handleReplyToReply" @accept="handleAcceptReply"
-                @edit="handleEditReply" @delete="handleDeleteReply" />
-            </div>
-
-            <!-- Load More Replies -->
-            <div v-if="hasMoreReplies" class="load-more">
-              <Button @click="loadMoreReplies" :loading="loadingReplies" long>Load More Replies</Button>
+            <div class="replies-list-vertical">
+              <h3 class="section-heading">{{ (thread && thread.reply_count) || 0 }} Replies</h3>
+              <div class="replies-container">
+                <ReplyItem v-for="reply in replies" :key="reply.id" :reply="reply"
+                  :thread-author-id="thread && thread.author_id" :accepted-reply-id="thread && thread.accepted_reply_id"
+                  @vote="handleVote('reply', reply.id, $event)" @reply="handleReplyToReply" @accept="handleAcceptReply"
+                  @edit="handleEditReply" @delete="handleDeleteReply" />
+              </div>
             </div>
           </div>
         </div>
@@ -607,60 +558,114 @@ export default {
   margin-bottom: 20px;
 }
 
-.thread-header {
-  .thread-status-badges {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
+.nexus-full-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 32px 0;
+  width: 100%;
+}
 
-  .thread-title {
-    font-size: 28px;
-    font-weight: 600;
-    margin: 0 0 12px 0;
-    line-height: 1.3;
+.thread-title-section {
+  padding: 10px 0;
+  .thread-title-large {
+    font-size: 36px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
   }
+}
 
-  .thread-tags {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
+.thread-main-content {
+  .markdown-content-large {
+    font-size: 17px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.9);
   }
+  .problem-ref-box {
+    margin-top: 24px;
+  }
+}
 
-  .thread-meta {
+.thread-author-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  .author-profile-minimal {
     display: flex;
     align-items: center;
     gap: 12px;
 
-    .author-avatar {
-      flex-shrink: 0;
+    .minimal-avatar {
+      background: var(--nexus-primary);
+      font-weight: bold;
     }
 
-    .author-info {
-      flex: 1;
-
-      .author-name {
-        font-weight: 500;
-        margin-bottom: 4px;
+    .minimal-details {
+      .minimal-author-name {
+        font-weight: 600;
+        font-size: 15px;
+        color: var(--nexus-primary);
       }
-
-      .thread-stats {
+      .minimal-meta {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.4);
         display: flex;
-        gap: 16px;
-        font-size: 13px;
-        color: rgba(255, 255, 255, 0.6);
+        align-items: center;
+        gap: 8px;
+      }
+    }
+  }
 
-        span {
-          display: flex;
-          align-items: center;
-          gap: 4px;
+  .thread-meta-actions {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.replies-vertical-section {
+  .section-heading {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+
+  .vertical-reply-form {
+    background: rgba(255, 255, 255, 0.02);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+
+    .clean-textarea {
+      /deep/ textarea {
+        background: rgba(0, 0, 0, 0.2) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: #eee !important;
+        font-size: 15px !important;
+        padding: 15px !important;
+        border-radius: 8px !important;
+        
+        &:focus {
+          border-color: var(--nexus-primary) !important;
+          box-shadow: none !important;
         }
       }
     }
 
-    .thread-actions {
+    .form-actions {
+      margin-top: 15px;
       display: flex;
-      gap: 8px;
+      justify-content: flex-end;
+    }
+  }
+
+  .replies-list-vertical {
+    .replies-container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
     }
   }
 }

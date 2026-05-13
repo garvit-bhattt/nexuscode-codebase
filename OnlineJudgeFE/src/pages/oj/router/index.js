@@ -23,6 +23,7 @@ const router = new VueRouter({
 // 全局身份确认
 router.beforeEach((to, from, next) => {
   Vue.prototype.$Loading.start();
+  /*
   // Contest lock: restrict navigation while a contest is started AND underway
   const contestStatus = store.getters.contestStatus;
   const contest = store.state.contest && store.state.contest.contest;
@@ -66,6 +67,7 @@ router.beforeEach((to, from, next) => {
       return next(false);
     }
   }
+  */
   if (to.matched.some((record) => record.meta.requiresAuth)) {
     if (!storage.get(STORAGE_KEY.AUTHED)) {
       Vue.prototype.$error("Please login first");

@@ -41,6 +41,7 @@ class UserProfileAPI(APIView):
         判断是否登录， 若登录返回用户信息
         """
         user = request.user
+        # print(f"[Debug] Profile API: user={user.username if user.is_authenticated else 'Anonymous'}, auth={user.is_authenticated}")
         if not user.is_authenticated:
             return self.success()
         show_real_name = False
@@ -199,6 +200,7 @@ class UserLoginAPI(CSRFExemptAPIView):
         candidate_user = User.objects.filter(username=username).first() if username else None
 
         auth_throttle = AuthThrottle(request, action="login", username=username, user=candidate_user)
+        print(f"[AuthDebug] user={username}, is_noid={auth_throttle.noid}, token={request.META.get('HTTP_X_NOID_TOKEN', 'MISSING')[:10]}...")
         blocked = auth_throttle.enforce()
         if blocked:
             return self.error(msg=blocked["msg"], err=blocked["err"])

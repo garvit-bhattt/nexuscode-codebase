@@ -4,15 +4,39 @@
       <el-form label-position="left" label-width="200px" :model="globalConfig">
         <el-row :gutter="20">
           <el-col :span="8">
-            <el-form-item label="Total New Noids per Hour" required>
-              <el-input-number v-model="globalConfig.creation_rate_per_hour" :min="0" :precision="2" :step="1"></el-input-number>
+            <el-form-item label="Daily New Noids Limit" required>
+              <el-input-number v-model="globalConfig.daily_creation_limit" :min="0" :step="1"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="Submissions per Noid per Hour" required>
-              <el-input-number v-model="globalConfig.submission_rate_per_hour" :min="0" :precision="2" :step="1"></el-input-number>
+            <el-form-item label="Min Submissions per Noid" required>
+              <el-input-number v-model="globalConfig.submission_min_amount" :min="1" :step="1"></el-input-number>
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item label="Max Submissions per Noid" required>
+              <el-input-number v-model="globalConfig.submission_max_amount" :min="1" :step="1"></el-input-number>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="8">
+            <el-form-item label="Wake Window Min (Hours)" required>
+              <el-input-number v-model="globalConfig.wake_up_window_min_hours" :min="0.1" :precision="1" :step="0.5"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="Wake Window Max (Hours)" required>
+              <el-input-number v-model="globalConfig.wake_up_window_max_hours" :min="0.5" :precision="1" :step="0.5"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="Max Concurrent Noids" required>
+              <el-input-number v-model="globalConfig.max_concurrent_noids" :min="1" :step="1"></el-input-number>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="8">
             <el-form-item label="System Active">
               <el-switch
@@ -21,6 +45,23 @@
                 inactive-color="#ff4949"
                 @change="toggleGlobalActive"
               ></el-switch>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="Community Noids Active">
+              <el-switch
+                v-model="globalConfig.community_noid_active"
+                active-color="#13ce66"
+                inactive-color="#ff4949"
+                @change="toggleCommunityActive"
+              ></el-switch>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="8">
+            <el-form-item label="Daily Community Comment Limit">
+              <el-input-number v-model="globalConfig.daily_comment_limit" :min="0" :step="1"></el-input-number>
             </el-form-item>
           </el-col>
         </el-row>
@@ -121,8 +162,14 @@ export default {
   data() {
     return {
       globalConfig: {
-        creation_rate_per_hour: 0,
-        submission_rate_per_hour: 0,
+        daily_creation_limit: 0,
+        submission_min_amount: 1,
+        submission_max_amount: 10,
+        wake_up_window_min_hours: 0.5,
+        wake_up_window_max_hours: 5.0,
+        max_concurrent_noids: 50,
+        daily_comment_limit: 10,
+        community_noid_active: false,
         is_active: false
       },
       overrides: [],
@@ -194,6 +241,15 @@ export default {
         this.refreshData()
       }).catch(() => {
         this.globalConfig.is_active = previousValue
+      })
+    },
+    toggleCommunityActive(nextValue) {
+      const previousValue = !nextValue
+      api.updateNoidConfig({ community_noid_active: nextValue }).then(() => {
+        this.$success(`Community noids ${nextValue ? 'enabled' : 'disabled'}`)
+        this.refreshData()
+      }).catch(() => {
+        this.globalConfig.community_noid_active = previousValue
       })
     },
     openOverrideDialog(override = null) {

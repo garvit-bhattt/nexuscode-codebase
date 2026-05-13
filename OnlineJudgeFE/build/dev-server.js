@@ -61,7 +61,7 @@ const compiler = webpack(webpackConfig)
 
 const devMiddleware = require('webpack-dev-middleware')(compiler, {
   publicPath: webpackConfig.output.publicPath,
-  quiet: true
+  quiet: false
 })
 
 const hotMiddleware = require('webpack-hot-middleware')(compiler, {
@@ -70,7 +70,7 @@ const hotMiddleware = require('webpack-hot-middleware')(compiler, {
 })
 
 // 1. Static Assets (Serve physical files from /static)
-app.use('/static', express.static('/app/static'))
+app.use('/static', express.static('./static'))
 
 // 2. Proxy (Must be early to catch API/Account requests before fallback)
 Object.keys(proxyTable).forEach(function (context) {

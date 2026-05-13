@@ -2,6 +2,7 @@ import { NexusCodeClient } from '../nexuscode/client';
 import { SolutionsStore } from '../solutions/store';
 import { WrongCodeGenerator } from '../solutions/wrong-generator';
 import { NoidIdentity, generateIndianNoidIdentity } from './names';
+import { CommunityRunner } from '../community/runner';
 
 export class NoidRunner {
   private client: NexusCodeClient;
@@ -14,6 +15,15 @@ export class NoidRunner {
   private pendingStreak: number = 0;
   private nextAuthAttemptAt: number = 0;
   private authThrottleStreak: number = 0;
+  
+  // Behavioral targets
+  private spawnedAt: number;
+  private lifetimeMs: number;
+  private targetSubmissions: number;
+  private currentSubmissions: number = 0;
+  private isRetired: boolean = false;
+  private community: CommunityRunner;
+  private config: any;
 
   private static authGateNextAt: number = 0;
   private static loginGateNextAt: number = 0;
@@ -125,10 +135,42 @@ export class NoidRunner {
     return /invalid credentials|invalid username|invalid password|wrong password|user not found|not found|does not exist/i.test(text);
   }
 
-  constructor(identity: NoidIdentity, solutions: SolutionsStore) {
+  constructor(identity: NoidIdentity, solutions: SolutionsStore, config?: any, limitTracker?: { canPost: () => boolean; notePosted: () => void }) {
     this.identity = identity;
     this.solutions = solutions;
     this.client = new NexusCodeClient();
+    this.config = config || {};
+    this.community = new CommunityRunner(this.client, this.config, limitTracker);
+    this.spawnedAt = Date.now();
+    this.lastSubTime = Date.now();
+
+    const minLife = config?.wake_up_window_min_hours ? config.wake_up_window_min_hours * 3600000 : 30 * 60 * 1000;
+    const maxLife = config?.wake_up_window_max_hours ? config.wake_up_window_max_hours * 3600000 : 5 * 3600000;
+    this.lifetimeMs = minLife + Math.floor(Math.random() * Math.max(0, maxLife - minLife));
+
+    const minSubs = config?.submission_min_amount || 1;
+    const maxSubs = config?.submission_max_amount || 20;
+    this.targetSubmissions = minSubs + Math.floor(Math.random() * (Math.max(0, maxSubs - minSubs) + 1));
+    
+    console.log(`[Noid ${this.identity.displayName}] Initialized: Lifetime=${Math.round(this.lifetimeMs/60000)}min, Goal=${this.targetSubmissions} subs`);
+  }
+
+  public shouldRetire(): boolean {
+    if (this.isRetired) return true;
+    
+    const now = Date.now();
+    const timeUp = (now - this.spawnedAt) >= this.lifetimeMs;
+    const goalReached = this.currentSubmissions >= this.targetSubmissions;
+    
+    if (timeUp || goalReached) {
+        this.isRetired = true;
+        const reason = timeUp ? "Time's up" : "Goal reached";
+        console.log(`[Noid ${this.identity.displayName}] Retiring: ${reason} (${this.currentSubmissions}/${this.targetSubmissions} subs)`);
+        // Trigger async logout but don't wait for it
+        void this.client.logout();
+        return true;
+    }
+    return false;
   }
 
   setInitialAuthDelay(delayMs: number) {
@@ -289,16 +331,15 @@ export class NoidRunner {
 
   }
 
-  async maybeRunBehavior(submissionsPerNoidPerHour: number) {
+  async maybeRunBehavior() {
     if (this.isWorking) return;
-    if (submissionsPerNoidPerHour <= 0) return;
     
     const now = Date.now();
     if (now < this.nextSubmissionAllowedAt) {
       return;
     }
 
-    const interval = 3600000 / submissionsPerNoidPerHour;
+    const interval = this.lifetimeMs / this.targetSubmissions;
     
     if (now - this.lastSubTime >= interval) {
         this.lastSubTime = now;
@@ -308,25 +349,40 @@ export class NoidRunner {
 
   async runBehavior() {
     this.isWorking = true;
+    this.lastSubTime = Date.now(); // Reset stopwatch on actual execution
     let activeProblemId: string | null = null;
     let httpSlotAcquired = false;
     try {
+      // Check if we are already authenticated via stateless headers
       if (!this.isLoggedIn) {
-        await this.loginOrSignup();
+        console.log(`[Noid ${this.identity.displayName}] Checking stateless auth status...`);
+        const initialProfile = await this.client.getProfile().catch(() => null as any);
+        if (initialProfile && initialProfile.data) {
+          console.log(`[Noid ${this.identity.displayName}] Stateless auth active ✓ (Auto-Logged In)`);
+          this.isLoggedIn = true;
+          this.noteAuthSuccess();
+        } else {
+          await this.loginOrSignup();
+        }
       }
 
-      // Respect stagger delay — wait until our submission window opens
       const now = Date.now();
       if (this.nextSubmissionAllowedAt > now) {
+        const wait = Math.round((this.nextSubmissionAllowedAt - now) / 1000);
+        if (wait > 5) {
+          console.log(`[Noid ${this.identity.displayName}] Staggered: waiting ${wait}s...`);
+        }
         await this.sleep(this.nextSubmissionAllowedAt - now);
       }
 
-      // Acquire HTTP concurrency slot before making submission-related API calls
+      console.log(`[Noid ${this.identity.displayName}] Entering submission window.`);
       await NoidRunner.acquireHttpSlot();
       httpSlotAcquired = true;
 
+      console.log(`[Noid ${this.identity.displayName}] Fetching profile...`);
       const profile = await this.client.getProfile().catch(() => null as any);
       if (!profile || !profile.data) {
+        console.log(`[Noid ${this.identity.displayName}] Profile fetch failed or not logged in, re-authenticating.`);
         this.isLoggedIn = false;
         NoidRunner.releaseHttpSlot();
         httpSlotAcquired = false;
@@ -335,6 +391,7 @@ export class NoidRunner {
         httpSlotAcquired = true;
       }
 
+      console.log(`[Noid ${this.identity.displayName}] Scanning solution pools...`);
       const allPools = await this.getLanguageProblemPools();
       const selectedLanguage = this.pickBalancedLanguage(allPools);
       if (!selectedLanguage) {
@@ -441,6 +498,7 @@ export class NoidRunner {
       }
 
       NoidRunner.languageSubmissionCount[language] = (NoidRunner.languageSubmissionCount[language] || 0) + 1;
+      this.currentSubmissions++;
       const submissionId = this.extractSubmissionId(submitRes);
 
       if (!submissionId) {
@@ -461,6 +519,13 @@ export class NoidRunner {
               console.log(`[Quarantine] Problem #${problemId} quarantined after ${count} consecutive non-AC results for expected-AC submissions.`);
             }
           }
+        }
+
+        // Community interaction: maybe comment after a submission
+        // Production setting: 0.4 (40% chance)
+        if (this.config.community_noid_active && Math.random() < 0.4) {
+          console.log(`[Noid ${this.identity.displayName}] Considering a community comment...`);
+          await this.community.runCommunityBehavior(activeProblemId || undefined);
         }
       }
 
@@ -485,6 +550,8 @@ export class NoidRunner {
   }
 
   private async loginOrSignup() {
+    // Register username with client for X-Noid-Username header support
+    this.client.setNoidUser(this.identity.username);
     // Auth pacing is handled inside pacedLogin/pacedSignup, no need to double-gate here
 
     // First try login
@@ -681,19 +748,30 @@ export class NoidRunner {
   }
 
   private pickTargetOutcome(): 'accepted' | 'wrong_answer' | 'compile_error' | 'runtime_error' {
+    // New Noids: first 2 submissions are forced failures to mimic human learning/debugging
+    if (this.currentSubmissions < 2) {
+      const failRoll = Math.random();
+      if (failRoll < 0.4) return 'wrong_answer';
+      if (failRoll < 0.7) return 'compile_error';
+      return 'runtime_error';
+    }
+
     const acRatio = Number(process.env.NOID_AC_RATIO ?? 0.45);
     const waRatio = Number(process.env.NOID_WA_RATIO ?? 0.35);
     const ceRatio = Number(process.env.NOID_CE_RATIO ?? 0.12);
     const reRatio = Number(process.env.NOID_RE_RATIO ?? 0.08);
 
+    // established Noids have higher AC chance (boosted by 20%)
+    const boost = 0.20;
     const total = acRatio + waRatio + ceRatio + reRatio;
+    
     if (!Number.isFinite(total) || total <= 0) {
       return 'accepted';
     }
 
-    const normalizedAc = acRatio / total;
-    const normalizedWa = waRatio / total;
-    const normalizedCe = ceRatio / total;
+    const normalizedAc = (acRatio / total) + boost;
+    const normalizedWa = (waRatio / total) * (1 - boost);
+    const normalizedCe = (ceRatio / total) * (1 - boost);
 
     const randomValue = Math.random();
     if (randomValue < normalizedAc) {

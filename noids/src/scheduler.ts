@@ -13,7 +13,9 @@ export class Scheduler {
   private noids: Map<string, NoidRunner> = new Map();
   private pollInterval: number = 30000; // 30 seconds
   private config: any = { is_active: false, creation_rate_per_hour: 0, submission_rate_per_hour: 0 };
-  private lastCreationTime: number = Date.now();
+  private lastCreationTime: number = Date.now() - 3600000;
+  private dailyCommentCount: number = 0;
+  private lastCommentResetDay: string = new Date().toISOString().slice(0, 10);
   private loggerInterval: any;
 
   constructor() {
@@ -51,7 +53,7 @@ export class Scheduler {
     
     // Watchdog logger
     this.loggerInterval = setInterval(() => {
-      console.log(`[Watchdog] Active Noids: ${this.noids.size}. Config: Active=${this.config.is_active}, Rates=${this.config.creation_rate_per_hour}/hr (create), ${this.config.submission_rate_per_hour}/hr (submit)`);
+      console.log(`[Watchdog] Active Noids: ${this.noids.size}. Config: Active=${this.config.is_active}, Daily Limit=${this.config.daily_creation_limit}`);
     }, 60000); // Every minute
 
     // Ratio telemetry logger - every 10 minutes
@@ -144,9 +146,10 @@ export class Scheduler {
       for (let i = 0; i < totalToLoad; i++) {
         const user = selectedUsers[i];
         if (!this.noids.has(user.username)) {
+          const password = user.username;
           const identity: NoidIdentity = {
             username: user.username,
-            password: `nxc_${user.username}_s3cur3`,
+            password: password,
             email: user.email,
             realName: user.real_name,
             displayName: user.real_name,
@@ -154,7 +157,7 @@ export class Scheduler {
             skillLevel: skillLevels[Math.abs(this.hashCode(user.username)) % skillLevels.length]
           };
 
-          const runner = new NoidRunner(identity, this.solutions);
+          const runner = new NoidRunner(identity, this.solutions, this.config);
           runner.setInitialAuthDelay(0);
           // Stagger initial submissions evenly across first 30 minutes to prevent burst
           const staggerWindowMs = Number(process.env.NOID_STAGGER_WINDOW_MS || 1800000);
@@ -162,7 +165,9 @@ export class Scheduler {
           runner.setInitialSubmissionDelay(staggerOffsetMs);
 
           this.noids.set(user.username, runner);
-          void runner.runBehavior();
+          if (this.config.is_active) {
+            void runner.runBehavior();
+          }
           loadedCount++;
         }
       }
@@ -192,10 +197,10 @@ export class Scheduler {
           'X-Noid-Token': process.env.NOID_TOKEN || 'nexuscode-noid-secret-123'
         }
       });
-      
       if (resp.data && resp.data.data) {
         this.config = resp.data.data;
-        console.log(`[Scheduler] Polled config: Active=${this.config.is_active}, Creation=${this.config.creation_rate_per_hour}/hr, Submission=${this.config.submission_rate_per_hour}/hr`);
+        console.log(`[Scheduler] Polled config: Active=${this.config.is_active}, CommunityActive=${this.config.community_noid_active}, DailyLimit=${this.config.daily_creation_limit}, DailyCommentLimit=${this.config.daily_comment_limit}, ConcurrentMax=${this.config.max_concurrent_noids}`);
+        this.checkAndResetDailyMetrics();
       }
     } catch (err) {
       console.error('[Scheduler] Error polling config:', err);
@@ -204,36 +209,44 @@ export class Scheduler {
 
   private async runCreationLoop() {
     while (true) {
-      if (this.config.is_active && this.config.creation_rate_per_hour > 0) {
-        const creationRatePerHour = Number(this.config.creation_rate_per_hour);
-        if (!Number.isFinite(creationRatePerHour) || creationRatePerHour <= 0) {
+      if (this.config.daily_creation_limit > 0) {
+        const dailyLimit = Number(this.config.daily_creation_limit);
+        if (!Number.isFinite(dailyLimit) || dailyLimit <= 0) {
           await new Promise(resolve => setTimeout(resolve, 10000));
           continue;
         }
 
-        // Calculate minimum interval in ms: 3600000 / rate
-        const interval = 3600000 / creationRatePerHour;
+        if (this.noids.size >= (this.config.max_concurrent_noids || 50)) {
+           await new Promise(resolve => setTimeout(resolve, 10000));
+           continue;
+        }
+
+        // Space out over 2 hours instead of 24 for the first 100 noids to build up faster
+        const timeWindow = this.noids.size < 100 ? (2 * 3600 * 1000) : (24 * 3600 * 1000);
+        const interval = timeWindow / dailyLimit;
         const nextAllowedCreationAt = this.lastCreationTime + interval;
         const now = Date.now();
 
         if (now < nextAllowedCreationAt) {
           const remaining = nextAllowedCreationAt - now;
-          await new Promise(resolve => setTimeout(resolve, Math.min(10000, remaining)));
+          await new Promise(resolve => setTimeout(resolve, Math.min(5000, remaining)));
           continue;
         }
 
         const waitTime = Math.max(1000, interval);
         
         const identity = generateIndianNoidIdentity();
-        const runner = new NoidRunner(identity, this.solutions);
+        const runner = new NoidRunner(identity, this.solutions, this.config, {
+          canPost: () => this.canPostComment(),
+          notePosted: () => this.noteCommentPosted()
+        });
         runner.setInitialAuthDelay(0);
         
         this.noids.set(identity.username, runner);
         void runner.runBehavior();
         this.lastCreationTime = Date.now();
-        console.log(`[Scheduler] Spawning Noid: ${identity.displayName}. Next in ${Math.round(waitTime/1000)}s`);
+        console.log(`[Scheduler] Spawning Noid: ${identity.displayName}. Next in ${Math.round(waitTime/1000)}s. Active: ${this.noids.size}`);
 
-        // Re-check config frequently instead of sleeping for a long interval.
         await new Promise(resolve => setTimeout(resolve, Math.min(10000, waitTime)));
       } else {
         await new Promise(resolve => setTimeout(resolve, 10000));
@@ -242,32 +255,39 @@ export class Scheduler {
   }
 
   private async runSubmissionLoop() {
-    // We don't want to trigger everything at once. 
-    // Each noid will check if it's time to submit.
     while (true) {
-      if (this.config.is_active && this.config.submission_rate_per_hour > 0) {
-        const rawSubmissionsPerNoidPerHour = Number(this.config.submission_rate_per_hour);
-        const maxNoidSubmissionsPerHour = Number(process.env.NOID_MAX_SUBMISSIONS_PER_HOUR || 0);
-        const submissionsPerNoidPerHour = maxNoidSubmissionsPerHour > 0
-          ? Math.min(rawSubmissionsPerNoidPerHour, maxNoidSubmissionsPerHour)
-          : rawSubmissionsPerNoidPerHour;
-
-        if (submissionsPerNoidPerHour !== rawSubmissionsPerNoidPerHour) {
-          console.log(`[Scheduler] Submission rate capped from ${rawSubmissionsPerNoidPerHour}/hr to ${submissionsPerNoidPerHour}/hr per noid.`);
-        }
-
-        if (!Number.isFinite(submissionsPerNoidPerHour) || submissionsPerNoidPerHour <= 0) {
-          await new Promise(resolve => setTimeout(resolve, 10000));
-          continue;
-        }
-        
+      if (this.config.is_active) {
         // Distribute ticks across noids
-        for (const runner of this.noids.values()) {
+        for (const [username, runner] of this.noids.entries()) {
+            if (runner.shouldRetire()) {
+              this.noids.delete(username);
+              console.log(`[Scheduler] Noid ${username} retired. Active: ${this.noids.size}`);
+              continue;
+            }
             // Runner handles its own cooldown strictly from admin-configured per-noid rate
-            runner.maybeRunBehavior(submissionsPerNoidPerHour);
+            runner.maybeRunBehavior();
         }
       }
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Tick every 1s so high per-hour rates are achievable
+      await new Promise(resolve => setTimeout(resolve, 1000)); // Tick every 1s
     }
+  }
+
+  private checkAndResetDailyMetrics() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (this.lastCommentResetDay !== today) {
+      console.log(`[Scheduler] New day detected (${today}). Resetting daily comment count from ${this.dailyCommentCount} to 0.`);
+      this.dailyCommentCount = 0;
+      this.lastCommentResetDay = today;
+    }
+  }
+
+  public canPostComment(): boolean {
+    if (!this.config.community_noid_active) return false;
+    if (this.dailyCommentCount >= (this.config.daily_comment_limit || 10)) return false;
+    return true;
+  }
+
+  public noteCommentPosted() {
+    this.dailyCommentCount++;
   }
 }

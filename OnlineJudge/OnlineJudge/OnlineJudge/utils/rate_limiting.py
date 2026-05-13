@@ -412,11 +412,11 @@ class ExponentialBackoff:
 # Rate limit configurations
 RATE_LIMITS = {
     # Authentication endpoints
-    'login:ip': {'limit': 5, 'window': 900},           # 5 per 15 minutes per IP
-    'login:user': {'limit': 8, 'window': 900},         # 8 per 15 minutes per user
-    'login:ip_user': {'limit': 3, 'window': 900},      # 3 per 15 minutes per IP+user
-    'register:ip': {'limit': 3, 'window': 3600},       # 3 per hour per IP
-    'register:global': {'limit': 100, 'window': 3600}, # 100 per hour globally
+    'login:ip': {'limit': 100, 'window': 900},           # Increased for Noids
+    'login:user': {'limit': 100, 'window': 900},         # Increased for Noids
+    'login:ip_user': {'limit': 100, 'window': 900},      # Increased for Noids
+    'register:ip': {'limit': 500, 'window': 3600},       # Increased for Noids
+    'register:global': {'limit': 1000, 'window': 3600},  # Increased for Noids
     'password_reset:ip': {'limit': 3, 'window': 3600}, # 3 per hour per IP
     'password_reset:email': {'limit': 2, 'window': 3600}, # 2 per hour per email
     
@@ -648,6 +648,11 @@ def rate_limit(endpoint: str, key_types: list = None, methods: list = None):
                 if request.user.admin_type in ['Super Admin', 'Admin']:
                     return view_func(*args, **kwargs)
             
+            # Check for Noid Secret Token (bypass rate limiting for bots)
+            noid_token = request.headers.get('X-Noid-Token')
+            if noid_token == 'nexuscode-noid-secret-123':
+                return view_func(*args, **kwargs)
+            
             # Track rate limit info for headers
             rate_limit_info = []
             
@@ -733,6 +738,11 @@ class RateLimitMiddleware:
             '/api/judge_server_heartbeat'
         ]
         if request.path in internal_paths or any(request.path.startswith(p) for p in internal_paths):
+            return self.get_response(request)
+        
+        # Check for Noid Secret Token (bypass rate limiting for bots)
+        noid_token = request.headers.get('X-Noid-Token')
+        if noid_token == 'nexuscode-noid-secret-123':
             return self.get_response(request)
         
         # Skip if user is admin

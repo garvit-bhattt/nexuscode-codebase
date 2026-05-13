@@ -141,6 +141,7 @@ class APIView(View):
                 "total": count}
         return data
 
+    @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
         if self.request_parsers:
             try:

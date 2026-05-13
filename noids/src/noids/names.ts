@@ -97,13 +97,23 @@ export function generateIndianNoidIdentity(): NoidIdentity {
   const lastName = LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)];
   
   nameCounter++;
-  const uniqueSuffix = nameCounter.toString().padStart(3, '0') + Math.random().toString(36).substring(2, 7);
+  const patterns = [
+    () => `${firstName.toLowerCase()}.${lastName.toLowerCase()}`,
+    () => `${firstName.toLowerCase()}_${lastName.toLowerCase()}`,
+    () => `${firstName.toLowerCase()}${lastName.toLowerCase()}${Math.floor(Math.random() * 99)}`,
+    () => `${firstName.toLowerCase()}.${lastName.toLowerCase()}.${Math.floor(1990 + Math.random() * 15)}`,
+  ];
+  const pattern = patterns[Math.floor(Math.random() * patterns.length)];
+  let username = pattern();
   
-  const username = `${firstName.toLowerCase()}${lastName.toLowerCase()}${uniqueSuffix}`;
+  // Ensure some uniqueness if counter is high, but keep it subtle
+  if (nameCounter > 50) {
+    username += Math.floor(Math.random() * 100);
+  }
+  
   const displayName = `${firstName} ${lastName}`;
-  const email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}${uniqueSuffix}@nexuscode.in`;
-  // Deterministic password derived from username so loadExistingNoids can reconstruct it
-  const password = `nxc_${username}_s3cur3`;
+  const email = `${username}@nexuscode.in`;
+          const password = username;
   
   const city = CITIES[Math.floor(Math.random() * CITIES.length)];
   const college = COLLEGES[Math.floor(Math.random() * COLLEGES.length)];

@@ -1,13 +1,13 @@
 from account.decorators import admin_role_required
 from judge.tasks import judge_task
 # from judge.dispatcher import JudgeDispatcher
-from utils.api import APIView
+from utils.api import APIView, CSRFExemptAPIView
 from ..models import Submission, JudgeStatus
 from django.utils import timezone
 from datetime import timedelta
 
 
-class SubmissionRejudgeAPI(APIView):
+class SubmissionRejudgeAPI(CSRFExemptAPIView):
     @admin_role_required
     def get(self, request):
         id = request.GET.get("id")
@@ -24,7 +24,7 @@ class SubmissionRejudgeAPI(APIView):
         return self.success()
 
 
-class SubmissionRequeuePendingAPI(APIView):
+class SubmissionRequeuePendingAPI(CSRFExemptAPIView):
     @admin_role_required
     def post(self, request):
         limit = request.data.get("limit", 2000)

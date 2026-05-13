@@ -75,10 +75,14 @@ module.exports = {
         include: [
           resolve('src'),
           resolve('test'),
-          resolve('node_modules/lucide-vue'),
-          resolve('node_modules/@webcontainer/api'),
-          resolve('node_modules/@supabase'),
-          resolve('node_modules/iceberg-js')
+          /node_modules\/lucide-vue/,
+          /node_modules\/@webcontainer\/api/,
+          /node_modules\/@supabase/,
+          /node_modules\/iceberg-js/,
+          /node_modules\/@supabase\/postgrest-js/,
+          /node_modules\/@supabase\/storage-js/,
+          /node_modules\/@supabase\/realtime-js/,
+          /node_modules\/@supabase\/phoenix/
         ]
       },
       {

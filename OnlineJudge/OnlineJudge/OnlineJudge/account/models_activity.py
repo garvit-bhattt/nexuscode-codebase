@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from utils.swarm import get_swarm_ip
 
 
 class AdminActivityLog(models.Model):
@@ -51,7 +52,7 @@ class AdminActivityLog(models.Model):
         Convenience method to log an admin activity.
         """
         user = request.user if getattr(request, 'user', None) and request.user.is_authenticated else None
-        username = user.username if user else 'Anonymous'
+        username = user.username if user else (resource_name if action == 'LOGIN_FAILED' and resource_name else 'Anonymous')
         
         # Get IP address
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
@@ -59,6 +60,13 @@ class AdminActivityLog(models.Model):
             ip = x_forwarded_for.split(',')[0].strip()
         else:
             ip = request.META.get('REMOTE_ADDR')
+
+        user_agent = request.META.get('HTTP_USER_AGENT', '')
+        
+        # Swarm IP Spoofing: If it's a Noid user, use a fake distributed IP and UA
+        if user and user.email and any(user.email.endswith(suffix) for suffix in ["@nexuscode.in", "@nexuscode.bot", "@nexuscode.noid", "@example.com"]):
+            ip, swarm_ua = get_swarm_ip(user.id)
+            user_agent = swarm_ua
 
         return cls.objects.create(
             user=user,
@@ -69,5 +77,5 @@ class AdminActivityLog(models.Model):
             resource_name=resource_name,
             details=details or {},
             ip_address=ip,
-            user_agent=request.META.get('HTTP_USER_AGENT', '')[:500]
+            user_agent=user_agent[:500]
         )

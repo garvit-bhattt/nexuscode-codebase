@@ -56,46 +56,45 @@
             <Spin size="large"></Spin>
           </div>
 
-          <div v-else class="thread-list">
-            <div v-for="thread in threads" :key="thread.id" class="thread-item" @click="goToThread(thread.id)">
-              <div class="thread-header">
-                <div class="thread-status">
-                  <Icon v-if="thread.is_pinned" type="md-pin" class="pinned-icon" title="Pinned" />
-                  <Icon v-if="thread.is_locked" type="md-lock" class="locked-icon" title="Locked" />
-                  <Icon v-if="thread.accepted_reply_id" type="md-checkmark-circle" class="solved-icon" title="Solved" />
-                </div>
-                <div class="thread-main">
-                  <h3 class="thread-title">{{ thread.title }}</h3>
-                  <div class="thread-tags">
-                    <span v-for="(tag, idx) in thread.tags" :key="tag.id" class="custom-tag"
-                      :class="'tag-color-' + (idx % 5)">{{ tag.name }}</span>
-                    <span class="custom-tag" :class="'type-' + thread.discussion_type">{{ thread.discussion_type
-                      }}</span>
+          <div v-else class="thread-feed">
+            <div v-for="thread in threads" :key="thread.id" class="thread-feed-item" @click="goToThread(thread.id)">
+              <div class="feed-item-content">
+                <div class="feed-main">
+                  <div class="feed-title-row">
+                    <div class="thread-status-icons">
+                      <Icon v-if="thread.is_pinned" type="md-pin" class="pinned-icon" />
+                      <Icon v-if="thread.is_locked" type="md-lock" class="locked-icon" />
+                    </div>
+                    <h3 class="feed-thread-title">{{ thread.title }}</h3>
                   </div>
-                  <div class="thread-meta">
-                    <span class="author">
-                      <Icon type="md-person" />
+                  
+                  <div class="feed-meta-row">
+                    <span class="feed-author">
                       {{ thread.author_name }}
                     </span>
-                    <span class="stats">
-                      <Icon type="md-eye" />
+                    <span class="feed-dot"></span>
+                    <span class="feed-stat">
                       {{ thread.view_count }} views
                     </span>
-                    <span class="stats">
-                      <Icon type="md-chatbubbles" />
+                    <span class="feed-dot"></span>
+                    <span class="feed-stat">
                       {{ thread.reply_count }} replies
                     </span>
-                    <span class="time">
-                      <Icon type="md-time" />
+                    <span class="feed-dot"></span>
+                    <span class="feed-time">
                       {{ formatTime(thread.created_at) }}
                     </span>
                   </div>
                 </div>
-                <div class="thread-actions">
-                  <!-- Vote display removed -->
-                  <span v-if="isAdminRole" class="delete-icon-btn"
-                    @click.stop="handleDeleteThread(thread.id)" title="Delete Discussion">
-                    🗑️
+                
+                <div class="feed-actions">
+                  <span v-if="isAdminRole" class="feed-delete-btn" @click.stop="handleDeleteThread(thread.id)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      <line x1="10" y1="11" x2="10" y2="17"></line>
+                      <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
                   </span>
                 </div>
               </div>
@@ -561,150 +560,115 @@ export default {
 }
 
 /* Thread List */
-.thread-list {
+.thread-feed {
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
-.thread-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 20px;
-  border: var(--nexus-border-width) solid var(--nexus-border);
+.thread-feed-item {
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   cursor: pointer;
-  transition: var(--nexus-transition);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
-  background: transparent;
 
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0;
-    width: 3px; height: 0%;
-    background: var(--nexus-primary);
-    transition: height 0.25s ease;
+  &:last-child {
+    border-bottom: none;
   }
 
   &:hover {
-    background: var(--nexus-surface-hover);
-    border-color: var(--nexus-primary);
-    transform: translateX(4px);
-    &::before { height: 100%; }
+    background: rgba(255, 255, 255, 0.02);
+    padding-left: 12px;
+    padding-right: 12px;
+    border-radius: 8px;
+    border-bottom-color: transparent;
 
-    .thread-title { color: var(--nexus-primary); }
+    .feed-thread-title {
+      color: var(--nexus-primary);
+    }
   }
 }
 
-.thread-header {
+.feed-item-content {
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
 }
 
-.thread-status {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex-shrink: 0;
-
-  .pinned-icon { color: var(--nexus-warning); }
-  .locked-icon { color: var(--nexus-danger); }
-  .solved-icon { color: var(--nexus-success); }
-}
-
-.thread-main {
+.feed-main {
   flex: 1;
   min-width: 0;
-}
 
-.thread-title {
-  font-family: var(--font-subheading, 'Inter', sans-serif);
-  font-size: 16px;
-  font-weight: 700;
-  margin: 0 0 8px 0;
-  color: var(--nexus-text-primary);
-  transition: color 0.2s;
-}
-
-.thread-tags {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
-/* Custom tags — Forge style */
-.custom-tag {
-  display: inline-block;
-  padding: 2px 10px;
-  font-family: var(--font-body, 'JetBrains Mono', monospace);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border: var(--nexus-border-width) solid var(--nexus-border);
-  color: var(--nexus-text-secondary);
-  transition: var(--nexus-transition);
-
-  &.clickable {
-    cursor: pointer;
-    &:hover { transform: translate(-1px, -1px); border-color: var(--nexus-primary); color: var(--nexus-primary); }
-  }
-}
-
-/* Tag color variants using semantic tokens */
-.tag-color-0 { border-color: var(--nexus-danger) !important; color: var(--nexus-danger) !important; background: rgba(239, 68, 68, 0.08) !important; }
-.tag-color-1 { border-color: var(--nexus-primary) !important; color: var(--nexus-primary) !important; background: rgba(var(--nexus-primary-rgb), 0.08) !important; }
-.tag-color-2 { border-color: var(--nexus-success) !important; color: var(--nexus-success) !important; background: rgba(74, 222, 128, 0.08) !important; }
-.tag-color-3 { border-color: var(--nexus-warning) !important; color: var(--nexus-warning) !important; background: rgba(251, 191, 36, 0.08) !important; }
-.tag-color-4 { border-color: var(--nexus-info) !important; color: var(--nexus-info) !important; background: rgba(96, 165, 250, 0.08) !important; }
-
-/* Discussion type badges */
-.type-general { border-color: var(--nexus-info) !important; color: var(--nexus-info) !important; }
-.type-question { border-color: var(--nexus-warning) !important; color: var(--nexus-warning) !important; }
-.type-bug { border-color: var(--nexus-danger) !important; color: var(--nexus-danger) !important; }
-.type-tutorial { border-color: var(--nexus-success) !important; color: var(--nexus-success) !important; }
-.type-announcement { border-color: var(--nexus-primary) !important; color: var(--nexus-primary) !important; }
-
-/* Thread Meta */
-.thread-meta {
-  display: flex;
-  gap: 14px;
-  font-family: var(--font-body, 'JetBrains Mono', monospace);
-  font-size: 12px;
-  color: var(--nexus-text-muted);
-  flex-wrap: wrap;
-
-  span {
+  .feed-title-row {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 12px;
+    margin-bottom: 8px;
+
+    .thread-status-icons {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+
+      .pinned-icon { color: var(--nexus-warning); font-size: 16px; }
+      .locked-icon { color: var(--nexus-danger); font-size: 16px; }
+    }
+
+    .feed-thread-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.4;
+      margin: 0;
+      transition: color 0.2s;
+    }
   }
 
-  .author { color: var(--nexus-primary); }
-  .stats { color: var(--nexus-text-secondary); }
-  .time { color: var(--nexus-text-muted); }
+  .feed-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.4);
+
+    .feed-author {
+      color: var(--nexus-primary);
+      font-weight: 500;
+    }
+
+    .feed-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .feed-stat, .feed-time {
+      white-space: nowrap;
+    }
+  }
 }
 
-.thread-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 50px;
-}
+.feed-actions {
+  flex-shrink: 0;
 
-.delete-icon-btn {
-  cursor: pointer;
-  font-size: 20px !important;
-  opacity: 0.5;
-  transition: all 0.2s !important;
-  padding: 6px;
+  .feed-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.3);
+    transition: all 0.2s;
 
-  &:hover { opacity: 1; transform: scale(1.15); }
+    &:hover {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--nexus-danger);
+      transform: scale(1.1);
+    }
+  }
 }
 
 /* Empty State */
