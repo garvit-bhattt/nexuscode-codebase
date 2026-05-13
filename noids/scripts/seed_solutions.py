@@ -5,8 +5,8 @@ import time
 import requests as req
 import subprocess
 
-SOLUTIONS_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "solutions")
-CACHE_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "OnlineJudge", "OnlineJudge", "OnlineJudge", "leetcode_folders.json")
+SOLUTIONS_DIR = "/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/noids/data/solutions"
+CACHE_FILE = "/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudge/OnlineJudge/OnlineJudge/leetcode_folders.json"
 MAPPING_FILE = os.path.join(SOLUTIONS_DIR, "mapping.json")
 
 def slugify(text):
@@ -18,7 +18,7 @@ def slugify(text):
 def get_db_problems():
     """Get all problems (id, _id, title) from the backend."""
     cmd = [
-        "docker", "exec", "nexuscode-production-oj-backend-1", "python", "manage.py", "shell", "-c",
+        "docker", "exec", "codebase-judge-system-v1-oj-backend-1", "python", "manage.py", "shell", "-c",
         "from problem.models import Problem; import json; print(json.dumps([{'id': p.id, '_id': p._id, 'title': p.title} for p in Problem.objects.all()]))"
     ]
     result = subprocess.run(cmd, capture_output=True, text=True)
