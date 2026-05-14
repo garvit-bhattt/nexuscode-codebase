@@ -7,7 +7,7 @@ const state = {
     panePercent: 50,
     workspaceSettingsVisible: false
   },
-  theme: 'terracotta-forge'
+  theme: 'cyber-monolith'
 }
 
 const getters = {

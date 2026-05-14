@@ -206,7 +206,7 @@ onUnmounted(() => {
   gap: 8px;
   font-size: 11px;
   font-weight: 700;
-  color: #6366f1;
+  color: var(--nexus-primary);
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
@@ -233,8 +233,8 @@ onUnmounted(() => {
 }
 
 .l-stat.highlight {
-  background: rgba(99, 102, 241, 0.05);
-  border-color: rgba(99, 102, 241, 0.2);
+  background: rgba(var(--nexus-primary-rgb), 0.05);
+  border-color: rgba(var(--nexus-primary-rgb), 0.2);
 }
 
 .l-label {
@@ -247,7 +247,7 @@ onUnmounted(() => {
 .l-value {
   font-size: 32px;
   font-weight: 800;
-  color: #fff;
+  color: var(--nexus-text-primary);
 }
 
 .glass-sheet {
@@ -283,7 +283,7 @@ onUnmounted(() => {
 .rank-table tr:last-child td { border: none; }
 
 .rank-table tr.is-me {
-  background: rgba(99, 102, 241, 0.05);
+  background: rgba(var(--nexus-primary-rgb), 0.05);
 }
 
 .rank-badge {
@@ -305,14 +305,14 @@ onUnmounted(() => {
 .user-name {
   font-size: 15px;
   font-weight: 600;
-  color: #fff;
+  color: var(--nexus-text-primary);
 }
 
 .me-tag {
   font-size: 9px;
   font-weight: 800;
   padding: 2px 6px;
-  background: #6366f1;
+  background: var(--nexus-primary);
   border-radius: 4px;
   margin-left: 8px;
 }
@@ -320,8 +320,8 @@ onUnmounted(() => {
 .score-pill {
   font-size: 14px;
   font-weight: 800;
-  color: #6366f1;
-  background: rgba(99, 102, 241, 0.1);
+  color: var(--nexus-primary);
+  background: rgba(var(--nexus-primary-rgb), 0.1);
   padding: 4px 10px;
   border-radius: 8px;
 }
@@ -337,7 +337,7 @@ onUnmounted(() => {
   background: rgba(255,255,255,0.1);
 }
 
-.p-dot.ac { background: #4ade80; box-shadow: 0 0 10px rgba(74, 222, 128, 0.3); }
+.p-dot.ac { background: var(--nexus-success); box-shadow: 0 0 10px rgba(var(--nexus-primary-rgb), 0.3); }
 
 .empty-msg {
   text-align: center;
@@ -354,8 +354,8 @@ onUnmounted(() => {
 
 .btn-exit-app {
   padding: 16px 32px;
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+  background: var(--nexus-btn-alt);
+  color: var(--nexus-danger);
   border: 1px solid rgba(239, 68, 68, 0.2);
   border-radius: 12px;
   font-size: 14px;
@@ -365,7 +365,7 @@ onUnmounted(() => {
 }
 
 .btn-exit-app:hover {
-  background: #ef4444;
-  color: #fff;
+  background: var(--nexus-danger);
+  color: var(--nexus-text-primary);
 }
 </style>

@@ -201,10 +201,9 @@
 
                   <!-- Status -->
                   <div class="col-status cell-center">
-                    <Icon v-if="problem.my_status === 0" type="checkmark-circled" size="20" class="status-icon success">
-                    </Icon>
-                    <Icon v-else-if="problem.my_status > 0" type="minus-circled" size="20" class="status-icon warning">
-                    </Icon>
+                    <span v-if="problem.my_status === 0" class="status-label ac">AC</span>
+                    <span v-else-if="problem.my_status > 0" class="status-label wa">WA</span>
+                    <span v-else class="status-label none">—</span>
                   </div>
 
                   <!-- Title -->
@@ -222,9 +221,9 @@
 
                   <!-- Difficulty -->
                   <div class="col-difficulty cell-center">
-                    <div class="diff-badge" :class="getDifficultyClass(problem.difficulty)">
-                      {{ getDifficultyLetter(problem.difficulty) }}
-                    </div>
+                    <span class="diff-label" :class="getDifficultyClass(problem.difficulty)">
+                      {{ getDifficultyLabel(problem.difficulty) }}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -788,11 +787,11 @@ export default {
       if (difficulty === 'High') return 'high'
       return ''
     },
-    getDifficultyLetter(difficulty) {
-      if (difficulty === 'Low') return 'E'
-      if (difficulty === 'Mid') return 'M'
-      if (difficulty === 'High') return 'H'
-      return '?'
+    getDifficultyLabel(difficulty) {
+      if (difficulty === 'Low') return 'Easy'
+      if (difficulty === 'Mid') return 'Medium'
+      if (difficulty === 'High') return 'Hard'
+      return '—'
     },
     changePage(page) {
       this.query.page = page
@@ -1219,10 +1218,10 @@ export default {
 /* Tier 4: Column headers — 9px ultra-spaced caps, recedes behind content */
 .nexus-grid-header {
   display: grid;
-  grid-template-columns: 70px 1fr 110px 110px;
+  grid-template-columns: 50px 1fr 110px 110px;
   background: var(--nexus-bg);
   border-bottom: var(--nexus-border-width) solid var(--nexus-border-solid);
-  padding: 14px 16px;
+  padding: 10px 16px;
 
   div {
     color: var(--nexus-text-muted);
@@ -1237,8 +1236,8 @@ export default {
 
 .nexus-grid-row {
   display: grid;
-  grid-template-columns: 70px 1fr 110px 110px;
-  padding: 10px 16px;
+  grid-template-columns: 50px 1fr 110px 110px;
+  padding: 12px 16px;
   align-items: center;
   border-bottom: var(--nexus-border-width) solid var(--nexus-border);
   cursor: pointer;
@@ -1281,15 +1280,23 @@ export default {
   align-items: center;
 }
 
-.status-icon {
-  &.success {
-    color: var(--nexus-success) !important;
-    filter: drop-shadow(0 0 6px var(--nexus-success));
+.status-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+
+  &.ac {
+    color: #4ade80;
   }
 
-  &.warning {
-    color: var(--nexus-warning) !important;
-    filter: drop-shadow(0 0 6px var(--nexus-warning));
+  &.wa {
+    color: var(--nexus-warning);
+  }
+
+  &.none {
+    color: var(--nexus-text-disabled);
+    font-weight: 400;
   }
 }
 
@@ -1339,33 +1346,24 @@ export default {
   letter-spacing: 0.02em;
 }
 
-/* Hexagonal Difficulty Badge */
-/* Difficulty hex badge — slightly larger to balance the bigger title */
-.diff-badge {
-  width: 42px;
-  height: 42px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
-  font-weight: 900;
-  font-size: 13px;
-  color: var(--nexus-bg);
-  clip-path: polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%);
+/* Difficulty Text Label */
+.diff-label {
+  font-family: var(--font-body, 'JetBrains Mono', monospace);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 
   &.low {
-    background: var(--nexus-success);
-    filter: drop-shadow(0 0 8px var(--nexus-success));
+    color: #60a5fa;
   }
 
   &.mid {
-    background: var(--nexus-warning);
-    filter: drop-shadow(0 0 8px var(--nexus-warning));
+    color: var(--nexus-warning);
   }
 
   &.high {
-    background: var(--nexus-danger);
-    filter: drop-shadow(0 0 8px var(--nexus-danger));
+    color: var(--nexus-danger);
   }
 }
 
@@ -1576,7 +1574,6 @@ export default {
       background: var(--nexus-primary);
       color: var(--nexus-bg);
       font-weight: 700;
-      filter: drop-shadow(0 0 6px var(--nexus-primary));
     }
   }
 }
@@ -1937,38 +1934,38 @@ export default {
 
 /* Specific Card Themes (Abstract CSS) */
 .sql-50 {
-  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
-  border-bottom: 3px solid #6366f1;
-  color: #a5b4fc;
-  &:hover { box-shadow: 0 0 30px rgba(99, 102, 241, 0.4); transform: translateY(-4px); }
+  background: linear-gradient(135deg, #0d0d1a 0%, #1e1b4b 100%);
+  border-bottom: 3px solid var(--nexus-primary);
+  color: var(--nexus-text-primary);
+  &:hover { box-shadow: 0 0 30px rgba(var(--nexus-primary-rgb), 0.3); transform: translateY(-4px); }
 }
 
 .top-150 {
-  background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
-  border-bottom: 3px solid #f59e0b;
-  color: #fcd34d;
-  &:hover { box-shadow: 0 0 30px rgba(245, 158, 11, 0.4); transform: translateY(-4px); }
+  background: linear-gradient(135deg, #2d0a0a 0%, #450a0a 100%);
+  border-bottom: 3px solid var(--nexus-danger);
+  color: #fff;
+  &:hover { box-shadow: 0 0 30px rgba(239, 68, 68, 0.3); transform: translateY(-4px); }
 }
 
 .leetcode-75 {
-  background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
-  border-bottom: 3px solid #10b981;
-  color: #6ee7b7;
-  &:hover { box-shadow: 0 0 30px rgba(16, 185, 129, 0.4); transform: translateY(-4px); }
+  background: linear-gradient(135deg, #051b2d 0%, #082f49 100%);
+  border-bottom: 3px solid var(--nexus-success);
+  color: var(--nexus-success);
+  &:hover { box-shadow: 0 0 30px rgba(96, 165, 250, 0.3); transform: translateY(-4px); }
 }
 
 .graph-mastery {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
-  border-bottom: 3px solid #3b82f6;
-  color: #93c5fd;
-  &:hover { box-shadow: 0 0 30px rgba(59, 130, 246, 0.4); transform: translateY(-4px); }
+  background: linear-gradient(135deg, #1e1b4b 0%, #2d2a6b 100%);
+  border-bottom: 3px solid var(--nexus-primary);
+  color: #fff;
+  &:hover { box-shadow: 0 0 30px rgba(var(--nexus-primary-rgb), 0.3); transform: translateY(-4px); }
 }
 
 .daily-challenge {
-  background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%);
-  border-bottom: 3px solid #8b5cf6;
-  color: #c4b5fd;
-  &:hover { box-shadow: 0 0 30px rgba(139, 92, 246, 0.4); transform: translateY(-4px); }
+  background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+  border-bottom: 3px solid var(--nexus-warning);
+  color: var(--nexus-warning);
+  &:hover { box-shadow: 0 0 30px rgba(251, 191, 36, 0.3); transform: translateY(-4px); }
 }
 
 @keyframes blink {

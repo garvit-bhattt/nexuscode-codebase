@@ -1,15 +1,22 @@
 :root {
-  /* NexusCode Core Tokens - Extracted from Web Frontend */
-  --nexus-bg: #020202;
-  --nexus-surface: #0a0a0a;
-  --nexus-surface-hover: #111111;
-  --nexus-primary: #00f2ff; /* Neon Cyan */
-  --nexus-primary-rgb: 0, 242, 255;
+  /* Official NexusCode Proctor Palette */
+  --nexus-bg: #050505;
+  --nexus-surface: #0d0d0d;
+  --nexus-surface-hover: #141414;
+  --nexus-primary: #6366f1; /* Electric Indigo */
+  --nexus-primary-rgb: 99, 102, 241;
   --nexus-text-primary: #ffffff;
-  --nexus-text-secondary: #a3a3a3;
-  --nexus-border: #1a1a1a;
+  --nexus-text-secondary: #94a3b8;
+  --nexus-border: rgba(255, 255, 255, 0.05);
   --nexus-radius: 8px;
   --nexus-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+  
+  --nexus-input: #121212;
+  --nexus-danger: #ef4444;
+  --nexus-warning: #fbbf24;
+  --nexus-rank: #facc15;
+  --nexus-success: #60a5fa;
+  --nexus-btn-alt: #2d0a0a;
 }
 
 * {

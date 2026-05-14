@@ -1,167 +1,95 @@
-[data-theme="cyber-monolith"], :root {
-  /* THE CYBER MONOLITH - High-Voltage Tech & Refrative Precision */
-  --nexus-bg: #050508; /* Absolute Deep Zinc */
-  --nexus-surface: rgba(15, 17, 26, 0.6); /* Translucent Navy-Zinc */
-  --nexus-surface-hover: rgba(30, 35, 55, 0.8);
-  --nexus-surface-active: rgba(45, 55, 85, 0.9);
-  
-  --nexus-primary: #ffffff; /* High contrast pure white */
-  --nexus-primary-rgb: 255, 255, 255;
-  --nexus-primary-hover: #ffffff;
-  
-  --nexus-accent: #6366f1; /* Electric Indigo */
-  --nexus-accent-rgb: 99, 102, 241;
-  
-  --nexus-cyan: #00f2ff; /* Cyber Cyan */
-  --nexus-cyan-rgb: 0, 242, 255;
-  
-  --nexus-text-primary: #ffffff;
-  --nexus-text-secondary: #94a3b8; /* Slate-400 */
-  --nexus-text-muted: #475569; /* Slate-600 */
+/* ============================================
+   NEXUSCODE PROCTOR — Official Color Palette
+   Single Theme. No switching. No legacy.
+   ============================================ */
+
+:root {
+  /* === CORE PALETTE === */
+  --nexus-bg: #050505;                      /* Deep Black */
+  --nexus-surface: #0d0d0d;                 /* Dark Zinc */
+  --nexus-surface-hover: #141414;
+  --nexus-surface-active: #1a1a1a;
+
+  --nexus-primary: #60a5fa;                 /* Cyber Cyan */
+  --nexus-primary-rgb: 96, 165, 250;
+  --nexus-primary-hover: #93c5fd;
+  --nexus-primary-dark: #3b82f6;
+
+  --nexus-input: #121212;                   /* Midnight Gray */
+
+  /* === TEXT === */
+  --nexus-text-primary: #ffffff;            /* Pure White */
+  --nexus-text-secondary: #94a3b8;          /* Slate Grey */
+  --nexus-text-muted: #475569;
   --nexus-text-disabled: #1e293b;
-  
+
+  /* === SEMANTIC COLORS === */
+  --nexus-danger: #ef4444;                  /* Crimson Red */
+  --nexus-warning: #fbbf24;                 /* Amber Gold */
+  --nexus-rank: #facc15;                    /* Vivid Yellow */
+  --nexus-success: #60a5fa;                 /* Cyber Cyan */
+  --nexus-info: #60a5fa;
+  --nexus-btn-alt: #2d0a0a;                /* Oxblood Red */
+
+  /* === BORDERS === */
   --nexus-border: rgba(99, 102, 241, 0.1);
-  --nexus-border-hover: rgba(0, 242, 255, 0.3);
-  
-  --nexus-ring: 0 0 0 1px rgba(99, 102, 241, 0.15), 0 0 20px rgba(99, 102, 241, 0.05);
-  --nexus-ring-hover: 0 0 0 1px rgba(0, 242, 255, 0.4), 0 0 25px rgba(0, 242, 255, 0.1);
-  
-  --nexus-radius: 8px;
-  --nexus-radius-lg: 16px;
-  
-  --nexus-blur: 24px;
+  --nexus-border-hover: rgba(99, 102, 241, 0.3);
+  --nexus-border-solid: rgba(99, 102, 241, 0.2);
+  --nexus-border-width: 1px;
+  --nexus-border-width-thick: 2px;
+
+  /* === SHADOWS & EFFECTS === */
   --nexus-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+  --nexus-shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.9);
+  --nexus-shadow-brutal: 0 4px 20px rgba(0, 0, 0, 0.6);
+  --nexus-shadow-brutal-hover: 0 8px 30px rgba(0, 0, 0, 0.8);
+  --nexus-shadow-active: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --nexus-ring: 0 0 0 1px rgba(99, 102, 241, 0.15), 0 0 20px rgba(99, 102, 241, 0.05);
+  --nexus-ring-hover: 0 0 0 1px rgba(99, 102, 241, 0.4), 0 0 25px rgba(99, 102, 241, 0.1);
 
-  --pro-bg-card: rgba(15, 17, 26, 0.4);
-  --pro-border: rgba(255, 255, 255, 0.05);
-}
-
-[data-theme="claude-light"] {
-  /* THE CLAUDE LIGHT - Warm Parchment & Editorial Precision */
-  --nexus-bg: #f5f4ed; /* Warm Parchment */
-  --nexus-surface: #ffffff;
-  --nexus-surface-hover: #ecece6;
-  --nexus-surface-active: #e5e5de;
-  
-  --nexus-primary: #141413; /* Anthropic Black */
-  --nexus-primary-rgb: 20, 20, 19;
-  --nexus-primary-hover: #000000;
-  
-  --nexus-accent: #c96442; /* Terracotta */
-  --nexus-accent-rgb: 201, 100, 66;
-  
-  --nexus-text-primary: #141413;
-  --nexus-text-secondary: #6e6e66; /* Warm Gray */
-  --nexus-text-muted: #a0a095;
-  --nexus-text-disabled: #d8d8ce;
-  
-  --nexus-border: rgba(20, 20, 19, 0.08);
-  --nexus-border-hover: rgba(20, 20, 19, 0.15);
-  
-  --nexus-ring: 0 0 0 1px rgba(20, 20, 19, 0.1);
-  --nexus-ring-hover: 0 0 0 1px rgba(20, 20, 19, 0.2);
-  
-  --nexus-radius: 6px;
+  /* === SHAPE === */
+  --nexus-radius: 8px;
+  --nexus-radius-sm: 4px;
   --nexus-radius-lg: 12px;
-  
-  --nexus-blur: 12px;
-  --nexus-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  --nexus-blur: 24px;
 
-  /* Typography Override for Claude Light */
-  h1, h2, h3, h4, .serif-heading {
-    font-family: "Georgia", serif !important;
-    font-weight: 500 !important;
-    letter-spacing: -0.01em !important;
-  }
-
-  /* Disable Dark Background Effects for Light Theme */
-  .bg-orbs, .bg-grid, .noise-overlay {
-    display: none !important;
-  }
-}
-
-[data-theme="nexus-desktop-black"] {
-  /* Desktop App Protocol - Ultimate Pure Black & Premium Monolith */
-  --nexus-bg: #000000;
-  --nexus-surface: #070707;
-  --nexus-surface-hover: #0f0f0f;
-  --nexus-surface-active: #141414;
-  --nexus-primary: #ffffff; /* Pure Monochrome High Contrast */
-  --nexus-primary-rgb: 255, 255, 255;
-  --nexus-primary-hover: #e0e0e0;
-  --nexus-secondary: #aaaaaa;
-  --nexus-accent: #ffffff;
-  --nexus-danger: #ff3b30;
-  --nexus-info: #0a84ff;
-  --nexus-warning: #ffcc00;
-  --nexus-text-primary: #f5f5f7;
-  --nexus-text-secondary: #86868b;
-  --nexus-text-muted: #424245;
-  --nexus-text-disabled: #1d1d1f;
-  --nexus-border: #181818;
-  --nexus-border-hover: #2c2c2c;
-  --nexus-card-bg: var(--nexus-surface);
-  --nexus-shadow: 0 8px 30px rgba(0, 0, 0, 1);
-  --nexus-radius: 8px; /* Slightly smoother corners for desktop feel */
-  --nexus-radius-lg: 14px;
+  /* === TRANSITIONS === */
   --nexus-transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
-  --nexus-blur: 20px;
-  --pro-bg-card: rgba(255, 255, 255, 0.015);
-  --pro-border: rgba(255, 255, 255, 0.04);
-  --pro-glow: rgba(255, 255, 255, 0.05);
+  --nexus-transition-fast: all 0.15s ease;
+
+  /* === CARD === */
+  --nexus-card-bg: var(--nexus-surface);
+  --pro-bg-card: rgba(13, 13, 13, 0.8);
+  --pro-border: rgba(99, 102, 241, 0.1);
+  --pro-glow: rgba(99, 102, 241, 0.05);
+
+  /* === ACCENT (maps to primary) === */
+  --nexus-accent: #6366f1;
+  --nexus-accent-rgb: 99, 102, 241;
+  --nexus-cyan: #60a5fa;
+  --nexus-cyan-rgb: 96, 165, 250;
+
+  /* === MISC === */
+  --nexus-secondary: #94a3b8;
+  --nexus-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+  --nexus-red: #ef4444;
+  --nexus-green: #4ade80;
+  --nexus-blue: #60a5fa;
+  --nexus-purple: #a855f7;
+  --nexus-hover: var(--nexus-surface-hover);
 }
-
-[data-theme="slate-deep"] {
-  --nexus-bg: #0c0d10;
-  --nexus-surface: #14161a;
-  --nexus-surface-hover: #1c1f24;
-  --nexus-primary: #6366f1; /* Indigo */
-  --nexus-primary-rgb: 99, 102, 241;
-  --nexus-text-primary: #f8fafc;
-  --nexus-text-secondary: #94a3b8;
-  --nexus-text-disabled: #475569;
-  --nexus-border: #242830;
-}
-
-[data-theme="emerald-minimal"] {
-  --nexus-bg: #050806;
-  --nexus-surface: #0c120e;
-  --nexus-surface-hover: #131a15;
-  --nexus-primary: #10b981; /* Emerald */
-  --nexus-primary-rgb: 16, 185, 129;
-  --nexus-text-primary: #ecfdf5;
-  --nexus-text-secondary: #64748b;
-  --nexus-text-disabled: #334155;
-  --nexus-border: #1a241e;
-}
-
-[data-theme="crimson-stealth"] {
-  --nexus-bg: #080303;
-  --nexus-surface: #120909;
-  --nexus-surface-hover: #1a0e0e;
-  --nexus-primary: #ef4444; /* Crimson */
-  --nexus-primary-rgb: 239, 68, 68;
-  --nexus-text-primary: #fef2f2;
-  --nexus-text-secondary: #7f1d1d;
-  --nexus-text-disabled: #450a0a;
-  --nexus-border: #221111;
-}
-
-/* === TERRACOTTA FORGE THEME === */
-@import './themes/terracotta-forge.less';
-
-/* === PROFESSIONAL PROBLEM PAGES === */
-@import './problem-pages-professional.less';
-
-
 
 
 /* === LESS VARIABLE MAPPINGS === */
-/* These bridge the CSS variables to Less for component-level compatibility */
 @nexus-bg: var(--nexus-bg);
 @nexus-surface: var(--nexus-surface);
 @nexus-surface-hover: var(--nexus-surface-hover);
 @nexus-primary: var(--nexus-primary);
+@nexus-danger: var(--nexus-danger);
+@nexus-success: var(--nexus-success);
+@nexus-rank: var(--nexus-rank);
+@nexus-btn-alt: var(--nexus-btn-alt);
+@nexus-input-bg: var(--nexus-input);
 @nexus-secondary: var(--nexus-secondary);
 @nexus-accent: var(--nexus-accent);
 @nexus-text-primary: var(--nexus-text-primary);
@@ -177,15 +105,13 @@
 @nexus-hover: var(--nexus-surface-hover);
 @nexus-danger: var(--nexus-danger);
 @nexus-warning: var(--nexus-warning);
-
-/* Missing mappings causing errors */
 @nexus-red: var(--nexus-danger);
-@nexus-green: var(--nexus-primary); /* Fallback for green-minimal */
+@nexus-green: #4ade80;
 @nexus-blur: var(--nexus-blur);
 @nexus-gradient: var(--nexus-primary);
 @nexus-info: var(--nexus-info);
 @nexus-blue: var(--nexus-primary);
-@nexus-purple: var(--nexus-primary);
+@nexus-purple: #a855f7;
 
 /* Code Highlights */
 @code-kwd: var(--nexus-primary);
@@ -195,7 +121,8 @@
 @code-var: #34d399;
 @code-com: #525252;
 
-/* Global Resets */
+
+/* === GLOBAL RESETS === */
 html,
 body {
   background-color: var(--nexus-bg) !important;
@@ -215,7 +142,7 @@ h1, h2, h3, h4, .serif-heading {
 }
 
 
-/* iView Overrides - Global Dark Theme */
+/* === iVIEW OVERRIDES === */
 
 /* Cards */
 .ivu-card, .nexus-card {
@@ -261,7 +188,7 @@ h1, h2, h3, h4, .serif-heading {
 .ivu-btn-primary {
   background: var(--nexus-primary) !important;
   border-color: var(--nexus-primary) !important;
-  color: #000 !important;
+  color: #fff !important;
   font-weight: 700 !important;
   box-shadow: none !important;
 
@@ -287,16 +214,16 @@ h1, h2, h3, h4, .serif-heading {
 
 /* Inputs */
 .ivu-input {
-  background-color: var(--nexus-surface) !important;
+  background-color: var(--nexus-input) !important;
   border: var(--nexus-border-width) solid var(--nexus-border) !important;
   color: var(--nexus-text-primary) !important;
-  border-radius: var(--nexus-radius-lg) !important;
+  border-radius: var(--nexus-radius) !important;
   box-shadow: none !important;
 
   &:focus {
-    border-color: var(--nexus-border-hover) !important;
-    box-shadow: none !important;
-    background-color: var(--nexus-surface-hover) !important;
+    border-color: var(--nexus-primary) !important;
+    box-shadow: 0 0 0 2px rgba(var(--nexus-primary-rgb), 0.15) !important;
+    background-color: var(--nexus-input) !important;
   }
 }
 
@@ -357,7 +284,7 @@ h1, h2, h3, h4, .serif-heading {
 .ivu-menu-horizontal .ivu-menu-item-selected {
   color: var(--nexus-text-primary) !important;
   border-bottom: var(--nexus-border-width) solid var(--nexus-primary) !important;
-  background: rgba(255, 255, 255, 0.02) !important;
+  background: rgba(99, 102, 241, 0.05) !important;
 }
 
 /* Tables */
@@ -370,7 +297,7 @@ h1, h2, h3, h4, .serif-heading {
   }
 
   th {
-    background-color: rgba(255, 255, 255, 0.03) !important;
+    background-color: rgba(99, 102, 241, 0.03) !important;
     color: var(--nexus-text-secondary) !important;
     border-bottom: var(--nexus-border-width) solid var(--nexus-border) !important;
   }
@@ -398,11 +325,11 @@ h1, h2, h3, h4, .serif-heading {
   background-color: var(--nexus-primary) !important;
   border-color: var(--nexus-primary) !important;
   a {
-    color: #000 !important;
+    color: #fff !important;
   }
 }
 
-/* Scrollbar customization */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -411,28 +338,30 @@ h1, h2, h3, h4, .serif-heading {
   background: var(--nexus-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #333;
+  background: rgba(99, 102, 241, 0.2);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--nexus-primary);
 }
 
-/* === PREMIUM BACKGROUND AESTHETICS === */
+
+/* === BACKGROUND AESTHETICS === */
 .bg-grid {
   display: block;
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  top: -10px;
+  left: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(96, 165, 250, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 165, 250, 0.06) 1px, transparent 1px);
   background-size: 60px 60px;
   pointer-events: none;
   z-index: 0;
-  opacity: 1;
+  opacity: 0.8;
+  transition: transform 0.3s ease-out;
 }
 
 .bg-orbs {
@@ -446,7 +375,6 @@ h1, h2, h3, h4, .serif-heading {
   z-index: 0;
   overflow: hidden;
 
-  /* The "Hero Glow" - Hyper-Glass Aura */
   &::before {
     content: '';
     display: block;
@@ -475,7 +403,7 @@ h1, h2, h3, h4, .serif-heading {
     height: 600px;
     top: -100px;
     right: -100px;
-    background: rgba(99, 102, 241, 0.08); /* Electric Indigo */
+    background: rgba(99, 102, 241, 0.08);
     animation-delay: 0s;
   }
 
@@ -485,7 +413,7 @@ h1, h2, h3, h4, .serif-heading {
     height: 500px;
     bottom: -100px;
     left: -100px;
-    background: rgba(168, 85, 247, 0.07); /* Purple Glow */
+    background: rgba(99, 102, 241, 0.06);
     animation-delay: -2s;
   }
 
@@ -495,7 +423,7 @@ h1, h2, h3, h4, .serif-heading {
     height: 400px;
     top: 40%;
     left: 20%;
-    background: rgba(99, 102, 241, 0.05); /* Soft Indigo */
+    background: rgba(99, 102, 241, 0.05);
     animation-delay: -4s;
   }
 
@@ -505,11 +433,10 @@ h1, h2, h3, h4, .serif-heading {
     height: 450px;
     bottom: 20%;
     right: 15%;
-    background: rgba(0, 242, 255, 0.05); /* Cyber Cyan Glow */
+    background: rgba(96, 165, 250, 0.05);
     animation-delay: -6s;
   }
 }
-
 
 @keyframes orb-pulse {
   0%, 100% { transform: scale(1); opacity: 0.6; }
@@ -533,9 +460,10 @@ h1, h2, h3, h4, .serif-heading {
 html, body {
   background: var(--nexus-bg) !important;
 }
+
 /* === PREMIUM UTILITIES === */
 .nexus-glass {
-  background: rgba(9, 9, 11, 0.8) !important; /* Zinc-950 base */
+  background: rgba(13, 13, 13, 0.8) !important;
   backdrop-filter: blur(var(--nexus-blur)) saturate(150%) !important;
   -webkit-backdrop-filter: blur(var(--nexus-blur)) saturate(150%) !important;
   border: var(--nexus-border-width) solid var(--nexus-border) !important;
@@ -568,3 +496,6 @@ html, body {
   from { transform: translateX(10px); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }
 }
+
+/* === PROFESSIONAL PROBLEM PAGES === */
+@import './problem-pages-professional.less';
