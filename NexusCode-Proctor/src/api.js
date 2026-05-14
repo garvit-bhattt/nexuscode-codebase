@@ -1,6 +1,6 @@
 import { fetch } from '@tauri-apps/plugin-http'
 
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
+const BASE_URL = import.meta.env.VITE_API_URL || 'https://app.nexuscode.codes/api'
 
 async function request(path, options = {}) {
   const url = path.startsWith('http') ? path : `${BASE_URL}/${path}`
@@ -12,6 +12,7 @@ async function request(path, options = {}) {
       ...options.headers
     },
     body: options.body ? JSON.stringify(options.body) : undefined,
+    credentials: 'include',
     connectTimeout: 30000
   })
 

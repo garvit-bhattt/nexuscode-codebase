@@ -223,7 +223,8 @@ async function runCode() {
       }
     }
   } catch (e) {
-    result.value = { verdict: 'Error', error: e.data?.error || e.data?.data || 'Run failed' }
+    const errorMsg = e.data || e.error || 'Run failed'
+    result.value = { verdict: 'Error', error: errorMsg }
   }
   running.value = false
 }
@@ -245,7 +246,8 @@ async function submitCode() {
     // Poll for result in background
     pollSubmission(submissionId)
   } catch (e) {
-    result.value = { verdict: 'Error', error: e.data?.error || e.data?.data || 'Submission failed' }
+    const errorMsg = e.data || e.error || 'Submission failed'
+    result.value = { verdict: 'Error', error: errorMsg }
     submitting.value = false
   }
 }
