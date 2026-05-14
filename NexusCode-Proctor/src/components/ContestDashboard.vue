@@ -242,6 +242,14 @@ async function setupExitInterceptor() {
     isExitOverlayVisible.value = true
   }))
 
+  // 2. Keyboard Interceptor (Cmd+Q prevention)
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'q') {
+      e.preventDefault()
+      isExitOverlayVisible.value = true
+    }
+  })
+
   // 3. Proctor breaches from Rust
   unlistenTauri.push(await win.listen('proctor-breach', (event) => {
     const audit = event.payload
@@ -258,15 +266,6 @@ async function setupExitInterceptor() {
       flaggedProcesses.value = []
     }
   }))
-}
-
-async function setupExitInterceptor() {
-  window.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'q') {
-      e.preventDefault()
-      isExitOverlayVisible.value = true
-    }
-  })
 }
 
 async function confirmExitAndSubmit() {
