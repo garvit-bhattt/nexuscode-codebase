@@ -607,7 +607,7 @@ onMounted(async () => {
   processTimer = setInterval(scanProcesses, 3000)
 
   // 6. Disable right-click context menu & reload shortcuts (prevent accidental reloads)
-  document.addEventListener('contextmenu', (e) => e.preventDefault())
+  // document.addEventListener('contextmenu', (e) => e.preventDefault()) // Temporarily disabled for testing
   window.addEventListener('keydown', (e) => {
     // Block Ctrl+R / Cmd+R / F5 (reload)
     if ((e.ctrlKey || e.metaKey) && e.key === 'r') e.preventDefault()
