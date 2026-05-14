@@ -5,12 +5,13 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import * as monaco from 'monaco-editor'
+import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 
 // Provide dummy worker environment for Monaco in Vite to prevent silent crash during highlighting
 if (typeof window !== 'undefined') {
   window.MonacoEnvironment = {
     getWorker: function (moduleId, label) {
-      return new Worker(new URL('monaco-editor/esm/vs/editor/editor.worker', import.meta.url), { type: 'module' })
+      return new EditorWorker()
     }
   }
 }
