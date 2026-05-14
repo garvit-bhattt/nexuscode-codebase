@@ -92,7 +92,7 @@ app.use(require('connect-history-api-fallback')({
     },
     {
       // Match anything EXCEPT admin, static, and common file/API prefixes
-      from: /^\/(?!admin|static|api|accounts|public|ws|.*\.js$|.*\.css$|.*\.png$|.*\.jpg$|.*\.gif$|.*\.svg$|.*\.ico$).*$/,
+      from: /^\/(?!admin|static|api|accounts|public|ws|.*\.js$|.*\.css$|.*\.json$|.*\.map$|.*\.css$|.*\.png$|.*\.jpg$|.*\.gif$|.*\.svg$|.*\.ico$).*$/,
       to: '/index.html'
     }
   ]

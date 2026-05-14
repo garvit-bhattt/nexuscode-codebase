@@ -75,9 +75,9 @@ echo "Done"
 # Stop ANY container that might be using port 8000 or 80 from either stack
 echo -e "${BLUE}🛑 Stopping ALL potentially conflicting OJ containers...${NC}"
 # Stop production stack if it's running
-docker-compose down --remove-orphans 2>/dev/null || true
-# Stop dev stack and remove stale anonymous volumes (node_modules/.venv caches).
-docker-compose -f docker-compose.yml down --remove-orphans -v 2>/dev/null || true
+docker-compose -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || true
+# Stop dev stack but KEEP volumes to avoid slow rebuilds
+docker-compose -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || true
 
 # Clear stale PostgreSQL lock files from the host-mounted data directory.
 # This avoids container exits caused by leftover postmaster pid files after an unclean shutdown.
@@ -109,7 +109,7 @@ echo -e "${BLUE}Starting services with environment variables...${NC}"
 # Use updated docker-compose.yml with environment variables and 1 replica per service for dev
 RETRY_COUNT=0
 while [ $RETRY_COUNT -lt 3 ]; do
-    if docker-compose up -d --remove-orphans --scale oj-backend=1 --scale oj-worker=1 --scale judge-server=1; then
+    if docker-compose -f docker-compose.dev.yml up -d --remove-orphans --scale backend=1 --scale worker=1 --scale judge-server=1; then
         break
     else
         echo -e "${YELLOW}⚠️ Docker error during startup, retrying cleanup and restart ($((RETRY_COUNT+1))/3)...${NC}"
@@ -133,7 +133,7 @@ echo -e "${BLUE}Waiting for backend to be healthy...${NC}"
 WAIT_COUNT=0
 MAX_WAIT=30
 while [ $WAIT_COUNT -lt $MAX_WAIT ]; do
-    if docker-compose exec -T oj-backend curl -s http://localhost:8000/api/website > /dev/null 2>&1; then
+    if docker-compose -f docker-compose.dev.yml exec -T backend curl -s http://localhost:8000/api/website > /dev/null 2>&1; then
         echo -e "${GREEN}Backend is ready!${NC}"
         break
     fi
@@ -147,7 +147,7 @@ if [ $WAIT_COUNT -eq $MAX_WAIT ]; then
 fi
 
 echo -e "${BLUE}Running database migrations...${NC}"
-docker-compose exec -T oj-backend python manage.py migrate || true
+docker-compose -f docker-compose.dev.yml exec -T backend python3 manage.py migrate || true
 
 echo ""
 echo -e "${GREEN}✅ Development environment is ready!${NC}"
@@ -169,12 +169,12 @@ echo "   • CAPTCHA protection (configurable)"
 echo "   • Security logging"
 echo ""
 echo "📋 Useful commands:"
-echo "   • View logs:        docker-compose logs -f oj-backend"
-echo "   • Stop services:    docker-compose down"
-echo "   • Rebuild services: docker-compose up -d --build"
-echo "   • Run migrations:   docker-compose exec oj-backend python manage.py migrate"
-echo "   • Create superuser: docker-compose exec oj-backend python manage.py createsuperuser"
-echo "   • Security check:   docker-compose exec oj-backend python manage.py validate_security"
+echo "   • View logs:        docker-compose -f docker-compose.dev.yml logs -f backend"
+echo "   • Stop services:    docker-compose -f docker-compose.dev.yml down"
+echo "   • Rebuild services: docker-compose -f docker-compose.dev.yml up -d --build"
+echo "   • Run migrations:   docker-compose -f docker-compose.dev.yml exec backend python3 manage.py migrate"
+echo "   • Create superuser: docker-compose -f docker-compose.dev.yml exec backend python3 manage.py createsuperuser"
+echo "   • Security check:   docker-compose -f docker-compose.dev.yml exec backend python3 manage.py validate_security"
 echo ""
 echo "⚡ Environment Configuration:"
 echo "   • Environment:      ${OJ_ENV:-dev}"

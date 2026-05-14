@@ -21,6 +21,10 @@ module.exports = merge(baseWebpackConfig, {
   },
   // cheap-module-eval-source-map is faster for development
   devtool: "#cheap-module-eval-source-map",
+  watchOptions: {
+    poll: 1000,
+    ignored: /node_modules/,
+  },
   plugins: [
     new webpack.DefinePlugin({
       "process.env": config.dev.env,

@@ -4,11 +4,11 @@ services:
     platform: linux/arm64/v8
     restart: always
     environment:
-      - POSTGRES_DB=onlinejudge
-      - POSTGRES_USER=onlinejudge
-      - POSTGRES_PASSWORD=onlinejudge
+      - POSTGRES_DB=${POSTGRES_DB:-onlinejudge}
+      - POSTGRES_USER=${POSTGRES_USER:-onlinejudge}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-onlinejudge}
     volumes:
-      - ./OnlineJudge/data/postgres:/var/lib/postgresql/data
+      - ./data/postgres:/var/lib/postgresql/data
     networks:
       - oj-network
     healthcheck:
@@ -20,6 +20,7 @@ services:
 
   redis:
     image: redis:6.2-alpine
+    command: redis-server --requirepass ${REDIS_PASSWORD}
     platform: linux/arm64/v8
     restart: always
     volumes:
@@ -27,7 +28,7 @@ services:
     networks:
       - oj-network
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} ping | grep PONG"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -54,21 +55,16 @@ services:
       context: ./OnlineJudge/OnlineJudge/OnlineJudge
       dockerfile: Dockerfile.dev
     env_file:
-      - ./OnlineJudge/.env
-    command: >
-      /bin/sh -c "
-      python3 manage.py check &
-      python3 manage.py runserver 0.0.0.0:8000 &
-      tail -f /dev/null
-      "
+      - ./.env
+    command: python3 manage.py runserver 0.0.0.0:8000
     environment:
       - DEBUG=True
       - OJ_ENV=dev
       - ALLOWED_HOSTS=*
       - JUDGE_SERVER_TOKEN=nexuscode-judge-secret-token-123
-      - DATABASE_URL=postgres://onlinejudge:onlinejudge@postgres:5432/onlinejudge
+      - DATABASE_URL=postgres://${POSTGRES_USER:-onlinejudge}:${POSTGRES_PASSWORD:-onlinejudge}@postgres:5432/${POSTGRES_DB:-onlinejudge}
       - REDIS_HOST=redis
-      - REDIS_URL=redis://redis:6379/0
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
       - PYTHONUNBUFFERED=1
       - PYTHONDONTWRITEBYTECODE=1
       - CHOKIDAR_USEPOLLING=true
@@ -91,7 +87,7 @@ services:
     build:
       context: ./OnlineJudgeFE
       dockerfile: Dockerfile.dev
-    command: /bin/sh -c "npm run dev -- --host 0.0.0.0 & tail -f /dev/null"
+    command: npm run dev
     environment:
       - NODE_ENV=development
       - TARGET=http://backend:8000
@@ -112,7 +108,7 @@ services:
     build:
       context: ./noids
       dockerfile: Dockerfile
-    command: /bin/sh -c "(npm run build && npm start) & tail -f /dev/null"
+    command: /bin/sh -c "npm run build && npm start"
     environment:
       - API_BASE_URL=http://backend:8000/api
       - ADMIN_API_BASE=http://backend:8000/api/admin/noid
@@ -133,12 +129,12 @@ services:
       context: ./OnlineJudge/OnlineJudge/OnlineJudge
       dockerfile: Dockerfile.dev
     env_file:
-      - ./OnlineJudge/.env
-    command: /bin/sh -c "python3 manage.py rundramatiq & tail -f /dev/null"
+      - ./.env
+    command: python3 manage.py rundramatiq
     environment:
-      - DATABASE_URL=postgres://onlinejudge:onlinejudge@postgres:5432/onlinejudge
+      - DATABASE_URL=postgres://${POSTGRES_USER:-onlinejudge}:${POSTGRES_PASSWORD:-onlinejudge}@postgres:5432/${POSTGRES_DB:-onlinejudge}
       - REDIS_HOST=redis
-      - REDIS_URL=redis://redis:6379/0
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
       - JUDGE_SERVER_TOKEN=nexuscode-judge-secret-token-123
       - OJ_ENV=dev
       - PYTHONDONTWRITEBYTECODE=1
@@ -159,12 +155,7 @@ services:
     build:
       context: .
       dockerfile: ./JudgeServer/Dockerfile
-    command: >
-      /bin/sh -c "
-      touch /app/__init__.py;
-      /app/entrypoint.sh &
-      tail -f /dev/null
-      "
+    command: /app/entrypoint.sh
     environment:
       - SERVICE_URL=http://judge-server:8080
       - BACKEND_URL=http://backend:8000/api/judge_server_heartbeat/

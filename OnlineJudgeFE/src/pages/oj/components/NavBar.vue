@@ -26,12 +26,20 @@
           
           <!-- Admin/Status items (Conditional) -->
           <div v-if="isAdminRole" class="nav-item" :class="{'active': activeMenu === '/status'}" @click="handleRoute('/status')">
-             <Icon type="ios-pulse-strong" :size="18" class="nav-icon"></Icon>
-             <span class="nav-label">Status</span>
+            <div class="nav-icon-container">
+              <span class="corner-tl"></span>
+              <span class="corner-br"></span>
+              <Icon type="ios-pulse-strong" :size="18" class="nav-icon"></Icon>
+            </div>
+            <span class="nav-label">Status</span>
           </div>
-          <div v-if="isAdminRole" class="nav-item" @click="handleRoute('admin')">
-             <Icon type="ios-gear" :size="18" class="nav-icon"></Icon>
-             <span class="nav-label">Admin</span>
+          <div v-if="isAdminRole" class="nav-item" :class="{'active': activeMenu === '/admin'}" @click="handleRoute('admin')">
+            <div class="nav-icon-container">
+              <span class="corner-tl"></span>
+              <span class="corner-br"></span>
+              <Icon type="ios-gear" :size="18" class="nav-icon"></Icon>
+            </div>
+            <span class="nav-label">Admin</span>
           </div>
         </div>
 
@@ -271,6 +279,7 @@ export default {
     color: var(--nexus-text-primary);
     background: none;
     -webkit-background-clip: unset;
+    background-clip: unset;
     -webkit-text-fill-color: unset;
     filter: none;
 
@@ -356,8 +365,8 @@ export default {
     }
 
     &:hover {
-      background: rgba(var(--nexus-primary-rgb), 0.05);
-      border-color: rgba(var(--nexus-primary-rgb), 0.2);
+      background: transparent;
+      border-color: transparent;
 
       .nav-label { color: var(--nexus-primary); }
       .nav-icon { color: var(--nexus-primary); filter: none; }
@@ -368,10 +377,10 @@ export default {
     }
 
     &.active {
-      background: rgba(var(--nexus-primary-rgb), 0.1);
-      border-color: var(--nexus-primary);
-      box-shadow: var(--nexus-shadow-brutal);
-      transform: translate(-1px, -1px);
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      transform: none;
 
       .nav-label { color: var(--nexus-primary); font-weight: 800; }
       .nav-icon { 

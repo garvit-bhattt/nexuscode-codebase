@@ -9,7 +9,7 @@
       <div class="orb orb-4"></div>
     </div>
     <div v-if="!isForgeTheme" class="noise-overlay" aria-hidden="true"></div>
-    
+
     <!-- Terracotta Forge Background -->
     <div v-if="isForgeTheme" class="forge-background" aria-hidden="true">
       <canvas ref="forgeGrid" class="forge-grid"></canvas>
@@ -20,8 +20,9 @@
             <stop offset="100%" style="stop-color:#a84d2f;stop-opacity:0.2" />
           </linearGradient>
         </defs>
-        <path fill="url(#lavaGradient)" d="M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,149.3C672,149,768,203,864,213.3C960,224,1056,192,1152,165.3C1248,139,1344,117,1392,106.7L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z">
-          <animate attributeName="d" dur="10s" repeatCount="indefinite" 
+        <path fill="url(#lavaGradient)"
+          d="M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,149.3C672,149,768,203,864,213.3C960,224,1056,192,1152,165.3C1248,139,1344,117,1392,106.7L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z">
+          <animate attributeName="d" dur="10s" repeatCount="indefinite"
             values="M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,149.3C672,149,768,203,864,213.3C960,224,1056,192,1152,165.3C1248,139,1344,117,1392,106.7L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z;
                     M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,224C672,213,768,171,864,165.3C960,160,1056,192,1152,197.3C1248,203,1344,181,1392,170.7L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z;
                     M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,149.3C672,149,768,203,864,213.3C960,224,1056,192,1152,165.3C1248,139,1344,117,1392,106.7L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z" />
@@ -59,7 +60,7 @@
     <div class="content-app"
       :class="{ 'content-app-compact': isCompactLayout, 'content-app-home': isHomeRoute, 'no-navbar': !showNavBar }">
 
-    <transition name="fadeInUp" mode="out-in">
+      <transition name="fadeInUp" mode="out-in">
         <router-view></router-view>
       </transition>
     </div>
@@ -101,7 +102,7 @@ export default {
     // Apply persisted theme on app load
     const savedTheme = this.$store.getters.theme || 'cyber-monolith'
     document.documentElement.setAttribute('data-theme', savedTheme)
-    
+
     // Initialize Forge background if theme is active
     if (this.isForgeTheme) {
       this.$nextTick(() => {
@@ -123,32 +124,32 @@ export default {
     initGridDistortion() {
       const canvas = this.$refs.forgeGrid
       if (!canvas) return
-      
+
       const ctx = canvas.getContext('2d')
       let mouseX = 0
       let mouseY = 0
-      
+
       const resize = () => {
         canvas.width = window.innerWidth
         canvas.height = window.innerHeight
       }
       resize()
       window.addEventListener('resize', resize)
-      
+
       document.addEventListener('mousemove', (e) => {
         mouseX = e.clientX
         mouseY = e.clientY
       })
-      
+
       const draw = () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height)
-        ctx.strokeStyle = '#c96442'
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)'
         ctx.lineWidth = 1
-        
+
         const gridSize = 60
         const distortionRadius = 150
         const distortionStrength = 30
-        
+
         // Vertical lines
         for (let x = 0; x < canvas.width; x += gridSize) {
           ctx.beginPath()
@@ -156,13 +157,13 @@ export default {
             const dx = x - mouseX
             const dy = y - mouseY
             const distance = Math.sqrt(dx * dx + dy * dy)
-            
+
             let offsetX = 0
             if (distance < distortionRadius) {
               const force = (1 - distance / distortionRadius) * distortionStrength
               offsetX = (dx / distance) * force
             }
-            
+
             if (y === 0) {
               ctx.moveTo(x + offsetX, y)
             } else {
@@ -171,7 +172,7 @@ export default {
           }
           ctx.stroke()
         }
-        
+
         // Horizontal lines
         for (let y = 0; y < canvas.height; y += gridSize) {
           ctx.beginPath()
@@ -179,13 +180,13 @@ export default {
             const dx = x - mouseX
             const dy = y - mouseY
             const distance = Math.sqrt(dx * dx + dy * dy)
-            
+
             let offsetY = 0
             if (distance < distortionRadius) {
               const force = (1 - distance / distortionRadius) * distortionStrength
               offsetY = (dy / distance) * force
             }
-            
+
             if (x === 0) {
               ctx.moveTo(x, y + offsetY)
             } else {
@@ -194,7 +195,7 @@ export default {
           }
           ctx.stroke()
         }
-        
+
         requestAnimationFrame(draw)
       }
       draw()
@@ -202,7 +203,7 @@ export default {
     initEmberParticles() {
       const container = this.$refs.forgeEmbers
       if (!container) return
-      
+
       const createEmber = () => {
         const ember = document.createElement('div')
         ember.className = 'forge-ember'
@@ -211,10 +212,10 @@ export default {
         ember.style.animationDuration = (5 + Math.random() * 5) + 's'
         ember.style.animationDelay = Math.random() * 2 + 's'
         container.appendChild(ember)
-        
+
         setTimeout(() => ember.remove(), 10000)
       }
-      
+
       setInterval(createEmber, 300)
       for (let i = 0; i < 20; i++) {
         setTimeout(createEmber, i * 150)
@@ -300,6 +301,7 @@ export default {
 
 <style lang="less">
 @import '../../styles/theme.less';
+
 * {
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
@@ -351,7 +353,7 @@ a {
 }
 
 .content-app {
-  // padding-top: 90px; 
+  // padding-top: 90px;
   padding-left: 0;
   padding-right: 0;
   width: 100%;
@@ -479,7 +481,7 @@ a {
   left: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.15;
+  opacity: 0.05;
 }
 
 .forge-lava-waves {
@@ -515,16 +517,18 @@ a {
     transform: translateY(0) translateX(0);
     opacity: 0;
   }
+
   10% {
     opacity: 1;
   }
+
   90% {
     opacity: 1;
   }
+
   100% {
     transform: translateY(-100vh) translateX(var(--drift));
     opacity: 0;
   }
 }
-
 </style>
