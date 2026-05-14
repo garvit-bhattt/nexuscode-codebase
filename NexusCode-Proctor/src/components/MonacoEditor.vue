@@ -46,27 +46,34 @@ onMounted(() => {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: 'keyword', foreground: 'ff007f', fontStyle: 'bold' },
-      { token: 'comment', foreground: '334e5a', fontStyle: 'italic' },
-      { token: 'string', foreground: '00f5ff' },
-      { token: 'number', foreground: '39ff14' },
-      { token: 'type', foreground: '00f5d4' },
-      { token: 'delimiter', foreground: '5eead4' },
-      { token: 'identifier', foreground: 'e2e8f0' },
-      { token: 'operator', foreground: 'ff007f' }
+      { token: 'keyword', foreground: '#569cd6', fontStyle: 'bold' }, // VS Code Blue
+      { token: 'comment', foreground: '#6a9955', fontStyle: 'italic' }, // VS Code Green
+      { token: 'string', foreground: '#ce9178' }, // VS Code Orange/Salmon
+      { token: 'number', foreground: '#b5cea8' }, // VS Code Light Green
+      { token: 'type', foreground: '#4ec9b0' }, // VS Code Teal
+      { token: 'class', foreground: '#4ec9b0' },
+      { token: 'function', foreground: '#dcdcaa' }, // VS Code Yellow
+      { token: 'variable', foreground: '#9cdcfe' }, // VS Code Light Blue
+      { token: 'operator', foreground: '#d4d4d4' },
+      { token: 'delimiter', foreground: '#d4d4d4' },
+      { token: 'identifier', foreground: '#9cdcfe' }
     ],
     colors: {
-      'editor.background': '#0d0d0d',
-      'editor.foreground': '#e2e8f0',
-      'editorLineNumber.foreground': '#1e293b',
-      'editorLineNumber.activeForeground': '#6366f1',
-      'editor.selectionBackground': '#1e293b',
-      'editor.lineHighlightBackground': '#0d0d0d',
-      'editorBracketMatch.background': '#6366f144',
-      'editorBracketMatch.border': '#6366f1',
-      'minimap.background': '#0d0d0d',
-      'editorGutter.background': '#0d0d0d',
-      'editorWidget.background': '#111111'
+      'editor.background': '#121212', // Deep Onyx
+      'editor.foreground': '#d4d4d4',
+      'editorLineNumber.foreground': '#454545',
+      'editorLineNumber.activeForeground': '#c6c6c6',
+      'editor.selectionBackground': '#264f78',
+      'editor.inactiveSelectionBackground': '#3a3d41',
+      'editor.lineHighlightBackground': '#1a1a1a',
+      'editorBracketMatch.background': '#00d4ff33',
+      'editorBracketMatch.border': '#00d4ff',
+      'editorCursor.foreground': '#aeafad',
+      'editorIndentGuide.background': '#2b2b2b',
+      'editorIndentGuide.activeBackground': '#3b3b3b',
+      'minimap.background': '#121212',
+      'editorGutter.background': '#121212',
+      'editorWidget.background': '#1e1e1e'
     }
   })
 
@@ -123,7 +130,7 @@ defineExpose({
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #0d0d0d;
+  background: #121212;
   border-radius: 8px;
 }
 </style>

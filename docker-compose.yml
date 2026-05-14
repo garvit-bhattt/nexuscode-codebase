@@ -56,6 +56,7 @@ services:
       - DATA_DIR=/data
       - POSTGRES_HOST=oj-postgres
       - REDIS_HOST=oj-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
     volumes:
       - ./data/backend:/data
     ports:
@@ -87,6 +88,8 @@ services:
       - DATA_DIR=/data
       - POSTGRES_HOST=oj-postgres
       - REDIS_HOST=oj-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
+      - JUDGE_SERVER_HMAC_KEY=${JUDGE_SERVER_HMAC_KEY:-ChangeThisToSecureHMACK3y2024!}
     volumes:
       - ./data/backend:/data
     deploy:
@@ -114,9 +117,11 @@ services:
       - BACKEND_URL=http://oj-backend:8000/api/judge_server_heartbeat
       - REDIS_HOST=oj-redis
       - REDIS_PASSWORD=${REDIS_PASSWORD:-ChangeThisToSecureRedisP@ss2024!}
+      - JUDGE_SERVER_HMAC_KEY=${JUDGE_SERVER_HMAC_KEY:-ChangeThisToSecureHMACK3y2024!}
+      - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN:-ChangeThisToSecureToken2024!}
     volumes:
       - ./data/judge_server/log:/var/log/judge_server
-      - ./data/backend/test_case:/test_case:ro
+      - ./OnlineJudge/data/test_case:/test_case:ro
     deploy:
       replicas: 2
     networks:
