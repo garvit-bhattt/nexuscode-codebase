@@ -35,7 +35,7 @@ lazy_static::lazy_static! {
         "chatgpt", "spotlight", "alfred", "raycast",
         "vnc", "rustdesk", "parsec", "chrome remote",
         "copilot", "cursor",
-        "clipy", "paste", "maccy", "activity monitor", "terminal", "iterm",
+        "clipy", "paste", "maccy", "activity monitor",
         "browser", "chrome", "firefox", "safari", "edge"
     ];
 
@@ -186,12 +186,14 @@ pub fn run() {
                 }
             });
 
+            /*
             // Start Input Suppression (macOS Accessibility permissions required)
             thread::spawn(|| {
                 if let Err(error) = grab(input_callback) {
                     eprintln!("Input suppression error (likely missing Accessibility permissions): {:?}", error);
                 }
             });
+            */
             
             Ok(())
         })
