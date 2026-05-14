@@ -135,11 +135,10 @@ services:
       - DATABASE_URL=postgres://${POSTGRES_USER:-onlinejudge}:${POSTGRES_PASSWORD:-onlinejudge}@postgres:5432/${POSTGRES_DB:-onlinejudge}
       - REDIS_HOST=redis
       - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
-      - JUDGE_SERVER_TOKEN=nexuscode-judge-secret-token-123
+      - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN}
       - OJ_ENV=dev
       - PYTHONDONTWRITEBYTECODE=1
       - CHOKIDAR_USEPOLLING=true
-      - PYTHONDONTWRITEBYTECODE=1
     volumes:
       - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
       - ./OnlineJudge/data:/app/data
@@ -159,7 +158,10 @@ services:
     environment:
       - SERVICE_URL=http://judge-server:8080
       - BACKEND_URL=http://backend:8000/api/judge_server_heartbeat/
-      - TOKEN=nexuscode-judge-secret-token-123
+      - TOKEN=${JUDGE_SERVER_TOKEN}
+      - JUDGE_SERVER_HMAC_KEY=${JUDGE_SERVER_HMAC_KEY}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
       - PATH=/app/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       - PYTHONPATH=/app
       - PYTHONDONTWRITEBYTECODE=1

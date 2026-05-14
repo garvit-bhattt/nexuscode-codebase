@@ -107,37 +107,43 @@ export default {
       // Register Custom Suggestions
       this.registerSuggestions(monaco)
 
-      // Define Nexus Dark Theme
+      // Define Nexus Dark Theme (VS Code Premium)
       monaco.editor.defineTheme('nexus-dark', {
         base: 'vs-dark',
         inherit: true,
         rules: [
-          { token: 'keyword', foreground: 'ff007f', fontStyle: 'bold' }, // Vibrant Pink
-          { token: 'comment', foreground: '6272a4', fontStyle: 'italic' }, // Dracula Blue-Grey
-          { token: 'string', foreground: 'f1fa8c' }, // Dracula Yellow
-          { token: 'number', foreground: 'bd93f9' }, // Dracula Purple
-          { token: 'type', foreground: '50fa7b' }, // Dracula Green
-          { token: 'delimiter', foreground: 'e2e8f0' },
-          { token: 'identifier', foreground: 'e2e8f0' },
-          { token: 'operator', foreground: 'ff79c6' }
+          { token: 'keyword', foreground: '#569cd6', fontStyle: 'bold' }, // VS Code Blue
+          { token: 'comment', foreground: '#6a9955', fontStyle: 'italic' }, // VS Code Green
+          { token: 'string', foreground: '#ce9178' }, // VS Code Orange/Salmon
+          { token: 'number', foreground: '#b5cea8' }, // VS Code Light Green
+          { token: 'type', foreground: '#4ec9b0' }, // VS Code Teal
+          { token: 'class', foreground: '#4ec9b0' },
+          { token: 'function', foreground: '#dcdcaa' }, // VS Code Yellow
+          { token: 'variable', foreground: '#9cdcfe' }, // VS Code Light Blue
+          { token: 'operator', foreground: '#d4d4d4' },
+          { token: 'delimiter', foreground: '#d4d4d4' },
+          { token: 'identifier', foreground: '#9cdcfe' }
         ],
         colors: {
-          'editor.background': '#0a0a0a', // Onyx Stealth Black
-          'editor.foreground': '#e2e8f0',
-          'editorLineNumber.foreground': '#334155',
-          'editorLineNumber.activeForeground': '#ff007f',
-          'editor.selectionBackground': '#334155',
-          'editor.inactiveSelectionBackground': '#1e293b',
-          'editor.lineHighlightBackground': '#0f172a',
-          'editorBracketMatch.background': '#ff007f33',
-          'editorBracketMatch.border': '#ff007f',
+          'editor.background': '#121212', // Deep Onyx
+          'editor.foreground': '#d4d4d4',
+          'editorLineNumber.foreground': '#454545',
+          'editorLineNumber.activeForeground': '#c6c6c6',
+          'editor.selectionBackground': '#264f78',
+          'editor.inactiveSelectionBackground': '#3a3d41',
+          'editor.lineHighlightBackground': '#1a1a1a',
+          'editorBracketMatch.background': '#00d4ff33',
+          'editorBracketMatch.border': '#00d4ff',
+          'editorCursor.foreground': '#aeafad',
+          'editorIndentGuide.background': '#2b2b2b',
+          'editorIndentGuide.activeBackground': '#3b3b3b',
           // Minimap & Gutter
-          'minimap.background': '#0a0a0a',
-          'minimapSlider.background': '#0a0a0a',
-          'minimapSlider.hoverBackground': '#1e293b44',
-          'minimapSlider.activeBackground': '#1e293b66',
-          'editorGutter.background': '#0a0a0a',
-          'editorWidget.background': '#0a0a0a'
+          'minimap.background': '#121212',
+          'editorGutter.background': '#121212',
+          'editorWidget.background': '#1e1e1e',
+          'editorSuggestWidget.background': '#1e1e1e',
+          'editorSuggestWidget.border': '#333333',
+          'editorSuggestWidget.selectedBackground': '#2a2d2e'
         }
       })
 
@@ -232,7 +238,7 @@ export default {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #0a0a0a;
+  background-color: #121212;
   /* Force base background */
 }
 </style>
