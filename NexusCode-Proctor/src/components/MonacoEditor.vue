@@ -13,6 +13,8 @@ import 'monaco-editor/esm/vs/basic-languages/java/java.contribution'
 import 'monaco-editor/esm/vs/basic-languages/javascript/javascript.contribution'
 import 'monaco-editor/esm/vs/basic-languages/go/go.contribution'
 import 'monaco-editor/esm/vs/basic-languages/csharp/csharp.contribution'
+import 'monaco-editor/esm/vs/basic-languages/sql/sql.contribution'
+import 'monaco-editor/esm/vs/basic-languages/mysql/mysql.contribution'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -28,7 +30,8 @@ let editor = null
 const langMap = {
   'C': 'c', 'C++': 'cpp', 'Java': 'java',
   'Python2': 'python', 'Python3': 'python',
-  'Golang': 'go', 'JavaScript': 'javascript', 'C#': 'csharp'
+  'Golang': 'go', 'JavaScript': 'javascript', 'C#': 'csharp',
+  'SQL': 'sql', 'MySQL': 'mysql'
 }
 
 function getMonacoLang(lang) {
