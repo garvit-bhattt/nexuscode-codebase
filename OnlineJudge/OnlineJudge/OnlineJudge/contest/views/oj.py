@@ -1,4 +1,5 @@
 import io
+import time
 import xlsxwriter
 from django.http import HttpResponse
 from django.utils.timezone import now

@@ -1,6 +1,6 @@
 import { fetch } from '@tauri-apps/plugin-http'
 
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 
 async function request(path, options = {}) {
   const url = path.startsWith('http') ? path : `${BASE_URL}/${path}`
