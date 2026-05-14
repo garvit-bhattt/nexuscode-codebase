@@ -47,7 +47,7 @@ async function fetchContests() {
     const res = await api.getContestList(0, 50)
     if (res.data.data) {
       contests.value = res.data.data.results.filter(c =>
-        c.platform_type === 'Desktop Only' && c.status >= 0
+        c.status >= 0
       )
     }
   } catch (e) { console.error('Failed to fetch contests:', e) }
