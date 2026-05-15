@@ -1,0 +1,25 @@
+# ===== Core: Direct LLM loading (no APIs, no servers) =====
+# Load GGUF models directly in-process
+llama-cpp-python>=0.2.0
+
+# OR use HuggingFace transformers instead
+# transformers>=4.30.0
+# torch>=2.0.0
+# accelerate>=0.20.0
+
+# ===== RAG Framework =====
+llama-index>=0.10.0
+llama-index-embeddings-huggingface>=0.1.0
+sentence-transformers>=2.2.0
+
+# ===== Document Processing =====
+PyPDF2>=3.0.0
+python-docx>=0.8.11
+python-pptx>=0.6.21
+
+# ===== Voice Cloning =====
+# Coqui TTS for voice cloning (XTTS v2)
+# TTS>=0.22.0
+
+# ===== No API keys, no cloud services, no servers =====
+# Everything runs 100% locally inside the Python process
