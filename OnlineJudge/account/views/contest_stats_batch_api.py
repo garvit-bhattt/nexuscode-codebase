@@ -1,6 +1,6 @@
 from django.db.models import Count, Q
 from utils.api import APIView
-from account.decorators import super_admin_required
+from account.decorators import admin_role_required
 from submission.models import Submission, JudgeStatus
 from contest.models import Contest
 
@@ -10,7 +10,7 @@ class ContestStatsBatchAPI(APIView):
     Get quick stats for multiple contests at once
     Returns: participant count, submission count, completion rate, top score for each contest
     """
-    @super_admin_required
+    @admin_role_required
     def get(self, request):
         contest_ids = request.GET.get("contest_ids", "")
         if not contest_ids:

@@ -15,7 +15,7 @@ from django.conf import settings
 
 from utils.api import APIView, validate_serializer
 from utils.shortcuts import rand_str
-from account.decorators import super_admin_required, ensure_created_by
+from account.decorators import super_admin_required, admin_role_required, ensure_created_by
 from account.models import AdminType, User, UserProfile
 from account.models_report import StudentActivity, HealthAlert
 from problem.models import Problem, ProblemTag
@@ -29,7 +29,7 @@ class StudentReportCardAPI(APIView):
     Returns all analytics data for a single student
     """
     
-    @super_admin_required
+    @admin_role_required
     def get(self, request, username):
         """Generate comprehensive student report card"""
         try:
@@ -409,7 +409,7 @@ class StudentReportCardAPI(APIView):
 class StudentSearchAPI(APIView):
     """Search for students by name or username"""
     
-    @super_admin_required
+    @admin_role_required
     def get(self, request):
         query = request.GET.get('q', '').strip()
         if not query:
@@ -433,7 +433,7 @@ class StudentSearchAPI(APIView):
 class AcknowledgeAlertAPI(APIView):
     """Acknowledge a health alert"""
     
-    @super_admin_required
+    @admin_role_required
     def post(self, request, alert_id):
         try:
             alert = HealthAlert.objects.get(id=alert_id)

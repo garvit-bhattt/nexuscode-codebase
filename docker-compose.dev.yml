@@ -1,5 +1,5 @@
 services:
-  postgres:
+  oj-postgres:
     image: postgres:16
     platform: linux/arm64/v8
     restart: always
@@ -18,7 +18,7 @@ services:
       retries: 15
       start_period: 45s
 
-  redis:
+  oj-redis:
     image: redis:6.2-alpine
     command: redis-server --requirepass ${REDIS_PASSWORD}
     platform: linux/arm64/v8
@@ -50,9 +50,9 @@ services:
 #    networks:
 #      - oj-network
 
-  backend:
+  oj-backend:
     build:
-      context: ./OnlineJudge/OnlineJudge/OnlineJudge
+      context: ./OnlineJudge
       dockerfile: Dockerfile.dev
     env_file:
       - ./.env
@@ -62,23 +62,23 @@ services:
       - OJ_ENV=dev
       - ALLOWED_HOSTS=*
       - JUDGE_SERVER_TOKEN=nexuscode-judge-secret-token-123
-      - DATABASE_URL=postgres://${POSTGRES_USER:-onlinejudge}:${POSTGRES_PASSWORD:-onlinejudge}@postgres:5432/${POSTGRES_DB:-onlinejudge}
-      - REDIS_HOST=redis
-      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - DATABASE_URL=postgres://${POSTGRES_USER:-onlinejudge}:${POSTGRES_PASSWORD:-onlinejudge}@oj-postgres:5432/${POSTGRES_DB:-onlinejudge}
+      - REDIS_HOST=oj-redis
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@oj-redis:6379/0
       - PYTHONUNBUFFERED=1
       - PYTHONDONTWRITEBYTECODE=1
       - CHOKIDAR_USEPOLLING=true
     volumes:
-      - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
+      - ./OnlineJudge:/app
       - ./OnlineJudge/data:/app/data
     ports:
       - "8000:8000"
     tty: true
     stdin_open: true
     depends_on:
-      postgres:
+      oj-postgres:
         condition: service_healthy
-      redis:
+      oj-redis:
         condition: service_healthy
     networks:
       - oj-network
@@ -90,7 +90,7 @@ services:
     command: npm run dev
     environment:
       - NODE_ENV=development
-      - TARGET=http://backend:8000
+      - TARGET=http://oj-backend:8000
       - CHOKIDAR_USEPOLLING=true
     volumes:
       - ./OnlineJudgeFE:/app
@@ -100,7 +100,7 @@ services:
     tty: true
     stdin_open: true
     depends_on:
-      - backend
+      - oj-backend
     networks:
       - oj-network
 
@@ -110,8 +110,8 @@ services:
       dockerfile: Dockerfile
     command: /bin/sh -c "npm run build && npm start"
     environment:
-      - API_BASE_URL=http://backend:8000/api
-      - ADMIN_API_BASE=http://backend:8000/api/admin/noid
+      - API_BASE_URL=http://oj-backend:8000/api
+      - ADMIN_API_BASE=http://oj-backend:8000/api/admin/noid
       - NOID_TOKEN=nexuscode-noid-secret-123
       - CHOKIDAR_USEPOLLING=true
       - WATCHPACK_POLLING=true
@@ -120,32 +120,32 @@ services:
     tty: true
     stdin_open: true
     depends_on:
-      - backend
+      - oj-backend
     networks:
       - oj-network
 
-  worker:
+  oj-worker:
     build:
-      context: ./OnlineJudge/OnlineJudge/OnlineJudge
+      context: ./OnlineJudge
       dockerfile: Dockerfile.dev
     env_file:
       - ./.env
     command: python3 manage.py rundramatiq
     environment:
-      - DATABASE_URL=postgres://${POSTGRES_USER:-onlinejudge}:${POSTGRES_PASSWORD:-onlinejudge}@postgres:5432/${POSTGRES_DB:-onlinejudge}
-      - REDIS_HOST=redis
-      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - DATABASE_URL=postgres://${POSTGRES_USER:-onlinejudge}:${POSTGRES_PASSWORD:-onlinejudge}@oj-postgres:5432/${POSTGRES_DB:-onlinejudge}
+      - REDIS_HOST=oj-redis
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@oj-redis:6379/0
       - JUDGE_SERVER_TOKEN=${JUDGE_SERVER_TOKEN}
       - OJ_ENV=dev
       - PYTHONDONTWRITEBYTECODE=1
       - CHOKIDAR_USEPOLLING=true
     volumes:
-      - ./OnlineJudge/OnlineJudge/OnlineJudge:/app
+      - ./OnlineJudge:/app
       - ./OnlineJudge/data:/app/data
     tty: true
     stdin_open: true
     depends_on:
-      postgres:
+      oj-postgres:
         condition: service_healthy
     networks:
       - oj-network
@@ -157,7 +157,7 @@ services:
     command: /app/entrypoint.sh
     environment:
       - SERVICE_URL=http://judge-server:8080
-      - BACKEND_URL=http://backend:8000/api/judge_server_heartbeat/
+      - BACKEND_URL=http://oj-backend:8000/api/judge_server_heartbeat/
       - TOKEN=${JUDGE_SERVER_TOKEN}
       - JUDGE_SERVER_HMAC_KEY=${JUDGE_SERVER_HMAC_KEY}
       - REDIS_PASSWORD=${REDIS_PASSWORD}
@@ -187,7 +187,7 @@ services:
 #    image: judge0/judge0:latest
 #    platform: linux/amd64
 #    volumes:
-#      - ./OnlineJudge/OnlineJudge/OnlineJudge/data/test_case:/test_case:ro
+#      - ./OnlineJudge/data/test_case:/test_case:ro
 #    depends_on:
 #      judge0-db:
 #        condition: service_healthy

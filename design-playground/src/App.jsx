@@ -1,0 +1,260 @@
+import React, { useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight, Flame, Clock, Award, User, LogOut, Code2, Play, Send, ChevronDown } from 'lucide-react';
+
+// Import the mockups from the workspace mockups folder
+import DSACodeWorkspace from '../../mockups/DSACodeWorkspace';
+import SQLWorkspace from '../../mockups/SQLWorkspace';
+import VivaWorkspace from '../../mockups/VivaWorkspace';
+import HLDWorkspace from '../../mockups/HLDWorkspace';
+import LLDWorkspace from '../../mockups/LLDWorkspace';
+import OSWorkspace from '../../mockups/OSWorkspace';
+import CNWorkspace from '../../mockups/CNWorkspace';
+
+export default function App() {
+  const [activeMockup, setActiveMockup] = useState(null); // null | 'dsa' | 'sql' | 'viva' | 'hld' | 'lld' | 'os' | 'cn'
+  const [timeLeft, setTimeLeft] = useState(2700); // 45 minutes in seconds
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  // Auto decrement timer
+  useEffect(() => {
+    if (!activeMockup) return;
+    const timer = setInterval(() => {
+      setTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [activeMockup]);
+
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const mockupsList = [
+    { id: 'dsa', title: 'Implement Min Stack', category: 'DSA Coding', component: DSACodeWorkspace },
+    { id: 'sql', title: 'Average Time of Process per Machine', category: 'Database SQL', component: SQLWorkspace },
+    { id: 'viva', title: 'System Architecture Viva #4', category: 'AI Viva Mentor', component: VivaWorkspace },
+    { id: 'hld', title: 'Design TinyURL Architecture', category: 'High-Level Design', component: HLDWorkspace },
+    { id: 'lld', title: 'Design Parking Lot UML Class', category: 'Low-Level Design', component: LLDWorkspace },
+    { id: 'os', title: 'LRU Page Replacement simulation', category: 'Operating Systems', component: OSWorkspace },
+    { id: 'cn', title: 'TCP 3-Way Handshake Trace', category: 'Computer Networks', component: CNWorkspace }
+  ];
+
+  const handlePrev = () => {
+    const currentIndex = mockupsList.findIndex(m => m.id === activeMockup);
+    const prevIndex = (currentIndex - 1 + mockupsList.length) % mockupsList.length;
+    setActiveMockup(mockupsList[prevIndex].id);
+  };
+
+  const handleNext = () => {
+    const currentIndex = mockupsList.findIndex(m => m.id === activeMockup);
+    const nextIndex = (currentIndex + 1) % mockupsList.length;
+    setActiveMockup(nextIndex === 0 ? mockupsList[0].id : mockupsList[nextIndex].id);
+  };
+
+  const handleShuffle = () => {
+    const remaining = mockupsList.filter(m => m.id !== activeMockup);
+    if (remaining.length === 0) return;
+    const randomIndex = Math.floor(Math.random() * remaining.length);
+    setActiveMockup(remaining[randomIndex].id);
+  };
+
+  // Render selection dashboard if no mockup is selected
+  if (!activeMockup) {
+    return (
+      <div className="min-h-screen bg-[#030303] text-[#F4F4F5] p-8 md:p-16 flex flex-col items-center select-none relative">
+        <div className="absolute top-0 w-full max-w-7xl h-[300px] bg-gradient-to-r from-[#6366F1]/5 via-[#06B6D4]/5 to-[#10B981]/5 blur-[80px] pointer-events-none rounded-full" />
+        
+        <div className="w-full max-w-6xl text-center space-y-6 z-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F1F23]/80 border border-[#3A3A40] text-xs font-semibold text-white">
+            <span className="flex h-2 w-2 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#6366F1] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#6366F1]"></span>
+            </span>
+            NexusCode Mockup Suite
+          </div>
+
+          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-[#F4F4F5] to-[#A1A1AA]">
+            Interactive Problem Workspaces
+          </h1>
+          
+          <p className="text-sm md:text-base text-[#A1A1AA] max-w-2xl mx-auto leading-relaxed">
+            Select an interactive workspace card to preview NexusCode's auto-graded MOAT domains for DSA, SQL, AI Viva, HLD, LLD, OS, and Computer Networks.
+          </p>
+        </div>
+
+        <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-16 z-10">
+          {mockupsList.map((m) => {
+            return (
+              <div
+                key={m.id}
+                onClick={() => setActiveMockup(m.id)}
+                className="group relative p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] hover:border-[#6366F1]/60 hover:bg-[#0F0F11]/80 hover:shadow-2xl hover:shadow-[#6366F1]/5 cursor-pointer transition-all duration-300 flex flex-col justify-between"
+              >
+                <div className="absolute inset-0 bg-gradient-to-tr from-[#6366F1]/0 to-[#06B6D4]/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] uppercase font-bold text-[#A1A1AA] tracking-wider">{m.category}</span>
+                    <span className="text-[10px] px-2.5 py-0.5 rounded-full font-semibold border bg-[#6366F1]/10 text-[#6366F1] border-[#6366F1]/20">
+                      View Challenge
+                    </span>
+                  </div>
+
+                  <h3 className="text-base font-bold text-white group-hover:text-[#06B6D4] transition-colors">{m.title}</h3>
+                  <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                    Click to launch the interactive {m.category} workspace interface.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-white group-hover:text-[#6366F1] transition-colors mt-6">
+                  Launch Mockup
+                  <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const activeMockupObj = mockupsList.find(m => m.id === activeMockup);
+  const ActiveComponent = activeMockupObj.component;
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-[#030303] text-[#F4F4F5] overflow-hidden select-none">
+      {/* ── COMMON TOP NAVBAR ──────────────────────────────────────────────── */}
+      <header className="h-[52px] bg-[#09090B]/85 backdrop-blur-md border-b border-white/8 flex items-center justify-between px-6 z-50 flex-shrink-0 shadow-lg shadow-black/20">
+        
+        {/* Left Side: Brand Logo (Only Logo, No Branding Text) & Problem Navigation */}
+        <div className="flex items-center gap-4">
+          <div 
+            onClick={() => setActiveMockup(null)}
+            className="cursor-pointer select-none font-extrabold text-[1.4rem] text-white pr-6"
+          >
+            N
+          </div>
+
+          {/* User-Effort Design Navigation */}
+          <div className="flex items-center gap-1 relative">
+            {/* Problem List Button */}
+            <button
+              onClick={() => setShowDropdown(!showDropdown)}
+              className="p-1.5 border border-white/8 text-[#A1A1AA] hover:text-white bg-transparent hover:bg-white/[0.04] cursor-pointer flex items-center justify-center w-8 h-8 rounded-md transition-all"
+              title="Problem List"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="3" y1="6" x2="15" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="11" y2="18"></line>
+              </svg>
+            </button>
+
+            <div className="w-[1px] h-5 bg-white/10 mx-2" />
+
+            {/* Prev Problem Button */}
+            <button
+              onClick={handlePrev}
+              className="p-1.5 border border-white/8 text-[#A1A1AA] hover:text-white bg-transparent hover:bg-white/[0.04] cursor-pointer flex items-center justify-center w-8 h-8 rounded-md transition-all"
+              title="Previous Problem"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+                strokeLinecap="round" strokeLinejoin="round">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+
+            {/* Shuffle Button */}
+            <button
+              onClick={handleShuffle}
+              className="p-1.5 border border-white/8 text-[#A1A1AA] hover:text-white bg-transparent hover:bg-white/[0.04] cursor-pointer flex items-center justify-center w-8 h-8 rounded-md transition-all duration-500 hover:rotate-180"
+              title="Shuffle"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+                strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
+                <path d="m18 2 4 4-4 4" />
+                <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
+                <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
+                <path d="m18 14 4 4-4 4" />
+              </svg>
+            </button>
+
+            {/* Next Problem Button */}
+            <button
+              onClick={handleNext}
+              className="p-1.5 border border-white/8 text-[#A1A1AA] hover:text-white bg-transparent hover:bg-white/[0.04] cursor-pointer flex items-center justify-center w-8 h-8 rounded-md transition-all"
+              title="Next Problem"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+                strokeLinecap="round" strokeLinejoin="round">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+
+            {/* Dropdown list */}
+            {showDropdown && (
+              <div className="absolute left-0 top-10 mt-1.5 w-72 bg-[#0F0F11] border border-[#1F1F23] rounded-xl shadow-2xl p-2 z-50 animate-fadeIn">
+                {mockupsList.map((m) => (
+                  <div
+                    key={m.id}
+                    onClick={() => {
+                      setActiveMockup(m.id);
+                      setShowDropdown(false);
+                    }}
+                    className={`p-2.5 rounded-lg cursor-pointer text-xs transition-all duration-200 flex flex-col gap-0.5 ${
+                      m.id === activeMockup
+                        ? 'bg-[#6366F1]/10 text-white font-semibold border border-[#6366F1]/30'
+                        : 'text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-white'
+                    }`}
+                  >
+                    <span className="text-[10px] uppercase font-bold text-[#06B6D4]">{m.category}</span>
+                    <span>{m.title}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Center: Live Timer & Streak */}
+        <div className="hidden md:flex items-center gap-6 text-xs font-semibold">
+          {/* Flame streak */}
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.02] border border-[#1F1F23] text-orange-500 select-none">
+            🔥 12 Day Streak
+          </div>
+          {/* Clock Timer */}
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/5 border border-rose-500/20 text-rose-500 font-mono">
+            <Clock size={14} />
+            Time Left: {formatTime(timeLeft)}
+          </div>
+        </div>
+
+        {/* Right: Dashboard link & User Profile */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setActiveMockup(null)}
+            className="text-xs font-semibold text-[#A1A1AA] hover:text-white hover:underline cursor-pointer"
+          >
+            Lobby Dashboard
+          </button>
+          
+          <div className="h-4 w-[1px] bg-[#1F1F23]" />
+          
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#1F1F23] bg-white/[0.02] hover:bg-white/[0.05] transition-all cursor-pointer" title="User Profile">
+            <div className="w-5 h-5 rounded-full bg-[#6366F1] flex items-center justify-center text-[10px] font-bold text-white">
+              NC
+            </div>
+            <span className="text-xs font-semibold text-white">anant_pandey</span>
+          </div>
+        </div>
+      </header>
+
+      {/* ── ACTIVE MOCKUP CONTAINER ────────────────────────────────────────── */}
+      <div className="flex-1 h-[calc(100vh-52px)] w-full overflow-hidden relative">
+        <ActiveComponent />
+      </div>
+    </div>
+  );
+}

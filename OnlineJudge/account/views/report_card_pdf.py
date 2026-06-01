@@ -25,7 +25,7 @@ import numpy as np
 from datetime import datetime, timedelta
 
 from account.models import User
-from account.decorators import super_admin_required
+from account.decorators import admin_role_required
 from account.views.report_card import StudentReportCardAPI
 
 
@@ -606,7 +606,7 @@ class ReportCardPDFGenerator:
         return elements
 
 
-@super_admin_required
+@admin_role_required
 @api_view(['GET'])
 def export_report_card_pdf(request, username):
     """Export student report card as PDF"""

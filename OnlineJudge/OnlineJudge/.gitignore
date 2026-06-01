@@ -1,5 +1,0 @@
-OnlineJudge/data/postgres/
-*.pyc
-__pycache__/
-.env
-.DS_Store

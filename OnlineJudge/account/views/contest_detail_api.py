@@ -1,9 +1,15 @@
+from account.decorators import admin_role_required
+from utils.api import APIView
+from submission.models import Submission, JudgeStatus
+from django.db.models import Sum, Avg, Count
+from django.db import models
+
 class ContestDetailAPI(APIView):
     """
     Comprehensive contest analytics endpoint
     Returns: summary stats, problem stats, participant leaderboard
     """
-    @super_admin_required
+    @admin_role_required
     def get(self, request):
         contest_id = request.GET.get("contest_id")
         if not contest_id:

@@ -12,5 +12,5 @@ auditlog.register(Problem)
 auditlog.register(Contest)
 auditlog.register(User)
 auditlog.register(Announcement)
-auditlog.register(JudgeServer)
+# auditlog.register(JudgeServer)
 # Note: Submission is high-volume, we track it selectively

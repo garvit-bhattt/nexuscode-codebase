@@ -1,8 +1,8 @@
 node_modules/
 **/node_modules/
 OnlineJudge/data/
-OnlineJudge/OnlineJudge/OnlineJudge/static/
-OnlineJudge/OnlineJudge/OnlineJudge/static_root/
+OnlineJudge/static/
+OnlineJudge/static_root/
 OnlineJudgeFE/dist/
 .git/
 .DS_Store

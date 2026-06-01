@@ -151,28 +151,32 @@ def track_contest_activities(sender, instance, **kwargs):
     # Track rankings (only if rank is set and > 0)
     if rank and rank > 0:
         if rank == 1:
-            StudentActivity.objects.get_or_create(
-                user=user,
-                activity_type='contest_won',
-                description=f'🏆 Won first place in {contest.title}!',
-                defaults={'metadata': {'contest_id': contest.id, 'rank': rank}}
-            )
+            if not StudentActivity.objects.filter(user=user, activity_type='CONTEST_WIN', metadata__contest_id=instance.contest.id).exists():
+                StudentActivity.objects.create(
+                    user=user,
+                    activity_type='CONTEST_WIN',
+                    description=f"Won the contest: {instance.contest.title}",
+                    metadata={'contest_id': instance.contest.id}
+                )
         elif rank <= 3:
-            StudentActivity.objects.get_or_create(
-                user=user,
-                activity_type='top_3_finish',
-                description=f'🥉 Finished #{rank} in {contest.title}!',
-                defaults={'metadata': {'contest_id': contest.id, 'rank': rank}}
-            )
+            if not StudentActivity.objects.filter(user=user, activity_type='CONTEST_TOP3', metadata__contest_id=instance.contest.id).exists():
+                StudentActivity.objects.create(
+                    user=user,
+                    activity_type='CONTEST_TOP3',
+                    description=f"Finished in Top 3: {instance.contest.title}",
+                    metadata={'contest_id': instance.contest.id}
+                )
         
         # Check for perfect score
         if hasattr(instance, 'total_score'):
             # Get max possible score for this contest
             problem_count = contest.problem.count() if hasattr(contest, 'problem') else 0
             if problem_count > 0 and instance.total_score == problem_count * 100:
-                StudentActivity.objects.get_or_create(
-                    user=user,
-                    activity_type='perfect_score',
-                    description=f'Perfect score in {contest.title}! 💯',
-                    defaults={'metadata': {'contest_id': contest.id, 'score': instance.total_score}}
-                )
+                activity_type = 'perfect_score'
+                if not StudentActivity.objects.filter(user=user, activity_type=activity_type, metadata__contest_id=instance.contest.id).exists():
+                    StudentActivity.objects.create(
+                        user=user,
+                        activity_type=activity_type,
+                        description=f"Got a perfect score in {instance.contest.title}! 💯",
+                        metadata={'contest_id': instance.contest.id}
+                    )

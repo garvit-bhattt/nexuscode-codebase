@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /settings/
-Disallow: /profile/edit/
-
-Sitemap: https://nexuscode.codes/sitemap.xml

@@ -1,11 +1,11 @@
 from utils.api import APIView
-from account.decorators import super_admin_required
+from account.decorators import admin_role_required
 from auditlog.models import LogEntry
 from account.models_activity import AdminActivityLog
 
 
 class AuditLogAPI(APIView):
-    @super_admin_required
+    @admin_role_required
     def get(self, request):
         """
         Get recent audit log entries for the admin dashboard.
@@ -17,7 +17,8 @@ class AuditLogAPI(APIView):
         result = []
         
         # Get entries from django-auditlog (model changes)
-        audit_entries = LogEntry.objects.select_related("actor", "content_type").order_by("-timestamp")[:limit]
+        # Use a more efficient query that respects the offset/limit early
+        audit_entries = LogEntry.objects.select_related("actor", "content_type").order_by("-timestamp")[offset:offset + limit]
         for entry in audit_entries:
             result.append({
                 "id": f"audit_{entry.id}",
@@ -32,7 +33,7 @@ class AuditLogAPI(APIView):
             })
         
         # Get entries from AdminActivityLog (logins, custom actions)
-        activity_entries = AdminActivityLog.objects.order_by("-timestamp")[:limit]
+        activity_entries = AdminActivityLog.objects.order_by("-timestamp")[offset:offset + limit]
         for entry in activity_entries:
             result.append({
                 "id": f"activity_{entry.id}",
@@ -49,9 +50,10 @@ class AuditLogAPI(APIView):
         # Sort combined results by timestamp (newest first)
         result.sort(key=lambda x: x["timestamp"], reverse=True)
         
-        # Apply limit after combining
-        result = result[offset:offset + limit]
+        # Final slice
+        result = result[:limit]
         
+        # For total, use a faster approximation if counts are too high
         total = LogEntry.objects.count() + AdminActivityLog.objects.count()
         
         return self.success({
