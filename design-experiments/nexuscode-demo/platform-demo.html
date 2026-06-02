@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusCode - Platform Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-content">
+        <div class="nav-left">
+          <div class="logo">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="var(--nexus-blue-600)"/>
+              <path d="M8 12L16 8L24 12V20L16 24L8 20V12Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-text">NexusCode</span>
+          </div>
+          <div class="nav-links">
+            <a href="#" class="nav-link active">Problems</a>
+            <a href="#" class="nav-link">Contests</a>
+            <a href="#" class="nav-link">Discuss</a>
+            <a href="#" class="nav-link">Learn</a>
+          </div>
+        </div>
+        <div class="nav-right">
+          <button class="btn-icon">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+            </svg>
+          </button>
+          <div class="user-avatar">AP</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      
+      <!-- Page Tabs -->
+      <div class="page-tabs">
+        <button class="tab-btn active">All Problems</button>
+        <button class="tab-btn">My Submissions</button>
+        <button class="tab-btn">Favorites</button>
+      </div>
+
+      <!-- Filters & Search -->
+      <div class="filters-section">
+        <div class="search-box">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+          </svg>
+          <input type="text" placeholder="Search problems..." class="search-input">
+        </div>
+        <div class="filter-buttons">
+          <button class="filter-btn active">All</button>
+          <button class="filter-btn">
+            <span class="difficulty-dot easy"></span>
+            Easy
+          </button>
+          <button class="filter-btn">
+            <span class="difficulty-dot medium"></span>
+            Medium
+          </button>
+          <button class="filter-btn">
+            <span class="difficulty-dot hard"></span>
+            Hard
+          </button>
+        </div>
+      </div>
+
+      <!-- Problems Table -->
+      <div class="problems-table">
+        <div class="table-header">
+          <div class="th status">Status</div>
+          <div class="th title">Title</div>
+          <div class="th difficulty">Difficulty</div>
+          <div class="th acceptance">Acceptance</div>
+          <div class="th tags">Tags</div>
+        </div>
+
+        <!-- Problem Row 1 -->
+        <div class="table-row">
+          <div class="td status">
+            <div class="status-icon accepted">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+          </div>
+          <div class="td title">
+            <a href="#" class="problem-title">Two Sum</a>
+          </div>
+          <div class="td difficulty">
+            <span class="badge difficulty-easy">Easy</span>
+          </div>
+          <div class="td acceptance">
+            <span class="acceptance-rate">48.2%</span>
+          </div>
+          <div class="td tags">
+            <span class="tag">Array</span>
+            <span class="tag">Hash Table</span>
+          </div>
+        </div>
+
+        <!-- Problem Row 2 -->
+        <div class="table-row">
+          <div class="td status">
+            <div class="status-icon attempted">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+          </div>
+          <div class="td title">
+            <a href="#" class="problem-title">Longest Substring Without Repeating Characters</a>
+          </div>
+          <div class="td difficulty">
+            <span class="badge difficulty-medium">Medium</span>
+          </div>
+          <div class="td acceptance">
+            <span class="acceptance-rate">33.8%</span>
+          </div>
+          <div class="td tags">
+            <span class="tag">String</span>
+            <span class="tag">Sliding Window</span>
+          </div>
+        </div>
+
+        <!-- Problem Row 3 -->
+        <div class="table-row">
+          <div class="td status">
+            <div class="status-icon empty"></div>
+          </div>
+          <div class="td title">
+            <a href="#" class="problem-title">Median of Two Sorted Arrays</a>
+          </div>
+          <div class="td difficulty">
+            <span class="badge difficulty-hard">Hard</span>
+          </div>
+          <div class="td acceptance">
+            <span class="acceptance-rate">35.3%</span>
+          </div>
+          <div class="td tags">
+            <span class="tag">Array</span>
+            <span class="tag">Binary Search</span>
+            <span class="tag">Divide and Conquer</span>
+          </div>
+        </div>
+
+        <!-- Problem Row 4 -->
+        <div class="table-row">
+          <div class="td status">
+            <div class="status-icon accepted">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+          </div>
+          <div class="td title">
+            <a href="#" class="problem-title">Valid Parentheses</a>
+          </div>
+          <div class="td difficulty">
+            <span class="badge difficulty-easy">Easy</span>
+          </div>
+          <div class="td acceptance">
+            <span class="acceptance-rate">40.1%</span>
+          </div>
+          <div class="td tags">
+            <span class="tag">String</span>
+            <span class="tag">Stack</span>
+          </div>
+        </div>
+
+        <!-- Problem Row 5 -->
+        <div class="table-row">
+          <div class="td status">
+            <div class="status-icon empty"></div>
+          </div>
+          <div class="td title">
+            <a href="#" class="problem-title">Trapping Rain Water</a>
+          </div>
+          <div class="td difficulty">
+            <span class="badge difficulty-hard">Hard</span>
+          </div>
+          <div class="td acceptance">
+            <span class="acceptance-rate">56.7%</span>
+          </div>
+          <div class="td tags">
+            <span class="tag">Array</span>
+            <span class="tag">Two Pointers</span>
+            <span class="tag">Dynamic Programming</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-section">
+        <h2 class="section-title">Your Progress</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon success">
+              <svg width="24" height="24" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number">247</div>
+              <div class="stat-label">Problems Solved</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon warning">
+              <svg width="24" height="24" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number">12</div>
+              <div class="stat-label">Day Streak</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon primary">
+              <svg width="24" height="24" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number">3,450</div>
+              <div class="stat-label">XP Points</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon error">
+              <svg width="24" height="24" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number">89</div>
+              <div class="stat-label">Contest Rank</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Submissions -->
+      <div class="submissions-section">
+        <h2 class="section-title">Recent Submissions</h2>
+        <div class="submissions-list">
+          
+          <div class="submission-card">
+            <div class="submission-header">
+              <div class="submission-problem">Two Sum</div>
+              <span class="verdict-badge accepted">Accepted</span>
+            </div>
+            <div class="submission-meta">
+              <span class="meta-item">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                </svg>
+                32ms
+              </span>
+              <span class="meta-item">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z"/>
+                  <path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z"/>
+                  <path d="M17 5c0 1.657-3.134 3-7 3S3 6.657 3 5s3.134-3 7-3 7 1.343 7 3z"/>
+                </svg>
+                14.2 MB
+              </span>
+              <span class="meta-item">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                </svg>
+                2 minutes ago
+              </span>
+            </div>
+          </div>
+
+          <div class="submission-card">
+            <div class="submission-header">
+              <div class="submission-problem">Longest Substring Without Repeating Characters</div>
+              <span class="verdict-badge wrong-answer">Wrong Answer</span>
+            </div>
+            <div class="submission-meta">
+              <span class="meta-item">Test case 47/52</span>
+              <span class="meta-item">5 minutes ago</span>
+            </div>
+          </div>
+
+          <div class="submission-card">
+            <div class="submission-header">
+              <div class="submission-problem">Valid Parentheses</div>
+              <span class="verdict-badge accepted">Accepted</span>
+            </div>
+            <div class="submission-meta">
+              <span class="meta-item">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                </svg>
+                16ms
+              </span>
+              <span class="meta-item">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z"/>
+                  <path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z"/>
+                  <path d="M17 5c0 1.657-3.134 3-7 3S3 6.657 3 5s3.134-3 7-3 7 1.343 7 3z"/>
+                </svg>
+                13.8 MB
+              </span>
+              <span class="meta-item">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                </svg>
+                1 hour ago
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Color Palette Reference (Hidden by default) -->
+  <div class="color-palette-toggle">
+    <button class="palette-btn" onclick="togglePalette()">
+      <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M4 2a2 2 0 00-2 2v11a3 3 0 106 0V4a2 2 0 00-2-2H4zm1 14a1 1 0 100-2 1 1 0 000 2zm5-1.757l4.9-4.9a2 2 0 000-2.828L13.485 5.1a2 2 0 00-2.828 0L10 5.757v8.486zM16 18H9.071l6-6H16a2 2 0 012 2v2a2 2 0 01-2 2z" clip-rule="evenodd"/>
+      </svg>
+      Colors
+    </button>
+  </div>
+
+  <div class="color-palette-panel" id="colorPalette">
+    <div class="palette-header">
+      <h3>NexusCode Color Palette</h3>
+      <button class="close-btn" onclick="togglePalette()">×</button>
+    </div>
+    <div class="palette-content">
+      <div class="palette-section">
+        <h4>Primary Colors</h4>
+        <div class="color-grid">
+          <div class="color-swatch" style="background: var(--nexus-blue-600)">
+            <span class="color-label">Blue 600</span>
+            <span class="color-hex">#0066FF</span>
+          </div>
+          <div class="color-swatch" style="background: var(--nexus-navy-900); color: white;">
+            <span class="color-label">Navy 900</span>
+            <span class="color-hex">#172133</span>
+          </div>
+          <div class="color-swatch" style="background: var(--nexus-orange-600)">
+            <span class="color-label">Orange 600</span>
+            <span class="color-hex">#FF6B35</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="palette-section">
+        <h4>Semantic Colors</h4>
+        <div class="color-grid">
+          <div class="color-swatch" style="background: var(--nexus-success-600)">
+            <span class="color-label">Success</span>
+            <span class="color-hex">#059669</span>
+          </div>
+          <div class="color-swatch" style="background: var(--nexus-warning-600)">
+            <span class="color-label">Warning</span>
+            <span class="color-hex">#D97706</span>
+          </div>
+          <div class="color-swatch" style="background: var(--nexus-error-600)">
+            <span class="color-label">Error</span>
+            <span class="color-hex">#DC2626</span>
+          </div>
+          <div class="color-swatch" style="background: var(--nexus-info-600)">
+            <span class="color-label">Info</span>
+            <span class="color-hex">#2563EB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="palette-section">
+        <h4>Grays</h4>
+        <div class="color-grid">
+          <div class="color-swatch" style="background: var(--nexus-gray-50)">
+            <span class="color-label">Gray 50</span>
+            <span class="color-hex">#FAFBFC</span>
+          </div>
+          <div class="color-swatch" style="background: var(--nexus-gray-200)">
+            <span class="color-label">Gray 200</span>
+            <span class="color-hex">#E8EAED</span>
+          </div>
+          <div class="color-swatch" style="background: var(--nexus-gray-600); color: white;">
+            <span class="color-label">Gray 600</span>
+            <span class="color-hex">#4B5563</span>
+          </div>
+          <div class="color-swatch" style="background: var(--nexus-gray-900); color: white;">
+            <span class="color-label">Gray 900</span>
+            <span class="color-hex">#111827</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function togglePalette() {
+      const palette = document.getElementById('colorPalette');
+      palette.classList.toggle('active');
+    }
+  </script>
+
+</body>
+</html>

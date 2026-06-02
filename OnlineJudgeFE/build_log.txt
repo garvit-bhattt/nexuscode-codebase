@@ -1,0 +1,58 @@
+
+> codebase@2.9.5 build
+> node build/build.js
+
+BUILD SCRIPT STARTED
+VERSION CHECK SKIPPED
+current version is "20260514-77a44"
+All entries: 
+oj
+- ./src/pages/oj/index.js
+
+admin
+- ./src/pages/admin/index.js
+
+node:internal/modules/cjs/loader:1210
+  throw err;
+  ^
+
+Error: Cannot find module 'htmlparser2'
+Require stack:
+- /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/renderkid/lib/tools.js
+- /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/renderkid/lib/renderKid/styleApplier/inline.js
+- /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/renderkid/lib/RenderKid.js
+- /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/pretty-error/lib/PrettyError.js
+- /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/html-webpack-plugin/lib/errors.js
+- /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/html-webpack-plugin/index.js
+- /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/build/webpack.prod.conf.js
+- /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/build/build.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+    at Module._load (node:internal/modules/cjs/loader:1038:27)
+    at Module.require (node:internal/modules/cjs/loader:1289:19)
+    at require (node:internal/modules/helpers:182:18)
+    at Object.<anonymous> (/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/renderkid/lib/tools.js:6:14)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Module._load (node:internal/modules/cjs/loader:1091:12)
+    at Module.require (node:internal/modules/cjs/loader:1289:19)
+    at require (node:internal/modules/helpers:182:18)
+    at Object.<anonymous> (/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/renderkid/lib/renderKid/styleApplier/inline.js:6:9)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Module._load (node:internal/modules/cjs/loader:1091:12) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/renderkid/lib/tools.js',
+    '/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/renderkid/lib/renderKid/styleApplier/inline.js',
+    '/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/renderkid/lib/RenderKid.js',
+    '/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/pretty-error/lib/PrettyError.js',
+    '/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/html-webpack-plugin/lib/errors.js',
+    '/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/node_modules/html-webpack-plugin/index.js',
+    '/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/build/webpack.prod.conf.js',
+    '/Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudgeFE/build/build.js'
+  ]
+}
+
+Node.js v20.20.1
