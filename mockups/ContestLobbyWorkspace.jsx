@@ -136,7 +136,7 @@ export default function ContestLobbyWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#030303] text-[#F4F4F5] p-6 md:p-8 flex flex-col items-center overflow-y-auto select-none relative pb-20">
+    <div className="h-full w-full bg-[#030303] text-[#F4F4F5] p-6 md:p-8 flex flex-col items-center overflow-y-auto select-none relative pb-20">
       {/* Background radiant ambient glow */}
       <div className="absolute top-0 left-1/3 w-[500px] h-[300px] bg-gradient-to-r from-[#6366F1]/5 via-[#06B6D4]/5 to-[#10B981]/5 blur-[120px] pointer-events-none rounded-full" />
 
