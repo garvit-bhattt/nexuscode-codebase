@@ -93,7 +93,7 @@ export default function DashboardWorkspace() {
     <div 
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="h-full w-full bg-[#030304] text-[#F4F4F5] flex flex-col justify-between overflow-y-auto custom-scrollbar relative font-sans select-none"
+      className="h-full w-full bg-[#030304] text-[#F4F4F5] flex flex-col overflow-hidden relative font-sans select-none"
     >
       {/* Background grids and grain noise */}
       <div className="absolute inset-0 bg-grid opacity-[0.04] pointer-events-none z-0" />
@@ -128,8 +128,10 @@ export default function DashboardWorkspace() {
         }}
       />
 
-      {/* DASHBOARD BODY */}
-      <div className="flex-1 w-full max-w-7xl mx-auto px-6 py-6 space-y-6 z-10 relative">
+      {/* SCROLL CONTAINER FOR CONTENT */}
+      <div className="flex-1 w-full overflow-y-auto custom-scrollbar z-10 relative flex flex-col justify-between">
+        {/* DASHBOARD BODY */}
+        <div className="w-full max-w-7xl mx-auto px-6 py-6 space-y-6">
         
         {/* ==================== 1. WELCOME PROFILE HERO CARD ==================== */}
         <motion.div 
@@ -511,7 +513,6 @@ export default function DashboardWorkspace() {
           </div>
 
         </div>
-
       </div>
 
       {/* FOOTER SECTION */}
@@ -523,6 +524,7 @@ export default function DashboardWorkspace() {
       >
         Copyright @nexuscode 2026 | Privacy Policy & Terms of Service
       </motion.footer>
+    </div>
 
       {/* Embedded CSS grid and custom scrollbars */}
       <style>{`
