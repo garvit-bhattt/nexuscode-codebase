@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Flame, Bell, ChevronDown, Search, ArrowUpDown, Shuffle, Calendar, 
   ChevronLeft, ChevronRight, CheckCircle2, XCircle, AlertTriangle, 
-  Sparkles, Network, Brain, Activity, Target, Cpu, RefreshCw, BookOpen
+  Sparkles, Network, Brain, Activity, Target, Cpu, RefreshCw, BookOpen,
+  Award, Clock, ShieldCheck
 } from 'lucide-react';
 
 const PROBLEMS_DATA = [
@@ -19,32 +20,59 @@ const PROBLEMS_DATA = [
   { id: 10, title: "SQL Department Top Three Salaries", status: "solved", acceptance: 38.9, difficulty: "Hard", category: "databases", topic: "Math", company: "Google", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "#sql" }
 ];
 
-const MILESTONES = [
-  { id: 'all', name: 'Reset Filter', desc: 'Show all problems in the index', status: 'active', route: null },
-  { id: 'dsa_core', name: 'Array Crucible', desc: 'Core linear structures & manipulation', status: 'completed', route: '#dsa' },
-  { id: 'sql_genesis', name: 'SQL Query Alchemy', desc: 'Advanced relational operations & joins', status: 'completed', route: '#sql' },
-  { id: 'hld_apex', name: 'System Scaling', desc: 'Architecting high availability systems', status: 'active', route: '#hld' },
-  { id: 'os_concurrency', name: 'Thread & Memory', desc: 'Semaphores, caches & page swaps', status: 'locked', route: '#os' },
-  { id: 'cn_protocols', name: 'Routing & Packets', desc: 'Visualizing OSPF & network handshakes', status: 'locked', route: '#cn' }
-];
+const HEATMAP_DATA = (() => {
+  const data = [];
+  const notes = [
+    "Cracked Two Sum in JavaScript with 98% runtime percentile.",
+    "Solved Min Stack challenge and debugged memory reference errors.",
+    "Completed relational SQL queries with nested joins and sub-queries.",
+    "Examined TCP 3-way handshake trace logs and validated SYN-ACK timeouts.",
+    "Designed TinyURL architecture using consistent hashing and Redis cache.",
+    "Reviewed Lowest Common Ancestor tree traversal algorithm.",
+    "Investigated Database B-Tree depth analysis and node split logic.",
+    "Solved Longest Common Subsequence using 2D grid dynamic programming.",
+    "Studied SQL Department Top Three Salaries query using window functions.",
+    "Rest day. Researched OS semaphores and concurrency locks theory.",
+    "Read network socket binding specs and analyzed UDP packet losses.",
+    "Completed heap sorting exercises and compared runtime performance."
+  ];
 
-const SKILLS = [
-  { name: 'Algorithms', score: 85, tooltip: 'Strong in Dynamic Programming, recursion' },
-  { name: 'Databases', score: 90, tooltip: 'Excellent SQL joins and indexing knowledge' },
-  { name: 'Networking', score: 55, tooltip: 'Need practice on OSPF and TCP sliding windows' },
-  { name: 'Operating Systems', score: 65, tooltip: 'Moderate page replacement and caching skill' },
-  { name: 'Architecture', score: 40, tooltip: 'Weakness in TinyURL level HLD diagrams' }
-];
+  const startDate = new Date(2026, 2, 1); // March 1st, 2026
+  for (let i = 0; i < 98; i++) {
+    const currentDate = new Date(startDate);
+    currentDate.setDate(startDate.getDate() + i);
+    
+    // Deterministic random solves
+    const seed = (i * 17) % 100;
+    const solved = seed > 75 ? 3 : seed > 45 ? 1 : seed > 30 ? 2 : 0;
+    const active = solved > 0 || seed < 15; // active if solved > 0 or visited
+    
+    let note = "Took a rest day to read system design references.";
+    if (solved > 0) {
+      note = notes[i % notes.length];
+    } else if (active) {
+      note = "Logged in to review system architecture designs and community discussions.";
+    }
+
+    data.push({
+      id: i,
+      date: currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      solved,
+      active,
+      note
+    });
+  }
+  return data;
+})();
 
 export default function ProblemsLobbyWorkspace() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all"); 
-  const [selectedMilestone, setSelectedMilestone] = useState("all");
   const [activeTab, setActiveTab] = useState("matrix"); // matrix | recommendation | weakness
   const [shuffling, setShuffling] = useState(false);
   const [shuffledProblem, setShuffledProblem] = useState(null);
-  const [selectedSkillIndex, setSelectedSkillIndex] = useState(null);
   const [mousePos, setMousePos] = useState({ x: 600, y: 400 });
+  const [selectedDay, setSelectedDay] = useState(HEATMAP_DATA[HEATMAP_DATA.length - 1]); // default to last day
   const containerRef = useRef(null);
 
   // Live activity terminal ticker log simulator
@@ -93,26 +121,11 @@ export default function ProblemsLobbyWorkspace() {
     });
   };
 
-  // Dynamic filter logic combining Search, Milestone and Tab selections
+  // Dynamic filter logic
   const filteredProblems = PROBLEMS_DATA.filter(p => {
     const matchesSearch = p.title.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === "all" || p.category === category;
-    
-    // Map milestone IDs to categories/topics for realistic filtering
-    let matchesMilestone = true;
-    if (selectedMilestone === 'dsa_core') {
-      matchesMilestone = p.category === 'algorithms' && (p.topic === 'Arrays' || p.topic === 'Stack & Queue');
-    } else if (selectedMilestone === 'sql_genesis') {
-      matchesMilestone = p.category === 'databases';
-    } else if (selectedMilestone === 'hld_apex') {
-      matchesMilestone = p.difficulty === 'Hard';
-    } else if (selectedMilestone === 'os_concurrency') {
-      matchesMilestone = p.topic === 'Stack & Queue' || p.topic === 'Arrays';
-    } else if (selectedMilestone === 'cn_protocols') {
-      matchesMilestone = p.topic === 'Linked List';
-    }
-    
-    return matchesSearch && matchesCategory && matchesMilestone;
+    return matchesSearch && matchesCategory;
   });
 
   const pickRandomProblem = () => {
@@ -131,6 +144,12 @@ export default function ProblemsLobbyWorkspace() {
       }
     }, 150);
   };
+
+  // Format 98 days into 14 weeks array for grid drawing
+  const weeksGrid = [];
+  for (let w = 0; w < 14; w++) {
+    weeksGrid.push(HEATMAP_DATA.slice(w * 7, (w + 1) * 7));
+  }
 
   return (
     <div 
@@ -207,97 +226,133 @@ export default function ProblemsLobbyWorkspace() {
       <div className="flex-1 w-full overflow-y-auto custom-scrollbar z-10 relative flex flex-col justify-between">
         <div className="w-full max-w-7xl mx-auto px-6 py-6 space-y-6">
           
-          {/* ==================== 1. INTERACTIVE PATH PIPELINE (SVG MAP) ==================== */}
+          {/* ==================== 1. INTERACTIVE HEATMAP PANEL (TOP) ==================== */}
           <div className="bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-3xl p-5 backdrop-blur-md space-y-4">
             <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
               <div className="space-y-0.5">
                 <h3 className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-400 flex items-center gap-2">
-                  <Network size={14} className="text-[#F97316]" />
-                  Active Forge Pipeline Map
+                  <Activity size={14} className="text-[#F97316]" />
+                  Activity & Solves Heatmap
                 </h3>
-                <p className="text-[10px] text-zinc-500">Click milestones to inspect roadmap modules & filter problems list</p>
+                <p className="text-[10px] text-zinc-500">Interactive contribution matrix. Click any day block to inspect solved targets and telemetry notes.</p>
               </div>
-              <div className="text-[10px] font-mono text-zinc-400">
-                Completed: <span className="text-emerald-400 font-bold">2</span> / 5
+              <div className="flex items-center gap-4 text-[9px] font-mono text-zinc-500">
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded bg-zinc-900/40 border border-zinc-850" />
+                  <span>Rest</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded bg-zinc-800 border border-zinc-700" />
+                  <span>Visited</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded bg-[#F97316]/40" />
+                  <span>1 solved</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded bg-[#F97316]" />
+                  <span>3+ solved</span>
+                </div>
               </div>
             </div>
 
-            {/* Pipeline SVG Visual Flow */}
-            <div className="relative pt-4 pb-2 px-8">
-              <div className="absolute inset-0 flex items-center px-20 pointer-events-none">
-                <svg className="w-full h-1">
-                  <line x1="0" y1="50%" x2="100%" y2="50%" className="stroke-zinc-800 stroke-[2px]" />
-                  <motion.line 
-                    x1="0" 
-                    y1="50%" 
-                    x2="45%" 
-                    y2="50%" 
-                    className="stroke-orange-500/40 stroke-[2px]"
-                    initial={{ strokeDasharray: "4 4", strokeDashoffset: 0 }}
-                    animate={{ strokeDashoffset: -20 }}
-                    transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
-                  />
-                </svg>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              {/* Left Column: Heatmap Grid */}
+              <div className="md:col-span-8 overflow-x-auto custom-scrollbar py-2">
+                <div className="flex gap-2 min-w-[280px]">
+                  {/* Y-axis Labels */}
+                  <div className="flex flex-col justify-between text-[8px] font-mono text-zinc-650 py-0.5 pr-1 Select-none">
+                    <span>Mon</span>
+                    <span>Wed</span>
+                    <span>Fri</span>
+                    <span>Sun</span>
+                  </div>
+
+                  {/* Weeks Columns */}
+                  <div className="flex-1 flex gap-1.5 justify-between">
+                    {weeksGrid.map((week, wIdx) => (
+                      <div key={wIdx} className="flex flex-col gap-1.5">
+                        {week.map((day) => {
+                          const isSelected = selectedDay && selectedDay.id === day.id;
+                          // Heatmap Color scaling
+                          const colorClass = day.solved >= 3
+                            ? 'bg-[#F97316]' 
+                            : day.solved === 2
+                            ? 'bg-[#F97316]/75 border-[#F97316]/30' 
+                            : day.solved === 1
+                            ? 'bg-[#F97316]/40 border-[#F97316]/20' 
+                            : day.active
+                            ? 'bg-zinc-800 border-zinc-750' 
+                            : 'bg-zinc-900/40 border-zinc-850';
+
+                          return (
+                            <motion.div
+                              key={day.id}
+                              whileHover={{ scale: 1.25 }}
+                              onClick={() => setSelectedDay(day)}
+                              className={`w-3.5 h-3.5 rounded-[3px] border ${colorClass} cursor-pointer transition-all ${
+                                isSelected ? 'ring-2 ring-orange-500/80 ring-offset-2 ring-offset-black' : ''
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Timeline months */}
+                <div className="flex justify-between text-[8px] font-mono text-zinc-600 pl-7 mt-2 select-none">
+                  <span>March 2026</span>
+                  <span>April 2026</span>
+                  <span>May 2026</span>
+                  <span>June 2026</span>
+                </div>
               </div>
 
-              {/* Node Layout Grid */}
-              <div className="grid grid-cols-2 md:grid-cols-6 gap-6 relative z-10">
-                {MILESTONES.map((m) => {
-                  const isSelected = selectedMilestone === m.id;
-                  const isCompleted = m.status === 'completed';
-                  const isLocked = m.status === 'locked';
-
-                  return (
-                    <motion.div
-                      key={m.id}
-                      whileHover={{ y: -3 }}
-                      onClick={() => {
-                        setSelectedMilestone(m.id);
-                        if (m.route) {
-                          // Allow quick jump helper
-                          console.log(`Suggested routing: ${m.route}`);
-                        }
-                      }}
-                      className={`flex flex-col items-center text-center p-3 rounded-2xl border cursor-pointer transition-all ${
-                        isSelected 
-                          ? 'border-[#F97316] bg-[#F97316]/5 shadow-lg shadow-orange-500/5'
-                          : isCompleted
-                          ? 'border-emerald-500/25 bg-emerald-500/5'
-                          : isLocked
-                          ? 'border-zinc-900 bg-zinc-950/40 opacity-40'
-                          : 'border-zinc-800 bg-[#0E0E10] hover:border-zinc-700'
-                      }`}
-                    >
-                      {/* Milestone Icon Ring */}
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold font-mono border ${
-                        isSelected
-                          ? 'bg-[#F97316] border-[#F97316] text-white'
-                          : isCompleted
-                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                          : isLocked
-                          ? 'bg-zinc-900 border-zinc-800 text-zinc-600'
-                          : 'bg-zinc-800 border-zinc-700 text-zinc-300'
+              {/* Right Column: Clicked Day Details Card */}
+              <div className="md:col-span-4 bg-[#0E0E10] border border-zinc-850 rounded-2xl p-4 min-h-[106px] flex flex-col justify-between relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-2xl pointer-events-none" />
+                
+                {selectedDay ? (
+                  <div className="space-y-2.5 z-10">
+                    <div className="flex justify-between items-start">
+                      <span className="text-[10px] font-black text-white font-mono">{selectedDay.date}</span>
+                      <span className={`text-[8px] font-bold font-mono px-1.5 py-0.5 rounded border ${
+                        selectedDay.solved > 0 
+                          ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                          : selectedDay.active
+                          ? 'bg-orange-500/10 border-orange-500/20 text-orange-400'
+                          : 'bg-zinc-900 border-zinc-800 text-zinc-500'
                       }`}>
-                        {isCompleted ? "✓" : isLocked ? "🔒" : "•"}
-                      </div>
+                        {selectedDay.solved > 0 ? 'ACTIVE (SOLVED)' : selectedDay.active ? 'ACTIVE (REVIEW)' : 'REST DAY'}
+                      </span>
+                    </div>
 
-                      <span className="text-[10px] font-black text-white tracking-tight mt-2 block truncate w-full">
-                        {m.name}
+                    <div className="flex items-center gap-1 px-2.5 py-1 bg-zinc-950 border border-zinc-900 rounded-lg text-xs">
+                      <Flame size={12} className={selectedDay.solved > 0 ? "text-[#F97316]" : "text-zinc-655"} />
+                      <span className="text-[10px] font-mono text-zinc-400 font-bold">
+                        {selectedDay.solved} problems completed
                       </span>
-                      <span className="text-[8px] font-mono text-zinc-500 block leading-tight mt-1">
-                        {isCompleted ? "Completed" : isLocked ? "Locked" : "Available"}
-                      </span>
-                    </motion.div>
-                  );
-                })}
+                    </div>
+
+                    <p className="text-[10px] text-zinc-400 leading-normal font-mono">
+                      "{selectedDay.note}"
+                    </p>
+                  </div>
+                ) : (
+                  <div className="text-center py-6 text-zinc-600 font-mono text-[10px]">
+                    Select a contribution cell to review day history metadata logs.
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-          {/* ==================== 2. MAIN SPLIT CONTENT DASHBOARD ==================== */}
+          {/* ==================== 2. MAIN SPLIT CONTENT GRID ==================== */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
-            {/* ──── LEFT PANEL: TAB CORE CONSOLE (8 cols) ──── */}
+            {/* ──── LEFT PANEL: CORE TAB CONSOLE (8 cols) ──── */}
             <div className="lg:col-span-8 space-y-6">
               
               {/* Module Console Navigation Tabs */}
@@ -380,12 +435,11 @@ export default function ProblemsLobbyWorkspace() {
                     </div>
 
                     {/* Clear states */}
-                    {(search || category !== "all" || selectedMilestone !== "all" || shuffledProblem) && (
+                    {(search || category !== "all" || shuffledProblem) && (
                       <button 
                         onClick={() => {
                           setSearch("");
                           setCategory("all");
-                          setSelectedMilestone("all");
                           setShuffledProblem(null);
                         }}
                         className="text-[10px] uppercase font-bold font-mono text-[#F97316] hover:underline"
@@ -637,70 +691,84 @@ export default function ProblemsLobbyWorkspace() {
                 </div>
               </div>
 
-              {/* Skills Pentagon Profile Chart */}
-              <div className="bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-3xl p-5 backdrop-blur-md space-y-4">
-                <div className="space-y-0.5 pb-2 border-b border-zinc-900">
-                  <h3 className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-500">Proficiency Core</h3>
-                  <p className="text-[10px] text-zinc-400">Interactive SVG Radar matrix chart</p>
-                </div>
-
-                <div className="flex justify-center items-center py-2 relative h-48">
-                  {/* SVG Pentagon Graph */}
-                  <svg className="w-48 h-48" viewBox="0 0 240 240">
-                    {/* Background pentagons grids */}
-                    <polygon points="120,30 210,90 175,180 65,180 30,90" className="fill-transparent stroke-zinc-900 stroke-[1px]" />
-                    <polygon points="120,60 188,105 161,173 79,173 52,105" className="fill-transparent stroke-zinc-900 stroke-[1px]" />
-                    <polygon points="120,90 165,120 148,165 92,165 75,120" className="fill-transparent stroke-zinc-900 stroke-[1px]" />
-                    
-                    {/* Grid axes */}
-                    <line x1="120" y1="120" x2="120" y2="30" className="stroke-zinc-900 stroke-[1px]" />
-                    <line x1="120" y1="120" x2="210" y2="90" className="stroke-zinc-900 stroke-[1px]" />
-                    <line x1="120" y1="120" x2="175" y2="180" className="stroke-zinc-900 stroke-[1px]" />
-                    <line x1="120" y1="120" x2="65" y2="180" className="stroke-zinc-900 stroke-[1px]" />
-                    <line x1="120" y1="120" x2="30" y2="90" className="stroke-zinc-900 stroke-[1px]" />
-
-                    {/* Skill points map: Algorithms (120, 50), SQL (180, 100), Networks (155, 150), OS (85, 160), HLD (60, 100) */}
-                    <motion.polygon 
-                      points="120,40 200,95 150,150 85,160 84,108"
-                      className="fill-[#F97316]/10 stroke-[#F97316] stroke-[2px]" 
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 1 }}
-                    />
-
-                    {/* Axis Labels */}
-                    <text x="120" y="20" textAnchor="middle" className="text-[8px] font-mono fill-zinc-500 font-bold" onClick={() => setSelectedSkillIndex(0)}>Algo</text>
-                    <text x="220" y="93" textAnchor="start" className="text-[8px] font-mono fill-zinc-500 font-bold" onClick={() => setSelectedSkillIndex(1)}>SQL</text>
-                    <text x="180" y="195" textAnchor="start" className="text-[8px] font-mono fill-zinc-500 font-bold" onClick={() => setSelectedSkillIndex(2)}>Net</text>
-                    <text x="60" y="195" textAnchor="end" className="text-[8px] font-mono fill-zinc-500 font-bold" onClick={() => setSelectedSkillIndex(3)}>OS</text>
-                    <text x="20" y="93" textAnchor="end" className="text-[8px] font-mono fill-zinc-500 font-bold" onClick={() => setSelectedSkillIndex(4)}>HLD</text>
-                  </svg>
-
-                  {/* Skill Tooltip Box overlay */}
-                  <div className="absolute inset-x-0 bottom-0 text-center">
-                    <span className="text-[9px] uppercase font-mono text-zinc-500 tracking-wider">Click label axes to inspect</span>
+              {/* Sidebar Cards Stack replacing Proficiency Core */}
+              <div className="space-y-4">
+                {/* CARD 1: Curriculum Progress Card */}
+                <div className="bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-3xl p-5 backdrop-blur-md space-y-3">
+                  <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
+                    <div className="space-y-0.5">
+                      <h4 className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-400">Nexus 75 Curriculum</h4>
+                      <p className="text-[9px] text-zinc-500">Core engineering track progress</p>
+                    </div>
+                    <span className="text-xs font-mono font-bold text-emerald-400">56%</span>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden">
+                      <div className="h-full bg-gradient-to-r from-[#EA580C] to-[#F97316]" style={{ width: '56%' }} />
+                    </div>
+                    <div className="flex justify-between text-[9px] font-mono text-zinc-500">
+                      <span>42 / 75 Challenges</span>
+                      <span>33 Remaining</span>
+                    </div>
+                  </div>
+                  <div className="p-2.5 bg-zinc-950 border border-zinc-900 rounded-xl text-[10px] text-zinc-400 leading-relaxed flex items-start gap-2">
+                    <BookOpen size={12} className="text-[#F97316] mt-0.5" />
+                    <div>
+                      <span className="font-bold text-zinc-300 block font-mono">Next Suggested:</span>
+                      <span>Longest Common Subsequence (+250 XP)</span>
+                    </div>
                   </div>
                 </div>
 
-                <AnimatePresence>
-                  {selectedSkillIndex !== null && (
-                    <motion.div 
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 5 }}
-                      className="bg-[#0E0E10] border border-zinc-850 p-2.5 rounded-xl text-[10px] text-zinc-400 relative"
-                    >
-                      <button 
-                        onClick={() => setSelectedSkillIndex(null)}
-                        className="absolute right-2 top-2 text-zinc-600 hover:text-white"
-                      >
-                        ×
-                      </button>
-                      <span className="font-bold text-[#F97316] font-mono block uppercase text-[9px]">{SKILLS[selectedSkillIndex].name}</span>
-                      <span>Score: <strong className="text-white">{SKILLS[selectedSkillIndex].score}</strong> - {SKILLS[selectedSkillIndex].tooltip}</span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {/* CARD 2: Weekly Contest Card */}
+                <div className="bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-3xl p-5 backdrop-blur-md space-y-3 relative overflow-hidden">
+                  <div className="absolute -top-10 -right-10 w-24 h-24 bg-orange-500/5 rounded-full blur-xl pointer-events-none" />
+                  <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
+                    <div className="space-y-0.5">
+                      <h4 className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-400">Weekly Battle #24</h4>
+                      <p className="text-[9px] text-zinc-500">June 6, 2026 @ 19:30 UTC</p>
+                    </div>
+                    <span className="text-[8px] font-mono font-bold px-1.5 py-0.5 border border-orange-500/30 bg-orange-500/10 text-orange-400 rounded">LIVE</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs py-1">
+                    <div className="flex items-center gap-1.5 text-zinc-300 font-mono">
+                      <Clock size={12} className="text-orange-400" />
+                      <span>Starts in: <strong>3d : 17h : 25m</strong></span>
+                    </div>
+                    <span className="text-[9px] font-mono font-bold text-zinc-500">+500 XP</span>
+                  </div>
+                  <button 
+                    onClick={() => window.location.hash = '#contest'}
+                    className="w-full text-[10px] font-bold font-mono py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white rounded-xl transition-all"
+                  >
+                    Register Arena Slot
+                  </button>
+                </div>
+
+                {/* CARD 3: Developer Standings Card */}
+                <div className="bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-3xl p-5 backdrop-blur-md space-y-3">
+                  <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
+                    <div className="space-y-0.5">
+                      <h4 className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-400">Developer Standing</h4>
+                      <p className="text-[9px] text-zinc-500">Active performance indices</p>
+                    </div>
+                    <ShieldCheck size={14} className="text-orange-500" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="p-2 bg-zinc-950/60 border border-zinc-900 rounded-xl">
+                      <span className="text-[8px] font-mono text-zinc-550 block">GLOBAL RANK</span>
+                      <strong className="text-xs font-mono text-white mt-0.5 block">#3,482</strong>
+                    </div>
+                    <div className="p-2 bg-zinc-950/60 border border-zinc-900 rounded-xl">
+                      <span className="text-[8px] font-mono text-zinc-550 block">ELO RATING</span>
+                      <strong className="text-xs font-mono text-orange-400 mt-0.5 block">2,150</strong>
+                    </div>
+                    <div className="p-2 bg-zinc-950/60 border border-zinc-900 rounded-xl">
+                      <span className="text-[8px] font-mono text-zinc-550 block">XP LEVEL</span>
+                      <strong className="text-xs font-mono text-white mt-0.5 block">Lvl 42</strong>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Real-time Submissions Logs console feed */}
