@@ -1,11 +1,105 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, Eye, EyeOff, AlertCircle, ArrowRight, User, Lock, Check, ShieldAlert } from 'lucide-react';
 
 const SYMBOLS = ['/', '\\', '<', '>', '{', '}', '+', '-', '=', '*', ';', '(', ')', '[', ']', '$', '#', '@', '!', '?'];
 
+// 1. ISOLATED MEMOIZED ASCII GRID COMPONENT TO ELIMINATE RENDERING LAG DURING CARD FLIP
+const AsciiMatrix = memo(({ isTyping, matrixSeed }) => {
+  const GRID_ROWS = 38;
+  const GRID_COLS = 64;
+
+  const getCellProperties = (c, r) => {
+    // 1. Head
+    const distHead = Math.sqrt((c - 36) ** 2 + (r - 11) ** 2 * 1.8);
+    if (distHead < 4.5) {
+      return { color: 'text-indigo-400', opacity: 0.95, glow: true };
+    }
+
+    // 2. Torso
+    const distTorso = Math.sqrt(((c - 38) / 10) ** 2 + ((r - 21) / 7) ** 2);
+    if (distTorso < 1) {
+      return { color: 'text-indigo-500/80', opacity: 0.8, glow: false };
+    }
+
+    // 3. Chair
+    if (c >= 46 && c <= 49 && r >= 15 && r <= 27) {
+      return { color: 'text-zinc-800', opacity: 0.75, glow: false };
+    }
+    if (c >= 40 && c <= 49 && r === 28) {
+      return { color: 'text-zinc-800', opacity: 0.75, glow: false };
+    }
+
+    // 4. Laptop Screen
+    if (c >= 18 && c <= 27 && r >= 16 && r <= 22) {
+      return { color: isTyping ? 'text-emerald-400' : 'text-cyan-400', opacity: 0.95, glow: true };
+    }
+    if ((c === 17 || c === 28) && r >= 16 && r <= 22) {
+      return { color: 'text-zinc-700', opacity: 0.5, glow: false };
+    }
+
+    // 5. Laptop Base / Keyboard
+    if (c >= 15 && c <= 30 && r === 23) {
+      return { color: 'text-zinc-600', opacity: 0.8, glow: false };
+    }
+
+    // 6. Arms / Hands typing
+    const distArm1 = Math.abs((r - 17) - (c - 33) * -0.87);
+    if (c >= 27 && c <= 33 && r >= 17 && r <= 23 && distArm1 < 1.2) {
+      return { color: 'text-indigo-400', opacity: 0.85, glow: false };
+    }
+
+    // 7. Desk / Table
+    if (r === 24 && c >= 2 && c <= 62) {
+      return { color: 'text-zinc-800', opacity: 0.8, glow: false };
+    }
+
+    // 8. Glowing Code stream
+    if (c >= 28 && c <= 34 && r >= 12 && r <= 15 && (c + r) % 5 === 0) {
+      return { 
+        color: isTyping ? 'text-emerald-300' : 'text-indigo-300', 
+        opacity: isTyping ? 1.0 : 0.6, 
+        glow: true 
+      };
+    }
+
+    // Default Matrix rain background - clearly visible light shade
+    return { color: 'text-zinc-600', opacity: 0.45, glow: false };
+  };
+
+  const grid = [];
+  for (let r = 0; r < GRID_ROWS; r++) {
+    const rowSpans = [];
+    for (let c = 0; c < GRID_COLS; c++) {
+      const charSeed = Math.sin(c * 50.1 + r * 20.3 + matrixSeed) * 1000;
+      const charIdx = Math.floor((charSeed - Math.floor(charSeed)) * SYMBOLS.length);
+      const symbol = SYMBOLS[charIdx];
+
+      const props = getCellProperties(c, r);
+      rowSpans.push(
+        <span 
+          key={c}
+          className={`${props.color} transition-all duration-300 select-none`}
+          style={{ 
+            opacity: props.opacity,
+            textShadow: props.glow ? '0 0 8px currentColor' : 'none'
+          }}
+        >
+          {symbol}
+        </span>
+      );
+    }
+    grid.push(<div key={r} className="flex justify-center">{rowSpans}</div>);
+  }
+
+  return <>{grid}</>;
+});
+
+AsciiMatrix.displayName = 'AsciiMatrix';
+
 export default function LoginWorkspace({ startFlipped = false }) {
   const [isFlipped, setIsFlipped] = useState(startFlipped);
+  const [isFlipping, setIsFlipping] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -14,7 +108,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   
-  // Register step state (inside card flip back side)
+  // Register step state
   const [regStep, setRegStep] = useState(1);
   const [regName, setRegName] = useState('');
   const [regUsername, setRegUsername] = useState('');
@@ -25,7 +119,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
   const [regLang, setRegLang] = useState('en-US');
   const [sliderUnlocked, setSliderUnlocked] = useState(false);
 
-  // Mouse coords for spotlight hover glow
+  // Mouse spotlight coords
   const [mousePos, setMousePos] = useState({ x: 400, y: 300 });
   const containerRef = useRef(null);
 
@@ -38,16 +132,17 @@ export default function LoginWorkspace({ startFlipped = false }) {
     });
   };
 
-  // Matrix animation flickering seed
+  // Matrix flickers
   const [matrixSeed, setMatrixSeed] = useState(0);
   useEffect(() => {
+    if (isFlipping) return;
     const interval = setInterval(() => {
       setMatrixSeed(prev => prev + 1);
     }, 180);
     return () => clearInterval(interval);
-  }, []);
+  }, [isFlipping]);
 
-  // Live typing feedback for the ASCII stream
+  // Typing effect state
   const [isTyping, setIsTyping] = useState(false);
   const typingTimeoutRef = useRef(null);
 
@@ -99,7 +194,6 @@ export default function LoginWorkspace({ startFlipped = false }) {
     }, 1500);
   };
 
-  // Slider Drag Check
   const handleSliderDrag = (event, info) => {
     if (info.offset.x >= 170) {
       setSliderUnlocked(true);
@@ -114,101 +208,6 @@ export default function LoginWorkspace({ startFlipped = false }) {
   };
 
   const isStep1Valid = regName && regUsername && regEmail.includes('@') && checks.length && checks.match;
-
-  // ASCII Character Silhouette properties generator - scaled to 48 rows x 72 cols
-  const getCellProperties = (c, r) => {
-    // 1. Head
-    const distHead = Math.sqrt((c - 40) ** 2 + (r - 14) ** 2 * 1.8);
-    if (distHead < 5) {
-      return { color: 'text-indigo-400', opacity: 0.95, glow: true };
-    }
-
-    // 2. Torso
-    const distTorso = Math.sqrt(((c - 42) / 12) ** 2 + ((r - 27) / 8) ** 2);
-    if (distTorso < 1) {
-      return { color: 'text-indigo-500/80', opacity: 0.8, glow: false };
-    }
-
-    // 3. Chair
-    if (c >= 51 && c <= 54 && r >= 19 && r <= 34) {
-      return { color: 'text-zinc-800', opacity: 0.75, glow: false };
-    }
-    if (c >= 44 && c <= 54 && r === 35) { // Chair base
-      return { color: 'text-zinc-800', opacity: 0.75, glow: false };
-    }
-
-    // 4. Laptop Screen
-    if (c >= 20 && c <= 30 && r >= 21 && r <= 28) {
-      // Glow content inside screen
-      return { color: isTyping ? 'text-emerald-400' : 'text-cyan-400', opacity: 0.95, glow: true };
-    }
-    // Screen Frame
-    if ((c === 19 || c === 31) && r >= 21 && r <= 28) {
-      return { color: 'text-zinc-700', opacity: 0.5, glow: false };
-    }
-
-    // 5. Laptop Base / Keyboard
-    if (c >= 17 && c <= 33 && r === 29) {
-      return { color: 'text-zinc-600', opacity: 0.8, glow: false };
-    }
-
-    // 6. Arms / Hands typing
-    // Draw arm from shoulder (37, 22) to keyboard (29, 29)
-    const distArm1 = Math.abs((r - 22) - (c - 37) * -0.87);
-    if (c >= 29 && c <= 37 && r >= 22 && r <= 29 && distArm1 < 1.2) {
-      return { color: 'text-indigo-400', opacity: 0.85, glow: false };
-    }
-
-    // 7. Desk / Table
-    if (r === 30 && c >= 2 && c <= 70) {
-      return { color: 'text-zinc-800', opacity: 0.8, glow: false };
-    }
-
-    // 8. Glowing Code stream flowing from laptop to coder
-    if (c >= 30 && c <= 38 && r >= 15 && r <= 20 && (c + r) % 5 === 0) {
-      return { 
-        color: isTyping ? 'text-emerald-300' : 'text-indigo-300', 
-        opacity: isTyping ? 1.0 : 0.6, 
-        glow: true 
-      };
-    }
-
-    // Default Matrix code rain background - ALWAYS present but dim
-    return { color: 'text-zinc-900', opacity: 0.12, glow: false };
-  };
-
-  // Rendering character grid helpers
-  const GRID_ROWS = 48;
-  const GRID_COLS = 72;
-
-  const renderCharacterGrid = () => {
-    const grid = [];
-    for (let r = 0; r < GRID_ROWS; r++) {
-      const rowSpans = [];
-      for (let c = 0; c < GRID_COLS; c++) {
-        // Pseudo-random character generator based on grid coords and animation seed
-        const charSeed = Math.sin(c * 50.1 + r * 20.3 + matrixSeed) * 1000;
-        const charIdx = Math.floor((charSeed - Math.floor(charSeed)) * SYMBOLS.length);
-        const symbol = SYMBOLS[charIdx];
-
-        const props = getCellProperties(c, r);
-        rowSpans.push(
-          <span 
-            key={c}
-            className={`${props.color} transition-all duration-300 select-none`}
-            style={{ 
-              opacity: props.opacity,
-              textShadow: props.glow ? '0 0 8px currentColor' : 'none'
-            }}
-          >
-            {symbol}
-          </span>
-        );
-      }
-      grid.push(<div key={r} className="flex justify-center">{rowSpans}</div>);
-    }
-    return grid;
-  };
 
   return (
     <div 
@@ -228,16 +227,18 @@ export default function LoginWorkspace({ startFlipped = false }) {
         }}
       />
 
-      {/* LEFT HALF: THE 3D FLIP AUTHENTICATION CARD (COVERS ENTIRE LEFT PANEL) */}
-      <div className="w-full md:w-1/2 h-full border-b md:border-b-0 md:border-r border-[#1F1F23]/60 z-10 [perspective:1200px]">
+      {/* LEFT HALF: THE 3D FLIP AUTHENTICATION CARD */}
+      <div className="w-full md:w-1/2 h-full border-b md:border-b-0 md:border-r border-[#1F1F23]/60 z-10 [perspective:1200px] will-change-transform">
         <motion.div
           className="w-full h-full relative [transform-style:preserve-3d]"
           animate={{ rotateY: isFlipped ? 180 : 0 }}
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          onAnimationStart={() => setIsFlipping(true)}
+          onAnimationComplete={() => setIsFlipping(false)}
         >
           
           {/* ─── FRONT SIDE: LOGIN ─── */}
-          <div className="absolute inset-0 w-full h-full [backface-visibility:hidden]">
+          <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] will-change-transform">
             <div className="w-full h-full bg-[#0F0F11]/95 p-8 md:p-16 flex flex-col justify-between shadow-2xl relative overflow-y-auto custom-scrollbar">
               <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-40" />
 
@@ -318,7 +319,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                         animate={{ opacity: 1, height: 'auto' }}
                         className="space-y-1.5 pt-2"
                       >
-                        <label className="text-[9px] uppercase font-bold text-amber-500 tracking-wider block">2FA Authentication Token</label>
+                        <label className="text-[9px] uppercase font-bold text-amber-500 tracking-wider block">2FA Token Code</label>
                         <input
                           type="text"
                           maxLength={6}
@@ -401,7 +402,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
             </div>
 
             {/* ─── BACK SIDE: REGISTER ─── */}
-            <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] will-change-transform">
               <div className="w-full h-full bg-[#0F0F11]/95 p-8 md:p-16 flex flex-col justify-between shadow-2xl relative overflow-y-auto custom-scrollbar">
                 <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent opacity-40" />
 
@@ -585,7 +586,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                             className="flex-1 py-3 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-bold text-white rounded-xl transition-all cursor-pointer"
                           >
                             Back
-                        </button>
+                          </button>
                           <button
                             type="submit"
                             disabled={!sliderUnlocked || loading}
@@ -608,6 +609,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                   </form>
                 </div>
 
+
                 {/* Footer links */}
                 <div className="flex justify-between text-[10px] text-[#A1A1AA] pt-4 border-t border-[#1F1F23]/60 mt-4 max-w-[420px] mx-auto w-full">
                   <button type="button" onClick={() => alert('Recovery key sent.')} className="hover:text-white transition-all bg-transparent border-none cursor-pointer font-sans">
@@ -623,13 +625,13 @@ export default function LoginWorkspace({ startFlipped = false }) {
           </motion.div>
         </div>
 
-      {/* RIGHT HALF: CHARACTER CODER SILHOUETTE CANVAS (FILLS ENTIRE RIGHT PANEL) */}
+      {/* RIGHT HALF: CHARACTER CODER SILHOUETTE CANVAS */}
       <div className="w-full md:w-1/2 h-full hidden md:flex items-center justify-center bg-[#050506] border-l border-[#1F1F23]/60 overflow-hidden relative">
         <div className="absolute inset-0 bg-radial-gradient from-indigo-500/[0.03] via-transparent to-transparent pointer-events-none" />
         
         <div className="w-full h-full flex flex-col justify-center items-center font-mono text-[9px] leading-[10px] tracking-[1.5px] select-none text-center whitespace-pre overflow-hidden">
           <div className="scale-95 lg:scale-100 transition-transform">
-            {renderCharacterGrid()}
+            <AsciiMatrix isTyping={isTyping} matrixSeed={matrixSeed} />
           </div>
         </div>
 
