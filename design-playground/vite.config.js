@@ -14,6 +14,9 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
+      'react': path.resolve(__dirname, 'node_modules/react'),
+      'react-dom': path.resolve(__dirname, 'node_modules/react-dom'),
+      'lucide-react': path.resolve(__dirname, 'node_modules/lucide-react'),
       'framer-motion': path.resolve(__dirname, 'node_modules/framer-motion'),
       'gsap': path.resolve(__dirname, 'node_modules/gsap'),
     }
