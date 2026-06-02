@@ -27,6 +27,17 @@ const useAuthStore = create((set) => ({
     }
   },
 
+  register: async (registerData) => {
+    set({ loading: true, error: null });
+    try {
+      await api.register(registerData);
+      set({ loading: false });
+    } catch (err) {
+      set({ error: err.message, loading: false });
+      throw err;
+    }
+  },
+
   logout: async () => {
     set({ loading: true });
     try {

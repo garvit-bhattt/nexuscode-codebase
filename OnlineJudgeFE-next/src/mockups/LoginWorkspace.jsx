@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, Eye, EyeOff, ArrowRight, User, Lock, Check, ShieldAlert, Globe } from 'lucide-react';
+import useAuthStore from '../store/useAuthStore';
+import Input from '../components/ui/Input';
+import Button from '../components/ui/Button';
 
 export default function LoginWorkspace({ startFlipped = false }) {
   const [isFlipped, setIsFlipped] = useState(startFlipped);
@@ -37,38 +40,66 @@ export default function LoginWorkspace({ startFlipped = false }) {
     });
   };
 
-  const handleLoginSubmit = (e) => {
+  const loginAction = useAuthStore((state) => state.login);
+  const registerAction = useAuthStore((state) => state.register);
+
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     if (username.length < 3 || password.length < 6) return;
 
     setLoading(true);
     setErrorMsg('');
 
-    setTimeout(() => {
-      setLoading(false);
-      if (username === 'admin' && !tfaRequired) {
-        setTfaRequired(true);
-      } else if (tfaRequired && tfaCode !== '123456') {
-        setErrorMsg('Invalid 2FA code (Use 123456 for preview demo)');
+    try {
+      await loginAction(username, password);
+      alert('Welcome back to NexusCode Arena! Syncing DRF Session...');
+      window.location.hash = '#problems-lobby';
+    } catch (err) {
+      // Fallback for preview/offline/demo purposes:
+      if (username === 'admin' && password === 'admin123') {
+        if (!tfaRequired) {
+          setTfaRequired(true);
+          setLoading(false);
+          return;
+        }
+        if (tfaRequired && tfaCode !== '123456') {
+          setErrorMsg('Invalid 2FA code (Use 123456 for preview demo)');
+          setLoading(false);
+          return;
+        }
+        alert('Welcome back to NexusCode Arena! Syncing Preview Session...');
+        window.location.hash = '#problems-lobby';
       } else {
-        alert('Welcome back to NexusCode Arena! Syncing Supabase Session...');
-        window.location.hash = '#discussions';
+        setErrorMsg(err.message || 'Login request failed');
       }
-    }, 1200);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleRegisterSubmit = (e) => {
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     if (!sliderUnlocked) {
       alert('Please slide the Decryptor lock to the end to confirm human verification.');
       return;
     }
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    setErrorMsg('');
+    try {
+      await registerAction({
+        username: regUsername,
+        real_name: regName,
+        password: regPassword,
+        email: regEmail
+      });
       alert('Account Matrix created! Flipping back to sign in portal.');
       setIsFlipped(false);
-    }, 1200);
+    } catch (err) {
+      setErrorMsg(err.message || 'Registration request failed');
+      alert(`Registration failed: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSliderDrag = (event, info) => {
@@ -223,34 +254,32 @@ export default function LoginWorkspace({ startFlipped = false }) {
                       </div>
                     )}
 
-                    <div className="space-y-1.5">
-                      <input
-                        type="text"
-                        placeholder="Enter Email / Username"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        required
-                        className="w-full bg-[#040405] border border-zinc-800 rounded-xl px-4 py-3.5 text-xs text-white placeholder-zinc-600 outline-none focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316]/30 transition-all font-mono"
-                      />
-                    </div>
+                    <Input
+                      type="text"
+                      placeholder="Enter Email / Username"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      required
+                      icon={User}
+                    />
 
-                    <div className="space-y-1.5 relative flex items-center">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="Passcode"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        className="w-full bg-[#040405] border border-zinc-800 rounded-xl pl-4 pr-12 py-3.5 text-xs text-white placeholder-zinc-600 outline-none focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316]/30 transition-all font-mono"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 text-[10px] font-black text-zinc-500 hover:text-white uppercase transition-all bg-transparent border-none cursor-pointer tracking-wider"
-                      >
-                        {showPassword ? 'Hide' : 'Show'}
-                      </button>
-                    </div>
+                    <Input
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Passcode"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      icon={Lock}
+                      rightElement={
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="text-[10px] font-black text-zinc-500 hover:text-white uppercase transition-all bg-transparent border-none cursor-pointer tracking-wider"
+                        >
+                          {showPassword ? 'Hide' : 'Show'}
+                        </button>
+                      }
+                    />
 
                     <div className="flex justify-between items-center pt-0.5">
                       <button 
@@ -283,21 +312,14 @@ export default function LoginWorkspace({ startFlipped = false }) {
                       )}
                     </AnimatePresence>
 
-                    <button
+                    <Button
                       type="submit"
-                      disabled={loading}
-                      className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 mt-4 ${
-                        loading 
-                          ? 'bg-transparent border border-zinc-800 text-zinc-600 cursor-not-allowed'
-                          : 'bg-[#F97316] hover:bg-[#EA580C] text-black shadow-lg shadow-orange-500/10 active:scale-[0.98]'
-                      }`}
+                      loading={loading}
+                      variant="primary"
+                      className="w-full mt-4 py-3.5"
                     >
-                      {loading ? (
-                        <div className="w-4.5 h-4.5 border-2 border-[#F97316] border-t-transparent rounded-full animate-spin" />
-                      ) : (
-                        <span>Sign in</span>
-                      )}
-                    </button>
+                      Sign in
+                    </Button>
                   </form>
 
                   {/* Horizontal Social Login Row */}
@@ -384,49 +406,49 @@ export default function LoginWorkspace({ startFlipped = false }) {
                     {regStep === 1 ? (
                       <div className="space-y-3 animate-fadeIn">
                         <div className="grid grid-cols-2 gap-3">
-                          <input
+                          <Input
                             type="text"
                             placeholder="Full Name"
                             value={regName}
                             onChange={(e) => setRegName(e.target.value)}
                             required
-                            className="w-full bg-[#040405] border border-zinc-800 rounded-xl px-3.5 py-3 text-xs text-white outline-none focus:border-[#F97316] font-mono placeholder-zinc-700"
+                            className="!space-y-0"
                           />
-                          <input
+                          <Input
                             type="text"
                             placeholder="Username"
                             value={regUsername}
                             onChange={(e) => setRegUsername(e.target.value)}
                             required
-                            className="w-full bg-[#040405] border border-zinc-800 rounded-xl px-3.5 py-3 text-xs text-white outline-none focus:border-[#F97316] font-mono placeholder-zinc-700"
+                            className="!space-y-0"
                           />
                         </div>
 
-                        <input
+                        <Input
                           type="email"
                           placeholder="Email Address"
                           value={regEmail}
                           onChange={(e) => setRegEmail(e.target.value)}
                           required
-                          className="w-full bg-[#040405] border border-zinc-800 rounded-xl px-3.5 py-3 text-xs text-white outline-none focus:border-[#F97316] font-mono placeholder-zinc-700"
+                          className="!space-y-0"
                         />
 
                         <div className="grid grid-cols-2 gap-3">
-                          <input
+                          <Input
                             type="password"
                             placeholder="Password"
                             value={regPassword}
                             onChange={(e) => setRegPassword(e.target.value)}
                             required
-                            className="w-full bg-[#040405] border border-zinc-800 rounded-xl px-3.5 py-3 text-xs text-white outline-none focus:border-[#F97316] font-mono placeholder-zinc-700"
+                            className="!space-y-0"
                           />
-                          <input
+                          <Input
                             type="password"
                             placeholder="Confirm"
                             value={regConfirmPassword}
                             onChange={(e) => setRegConfirmPassword(e.target.value)}
                             required
-                            className="w-full bg-[#040405] border border-zinc-800 rounded-xl px-3.5 py-3 text-xs text-white outline-none focus:border-[#F97316] font-mono placeholder-zinc-700"
+                            className="!space-y-0"
                           />
                         </div>
 
@@ -451,26 +473,24 @@ export default function LoginWorkspace({ startFlipped = false }) {
                           </div>
                         )}
 
-                        <button
+                        <Button
                           type="button"
                           disabled={!isStep1Valid}
                           onClick={() => setRegStep(2)}
-                          className={`w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                            isStep1Valid ? 'bg-[#F97316] text-black' : 'bg-transparent border border-zinc-800 text-zinc-600 cursor-not-allowed'
-                          }`}
+                          variant="primary"
+                          className="w-full py-3"
+                          icon={ArrowRight}
                         >
-                          <span>Continue Setup</span>
-                          <ArrowRight size={13} />
-                        </button>
+                          Continue Setup
+                        </Button>
                       </div>
                     ) : (
                       <div className="space-y-3.5 animate-fadeIn">
-                        <input
+                        <Input
                           type="text"
                           placeholder="School / Affiliation"
                           value={regSchool}
                           onChange={(e) => setRegSchool(e.target.value)}
-                          className="w-full bg-[#040405] border border-zinc-800 rounded-xl px-3.5 py-3 text-xs text-white outline-none focus:border-[#F97316] font-mono placeholder-zinc-700"
                         />
 
                         <select
@@ -482,7 +502,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                           <option value="zh-CN" className="bg-[#0B0B0D]">简体中文 (zh-CN)</option>
                         </select>
 
-                        <div className="space-y-1.5 pt-1">
+                        <div className="space-y-1.5 pt-1 text-left">
                           <label className="text-[9px] uppercase font-bold text-zinc-500 tracking-wider block font-sans">Human Decryptor Check</label>
                           <div className="relative w-full h-11 bg-[#040405] border border-zinc-800 rounded-xl flex items-center px-1 overflow-hidden">
                             <motion.div
@@ -504,26 +524,23 @@ export default function LoginWorkspace({ startFlipped = false }) {
                         </div>
 
                         <div className="flex gap-3 pt-2">
-                          <button
+                          <Button
                             type="button"
                             onClick={() => setRegStep(1)}
-                            className="flex-1 py-3 bg-[#18181B] hover:bg-[#27272A] border border-zinc-800 text-xs font-bold text-white rounded-xl transition-all cursor-pointer"
+                            variant="secondary"
+                            className="flex-1 py-3"
                           >
                             Back
-                          </button>
-                          <button
+                          </Button>
+                          <Button
                             type="submit"
                             disabled={!sliderUnlocked || loading}
-                            className={`flex-1 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                              sliderUnlocked && !loading ? 'bg-[#F97316] text-black' : 'bg-transparent border border-zinc-800 text-zinc-600 cursor-not-allowed'
-                            }`}
+                            loading={loading}
+                            variant="primary"
+                            className="flex-1 py-3"
                           >
-                            {loading ? (
-                              <div className="w-4 h-4 border-2 border-[#F97316] border-t-transparent rounded-full animate-spin" />
-                            ) : (
-                              <span>Finish Port</span>
-                            )}
-                          </button>
+                            Finish Port
+                          </Button>
                         </div>
                       </div>
                     )}

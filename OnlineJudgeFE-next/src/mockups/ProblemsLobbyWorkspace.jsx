@@ -6,6 +6,7 @@ import {
   Sparkles, Network, Brain, Activity, Target, Cpu, RefreshCw, BookOpen,
   Award, Clock, ShieldCheck, Database, Layers, Globe
 } from 'lucide-react';
+import useProblemsStore from '../store/useProblemsStore';
 
 const PROBLEMS_DATA = [
   { id: 1, title: "Two Sum", status: "solved", acceptance: 49.6, difficulty: "Easy", category: "algorithms", topic: "Arrays", company: "Google", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "#unified-workspace" },
@@ -66,6 +67,13 @@ const HEATMAP_DATA = (() => {
 })();
 
 export default function ProblemsLobbyWorkspace() {
+  const storeProblems = useProblemsStore((state) => state.problems);
+  const storeLoading = useProblemsStore((state) => state.loading);
+  const storeFilters = useProblemsStore((state) => state.filters);
+  const fetchProblems = useProblemsStore((state) => state.fetchProblems);
+  const setFilter = useProblemsStore((state) => state.setFilter);
+  const resetFilters = useProblemsStore((state) => state.resetFilters);
+
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all"); 
   const [activeTab, setActiveTab] = useState("matrix"); // matrix | recommendation | weakness
@@ -81,6 +89,11 @@ export default function ProblemsLobbyWorkspace() {
     { id: 2, time: "02:03:52", user: "user_8492", action: "started OS Scheduler", status: "RUNNING", telemetry: "Node-C" },
     { id: 3, time: "02:03:10", user: "system_bot", action: "load-balanced Docker instances", status: "STABLE", telemetry: "240ms latency" }
   ]);
+
+  // Load problems from API on mount
+  useEffect(() => {
+    fetchProblems();
+  }, []);
 
   useEffect(() => {
     const actions = [
@@ -121,12 +134,68 @@ export default function ProblemsLobbyWorkspace() {
     });
   };
 
-  // Dynamic filter logic
-  const filteredProblems = PROBLEMS_DATA.filter(p => {
-    const matchesSearch = p.title.toLowerCase().includes(search.toLowerCase());
-    const matchesCategory = category === "all" || p.category === category;
-    return matchesSearch && matchesCategory;
-  });
+  const handleCategoryChange = (catId) => {
+    setCategory(catId);
+    if (catId === 'all') {
+      setFilter('tag', '');
+    } else {
+      setFilter('tag', catId);
+    }
+  };
+
+  const handleSearchChange = (val) => {
+    setSearch(val);
+    setFilter('keyword', val);
+  };
+
+  // Dynamic filter logic: if storeProblems is empty, fall back to PROBLEMS_DATA
+  const getProblemsList = () => {
+    if (storeProblems && storeProblems.length > 0) {
+      return storeProblems.map(p => {
+        let route = '#unified-workspace';
+        if (p.problem_type === 'dsa') route = '#dsa';
+        else if (p.problem_type === 'sql') route = '#sql';
+        else if (p.problem_type === 'os') route = '#os';
+        else if (p.problem_type === 'cn') route = '#cn';
+        else if (p.problem_type === 'viva') route = '#viva';
+        else if (p.problem_type === 'hld') route = '#hld';
+        else if (p.problem_type === 'lld') route = '#lld';
+
+        const acceptance = p.submission_number > 0 
+          ? Math.round((p.accepted_number / p.submission_number) * 1000) / 10 
+          : 50.0;
+
+        let diffColor = "text-emerald-400 border-emerald-500/20 bg-emerald-500/5";
+        if (p.difficulty === 'Medium' || p.difficulty === 'Mid') {
+          diffColor = "text-orange-400 border-orange-500/20 bg-orange-500/5";
+        } else if (p.difficulty === 'Hard') {
+          diffColor = "text-rose-400 border-rose-500/20 bg-rose-500/5";
+        }
+
+        return {
+          id: p.id,
+          title: p.title,
+          status: p.my_status || "unattempted",
+          acceptance: acceptance,
+          difficulty: p.difficulty || "Medium",
+          category: p.problem_type === 'sql' ? 'databases' : 'algorithms',
+          topic: p.tags?.[0] || "General",
+          company: p.source || "NexusCode",
+          color: diffColor,
+          route: `${route}?id=${p.id}`
+        };
+      });
+    }
+
+    // Fallback to static mock data if store is empty
+    return PROBLEMS_DATA.filter(p => {
+      const matchesSearch = p.title.toLowerCase().includes(search.toLowerCase());
+      const matchesCategory = category === "all" || p.category === category;
+      return matchesSearch && matchesCategory;
+    });
+  };
+
+  const filteredProblems = getProblemsList();
 
   const pickRandomProblem = () => {
     if (shuffling) return;
@@ -343,7 +412,7 @@ export default function ProblemsLobbyWorkspace() {
                       ].map((cat) => (
                         <button
                           key={cat.id}
-                          onClick={() => { setCategory(cat.id); }}
+                          onClick={() => handleCategoryChange(cat.id)}
                           className={`text-xs font-bold py-1.5 px-3.5 rounded-lg transition-all ${
                             category === cat.id
                               ? 'bg-[#F97316] text-white shadow-md'
@@ -360,7 +429,7 @@ export default function ProblemsLobbyWorkspace() {
                       <input
                         type="text"
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={(e) => handleSearchChange(e.target.value)}
                         placeholder="Filter problems..."
                         className="bg-transparent text-xs text-white outline-none border-none focus:ring-0 p-0 placeholder-zinc-600 w-full"
                       />
@@ -391,6 +460,7 @@ export default function ProblemsLobbyWorkspace() {
                           setSearch("");
                           setCategory("all");
                           setShuffledProblem(null);
+                          resetFilters();
                         }}
                         className="text-[10px] uppercase font-bold font-mono text-[#F97316] hover:underline"
                       >
