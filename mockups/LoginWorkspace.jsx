@@ -93,21 +93,21 @@ export default function LoginWorkspace({ startFlipped = false }) {
       className="h-full w-full bg-[#030304] text-[#F4F4F5] flex flex-col justify-between overflow-hidden relative font-sans select-none"
     >
       {/* 1. Subtle grid backdrop */}
-      <div className="absolute inset-0 bg-grid opacity-[0.05] pointer-events-none z-0" />
+      <div className="absolute inset-0 bg-grid opacity-[0.04] pointer-events-none z-0" />
       
       {/* 2. Premium Noise / Film-Grain Texture Overlay */}
-      <div className="absolute inset-0 bg-noise opacity-[0.08] pointer-events-none z-0" />
+      <div className="absolute inset-0 bg-noise opacity-[0.05] pointer-events-none z-0" />
 
       {/* 3. Ambient Glowing Blobs in Background */}
       {/* Crimson / Deep Red Blob in Top-Left */}
-      <div className="absolute top-[-15%] left-[-15%] w-[650px] h-[650px] rounded-full bg-rose-900/30 blur-[130px] pointer-events-none z-0 animate-pulse-slow" />
+      <div className="absolute top-[-15%] left-[-15%] w-[650px] h-[650px] rounded-full bg-rose-900/22 blur-[130px] pointer-events-none z-0 animate-pulse-slow" />
       
       {/* Emerald / Deep Green Blob in Bottom-Right */}
-      <div className="absolute bottom-[-20%] right-[-20%] w-[750px] h-[750px] rounded-full bg-emerald-900/30 blur-[140px] pointer-events-none z-0 animate-pulse-slow-reverse" />
+      <div className="absolute bottom-[-20%] right-[-20%] w-[750px] h-[750px] rounded-full bg-emerald-900/22 blur-[140px] pointer-events-none z-0 animate-pulse-slow-reverse" />
 
       {/* 4. Interactive mouse spotlight glow */}
       <div 
-        className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/8 via-transparent to-transparent blur-[110px] transition-all duration-200 z-0"
+        className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/5 via-transparent to-transparent blur-[115px] transition-all duration-200 z-0"
         style={{
           width: '700px',
           height: '700px',
@@ -168,7 +168,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
             
             {/* ─── FRONT SIDE: LOGIN ─── */}
             <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] will-change-transform">
-              <div className="w-full h-full bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-[28px] p-8 md:p-10 shadow-2xl flex flex-col justify-between backdrop-blur-md relative overflow-y-auto custom-scrollbar">
+              <div className="w-full h-full bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-[28px] p-8 md:p-10 shadow-2xl flex flex-col justify-between backdrop-blur-md relative overflow-hidden">
                 
                 <div className="space-y-6 my-auto">
                   {/* Header Title */}
@@ -325,7 +325,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
 
             {/* ─── BACK SIDE: REGISTER ─── */}
             <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] will-change-transform">
-              <div className="w-full h-full bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-[28px] p-8 md:p-10 shadow-2xl flex flex-col justify-between backdrop-blur-md relative overflow-y-auto custom-scrollbar">
+              <div className="w-full h-full bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-[28px] p-8 md:p-10 shadow-2xl flex flex-col justify-between backdrop-blur-md relative overflow-hidden">
                 
                 <div className="space-y-4 my-auto w-full">
                   {/* Header Title */}
