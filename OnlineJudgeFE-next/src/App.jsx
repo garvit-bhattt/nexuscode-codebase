@@ -2,23 +2,23 @@ import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Flame, Clock, Award, User, LogOut, Code2, Play, Send, ChevronDown } from 'lucide-react';
 
 // Import the mockups from the workspace mockups folder
-import DSACodeWorkspace from '../../mockups/DSACodeWorkspace';
-import SQLWorkspace from '../../mockups/SQLWorkspace';
-import VivaWorkspace from '../../mockups/VivaWorkspace';
-import HLDWorkspace from '../../mockups/HLDWorkspace';
-import LLDWorkspace from '../../mockups/LLDWorkspace';
-import OSWorkspace from '../../mockups/OSWorkspace';
-import CNWorkspace from '../../mockups/CNWorkspace';
-import ContestWorkspace from '../../mockups/ContestWorkspace';
-import ContestLobbyWorkspace from '../../mockups/ContestLobbyWorkspace';
-import DiscussionsWorkspace from '../../mockups/DiscussionsWorkspace';
-import DiscussionDetailWorkspace from '../../mockups/DiscussionDetailWorkspace';
-import LoginWorkspace from '../../mockups/LoginWorkspace';
-import RegisterWorkspace from '../../mockups/RegisterWorkspace';
-import DashboardWorkspace from '../../mockups/DashboardWorkspace';
-import NavbarMockup from '../../mockups/NavbarMockup';
-import UnifiedWorkspace from '../../mockups/UnifiedWorkspace';
-import ProblemsLobbyWorkspace from '../../mockups/ProblemsLobbyWorkspace';
+import DSACodeWorkspace from './mockups/DSACodeWorkspace';
+import SQLWorkspace from './mockups/SQLWorkspace';
+import VivaWorkspace from './mockups/VivaWorkspace';
+import HLDWorkspace from './mockups/HLDWorkspace';
+import LLDWorkspace from './mockups/LLDWorkspace';
+import OSWorkspace from './mockups/OSWorkspace';
+import CNWorkspace from './mockups/CNWorkspace';
+import ContestWorkspace from './mockups/ContestWorkspace';
+import ContestLobbyWorkspace from './mockups/ContestLobbyWorkspace';
+import DiscussionsWorkspace from './mockups/DiscussionsWorkspace';
+import DiscussionDetailWorkspace from './mockups/DiscussionDetailWorkspace';
+import LoginWorkspace from './mockups/LoginWorkspace';
+import RegisterWorkspace from './mockups/RegisterWorkspace';
+import DashboardWorkspace from './mockups/DashboardWorkspace';
+import NavbarMockup from './mockups/NavbarMockup';
+import UnifiedWorkspace from './mockups/UnifiedWorkspace';
+import ProblemsLobbyWorkspace from './mockups/ProblemsLobbyWorkspace';
 
 export default function App() {
   const [activeMockup, setActiveMockup] = useState(null); // null | 'dsa' | 'sql' | 'viva' | 'hld' | 'lld' | 'os' | 'cn'

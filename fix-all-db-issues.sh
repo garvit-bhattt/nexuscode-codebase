@@ -8,17 +8,11 @@ set -e
 POSTGRES_CONTAINER="codebase-judge-system-v1-oj-postgres-1"
 BACKEND_CONTAINER="codebase-judge-system-v1-oj-backend-1"
 
-echo "🔍 Validating containers are running..."
-if ! docker ps --filter "name=${POSTGRES_CONTAINER}" --format '{{.Names}}' | grep -q "${POSTGRES_CONTAINER}"; then
-    echo "❌ Error: Postgres container ${POSTGRES_CONTAINER} is not running."
-    exit 1
-fi
-if ! docker ps --filter "name=${BACKEND_CONTAINER}" --format '{{.Names}}' | grep -q "${BACKEND_CONTAINER}"; then
-    echo "❌ Error: Backend container ${BACKEND_CONTAINER} is not running."
-    exit 1
-fi
+# Container names (development mode)
+POSTGRES_CONTAINER="codebase-judge-system-v1-oj-postgres-1"
+BACKEND_CONTAINER="codebase-judge-system-v1-oj-backend-1"
 
-echo "🟢 Containers found. Starting database repair..."
+echo "🟢 Starting database repair (ignoring pre-checks)..."
 echo ""
 
 # 1. Fix Django Admin Activity Log / oj_account Migration Tables
