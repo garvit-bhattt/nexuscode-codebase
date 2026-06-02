@@ -13,6 +13,8 @@ import ContestWorkspace from '../../mockups/ContestWorkspace';
 import ContestLobbyWorkspace from '../../mockups/ContestLobbyWorkspace';
 import DiscussionsWorkspace from '../../mockups/DiscussionsWorkspace';
 import DiscussionDetailWorkspace from '../../mockups/DiscussionDetailWorkspace';
+import LoginWorkspace from '../../mockups/LoginWorkspace';
+import RegisterWorkspace from '../../mockups/RegisterWorkspace';
 
 export default function App() {
   const [activeMockup, setActiveMockup] = useState(null); // null | 'dsa' | 'sql' | 'viva' | 'hld' | 'lld' | 'os' | 'cn'
@@ -28,7 +30,7 @@ export default function App() {
     return () => clearInterval(timer);
   }, [activeMockup]);
 
-  // Hash-based routing for discussions mockups
+  // Hash-based routing for discussions and authentication mockups
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
@@ -36,6 +38,10 @@ export default function App() {
         setActiveMockup('discussions');
       } else if (hash.startsWith('#discussion/')) {
         setActiveMockup('discussion-detail');
+      } else if (hash === '#login') {
+        setActiveMockup('login');
+      } else if (hash === '#register') {
+        setActiveMockup('register');
       }
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -60,7 +66,9 @@ export default function App() {
     { id: 'contest', title: 'Contests Dashboard & Leaderboards', category: 'Contests Portal', component: ContestWorkspace },
     { id: 'contest-lobby', title: 'Contest Lobby & Live Arena', category: 'Contests Portal', component: ContestLobbyWorkspace },
     { id: 'discussions', title: 'Community Discussions', category: 'Discussions Forum', component: DiscussionsWorkspace },
-    { id: 'discussion-detail', title: 'Discussion Details #248', category: 'Discussions Forum', component: DiscussionDetailWorkspace }
+    { id: 'discussion-detail', title: 'Discussion Details #248', category: 'Discussions Forum', component: DiscussionDetailWorkspace },
+    { id: 'login', title: 'Secure Login Portal', category: 'Authentication Portal', component: LoginWorkspace },
+    { id: 'register', title: 'Secure Registration Portal', category: 'Authentication Portal', component: RegisterWorkspace }
   ];
 
   const handlePrev = () => {
