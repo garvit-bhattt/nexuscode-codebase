@@ -11,7 +11,8 @@ import OSWorkspace from '../../mockups/OSWorkspace';
 import CNWorkspace from '../../mockups/CNWorkspace';
 import ContestWorkspace from '../../mockups/ContestWorkspace';
 import ContestLobbyWorkspace from '../../mockups/ContestLobbyWorkspace';
-
+import DiscussionsWorkspace from '../../mockups/DiscussionsWorkspace';
+import DiscussionDetailWorkspace from '../../mockups/DiscussionDetailWorkspace';
 
 export default function App() {
   const [activeMockup, setActiveMockup] = useState(null); // null | 'dsa' | 'sql' | 'viva' | 'hld' | 'lld' | 'os' | 'cn'
@@ -26,6 +27,21 @@ export default function App() {
     }, 1000);
     return () => clearInterval(timer);
   }, [activeMockup]);
+
+  // Hash-based routing for discussions mockups
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash;
+      if (hash === '#discussions') {
+        setActiveMockup('discussions');
+      } else if (hash.startsWith('#discussion/')) {
+        setActiveMockup('discussion-detail');
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    handleHashChange();
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
@@ -42,7 +58,9 @@ export default function App() {
     { id: 'os', title: 'LRU Page Replacement simulation', category: 'Operating Systems', component: OSWorkspace },
     { id: 'cn', title: 'TCP 3-Way Handshake Trace', category: 'Computer Networks', component: CNWorkspace },
     { id: 'contest', title: 'Contests Dashboard & Leaderboards', category: 'Contests Portal', component: ContestWorkspace },
-    { id: 'contest-lobby', title: 'Contest Lobby & Live Arena', category: 'Contests Portal', component: ContestLobbyWorkspace }
+    { id: 'contest-lobby', title: 'Contest Lobby & Live Arena', category: 'Contests Portal', component: ContestLobbyWorkspace },
+    { id: 'discussions', title: 'Community Discussions', category: 'Discussions Forum', component: DiscussionsWorkspace },
+    { id: 'discussion-detail', title: 'Discussion Details #248', category: 'Discussions Forum', component: DiscussionDetailWorkspace }
   ];
 
   const handlePrev = () => {
