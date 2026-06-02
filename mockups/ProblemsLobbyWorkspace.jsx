@@ -4,7 +4,7 @@ import {
   Flame, Bell, ChevronDown, Search, ArrowUpDown, Shuffle, Calendar, 
   ChevronLeft, ChevronRight, CheckCircle2, XCircle, AlertTriangle, 
   Sparkles, Network, Brain, Activity, Target, Cpu, RefreshCw, BookOpen,
-  Award, Clock, ShieldCheck
+  Award, Clock, ShieldCheck, Database, Layers, Globe
 } from 'lucide-react';
 
 const PROBLEMS_DATA = [
@@ -37,17 +37,17 @@ const HEATMAP_DATA = (() => {
     "Completed heap sorting exercises and compared runtime performance."
   ];
 
-  const startDate = new Date(2026, 2, 1); // March 1st, 2026
-  for (let i = 0; i < 98; i++) {
+  const startDate = new Date(2026, 2, 15); // March 15th, 2026
+  for (let i = 0; i < 84; i++) { // 12 weeks of data
     const currentDate = new Date(startDate);
     currentDate.setDate(startDate.getDate() + i);
     
     // Deterministic random solves
-    const seed = (i * 17) % 100;
-    const solved = seed > 75 ? 3 : seed > 45 ? 1 : seed > 30 ? 2 : 0;
-    const active = solved > 0 || seed < 15; // active if solved > 0 or visited
+    const seed = (i * 19) % 100;
+    const solved = seed > 78 ? 3 : seed > 50 ? 1 : seed > 35 ? 2 : 0;
+    const active = solved > 0 || seed < 12; // active if solved > 0 or visited
     
-    let note = "Took a rest day to read system design references.";
+    let note = "Took a rest day to review system architecture references.";
     if (solved > 0) {
       note = notes[i % notes.length];
     } else if (active) {
@@ -145,9 +145,9 @@ export default function ProblemsLobbyWorkspace() {
     }, 150);
   };
 
-  // Format 98 days into 14 weeks array for grid drawing
+  // Format 84 days into 12 weeks array for compact sidebar grid drawing
   const weeksGrid = [];
-  for (let w = 0; w < 14; w++) {
+  for (let w = 0; w < 12; w++) {
     weeksGrid.push(HEATMAP_DATA.slice(w * 7, (w + 1) * 7));
   }
 
@@ -226,127 +226,77 @@ export default function ProblemsLobbyWorkspace() {
       <div className="flex-1 w-full overflow-y-auto custom-scrollbar z-10 relative flex flex-col justify-between">
         <div className="w-full max-w-7xl mx-auto px-6 py-6 space-y-6">
           
-          {/* ==================== 1. INTERACTIVE HEATMAP PANEL (TOP) ==================== */}
-          <div className="bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-3xl p-5 backdrop-blur-md space-y-4">
-            <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
-              <div className="space-y-0.5">
-                <h3 className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-400 flex items-center gap-2">
-                  <Activity size={14} className="text-[#F97316]" />
-                  Activity & Solves Heatmap
-                </h3>
-                <p className="text-[10px] text-zinc-500">Interactive contribution matrix. Click any day block to inspect solved targets and telemetry notes.</p>
-              </div>
-              <div className="flex items-center gap-4 text-[9px] font-mono text-zinc-500">
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded bg-zinc-900/40 border border-zinc-850" />
-                  <span>Rest</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded bg-zinc-800 border border-zinc-700" />
-                  <span>Visited</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded bg-[#F97316]/40" />
-                  <span>1 solved</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded bg-[#F97316]" />
-                  <span>3+ solved</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-              {/* Left Column: Heatmap Grid */}
-              <div className="md:col-span-8 overflow-x-auto custom-scrollbar py-2">
-                <div className="flex gap-2 min-w-[280px]">
-                  {/* Y-axis Labels */}
-                  <div className="flex flex-col justify-between text-[8px] font-mono text-zinc-650 py-0.5 pr-1 Select-none">
-                    <span>Mon</span>
-                    <span>Wed</span>
-                    <span>Fri</span>
-                    <span>Sun</span>
+          {/* ==================== 1. LEETCODE-STYLE STUDY PLANS / CARDS (TOP) ==================== */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              {
+                title: "SQL Mastery 50",
+                subtitle: "Collection 01",
+                desc: "Master high-speed relational queries, database indexing splits, and nested subjoins.",
+                progress: 24,
+                total: 50,
+                color: "from-blue-600/15 via-blue-500/5 to-transparent border-blue-500/25 text-blue-400",
+                badge: "DATABASE CORE",
+                route: "#sql",
+                icon: Database
+              },
+              {
+                title: "Top 150 Interview Prep",
+                subtitle: "Curriculum Path",
+                desc: "Solve the essential algorithm and data structure questions mapped for elite engineering roles.",
+                progress: 84,
+                total: 150,
+                color: "from-[#EA580C]/15 via-orange-500/5 to-transparent border-orange-500/25 text-[#F97316]",
+                badge: "INTERVIEW PREP",
+                route: "#dsa",
+                icon: Layers
+              },
+              {
+                title: "Nexus 75 Curriculum",
+                subtitle: "Systematic Path",
+                desc: "Complete the benchmark curriculum covering linear arrays, memory allocators, and sockets.",
+                progress: 42,
+                total: 75,
+                color: "from-emerald-600/15 via-emerald-500/5 to-transparent border-emerald-500/25 text-emerald-400",
+                badge: "SYSTEMATIC CORE",
+                route: "#unified-workspace",
+                icon: Globe
+              }
+            ].map((plan, idx) => (
+              <motion.div
+                key={idx}
+                whileHover={{ y: -4, scale: 1.01 }}
+                transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                onClick={() => window.location.hash = plan.route}
+                className={`bg-gradient-to-tr ${plan.color} border rounded-3xl p-5 relative overflow-hidden flex flex-col justify-between min-h-[160px] shadow-lg shadow-black/10 cursor-pointer`}
+              >
+                <div className="absolute -top-6 -right-6 w-20 h-20 bg-white/5 rounded-full blur-xl pointer-events-none" />
+                <div className="space-y-3">
+                  <div className="flex justify-between items-start">
+                    <span className="text-[8px] font-mono tracking-wider font-bold text-zinc-500 uppercase">{plan.badge}</span>
+                    <plan.icon size={16} className="text-zinc-400 opacity-60" />
                   </div>
-
-                  {/* Weeks Columns */}
-                  <div className="flex-1 flex gap-1.5 justify-between">
-                    {weeksGrid.map((week, wIdx) => (
-                      <div key={wIdx} className="flex flex-col gap-1.5">
-                        {week.map((day) => {
-                          const isSelected = selectedDay && selectedDay.id === day.id;
-                          // Heatmap Color scaling
-                          const colorClass = day.solved >= 3
-                            ? 'bg-[#F97316]' 
-                            : day.solved === 2
-                            ? 'bg-[#F97316]/75 border-[#F97316]/30' 
-                            : day.solved === 1
-                            ? 'bg-[#F97316]/40 border-[#F97316]/20' 
-                            : day.active
-                            ? 'bg-zinc-800 border-zinc-750' 
-                            : 'bg-zinc-900/40 border-zinc-850';
-
-                          return (
-                            <motion.div
-                              key={day.id}
-                              whileHover={{ scale: 1.25 }}
-                              onClick={() => setSelectedDay(day)}
-                              className={`w-3.5 h-3.5 rounded-[3px] border ${colorClass} cursor-pointer transition-all ${
-                                isSelected ? 'ring-2 ring-orange-500/80 ring-offset-2 ring-offset-black' : ''
-                              }`}
-                            />
-                          );
-                        })}
-                      </div>
-                    ))}
+                  <div>
+                    <h3 className="text-base font-black text-white tracking-tight leading-tight">{plan.title}</h3>
+                    <p className="text-[11px] text-zinc-400 font-normal leading-relaxed mt-1">{plan.desc}</p>
                   </div>
                 </div>
 
-                {/* Timeline months */}
-                <div className="flex justify-between text-[8px] font-mono text-zinc-600 pl-7 mt-2 select-none">
-                  <span>March 2026</span>
-                  <span>April 2026</span>
-                  <span>May 2026</span>
-                  <span>June 2026</span>
+                {/* Progress bar info */}
+                <div className="space-y-2 mt-4">
+                  <div className="w-full bg-zinc-950 h-1.5 rounded-full overflow-hidden border border-white/5">
+                    <div 
+                      className="h-full bg-gradient-to-r from-[#EA580C] to-[#F97316]" 
+                      style={{ width: `${(plan.progress / plan.total) * 100}%` }} 
+                    />
+                  </div>
+                  <div className="flex justify-between text-[9px] font-mono text-zinc-500">
+                    <span>{plan.progress} / {plan.total} Completed</span>
+                    <span>{Math.round((plan.progress / plan.total) * 100)}%</span>
+                  </div>
                 </div>
-              </div>
-
-              {/* Right Column: Clicked Day Details Card */}
-              <div className="md:col-span-4 bg-[#0E0E10] border border-zinc-850 rounded-2xl p-4 min-h-[106px] flex flex-col justify-between relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-2xl pointer-events-none" />
-                
-                {selectedDay ? (
-                  <div className="space-y-2.5 z-10">
-                    <div className="flex justify-between items-start">
-                      <span className="text-[10px] font-black text-white font-mono">{selectedDay.date}</span>
-                      <span className={`text-[8px] font-bold font-mono px-1.5 py-0.5 rounded border ${
-                        selectedDay.solved > 0 
-                          ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
-                          : selectedDay.active
-                          ? 'bg-orange-500/10 border-orange-500/20 text-orange-400'
-                          : 'bg-zinc-900 border-zinc-800 text-zinc-500'
-                      }`}>
-                        {selectedDay.solved > 0 ? 'ACTIVE (SOLVED)' : selectedDay.active ? 'ACTIVE (REVIEW)' : 'REST DAY'}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1 px-2.5 py-1 bg-zinc-950 border border-zinc-900 rounded-lg text-xs">
-                      <Flame size={12} className={selectedDay.solved > 0 ? "text-[#F97316]" : "text-zinc-655"} />
-                      <span className="text-[10px] font-mono text-zinc-400 font-bold">
-                        {selectedDay.solved} problems completed
-                      </span>
-                    </div>
-
-                    <p className="text-[10px] text-zinc-400 leading-normal font-mono">
-                      "{selectedDay.note}"
-                    </p>
-                  </div>
-                ) : (
-                  <div className="text-center py-6 text-zinc-600 font-mono text-[10px]">
-                    Select a contribution cell to review day history metadata logs.
-                  </div>
-                )}
-              </div>
-            </div>
+              </motion.div>
+            ))}
           </div>
 
           {/* ==================== 2. MAIN SPLIT CONTENT GRID ==================== */}
@@ -691,83 +641,105 @@ export default function ProblemsLobbyWorkspace() {
                 </div>
               </div>
 
-              {/* Sidebar Cards Stack replacing Proficiency Core */}
-              <div className="space-y-4">
-                {/* CARD 1: Curriculum Progress Card */}
-                <div className="bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-3xl p-5 backdrop-blur-md space-y-3">
-                  <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
-                    <div className="space-y-0.5">
-                      <h4 className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-400">Nexus 75 Curriculum</h4>
-                      <p className="text-[9px] text-zinc-500">Core engineering track progress</p>
-                    </div>
-                    <span className="text-xs font-mono font-bold text-emerald-400">56%</span>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-[#EA580C] to-[#F97316]" style={{ width: '56%' }} />
-                    </div>
-                    <div className="flex justify-between text-[9px] font-mono text-zinc-500">
-                      <span>42 / 75 Challenges</span>
-                      <span>33 Remaining</span>
-                    </div>
-                  </div>
-                  <div className="p-2.5 bg-zinc-950 border border-zinc-900 rounded-xl text-[10px] text-zinc-400 leading-relaxed flex items-start gap-2">
-                    <BookOpen size={12} className="text-[#F97316] mt-0.5" />
-                    <div>
-                      <span className="font-bold text-zinc-300 block font-mono">Next Suggested:</span>
-                      <span>Longest Common Subsequence (+250 XP)</span>
-                    </div>
+              {/* INTERACTIVE HEATMAP PANEL (SIDEBAR SWAPPED) */}
+              <div className="bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-3xl p-5 backdrop-blur-md space-y-4">
+                <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
+                  <div className="space-y-0.5">
+                    <h3 className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-400 flex items-center gap-2">
+                      <Activity size={14} className="text-[#F97316]" />
+                      Activity & Solves Heatmap
+                    </h3>
+                    <p className="text-[10px] text-zinc-400">Click a square grid cell to inspect notes.</p>
                   </div>
                 </div>
 
-                {/* CARD 2: Weekly Contest Card */}
-                <div className="bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-3xl p-5 backdrop-blur-md space-y-3 relative overflow-hidden">
-                  <div className="absolute -top-10 -right-10 w-24 h-24 bg-orange-500/5 rounded-full blur-xl pointer-events-none" />
-                  <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
-                    <div className="space-y-0.5">
-                      <h4 className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-400">Weekly Battle #24</h4>
-                      <p className="text-[9px] text-zinc-500">June 6, 2026 @ 19:30 UTC</p>
+                {/* Heatmap Grid inside Sidebar */}
+                <div className="py-1 overflow-x-auto custom-scrollbar">
+                  <div className="flex gap-2 justify-center">
+                    {/* Y-axis weekday Labels */}
+                    <div className="flex flex-col justify-between text-[8px] font-mono text-zinc-650 py-0.5 pr-0.5 select-none">
+                      <span>Mon</span>
+                      <span>Wed</span>
+                      <span>Fri</span>
+                      <span>Sun</span>
                     </div>
-                    <span className="text-[8px] font-mono font-bold px-1.5 py-0.5 border border-orange-500/30 bg-orange-500/10 text-orange-400 rounded">LIVE</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs py-1">
-                    <div className="flex items-center gap-1.5 text-zinc-300 font-mono">
-                      <Clock size={12} className="text-orange-400" />
-                      <span>Starts in: <strong>3d : 17h : 25m</strong></span>
+
+                    {/* Weeks Columns */}
+                    <div className="flex gap-1">
+                      {weeksGrid.map((week, wIdx) => (
+                        <div key={wIdx} className="flex flex-col gap-1">
+                          {week.map((day) => {
+                            const isSelected = selectedDay && selectedDay.id === day.id;
+                            // Color mapping
+                            const colorClass = day.solved >= 3
+                              ? 'bg-[#F97316]' 
+                              : day.solved === 2
+                              ? 'bg-[#F97316]/75 border-[#F97316]/30' 
+                              : day.solved === 1
+                              ? 'bg-[#F97316]/40 border-[#F97316]/20' 
+                              : day.active
+                              ? 'bg-zinc-800 border-zinc-750' 
+                              : 'bg-zinc-900/40 border-zinc-850';
+
+                            return (
+                              <motion.div
+                                key={day.id}
+                                whileHover={{ scale: 1.3 }}
+                                onClick={() => setSelectedDay(day)}
+                                className={`w-2.5 h-2.5 rounded-[2px] border ${colorClass} cursor-pointer transition-all ${
+                                  isSelected ? 'ring-1 ring-orange-500 ring-offset-1 ring-offset-black' : ''
+                                }`}
+                                title={`${day.date}: ${day.solved} solved`}
+                              />
+                            );
+                          })}
+                        </div>
+                      ))}
                     </div>
-                    <span className="text-[9px] font-mono font-bold text-zinc-500">+500 XP</span>
                   </div>
-                  <button 
-                    onClick={() => window.location.hash = '#contest'}
-                    className="w-full text-[10px] font-bold font-mono py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white rounded-xl transition-all"
-                  >
-                    Register Arena Slot
-                  </button>
+
+                  {/* Horizontal months labels */}
+                  <div className="flex justify-between text-[7px] font-mono text-zinc-600 pl-6 mt-2 select-none">
+                    <span>March</span>
+                    <span>April</span>
+                    <span>May</span>
+                    <span>June</span>
+                  </div>
                 </div>
 
-                {/* CARD 3: Developer Standings Card */}
-                <div className="bg-[#0B0B0D]/95 border border-zinc-800/80 rounded-3xl p-5 backdrop-blur-md space-y-3">
-                  <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
-                    <div className="space-y-0.5">
-                      <h4 className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-400">Developer Standing</h4>
-                      <p className="text-[9px] text-zinc-500">Active performance indices</p>
+                {/* Selected Day Details Panel directly below the grid */}
+                <div className="bg-[#0E0E10] border border-zinc-850 rounded-2xl p-3.5 space-y-2 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/5 rounded-full blur-xl pointer-events-none" />
+                  
+                  {selectedDay ? (
+                    <div className="space-y-2 z-10 relative">
+                      <div className="flex justify-between items-center">
+                        <span className="text-[9px] font-bold text-white font-mono">{selectedDay.date}</span>
+                        <span className={`text-[7px] font-bold font-mono px-1.5 py-0.5 rounded border ${
+                          selectedDay.solved > 0 
+                            ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                            : selectedDay.active
+                            ? 'bg-orange-500/10 border-orange-500/20 text-orange-400'
+                            : 'bg-zinc-900 border-zinc-800 text-zinc-500'
+                        }`}>
+                          {selectedDay.solved > 0 ? 'ACTIVE (SOLVED)' : selectedDay.active ? 'ACTIVE (REVIEW)' : 'REST DAY'}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 py-0.5 px-2 bg-zinc-950 border border-zinc-900 rounded-md text-[9px] font-mono text-zinc-400">
+                        <Flame size={10} className={selectedDay.solved > 0 ? "text-[#F97316] fill-[#F97316]/10" : "text-zinc-600"} />
+                        <span>{selectedDay.solved} problems solved</span>
+                      </div>
+
+                      <p className="text-[9px] text-zinc-400 font-mono leading-relaxed">
+                        "{selectedDay.note}"
+                      </p>
                     </div>
-                    <ShieldCheck size={14} className="text-orange-500" />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-2 bg-zinc-950/60 border border-zinc-900 rounded-xl">
-                      <span className="text-[8px] font-mono text-zinc-550 block">GLOBAL RANK</span>
-                      <strong className="text-xs font-mono text-white mt-0.5 block">#3,482</strong>
+                  ) : (
+                    <div className="text-center py-4 text-zinc-600 font-mono text-[9px]">
+                      Click grid cell to inspect notes.
                     </div>
-                    <div className="p-2 bg-zinc-950/60 border border-zinc-900 rounded-xl">
-                      <span className="text-[8px] font-mono text-zinc-550 block">ELO RATING</span>
-                      <strong className="text-xs font-mono text-orange-400 mt-0.5 block">2,150</strong>
-                    </div>
-                    <div className="p-2 bg-zinc-950/60 border border-zinc-900 rounded-xl">
-                      <span className="text-[8px] font-mono text-zinc-550 block">XP LEVEL</span>
-                      <strong className="text-xs font-mono text-white mt-0.5 block">Lvl 42</strong>
-                    </div>
-                  </div>
+                  )}
                 </div>
               </div>
 
