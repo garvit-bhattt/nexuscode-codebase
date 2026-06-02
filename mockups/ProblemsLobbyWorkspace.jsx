@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Flame, Bell, ChevronDown, Search, ArrowUpDown, Shuffle, Calendar, ChevronLeft, ChevronRight, Grid, List, CheckCircle2, XCircle, AlertCircle, Filter, Sparkles } from 'lucide-react';
+import { Flame, Bell, ChevronDown, Search, ArrowUpDown, Shuffle, Calendar, ChevronLeft, ChevronRight, Grid, List, CheckCircle2, XCircle, AlertCircle, AlertTriangle, Filter, Sparkles } from 'lucide-react';
 
 const PROBLEMS_DATA = [
   { id: 1, title: "Two Sum", status: "solved", acceptance: 49.6, difficulty: "Easy", category: "algorithms", topic: "Arrays", company: "Google", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5" },
