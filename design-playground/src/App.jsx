@@ -34,27 +34,20 @@ export default function App() {
     return () => clearInterval(timer);
   }, [activeMockup]);
 
-  // Hash-based routing for discussions and authentication mockups
+  // Dynamic Hash-based routing for all mockup pages
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
-      if (hash === '#discussions') {
-        setActiveMockup('discussions');
-      } else if (hash.startsWith('#discussion/')) {
-        setActiveMockup('discussion-detail');
-      } else if (hash === '#login') {
-        setActiveMockup('login');
-      } else if (hash === '#register') {
-        setActiveMockup('register');
-      } else if (hash === '#dashboard') {
-        setActiveMockup('dashboard');
-      } else if (hash === '#navbar-demo') {
-        setActiveMockup('navbar-demo');
-      } else if (hash === '#unified-workspace') {
-        setActiveMockup('unified-workspace');
-      } else if (hash === '#problems-lobby') {
-        setActiveMockup('problems-lobby');
+      if (!hash || hash === '#') {
+        setActiveMockup(null);
+        return;
       }
+      const cleanHash = hash.replace('#', '');
+      if (cleanHash.startsWith('discussion/')) {
+        setActiveMockup('discussion-detail');
+        return;
+      }
+      setActiveMockup(cleanHash);
     };
     window.addEventListener('hashchange', handleHashChange);
     handleHashChange();
@@ -135,7 +128,7 @@ export default function App() {
             return (
               <div
                 key={m.id}
-                onClick={() => setActiveMockup(m.id)}
+                onClick={() => window.location.hash = `#${m.id}`}
                 className="group relative p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] hover:border-[#6366F1]/60 hover:bg-[#0F0F11]/80 hover:shadow-2xl hover:shadow-[#6366F1]/5 cursor-pointer transition-all duration-300 flex flex-col justify-between"
               >
                 <div className="absolute inset-0 bg-gradient-to-tr from-[#6366F1]/0 to-[#06B6D4]/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
@@ -177,7 +170,7 @@ export default function App() {
         {/* Left Side: Brand Logo (Only Logo, No Branding Text) & Problem Navigation */}
         <div className="flex items-center gap-4">
           <div 
-            onClick={() => setActiveMockup(null)}
+            onClick={() => window.location.hash = ''}
             className="cursor-pointer select-none font-extrabold text-[1.4rem] text-white pr-6"
           >
             N
@@ -281,7 +274,7 @@ export default function App() {
         {/* Right: Dashboard link & User Profile */}
         <div className="flex items-center gap-3">
           <button
-            onClick={() => setActiveMockup(null)}
+            onClick={() => window.location.hash = ''}
             className="text-xs font-semibold text-[#A1A1AA] hover:text-white hover:underline cursor-pointer"
           >
             Lobby Dashboard
