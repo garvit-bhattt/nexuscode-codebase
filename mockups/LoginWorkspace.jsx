@@ -93,21 +93,21 @@ export default function LoginWorkspace({ startFlipped = false }) {
       className="h-full w-full bg-[#030304] text-[#F4F4F5] flex flex-col justify-between overflow-hidden relative font-sans select-none"
     >
       {/* 1. Subtle grid backdrop */}
-      <div className="absolute inset-0 bg-grid opacity-[0.04] pointer-events-none z-0" />
+      <div className="absolute inset-0 bg-grid opacity-[0.05] pointer-events-none z-0" />
       
       {/* 2. Premium Noise / Film-Grain Texture Overlay */}
-      <div className="absolute inset-0 bg-noise opacity-[0.03] pointer-events-none z-0" />
+      <div className="absolute inset-0 bg-noise opacity-[0.08] pointer-events-none z-0" />
 
       {/* 3. Ambient Glowing Blobs in Background */}
       {/* Crimson / Deep Red Blob in Top-Left */}
-      <div className="absolute top-[-15%] left-[-15%] w-[600px] h-[600px] rounded-full bg-rose-950/20 blur-[140px] pointer-events-none z-0" />
+      <div className="absolute top-[-15%] left-[-15%] w-[650px] h-[650px] rounded-full bg-rose-900/30 blur-[130px] pointer-events-none z-0 animate-pulse-slow" />
       
       {/* Emerald / Deep Green Blob in Bottom-Right */}
-      <div className="absolute bottom-[-20%] right-[-20%] w-[700px] h-[700px] rounded-full bg-emerald-950/25 blur-[160px] pointer-events-none z-0" />
+      <div className="absolute bottom-[-20%] right-[-20%] w-[750px] h-[750px] rounded-full bg-emerald-900/30 blur-[140px] pointer-events-none z-0 animate-pulse-slow-reverse" />
 
       {/* 4. Interactive mouse spotlight glow */}
       <div 
-        className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/5 via-transparent to-transparent blur-[120px] transition-all duration-200 z-0"
+        className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/8 via-transparent to-transparent blur-[110px] transition-all duration-200 z-0"
         style={{
           width: '700px',
           height: '700px',
@@ -592,6 +592,20 @@ export default function LoginWorkspace({ startFlipped = false }) {
         }
         .animate-fadeIn {
           animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes pulseSlow {
+          0%, 100% { opacity: 0.85; transform: scale(1); }
+          50% { opacity: 1; transform: scale(1.08); }
+        }
+        @keyframes pulseSlowReverse {
+          0%, 100% { opacity: 1; transform: scale(1.08); }
+          50% { opacity: 0.85; transform: scale(1); }
+        }
+        .animate-pulse-slow {
+          animation: pulseSlow 12s ease-in-out infinite;
+        }
+        .animate-pulse-slow-reverse {
+          animation: pulseSlowReverse 14s ease-in-out infinite;
         }
       `}</style>
     </div>
