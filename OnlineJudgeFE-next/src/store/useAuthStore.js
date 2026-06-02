@@ -1,0 +1,68 @@
+import { create } from 'zustand';
+import api from '../utils/api';
+
+const useAuthStore = create((set) => ({
+  user: null,
+  isAuthenticated: false,
+  loading: false,
+  error: null,
+
+  login: async (username, password) => {
+    set({ loading: true, error: null });
+    try {
+      // 1. Authenticate session cookie
+      await api.login(username, password);
+      // 2. Fetch full profile details
+      const profile = await api.getUserInfo();
+      
+      set({ 
+        user: profile.user, 
+        isAuthenticated: true, 
+        loading: false 
+      });
+      return profile.user;
+    } catch (err) {
+      set({ error: err.message, loading: false });
+      throw err;
+    }
+  },
+
+  logout: async () => {
+    set({ loading: true });
+    try {
+      await api.logout();
+    } catch (err) {
+      console.error('Logout request failed on server, cleaning local state', err);
+    } finally {
+      set({ 
+        user: null, 
+        isAuthenticated: false, 
+        loading: false, 
+        error: null 
+      });
+    }
+  },
+
+  checkSession: async () => {
+    set({ loading: true });
+    try {
+      const profile = await api.getUserInfo();
+      if (profile && profile.user) {
+        set({ 
+          user: profile.user, 
+          isAuthenticated: true, 
+          loading: false 
+        });
+      } else {
+        set({ user: null, isAuthenticated: false, loading: false });
+      }
+    } catch (err) {
+      // Not logged in or expired session
+      set({ user: null, isAuthenticated: false, loading: false });
+    }
+  },
+
+  clearError: () => set({ error: null }),
+}));
+
+export default useAuthStore;
