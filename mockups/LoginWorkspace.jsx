@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shield, Eye, EyeOff, AlertCircle, ArrowRight, User, Lock, Sparkles, Check, TerminalSquare, ShieldAlert, Cpu } from 'lucide-react';
+import { Shield, Eye, EyeOff, AlertCircle, ArrowRight, User, Lock, Check, ShieldAlert } from 'lucide-react';
+
+const SYMBOLS = ['/', '\\', '<', '>', '{', '}', '+', '-', '=', '*', ';', '(', ')', '[', ']', '$', '#', '@', '!', '?'];
 
 export default function LoginWorkspace({ startFlipped = false }) {
   const [isFlipped, setIsFlipped] = useState(startFlipped);
@@ -23,7 +25,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
   const [regLang, setRegLang] = useState('en-US');
   const [sliderUnlocked, setSliderUnlocked] = useState(false);
 
-  // Mouse coords for glow follow
+  // Mouse coords for spotlight hover glow
   const [mousePos, setMousePos] = useState({ x: 400, y: 300 });
   const containerRef = useRef(null);
 
@@ -36,44 +38,32 @@ export default function LoginWorkspace({ startFlipped = false }) {
     });
   };
 
-  // Cyber Diagnostic Logs
-  const [logs, setLogs] = useState([
-    '>> SYSTEM: INITIALIZING SECURITY MATRIX HANDSHAKE...',
-    '>> CERTIFICATE: SECURE SOCKET AUTHENTICATION LAYER ACTIVE',
-    '>> SYSTEM ALGORITHM: ECDSA SHA-256 ACTIVE',
-    '>> STATUS: IDLE. AWAITING INCOMING ENCRYPTED CLIENT STREAMS...'
-  ]);
+  // Matrix animation flickering seed
+  const [matrixSeed, setMatrixSeed] = useState(0);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setMatrixSeed(prev => prev + 1);
+    }, 180);
+    return () => clearInterval(interval);
+  }, []);
 
-  const addLog = (msg) => {
-    setLogs(prev => [...prev, `>> ${msg}`].slice(-22));
+  // Live typing feedback for the ASCII stream
+  const [isTyping, setIsTyping] = useState(false);
+  const typingTimeoutRef = useRef(null);
+
+  const triggerTypingEffect = () => {
+    setIsTyping(true);
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => {
+      setIsTyping(false);
+    }, 600);
   };
 
-  // Real-time log capture triggers
   useEffect(() => {
-    if (!username) return;
-    addLog(`STREAM [IN]: IDENT DETECTED [USER="${username}"]`);
-  }, [username]);
-
-  useEffect(() => {
-    if (!password) return;
-    const masked = '•'.repeat(password.length);
-    const entropy = password.length * 6.2;
-    addLog(`STREAM [IN]: CRYPTO PASSWORD MASKED [LEN=${password.length}, STREAM="${masked}"]`);
-    addLog(`METRIC: ENTROPY COMPLEXITY RATED [SCORE=${entropy.toFixed(1)}/100]`);
-  }, [password]);
-
-  useEffect(() => {
-    if (!regEmail) return;
-    addLog(`STREAM [IN]: REGISTRATION EMAIL STACKED [MAIL="${regEmail}"]`);
-  }, [regEmail]);
-
-  useEffect(() => {
-    if (isFlipped) {
-      addLog(`PORTAL: STATE ROTATION COMPLETED [MODE="REGISTRATION_PORTAL"]`);
-    } else {
-      addLog(`PORTAL: STATE ROTATION COMPLETED [MODE="CREDENTIAL_PORTAL"]`);
+    if (username || password || regEmail || regUsername) {
+      triggerTypingEffect();
     }
-  }, [isFlipped]);
+  }, [username, password, regEmail, regUsername]);
 
   const handleLoginSubmit = (e) => {
     e.preventDefault();
@@ -81,18 +71,14 @@ export default function LoginWorkspace({ startFlipped = false }) {
 
     setLoading(true);
     setErrorMsg('');
-    addLog(`SECURITY: SUBMITTING AUTHORIZATION CHALLENGE BLOCK...`);
 
     setTimeout(() => {
       setLoading(false);
       if (username === 'admin' && !tfaRequired) {
         setTfaRequired(true);
-        addLog(`CHALLENGE: 2FA SYSTEM INITIALIZED. TOKEN PACK TRANSMITTED.`);
       } else if (tfaRequired && tfaCode !== '123456') {
         setErrorMsg('Invalid 2FA code (Use 123456 for preview demo)');
-        addLog(`SECURITY ALERT: 2FA DECRYPTION CODE INVALID`);
       } else {
-        addLog(`ACCESS SYSTEM: GRANTED. TRANSITIONING SECURE SESSION...`);
         alert('Welcome back to NexusCode Arena! Syncing Supabase Session...');
         window.location.hash = '#discussions';
       }
@@ -102,15 +88,12 @@ export default function LoginWorkspace({ startFlipped = false }) {
   const handleRegisterSubmit = (e) => {
     e.preventDefault();
     if (!sliderUnlocked) {
-      addLog(`SECURITY ERROR: HUMAN DECRYPTOR LOCK BAR NOT CONFIRMED`);
       alert('Please slide the Decryptor lock to the end to confirm human verification.');
       return;
     }
     setLoading(true);
-    addLog(`PORTAL: VALIDATING REGISTER SIGN-UP COMPLIANCE MATRIX...`);
     setTimeout(() => {
       setLoading(false);
-      addLog(`STATUS: ACCOUNT MATRIX CONSTRUCTED. REDIRECTING TO LOGIN...`);
       alert('Account Matrix created! Flipping back to sign in portal.');
       setIsFlipped(false);
     }, 1500);
@@ -120,7 +103,6 @@ export default function LoginWorkspace({ startFlipped = false }) {
   const handleSliderDrag = (event, info) => {
     if (info.offset.x >= 170) {
       setSliderUnlocked(true);
-      addLog(`HUMAN DECRYPTOR: LOCK DECRYPTION SUCCESSFUL [CODE_VERIFIED]`);
     }
   };
 
@@ -133,18 +115,111 @@ export default function LoginWorkspace({ startFlipped = false }) {
 
   const isStep1Valid = regName && regUsername && regEmail.includes('@') && checks.length && checks.match;
 
+  // ASCII Character Silhouette properties generator
+  const getCellProperties = (c, r) => {
+    // 1. Head
+    const distHead = Math.sqrt((c - 30) ** 2 + (r - 9) ** 2 * 1.8);
+    if (distHead < 4) {
+      return { color: 'text-indigo-400', opacity: 0.95, glow: true };
+    }
+
+    // 2. Torso
+    const distTorso = Math.sqrt(((c - 32) / 8) ** 2 + ((r - 18) / 5) ** 2);
+    if (distTorso < 1) {
+      return { color: 'text-indigo-500/80', opacity: 0.8, glow: false };
+    }
+
+    // 3. Chair
+    if (c >= 39 && c <= 41 && r >= 12 && r <= 23) {
+      return { color: 'text-zinc-800', opacity: 0.7, glow: false };
+    }
+    if (c >= 33 && c <= 41 && r === 24) { // Chair base
+      return { color: 'text-zinc-800', opacity: 0.7, glow: false };
+    }
+
+    // 4. Laptop Screen
+    if (c >= 17 && c <= 24 && r >= 14 && r <= 19) {
+      // Glow content inside screen
+      return { color: isTyping ? 'text-emerald-400' : 'text-cyan-400', opacity: 0.95, glow: true };
+    }
+    // Screen Frame
+    if ((c === 16 || c === 25) && r >= 14 && r <= 19) {
+      return { color: 'text-zinc-700', opacity: 0.5, glow: false };
+    }
+
+    // 5. Laptop Base / Keyboard
+    if (c >= 14 && c <= 26 && r === 20) {
+      return { color: 'text-zinc-600', opacity: 0.8, glow: false };
+    }
+
+    // 6. Arms / Hands typing
+    // Draw arm from shoulder (28, 15) to keyboard (23, 20)
+    const distArm1 = Math.abs((r - 15) - (c - 28) * -0.8);
+    if (c >= 23 && c <= 28 && r >= 15 && r <= 20 && distArm1 < 1) {
+      return { color: 'text-indigo-400', opacity: 0.85, glow: false };
+    }
+
+    // 7. Desk / Table
+    if (r === 21 && c >= 2 && c <= 44) {
+      return { color: 'text-zinc-800', opacity: 0.8, glow: false };
+    }
+
+    // 8. Glowing Code stream flowing from laptop to coder
+    if (c >= 22 && c <= 28 && r >= 10 && r <= 13 && (c + r) % 5 === 0) {
+      return { 
+        color: isTyping ? 'text-emerald-300' : 'text-indigo-300', 
+        opacity: isTyping ? 1.0 : 0.6, 
+        glow: true 
+      };
+    }
+
+    // Default Matrix code rain background
+    return { color: 'text-zinc-900', opacity: 0.12, glow: false };
+  };
+
+  // Rendering character grid helpers
+  const GRID_ROWS = 28;
+  const GRID_COLS = 46;
+
+  const renderCharacterGrid = () => {
+    const grid = [];
+    for (let r = 0; r < GRID_ROWS; r++) {
+      const rowSpans = [];
+      for (let c = 0; c < GRID_COLS; c++) {
+        // Pseudo-random character generator based on grid coords and animation seed
+        const charSeed = Math.sin(c * 50.1 + r * 20.3 + matrixSeed) * 1000;
+        const charIdx = Math.floor((charSeed - Math.floor(charSeed)) * SYMBOLS.length);
+        const symbol = SYMBOLS[charIdx];
+
+        const props = getCellProperties(c, r);
+        rowSpans.push(
+          <span 
+            key={c}
+            className={`${props.color} transition-all duration-300 select-none`}
+            style={{ 
+              opacity: props.opacity,
+              textShadow: props.glow ? '0 0 8px currentColor' : 'none'
+            }}
+          >
+            {symbol}
+          </span>
+        );
+      }
+      grid.push(<div key={r} className="flex justify-center">{rowSpans}</div>);
+    }
+    return grid;
+  };
+
   return (
     <div 
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="h-full w-full bg-[#030303] text-[#F4F4F5] p-4 md:p-8 flex items-center justify-center overflow-y-auto select-none relative"
+      className="h-full w-full bg-[#030303] text-[#F4F4F5] flex flex-col md:flex-row overflow-hidden relative"
     >
-      {/* Cinematic Cyber Background Grid */}
-      <div className="absolute inset-0 bg-grid opacity-[0.12] pointer-events-none" />
-      
-      {/* Interactive Spotlight follows mouse cursor */}
+      {/* Background ambient accents */}
+      <div className="absolute inset-0 bg-grid opacity-[0.08] pointer-events-none" />
       <div 
-        className="absolute pointer-events-none rounded-full bg-radial-gradient from-indigo-500/10 via-transparent to-transparent blur-[120px] transition-all duration-150"
+        className="absolute pointer-events-none rounded-full bg-radial-gradient from-indigo-500/5 via-transparent to-transparent blur-[120px] transition-all duration-200"
         style={{
           width: '600px',
           height: '600px',
@@ -152,83 +227,28 @@ export default function LoginWorkspace({ startFlipped = false }) {
           top: `${mousePos.y - 300}px`,
         }}
       />
-      
-      {/* Main split-screen HUD container */}
-      <div className="w-full max-w-[940px] grid grid-cols-1 md:grid-cols-2 gap-8 items-center z-10">
-        
-        {/* LEFT COLUMN: CYBERNETIC DIAGNOSTIC TERMINAL HUD (hidden on mobile/tablet) */}
-        <div className="hidden md:flex flex-col h-[580px] bg-[#09090B]/80 backdrop-blur-md border border-[#1F1F23] rounded-3xl p-6 relative overflow-hidden shadow-2xl">
-          {/* Header accents */}
-          <div className="flex items-center justify-between pb-4 border-b border-[#1F1F23] mb-4">
-            <div className="flex items-center gap-2">
-              <Cpu size={15} className="text-indigo-400 animate-pulse" />
-              <span className="text-[10px] uppercase font-black tracking-widest text-[#E4E4E7] font-mono">
-                NexusCode Diagnostics HUD v3.0
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
-              <span className="text-[9px] font-bold text-emerald-500 uppercase font-mono">Matrix Connected</span>
-            </div>
-          </div>
 
-          {/* ASCII Matrix Logo */}
-          <pre className="text-[8px] leading-tight text-indigo-400/60 font-mono select-none">
-{`   _  ___________  ____  __________  ____  ______ 
-  / |/ / __/ __/ |/ / / / / __/ ___/ / __ \\/ __/ 
- /    / _/_\\ \\/    / /_/ / _// /__  / /_/ / _/   
-/_/|_/___/___/_/|_/\\____/___/\\___/  \\____/___/   
-          [ SECURITY VERIFICATION LAYER ]`}
-          </pre>
-
-          {/* Diagnostics Logs stream */}
-          <div className="flex-1 overflow-y-auto mt-6 space-y-2 font-mono text-[10px] text-[#A1A1AA] leading-relaxed custom-scrollbar">
-            {logs.map((log, idx) => (
-              <motion.div 
-                key={idx}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className={`border-l-2 pl-2 ${
-                  log.includes('ACCESS SYSTEM: GRANTED') ? 'border-emerald-500 text-emerald-400 font-bold' :
-                  log.includes('ALERT') || log.includes('ERROR') ? 'border-rose-500 text-rose-400 font-bold' :
-                  log.includes('HUMAN DECRYPTOR') ? 'border-amber-500 text-amber-400 font-bold' : 'border-[#1F1F23]'
-                }`}
-              >
-                {log}
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Matrix Footer stats */}
-          <div className="pt-4 border-t border-[#1F1F23] mt-4 flex justify-between items-center text-[9px] text-[#52525B] font-mono">
-            <span>PACKETS_OUT: 104.2kb</span>
-            <span>PING: 14ms</span>
-            <span>CIPHER: AES-GCM-256</span>
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN: 3D CARD FLIP VIEWPORT */}
-        <div className="flex items-center justify-center [perspective:1200px]">
+      {/* LEFT HALF: THE 3D FLIP AUTHENTICATION CARD */}
+      <div className="w-full md:w-1/2 h-full flex items-center justify-center p-6 border-b md:border-b-0 md:border-r border-[#1F1F23]/60 z-10">
+        <div className="w-full max-w-[420px] [perspective:1200px]">
           <motion.div
-            className="w-full max-w-[420px] h-[580px] relative [transform-style:preserve-3d]"
+            className="w-full h-[580px] relative [transform-style:preserve-3d]"
             animate={{ rotateY: isFlipped ? 180 : 0 }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           >
             
-            {/* ──────── FRONT FACE: LOGIN PORTAL ──────── */}
+            {/* ─── FRONT SIDE: LOGIN ─── */}
             <div className="absolute inset-0 w-full h-full [backface-visibility:hidden]">
               <div className="w-full h-full bg-[#0F0F11]/90 backdrop-blur-2xl border border-[#1F1F23] rounded-3xl p-8 flex flex-col justify-between shadow-2xl relative group overflow-hidden">
-                {/* Border glowing beam */}
-                <div className="absolute inset-0 border border-transparent rounded-3xl pointer-events-none group-hover:border-indigo-500/10 transition-colors" />
                 <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-40" />
 
-                {/* Form Header */}
+                {/* Header */}
                 <div className="text-center space-y-2.5">
                   <div className="inline-flex items-center gap-1.5 text-[9px] font-black tracking-widest text-[#6366F1] uppercase drop-shadow-[0_0_10px_rgba(99,102,241,0.2)]">
                     <Shield size={12} className="text-indigo-400" />
-                    NexusCode Access
+                    NexusCode Secure Entry
                   </div>
-                  <h2 className="text-2xl font-black text-white tracking-tight leading-none">Welcome Back</h2>
+                  <h2 className="text-2xl font-black text-white tracking-tight">Welcome Back</h2>
                   <p className="text-xs text-[#A1A1AA]">
                     Need a portal key?{' '}
                     <button 
@@ -241,7 +261,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                   </p>
                 </div>
 
-                {/* Login Inputs Form */}
+                {/* Form inputs */}
                 <form onSubmit={handleLoginSubmit} className="space-y-4 flex-1 mt-6">
                   {errorMsg && (
                     <motion.div 
@@ -254,7 +274,6 @@ export default function LoginWorkspace({ startFlipped = false }) {
                     </motion.div>
                   )}
 
-                  {/* Input Username */}
                   <div className="space-y-1.5">
                     <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block">Username / Email</label>
                     <div className="relative flex items-center">
@@ -265,12 +284,11 @@ export default function LoginWorkspace({ startFlipped = false }) {
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         required
-                        className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl pl-9.5 pr-4 py-3 text-xs text-white outline-none focus:border-[#6366F1] focus:ring-2 focus:ring-indigo-500/10 transition-all font-mono"
+                        className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl pl-9.5 pr-4 py-3.5 text-xs text-white outline-none focus:border-[#6366F1] focus:ring-2 focus:ring-indigo-500/10 transition-all font-mono"
                       />
                     </div>
                   </div>
 
-                  {/* Input Password */}
                   <div className="space-y-1.5">
                     <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block">Security Password</label>
                     <div className="relative flex items-center">
@@ -281,7 +299,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
-                        className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl pl-9.5 pr-10 py-3 text-xs text-white outline-none focus:border-[#6366F1] focus:ring-2 focus:ring-indigo-500/10 transition-all font-mono"
+                        className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl pl-9.5 pr-10 py-3.5 text-xs text-white outline-none focus:border-[#6366F1] focus:ring-2 focus:ring-indigo-500/10 transition-all font-mono"
                       />
                       <button
                         type="button"
@@ -293,7 +311,6 @@ export default function LoginWorkspace({ startFlipped = false }) {
                     </div>
                   </div>
 
-                  {/* Interactive 2FA Slide-In */}
                   <AnimatePresence>
                     {tfaRequired && (
                       <motion.div 
@@ -301,7 +318,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                         animate={{ opacity: 1, height: 'auto' }}
                         className="space-y-1.5 pt-2"
                       >
-                        <label className="text-[9px] uppercase font-bold text-amber-500 tracking-wider block">Authentication Code (2FA)</label>
+                        <label className="text-[9px] uppercase font-bold text-amber-500 tracking-wider block">2FA Authentication Token</label>
                         <input
                           type="text"
                           maxLength={6}
@@ -309,7 +326,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                           value={tfaCode}
                           onChange={(e) => setTfaCode(e.target.value)}
                           required
-                          className="w-full bg-[#070708] border border-amber-500/30 rounded-xl px-4 py-3 text-xs text-white outline-none focus:border-amber-500 text-center tracking-widest font-mono font-bold"
+                          className="w-full bg-[#070708] border border-amber-500/30 rounded-xl px-4 py-3.5 text-xs text-white outline-none focus:border-amber-500 text-center tracking-widest font-mono font-bold"
                         />
                       </motion.div>
                     )}
@@ -323,7 +340,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                     className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 mt-4 ${
                       loading 
                         ? 'bg-transparent border border-[#1F1F23] text-[#52525B] cursor-not-allowed'
-                        : 'bg-[#6366F1] hover:bg-[#5254D8] text-white'
+                        : 'bg-[#6366F1] hover:bg-[#5254D8] text-white shadow-lg shadow-indigo-500/10'
                     }`}
                   >
                     {loading ? (
@@ -337,17 +354,17 @@ export default function LoginWorkspace({ startFlipped = false }) {
                   </motion.button>
                 </form>
 
-                {/* Social Login Auth Row */}
+                {/* Social Login */}
                 <div className="space-y-4">
                   <div className="flex items-center gap-3 text-[#3A3A40]">
                     <div className="h-[1px] bg-[#1F1F23] flex-1" />
-                    <span className="text-[9px] uppercase font-bold tracking-wider font-mono">Federated Keys</span>
+                    <span className="text-[9px] uppercase font-bold tracking-wider font-mono">Keys</span>
                     <div className="h-[1px] bg-[#1F1F23] flex-1" />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <button
-                      onClick={() => { addLog('OAUTH: SENDING PROTOCOL REQUEST [GIT]'); alert('Simulating GitHub authentication OAuth callback...'); }}
+                      onClick={() => alert('GitHub Authentication Triggered.')}
                       className="flex items-center justify-center gap-2 py-2.5 bg-[#070708] hover:bg-[#0E0E10] border border-[#1F1F23] text-xs font-bold text-white rounded-xl transition-all cursor-pointer hover:border-[#3A3A40]"
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
@@ -356,7 +373,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                       GitHub
                     </button>
                     <button
-                      onClick={() => { addLog('OAUTH: SENDING PROTOCOL REQUEST [GOOGLE]'); alert('Simulating Google authentication OAuth callback...'); }}
+                      onClick={() => alert('Google Authentication Triggered.')}
                       className="flex items-center justify-center gap-2 py-2.5 bg-[#070708] hover:bg-[#0E0E10] border border-[#1F1F23] text-xs font-bold text-white rounded-xl transition-all cursor-pointer hover:border-[#3A3A40]"
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" className="mr-0.5">
@@ -370,7 +387,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                   </div>
                 </div>
 
-                {/* Card footer links */}
+                {/* Footer links */}
                 <div className="flex justify-between text-[10px] text-[#A1A1AA] pt-4 border-t border-[#1F1F23]/60 mt-4">
                   <button type="button" onClick={() => alert('Recovery key sent.')} className="hover:text-white transition-all bg-transparent border-none cursor-pointer">
                     Forgot Password?
@@ -382,20 +399,20 @@ export default function LoginWorkspace({ startFlipped = false }) {
               </div>
             </div>
 
-            {/* ──────── BACK FACE: REGISTER PORTAL ──────── */}
+            {/* ─── BACK SIDE: REGISTER ─── */}
             <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)]">
               <div className="w-full h-full bg-[#0F0F11]/90 backdrop-blur-2xl border border-[#1F1F23] rounded-3xl p-8 flex flex-col justify-between shadow-2xl relative group overflow-hidden">
                 <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent opacity-40" />
 
-                {/* Form Header */}
+                {/* Header */}
                 <div className="text-center space-y-2">
                   <div className="inline-flex items-center gap-1.5 text-[9px] font-black tracking-widest text-emerald-400 uppercase drop-shadow-[0_0_10px_rgba(16,185,129,0.2)]">
                     <Shield size={12} className="text-emerald-400" />
                     NexusCode Registration
                   </div>
-                  <h2 className="text-2xl font-black text-white tracking-tight leading-none">Register Portal</h2>
+                  <h2 className="text-2xl font-black text-white tracking-tight">Register Key</h2>
                   <p className="text-xs text-[#A1A1AA]">
-                    Identity registered?{' '}
+                    Already registered?{' '}
                     <button 
                       type="button"
                       onClick={() => setIsFlipped(false)}
@@ -406,7 +423,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                   </p>
                 </div>
 
-                {/* Progress bar indicator */}
+                {/* Progress bar */}
                 <div className="w-full bg-[#1F1F23] h-1 rounded-full overflow-hidden mt-4">
                   <div 
                     className="h-full bg-emerald-500 transition-all duration-300"
@@ -414,9 +431,8 @@ export default function LoginWorkspace({ startFlipped = false }) {
                   />
                 </div>
 
-                {/* Multi-step Registration Form */}
+                {/* Form */}
                 <form onSubmit={handleRegisterSubmit} className="space-y-3.5 flex-1 mt-4 overflow-y-auto pr-1 custom-scrollbar">
-                  
                   {regStep === 1 ? (
                     <div className="space-y-3 animate-fadeIn">
                       <div className="grid grid-cols-2 gap-3">
@@ -481,7 +497,6 @@ export default function LoginWorkspace({ startFlipped = false }) {
                         </div>
                       </div>
 
-                      {/* Real-time Checklist */}
                       {regPassword && (
                         <div className="p-3 bg-[#070708] border border-[#1F1F23] rounded-xl grid grid-cols-2 gap-2 text-[9px] font-mono text-[#A1A1AA]">
                           <div className="flex items-center gap-1">
@@ -511,7 +526,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                           isStep1Valid ? 'bg-emerald-500 text-white' : 'bg-transparent border border-[#1F1F23] text-[#52525B] cursor-not-allowed'
                         }`}
                       >
-                        <span>Continue Matrix</span>
+                        <span>Continue Setup</span>
                         <ArrowRight size={13} />
                       </button>
                     </div>
@@ -540,7 +555,6 @@ export default function LoginWorkspace({ startFlipped = false }) {
                         </select>
                       </div>
 
-                      {/* Interactive Human drag-to-verify slider */}
                       <div className="space-y-1.5">
                         <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Human Decryptor Check</label>
                         <div className="relative w-full h-11 bg-[#070708] border border-[#1F1F23] rounded-xl flex items-center px-1">
@@ -566,7 +580,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                         <button
                           type="button"
                           onClick={() => setRegStep(1)}
-                          className="flex-1 py-3 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-bold text-white rounded-xl transition-all cursor-pointer text-center"
+                          className="flex-1 py-3 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-bold text-white rounded-xl transition-all cursor-pointer"
                         >
                           Back
                         </button>
@@ -595,7 +609,21 @@ export default function LoginWorkspace({ startFlipped = false }) {
 
           </motion.div>
         </div>
+      </div>
 
+      {/* RIGHT HALF: CHARACTER CODER SILHOUETTE CANVAS */}
+      <div className="w-full md:w-1/2 h-full hidden md:flex items-center justify-center p-6 bg-[#050506]/60 border-l border-[#1F1F23]/60 overflow-hidden relative">
+        {/* Glow overlay inside the ASCII canvas */}
+        <div className="absolute inset-0 bg-radial-gradient from-indigo-500/[0.02] via-transparent to-transparent pointer-events-none" />
+        
+        <div className="font-mono text-[9px] leading-[10.5px] tracking-[1.5px] select-none text-center whitespace-pre py-4">
+          {renderCharacterGrid()}
+        </div>
+
+        {/* ASCII Matrix Badge overlay */}
+        <div className="absolute bottom-6 right-8 px-3 py-1 rounded bg-[#09090B]/60 border border-[#1F1F23] text-[8px] tracking-widest text-[#52525B] uppercase font-mono">
+          Interactive Hologram Matrix
+        </div>
       </div>
 
       <style>{`
