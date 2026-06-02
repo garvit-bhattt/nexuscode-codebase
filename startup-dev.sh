@@ -79,10 +79,26 @@ docker-compose -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || tr
 # Stop dev stack but KEEP volumes to avoid slow rebuilds
 docker-compose -f docker-compose.dev.yml down --remove-orphans 2>/dev/null || true
 
-# Clear stale PostgreSQL lock files from the host-mounted data directory.
-# This avoids container exits caused by leftover postmaster pid files after an unclean shutdown.
+# ─── PostgreSQL Data Integrity Check ───
+# Detect corrupted postgres data directory (duplicate folders from bad copy/Finder)
+POSTGRES_CORRUPTED=false
+POSTGRES_FRESH=false
 if [ -d ./data/postgres ]; then
+    # Check for duplicate dirs like "base 2", "global 2", "pg_wal 2" that indicate corruption
+    if ls -1 ./data/postgres | grep -q ' 2$'; then
+        echo -e "${RED}🔴 Corrupted PostgreSQL data detected (duplicate directories)!${NC}"
+        POSTGRES_CORRUPTED=true
+    fi
+    # Clear stale PostgreSQL lock files from the host-mounted data directory.
     find ./data/postgres -maxdepth 1 -type f -name 'postmaster*.pid' -delete 2>/dev/null || true
+fi
+
+if [ "$POSTGRES_CORRUPTED" = true ]; then
+    echo -e "${YELLOW}🗑️  Removing corrupted postgres data directory...${NC}"
+    rm -rf ./data/postgres
+    mkdir -p ./data/postgres
+    POSTGRES_FRESH=true
+    echo -e "${GREEN}✅ Postgres data directory cleaned — will start fresh${NC}"
 fi
 
 # On macOS with Docker Desktop, grpcfuse ownership xattrs can cause intermittent
@@ -105,24 +121,67 @@ docker network create oj-network 2>/dev/null || true
 rm -rf ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/nginx.local.conf/ 2>/dev/null || true
 rm -rf ./OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/nginx.conf/ 2>/dev/null || true
 
-echo -e "${BLUE}Starting services with environment variables...${NC}"
-# Use updated docker-compose.yml with environment variables and 1 replica per service for dev
-RETRY_COUNT=0
-while [ $RETRY_COUNT -lt 3 ]; do
-    if docker-compose -f docker-compose.dev.yml up -d --remove-orphans --scale backend=1 --scale worker=1 --scale judge-server=1; then
+# ─── Phase 1: Start infrastructure services first (postgres + redis) ───
+echo -e "${BLUE}Starting infrastructure services (PostgreSQL + Redis)...${NC}"
+docker-compose -f docker-compose.dev.yml up -d oj-postgres oj-redis
+
+# Wait for PostgreSQL to be healthy before starting app services
+echo -e "${YELLOW}⏳ Waiting for PostgreSQL to become healthy...${NC}"
+PG_WAIT=0
+PG_MAX_WAIT=45
+while [ $PG_WAIT -lt $PG_MAX_WAIT ]; do
+    if docker-compose -f docker-compose.dev.yml exec -T oj-postgres pg_isready -U onlinejudge >/dev/null 2>&1; then
+        echo -e "${GREEN}✅ PostgreSQL is healthy!${NC}"
         break
-    else
-        echo -e "${YELLOW}⚠️ Docker error during startup, retrying cleanup and restart ($((RETRY_COUNT+1))/3)...${NC}"
-        docker container prune -f >/dev/null 2>&1 || true
-        RETRY_COUNT=$((RETRY_COUNT+1))
-        sleep 2
     fi
+    echo -n "."
+    sleep 2
+    PG_WAIT=$((PG_WAIT+1))
 done
 
-if [ $RETRY_COUNT -eq 3 ]; then
-    echo -e "${RED}❌ Failed to start services after 3 attempts.${NC}"
+if [ $PG_WAIT -eq $PG_MAX_WAIT ]; then
+    echo -e "${RED}❌ PostgreSQL failed to become healthy.${NC}"
+    echo -e "${YELLOW}   Check logs: docker-compose -f docker-compose.dev.yml logs oj-postgres${NC}"
     exit 1
 fi
+
+# Wait for Redis to be healthy
+echo -e "${YELLOW}⏳ Waiting for Redis to become healthy...${NC}"
+RD_WAIT=0
+RD_MAX_WAIT=15
+while [ $RD_WAIT -lt $RD_MAX_WAIT ]; do
+    if docker-compose -f docker-compose.dev.yml exec -T oj-redis redis-cli -a "${REDIS_PASSWORD}" ping 2>/dev/null | grep -q PONG; then
+        echo -e "${GREEN}✅ Redis is healthy!${NC}"
+        break
+    fi
+    echo -n "."
+    sleep 2
+    RD_WAIT=$((RD_WAIT+1))
+done
+
+if [ $RD_WAIT -eq $RD_MAX_WAIT ]; then
+    echo -e "${YELLOW}⚠️ Redis health check timed out, proceeding anyway...${NC}"
+fi
+
+# ─── Phase 1.5: Auto-restore from backup if DB is fresh ───
+if [ "$POSTGRES_FRESH" = true ] && [ -f "db_backup.sql" ]; then
+    echo -e "${BLUE}📦 Fresh database detected — restoring from db_backup.sql...${NC}"
+    echo -e "${YELLOW}   This may take a few minutes for a 3GB file...${NC}"
+    docker-compose -f docker-compose.dev.yml exec -T oj-postgres \
+        psql -U onlinejudge -d onlinejudge < db_backup.sql 2>&1 | tail -3
+    echo -e "${GREEN}✅ Database restored from backup!${NC}"
+
+    # Verify priority data
+    PROB_COUNT=$(docker-compose -f docker-compose.dev.yml exec -T oj-postgres \
+        psql -U onlinejudge -d onlinejudge -t -c "SELECT count(*) FROM problem;" 2>/dev/null | tr -d ' \r\n')
+    echo -e "   📊 Problems restored: ${GREEN}${PROB_COUNT:-unknown}${NC}"
+elif [ "$POSTGRES_FRESH" = true ]; then
+    echo -e "${YELLOW}⚠️ Fresh database but no db_backup.sql found — starting with empty DB${NC}"
+fi
+
+# ─── Phase 2: Start all application services ───
+echo -e "${BLUE}🚀 Starting all application services...${NC}"
+docker-compose -f docker-compose.dev.yml up -d --remove-orphans
 
 # Wait for services to be ready
 echo -e "${YELLOW}Waiting for services to start...${NC}"
@@ -133,7 +192,7 @@ echo -e "${BLUE}Waiting for backend to be healthy...${NC}"
 WAIT_COUNT=0
 MAX_WAIT=30
 while [ $WAIT_COUNT -lt $MAX_WAIT ]; do
-    if docker-compose -f docker-compose.dev.yml exec -T backend curl -s http://localhost:8000/api/website > /dev/null 2>&1; then
+    if docker-compose -f docker-compose.dev.yml exec -T oj-backend curl -s http://localhost:8000/api/website > /dev/null 2>&1; then
         echo -e "${GREEN}Backend is ready!${NC}"
         break
     fi
@@ -147,7 +206,7 @@ if [ $WAIT_COUNT -eq $MAX_WAIT ]; then
 fi
 
 echo -e "${BLUE}Running database migrations...${NC}"
-docker-compose -f docker-compose.dev.yml exec -T backend python3 manage.py migrate || true
+docker-compose -f docker-compose.dev.yml exec -T oj-backend python3 manage.py migrate || true
 
 echo ""
 echo -e "${GREEN}✅ Development environment is ready!${NC}"
@@ -169,12 +228,12 @@ echo "   • CAPTCHA protection (configurable)"
 echo "   • Security logging"
 echo ""
 echo "📋 Useful commands:"
-echo "   • View logs:        docker-compose -f docker-compose.dev.yml logs -f backend"
+echo "   • View logs:        docker-compose -f docker-compose.dev.yml logs -f oj-backend"
 echo "   • Stop services:    docker-compose -f docker-compose.dev.yml down"
 echo "   • Rebuild services: docker-compose -f docker-compose.dev.yml up -d --build"
-echo "   • Run migrations:   docker-compose -f docker-compose.dev.yml exec backend python3 manage.py migrate"
-echo "   • Create superuser: docker-compose -f docker-compose.dev.yml exec backend python3 manage.py createsuperuser"
-echo "   • Security check:   docker-compose -f docker-compose.dev.yml exec backend python3 manage.py validate_security"
+echo "   • Run migrations:   docker-compose -f docker-compose.dev.yml exec oj-backend python3 manage.py migrate"
+echo "   • Create superuser: docker-compose -f docker-compose.dev.yml exec oj-backend python3 manage.py createsuperuser"
+echo "   • Security check:   docker-compose -f docker-compose.dev.yml exec oj-backend python3 manage.py validate_security"
 echo ""
 echo "⚡ Environment Configuration:"
 echo "   • Environment:      ${OJ_ENV:-dev}"

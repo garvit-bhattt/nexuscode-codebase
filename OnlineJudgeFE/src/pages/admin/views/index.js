@@ -21,6 +21,10 @@ import AdminIDEWorkspace from "./problem/AdminIDEWorkspace.vue";
 import OrganizationList from "./tenancy/OrganizationList.vue";
 import BatchList from "./tenancy/BatchList.vue";
 import BatchDetail from "./tenancy/BatchDetail.vue";
+import VivaAdmin from "./viva/VivaAdmin.vue";
+import VivaDashboard from "./viva/VivaDashboard.vue";
+import VivaCreate from "./viva/VivaCreate.vue";
+import VivaMentors from "./viva/VivaMentors.vue";
 
 export {
   Announcement,
@@ -46,4 +50,8 @@ export {
   OrganizationList,
   BatchList,
   BatchDetail,
+  VivaAdmin,
+  VivaDashboard,
+  VivaCreate,
+  VivaMentors,
 };

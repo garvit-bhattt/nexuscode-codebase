@@ -72,6 +72,28 @@
         </div>
       </div>
 
+      <!-- AI Viva -->
+      <div class="rail-group">
+        <div class="rail-item rail-header" @click="vivaExpanded = !vivaExpanded">
+          <i class="el-icon-fa-graduation-cap"></i>
+          <span class="rail-label">AI Viva (β)</span>
+          <i class="rail-chevron el-icon-fa-chevron-down" :class="{ rotated: vivaExpanded }" />
+        </div>
+        <transition name="slide">
+          <div v-show="vivaExpanded" class="rail-subitems">
+            <router-link to="/viva" class="rail-subitem" :class="{ active: isActive('/viva') && !isActive('/viva/create') && !isActive('/viva/mentors') }">
+              Viva Dashboard
+            </router-link>
+            <router-link to="/viva/create" class="rail-subitem" :class="{ active: isActive('/viva/create') }">
+              Create Viva
+            </router-link>
+            <router-link to="/viva/mentors" class="rail-subitem" :class="{ active: isActive('/viva/mentors') }">
+              Mentors
+            </router-link>
+          </div>
+        </transition>
+      </div>
+
       <!-- Insights -->
       <div v-if="isSuperAdmin" class="rail-group">
         <div class="rail-item rail-header">
@@ -126,7 +148,8 @@ export default {
   name: 'SideMenu',
   data() {
     return {
-      isExpanded: true
+      isExpanded: true,
+      vivaExpanded: this.$route.path.startsWith('/viva'),
     }
   },
   computed: {

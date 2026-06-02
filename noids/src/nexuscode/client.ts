@@ -5,7 +5,7 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:8000/api';
+const API_BASE_URL = process.env.API_BASE_URL || 'https://app.nexuscode.codes/api';
 const NOID_SERVICE_TOKEN = process.env.NOID_SERVICE_TOKEN || process.env.NOID_TOKEN || '';
 console.log(`[Client] Initialized with Token: ${NOID_SERVICE_TOKEN ? 'Present' : 'MISSING'}`);
 if (NOID_SERVICE_TOKEN) {

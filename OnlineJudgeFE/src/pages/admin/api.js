@@ -612,6 +612,30 @@ export default {
       params: { batch_id },
     });
   },
+
+  // ═══ AI Viva System ═══
+  vivaGetSubjects() { return ajax("viva/subjects", "get") },
+  vivaCreateSubject(data) { return ajax("viva/subject", "post", { data }) },
+  vivaGetDocuments(subjectId) { return ajax("viva/documents", "get", { params: { subject_id: subjectId } }) },
+  vivaDeleteDocument(id) { return ajax("viva/document", "delete", { params: { id } }) },
+  vivaGetVoiceProfile(subjectId) { return ajax("viva/voice_profile", "get", { params: { subject_id: subjectId } }) },
+  vivaSaveVoiceProfile(data) { return ajax("viva/voice_profile", "post", { data }) },
+  vivaDeleteVoiceProfile(id) { return ajax("viva/voice_profile", "delete", { params: { id } }) },
+  vivaGetMentors() { return ajax("viva/voice_profile", "get") },
+  vivaGetSessions() { return ajax("viva/sessions", "get") },
+  vivaGetSession(id) { return ajax("viva/session", "get", { params: { id } }) },
+  vivaCreateSession(data) { return ajax("viva/session", "post", { data }) },
+  vivaUpdateSession(data) { return ajax("viva/session", "put", { data }) },
+  vivaDeleteSession(id) { return ajax("viva/session", "delete", { params: { id } }) },
+  vivaUpdateSessionStatus(id, status) { return ajax("viva/session/status", "patch", { params: { id }, data: { status } }) },
+  vivaGetParticipants(sessionId) { return ajax("viva/participants", "get", { params: { session_id: sessionId } }) },
+  vivaGetLeaderboard(sessionId) { return ajax("viva/leaderboard", "get", { params: { session_id: sessionId } }) },
+  vivaGetDashboard() { return ajax("viva/dashboard", "get") },
+  vivaBuildIndex(data) { return ajax("viva/build_index", "post", { data }) },
+  vivaRegisterParticipant(sessionId) { return ajax("viva/participant", "post", { data: { session_id: sessionId } }) },
+  vivaGetQuestion(participantId) { return ajax("viva/question", "get", { params: { participant_id: participantId } }) },
+  vivaSubmitAnswer(data) { return ajax("viva/answer", "post", { data }) },
+  vivaGetResult(participantId) { return ajax("viva/result", "get", { params: { participant_id: participantId } }) },
 };
 
 /**
@@ -658,6 +682,10 @@ function ajax(url, method, options) {
     );
   });
 }
+
+// ════════════════════════════════════════════
+// AI Viva System APIs
+// ════════════════════════════════════════════
 
 // Student Report Card APIs
 export const reportCardAPI = {

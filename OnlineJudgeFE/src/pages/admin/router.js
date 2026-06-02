@@ -21,6 +21,10 @@ import {
   OrganizationList,
   BatchList,
   BatchDetail,
+  VivaAdmin,
+  VivaDashboard,
+  VivaCreate,
+  VivaMentors,
 } from "./views";
 import Contest from './views/contest/Contest.vue'
 import ContestList from './views/contest/ContestList.vue'
@@ -194,6 +198,21 @@ export default new VueRouter({
           path: "/batches/:batchId",
           name: "batch-detail",
           component: BatchDetail,
+        },
+        {
+          path: "/viva",
+          name: "viva-dashboard",
+          component: VivaDashboard,
+        },
+        {
+          path: "/viva/create",
+          name: "viva-create",
+          component: VivaCreate,
+        },
+        {
+          path: "/viva/mentors",
+          name: "viva-mentors",
+          component: VivaMentors,
         },
       ],
     },
