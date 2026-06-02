@@ -18,6 +18,7 @@ import RegisterWorkspace from '../../mockups/RegisterWorkspace';
 import DashboardWorkspace from '../../mockups/DashboardWorkspace';
 import NavbarMockup from '../../mockups/NavbarMockup';
 import UnifiedWorkspace from '../../mockups/UnifiedWorkspace';
+import ProblemsLobbyWorkspace from '../../mockups/ProblemsLobbyWorkspace';
 
 export default function App() {
   const [activeMockup, setActiveMockup] = useState(null); // null | 'dsa' | 'sql' | 'viva' | 'hld' | 'lld' | 'os' | 'cn'
@@ -51,6 +52,8 @@ export default function App() {
         setActiveMockup('navbar-demo');
       } else if (hash === '#unified-workspace') {
         setActiveMockup('unified-workspace');
+      } else if (hash === '#problems-lobby') {
+        setActiveMockup('problems-lobby');
       }
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -80,7 +83,8 @@ export default function App() {
     { id: 'register', title: 'Secure Registration Portal', category: 'Authentication Portal', component: RegisterWorkspace },
     { id: 'dashboard', title: 'User Performance Dashboard', category: 'User Dashboard', component: DashboardWorkspace },
     { id: 'navbar-demo', title: 'Interactive Navbar Showcase', category: 'Global Components', component: NavbarMockup },
-    { id: 'unified-workspace', title: 'Unified Coding Workspace', category: 'IDE Workspaces', component: UnifiedWorkspace }
+    { id: 'unified-workspace', title: 'Unified Coding Workspace', category: 'IDE Workspaces', component: UnifiedWorkspace },
+    { id: 'problems-lobby', title: 'Problems Lobby & Dashboard', category: 'Portal Dashboards', component: ProblemsLobbyWorkspace }
   ];
 
   const handlePrev = () => {
