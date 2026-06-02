@@ -10,6 +10,8 @@ import LLDWorkspace from '../../mockups/LLDWorkspace';
 import OSWorkspace from '../../mockups/OSWorkspace';
 import CNWorkspace from '../../mockups/CNWorkspace';
 import ContestWorkspace from '../../mockups/ContestWorkspace';
+import ContestLobbyWorkspace from '../../mockups/ContestLobbyWorkspace';
+
 
 export default function App() {
   const [activeMockup, setActiveMockup] = useState(null); // null | 'dsa' | 'sql' | 'viva' | 'hld' | 'lld' | 'os' | 'cn'
@@ -39,7 +41,8 @@ export default function App() {
     { id: 'lld', title: 'Design Parking Lot UML Class', category: 'Low-Level Design', component: LLDWorkspace },
     { id: 'os', title: 'LRU Page Replacement simulation', category: 'Operating Systems', component: OSWorkspace },
     { id: 'cn', title: 'TCP 3-Way Handshake Trace', category: 'Computer Networks', component: CNWorkspace },
-    { id: 'contest', title: 'Contests Dashboard & Leaderboards', category: 'Contests Portal', component: ContestWorkspace }
+    { id: 'contest', title: 'Contests Dashboard & Leaderboards', category: 'Contests Portal', component: ContestWorkspace },
+    { id: 'contest-lobby', title: 'Contest Lobby & Live Arena', category: 'Contests Portal', component: ContestLobbyWorkspace }
   ];
 
   const handlePrev = () => {
