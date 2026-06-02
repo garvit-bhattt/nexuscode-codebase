@@ -16,6 +16,8 @@ import DiscussionDetailWorkspace from '../../mockups/DiscussionDetailWorkspace';
 import LoginWorkspace from '../../mockups/LoginWorkspace';
 import RegisterWorkspace from '../../mockups/RegisterWorkspace';
 import DashboardWorkspace from '../../mockups/DashboardWorkspace';
+import NavbarMockup from '../../mockups/NavbarMockup';
+import UnifiedWorkspace from '../../mockups/UnifiedWorkspace';
 
 export default function App() {
   const [activeMockup, setActiveMockup] = useState(null); // null | 'dsa' | 'sql' | 'viva' | 'hld' | 'lld' | 'os' | 'cn'
@@ -45,6 +47,10 @@ export default function App() {
         setActiveMockup('register');
       } else if (hash === '#dashboard') {
         setActiveMockup('dashboard');
+      } else if (hash === '#navbar-demo') {
+        setActiveMockup('navbar-demo');
+      } else if (hash === '#unified-workspace') {
+        setActiveMockup('unified-workspace');
       }
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -72,7 +78,9 @@ export default function App() {
     { id: 'discussion-detail', title: 'Discussion Details #248', category: 'Discussions Forum', component: DiscussionDetailWorkspace },
     { id: 'login', title: 'Secure Login Portal', category: 'Authentication Portal', component: LoginWorkspace },
     { id: 'register', title: 'Secure Registration Portal', category: 'Authentication Portal', component: RegisterWorkspace },
-    { id: 'dashboard', title: 'User Performance Dashboard', category: 'User Dashboard', component: DashboardWorkspace }
+    { id: 'dashboard', title: 'User Performance Dashboard', category: 'User Dashboard', component: DashboardWorkspace },
+    { id: 'navbar-demo', title: 'Interactive Navbar Showcase', category: 'Global Components', component: NavbarMockup },
+    { id: 'unified-workspace', title: 'Unified Coding Workspace', category: 'IDE Workspaces', component: UnifiedWorkspace }
   ];
 
   const handlePrev = () => {
