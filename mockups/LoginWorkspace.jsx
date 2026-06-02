@@ -115,57 +115,57 @@ export default function LoginWorkspace({ startFlipped = false }) {
 
   const isStep1Valid = regName && regUsername && regEmail.includes('@') && checks.length && checks.match;
 
-  // ASCII Character Silhouette properties generator
+  // ASCII Character Silhouette properties generator - scaled to 48 rows x 72 cols
   const getCellProperties = (c, r) => {
     // 1. Head
-    const distHead = Math.sqrt((c - 30) ** 2 + (r - 9) ** 2 * 1.8);
-    if (distHead < 4) {
+    const distHead = Math.sqrt((c - 40) ** 2 + (r - 14) ** 2 * 1.8);
+    if (distHead < 5) {
       return { color: 'text-indigo-400', opacity: 0.95, glow: true };
     }
 
     // 2. Torso
-    const distTorso = Math.sqrt(((c - 32) / 8) ** 2 + ((r - 18) / 5) ** 2);
+    const distTorso = Math.sqrt(((c - 42) / 12) ** 2 + ((r - 27) / 8) ** 2);
     if (distTorso < 1) {
       return { color: 'text-indigo-500/80', opacity: 0.8, glow: false };
     }
 
     // 3. Chair
-    if (c >= 39 && c <= 41 && r >= 12 && r <= 23) {
-      return { color: 'text-zinc-800', opacity: 0.7, glow: false };
+    if (c >= 51 && c <= 54 && r >= 19 && r <= 34) {
+      return { color: 'text-zinc-800', opacity: 0.75, glow: false };
     }
-    if (c >= 33 && c <= 41 && r === 24) { // Chair base
-      return { color: 'text-zinc-800', opacity: 0.7, glow: false };
+    if (c >= 44 && c <= 54 && r === 35) { // Chair base
+      return { color: 'text-zinc-800', opacity: 0.75, glow: false };
     }
 
     // 4. Laptop Screen
-    if (c >= 17 && c <= 24 && r >= 14 && r <= 19) {
+    if (c >= 20 && c <= 30 && r >= 21 && r <= 28) {
       // Glow content inside screen
       return { color: isTyping ? 'text-emerald-400' : 'text-cyan-400', opacity: 0.95, glow: true };
     }
     // Screen Frame
-    if ((c === 16 || c === 25) && r >= 14 && r <= 19) {
+    if ((c === 19 || c === 31) && r >= 21 && r <= 28) {
       return { color: 'text-zinc-700', opacity: 0.5, glow: false };
     }
 
     // 5. Laptop Base / Keyboard
-    if (c >= 14 && c <= 26 && r === 20) {
+    if (c >= 17 && c <= 33 && r === 29) {
       return { color: 'text-zinc-600', opacity: 0.8, glow: false };
     }
 
     // 6. Arms / Hands typing
-    // Draw arm from shoulder (28, 15) to keyboard (23, 20)
-    const distArm1 = Math.abs((r - 15) - (c - 28) * -0.8);
-    if (c >= 23 && c <= 28 && r >= 15 && r <= 20 && distArm1 < 1) {
+    // Draw arm from shoulder (37, 22) to keyboard (29, 29)
+    const distArm1 = Math.abs((r - 22) - (c - 37) * -0.87);
+    if (c >= 29 && c <= 37 && r >= 22 && r <= 29 && distArm1 < 1.2) {
       return { color: 'text-indigo-400', opacity: 0.85, glow: false };
     }
 
     // 7. Desk / Table
-    if (r === 21 && c >= 2 && c <= 44) {
+    if (r === 30 && c >= 2 && c <= 70) {
       return { color: 'text-zinc-800', opacity: 0.8, glow: false };
     }
 
     // 8. Glowing Code stream flowing from laptop to coder
-    if (c >= 22 && c <= 28 && r >= 10 && r <= 13 && (c + r) % 5 === 0) {
+    if (c >= 30 && c <= 38 && r >= 15 && r <= 20 && (c + r) % 5 === 0) {
       return { 
         color: isTyping ? 'text-emerald-300' : 'text-indigo-300', 
         opacity: isTyping ? 1.0 : 0.6, 
@@ -173,13 +173,13 @@ export default function LoginWorkspace({ startFlipped = false }) {
       };
     }
 
-    // Default Matrix code rain background
+    // Default Matrix code rain background - ALWAYS present but dim
     return { color: 'text-zinc-900', opacity: 0.12, glow: false };
   };
 
   // Rendering character grid helpers
-  const GRID_ROWS = 28;
-  const GRID_COLS = 46;
+  const GRID_ROWS = 48;
+  const GRID_COLS = 72;
 
   const renderCharacterGrid = () => {
     const grid = [];
@@ -228,27 +228,27 @@ export default function LoginWorkspace({ startFlipped = false }) {
         }}
       />
 
-      {/* LEFT HALF: THE 3D FLIP AUTHENTICATION CARD */}
-      <div className="w-full md:w-1/2 h-full flex items-center justify-center p-6 border-b md:border-b-0 md:border-r border-[#1F1F23]/60 z-10">
-        <div className="w-full max-w-[420px] [perspective:1200px]">
-          <motion.div
-            className="w-full h-[580px] relative [transform-style:preserve-3d]"
-            animate={{ rotateY: isFlipped ? 180 : 0 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          >
-            
-            {/* ─── FRONT SIDE: LOGIN ─── */}
-            <div className="absolute inset-0 w-full h-full [backface-visibility:hidden]">
-              <div className="w-full h-full bg-[#0F0F11]/90 backdrop-blur-2xl border border-[#1F1F23] rounded-3xl p-8 flex flex-col justify-between shadow-2xl relative group overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-40" />
+      {/* LEFT HALF: THE 3D FLIP AUTHENTICATION CARD (COVERS ENTIRE LEFT PANEL) */}
+      <div className="w-full md:w-1/2 h-full border-b md:border-b-0 md:border-r border-[#1F1F23]/60 z-10 [perspective:1200px]">
+        <motion.div
+          className="w-full h-full relative [transform-style:preserve-3d]"
+          animate={{ rotateY: isFlipped ? 180 : 0 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        >
+          
+          {/* ─── FRONT SIDE: LOGIN ─── */}
+          <div className="absolute inset-0 w-full h-full [backface-visibility:hidden]">
+            <div className="w-full h-full bg-[#0F0F11]/95 p-8 md:p-16 flex flex-col justify-between shadow-2xl relative overflow-y-auto custom-scrollbar">
+              <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-40" />
 
+              <div className="max-w-[420px] mx-auto w-full my-auto space-y-8">
                 {/* Header */}
                 <div className="text-center space-y-2.5">
                   <div className="inline-flex items-center gap-1.5 text-[9px] font-black tracking-widest text-[#6366F1] uppercase drop-shadow-[0_0_10px_rgba(99,102,241,0.2)]">
                     <Shield size={12} className="text-indigo-400" />
                     NexusCode Secure Entry
                   </div>
-                  <h2 className="text-2xl font-black text-white tracking-tight">Welcome Back</h2>
+                  <h2 className="text-3xl font-black text-white tracking-tight leading-none">Welcome Back</h2>
                   <p className="text-xs text-[#A1A1AA]">
                     Need a portal key?{' '}
                     <button 
@@ -262,7 +262,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                 </div>
 
                 {/* Form inputs */}
-                <form onSubmit={handleLoginSubmit} className="space-y-4 flex-1 mt-6">
+                <form onSubmit={handleLoginSubmit} className="space-y-4">
                   {errorMsg && (
                     <motion.div 
                       initial={{ opacity: 0, scale: 0.95 }}
@@ -358,7 +358,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                 <div className="space-y-4">
                   <div className="flex items-center gap-3 text-[#3A3A40]">
                     <div className="h-[1px] bg-[#1F1F23] flex-1" />
-                    <span className="text-[9px] uppercase font-bold tracking-wider font-mono">Keys</span>
+                    <span className="text-[9px] uppercase font-bold tracking-wider font-mono">Federated Identity</span>
                     <div className="h-[1px] bg-[#1F1F23] flex-1" />
                   </div>
 
@@ -386,6 +386,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
                     </button>
                   </div>
                 </div>
+              </div>
 
                 {/* Footer links */}
                 <div className="flex justify-between text-[10px] text-[#A1A1AA] pt-4 border-t border-[#1F1F23]/60 mt-4">
@@ -401,227 +402,239 @@ export default function LoginWorkspace({ startFlipped = false }) {
 
             {/* ─── BACK SIDE: REGISTER ─── */}
             <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)]">
-              <div className="w-full h-full bg-[#0F0F11]/90 backdrop-blur-2xl border border-[#1F1F23] rounded-3xl p-8 flex flex-col justify-between shadow-2xl relative group overflow-hidden">
+              <div className="w-full h-full bg-[#0F0F11]/95 p-8 md:p-16 flex flex-col justify-between shadow-2xl relative overflow-y-auto custom-scrollbar">
                 <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent opacity-40" />
 
-                {/* Header */}
-                <div className="text-center space-y-2">
-                  <div className="inline-flex items-center gap-1.5 text-[9px] font-black tracking-widest text-emerald-400 uppercase drop-shadow-[0_0_10px_rgba(16,185,129,0.2)]">
-                    <Shield size={12} className="text-emerald-400" />
-                    NexusCode Registration
-                  </div>
-                  <h2 className="text-2xl font-black text-white tracking-tight">Register Key</h2>
-                  <p className="text-xs text-[#A1A1AA]">
-                    Already registered?{' '}
-                    <button 
-                      type="button"
-                      onClick={() => setIsFlipped(false)}
-                      className="text-emerald-400 font-bold hover:underline cursor-pointer bg-transparent border-none"
-                    >
-                      Authenticate Key
-                    </button>
-                  </p>
-                </div>
-
-                {/* Progress bar */}
-                <div className="w-full bg-[#1F1F23] h-1 rounded-full overflow-hidden mt-4">
-                  <div 
-                    className="h-full bg-emerald-500 transition-all duration-300"
-                    style={{ width: regStep === 1 ? '50%' : '100%' }}
-                  />
-                </div>
-
-                {/* Form */}
-                <form onSubmit={handleRegisterSubmit} className="space-y-3.5 flex-1 mt-4 overflow-y-auto pr-1 custom-scrollbar">
-                  {regStep === 1 ? (
-                    <div className="space-y-3 animate-fadeIn">
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Full Name</label>
-                          <input
-                            type="text"
-                            placeholder="John Doe"
-                            value={regName}
-                            onChange={(e) => setRegName(e.target.value)}
-                            required
-                            className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Username</label>
-                          <input
-                            type="text"
-                            placeholder="john_doe"
-                            value={regUsername}
-                            onChange={(e) => setRegUsername(e.target.value)}
-                            required
-                            className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Email Address</label>
-                        <input
-                          type="email"
-                          placeholder="john@example.com"
-                          value={regEmail}
-                          onChange={(e) => setRegEmail(e.target.value)}
-                          required
-                          className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Password</label>
-                          <input
-                            type="password"
-                            placeholder="••••••"
-                            value={regPassword}
-                            onChange={(e) => setRegPassword(e.target.value)}
-                            required
-                            className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Confirm</label>
-                          <input
-                            type="password"
-                            placeholder="••••••"
-                            value={regConfirmPassword}
-                            onChange={(e) => setRegConfirmPassword(e.target.value)}
-                            required
-                            className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
-                          />
-                        </div>
-                      </div>
-
-                      {regPassword && (
-                        <div className="p-3 bg-[#070708] border border-[#1F1F23] rounded-xl grid grid-cols-2 gap-2 text-[9px] font-mono text-[#A1A1AA]">
-                          <div className="flex items-center gap-1">
-                            {checks.length ? <span className="text-emerald-500">✓</span> : <span className="text-rose-500">✗</span>}
-                            <span className={checks.length ? 'text-white' : ''}>Min 6 Chars</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            {checks.hasNumber ? <span className="text-emerald-500">✓</span> : <span className="text-rose-500">✗</span>}
-                            <span className={checks.hasNumber ? 'text-white' : ''}>Has Number</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            {checks.hasUpper ? <span className="text-emerald-500">✓</span> : <span className="text-rose-500">✗</span>}
-                            <span className={checks.hasUpper ? 'text-white' : ''}>Has Upper</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            {checks.match ? <span className="text-emerald-500">✓</span> : <span className="text-rose-500">✗</span>}
-                            <span className={checks.match ? 'text-white' : ''}>Match</span>
-                          </div>
-                        </div>
-                      )}
-
-                      <button
-                        type="button"
-                        disabled={!isStep1Valid}
-                        onClick={() => setRegStep(2)}
-                        className={`w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                          isStep1Valid ? 'bg-emerald-500 text-white' : 'bg-transparent border border-[#1F1F23] text-[#52525B] cursor-not-allowed'
-                        }`}
-                      >
-                        <span>Continue Setup</span>
-                        <ArrowRight size={13} />
-                      </button>
+                <div className="max-w-[420px] mx-auto w-full my-auto space-y-6">
+                  {/* Header */}
+                  <div className="text-center space-y-2">
+                    <div className="inline-flex items-center gap-1.5 text-[9px] font-black tracking-widest text-emerald-400 uppercase drop-shadow-[0_0_10px_rgba(16,185,129,0.2)]">
+                      <Shield size={12} className="text-emerald-400" />
+                      NexusCode Registration
                     </div>
-                  ) : (
-                    <div className="space-y-4.5 animate-fadeIn pt-2">
-                      <div className="space-y-1">
-                        <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">School / Affiliation</label>
-                        <input
-                          type="text"
-                          placeholder="Stanford University"
-                          value={regSchool}
-                          onChange={(e) => setRegSchool(e.target.value)}
-                          className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
-                        />
-                      </div>
+                    <h2 className="text-3xl font-black text-white tracking-tight">Register Key</h2>
+                    <p className="text-xs text-[#A1A1AA]">
+                      Already registered?{' '}
+                      <button 
+                        type="button"
+                        onClick={() => setIsFlipped(false)}
+                        className="text-emerald-400 font-bold hover:underline cursor-pointer bg-transparent border-none"
+                      >
+                        Authenticate Key
+                      </button>
+                    </p>
+                  </div>
 
-                      <div className="space-y-1">
-                        <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Interface Language</label>
-                        <select
-                          value={regLang}
-                          onChange={(e) => setRegLang(e.target.value)}
-                          className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono cursor-pointer"
-                        >
-                          <option value="en-US" className="bg-[#0F0F11]">English (en-US)</option>
-                          <option value="zh-CN" className="bg-[#0F0F11]">简体中文 (zh-CN)</option>
-                        </select>
-                      </div>
+                  {/* Progress bar */}
+                  <div className="w-full bg-[#1F1F23] h-1 rounded-full overflow-hidden mt-4">
+                    <div 
+                      className="h-full bg-emerald-500 transition-all duration-300"
+                      style={{ width: regStep === 1 ? '50%' : '100%' }}
+                    />
+                  </div>
 
-                      <div className="space-y-1.5">
-                        <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Human Decryptor Check</label>
-                        <div className="relative w-full h-11 bg-[#070708] border border-[#1F1F23] rounded-xl flex items-center px-1">
-                          <motion.div
-                            drag="x"
-                            dragConstraints={{ left: 0, right: 180 }}
-                            dragElastic={0.15}
-                            onDrag={handleSliderDrag}
-                            className={`w-9 h-9 rounded-lg flex items-center justify-center cursor-grab active:cursor-grabbing text-white transition-colors duration-300 ${
-                              sliderUnlocked ? 'bg-emerald-500' : 'bg-indigo-600'
-                            }`}
-                          >
-                            {sliderUnlocked ? <Check size={14} /> : <ArrowRight size={14} className="animate-pulse" />}
-                          </motion.div>
-                          
-                          <span className="absolute left-14 text-[9px] uppercase font-black text-[#52525B] tracking-widest font-mono pointer-events-none select-none">
-                            {sliderUnlocked ? 'Decrypted Matrix ✓' : 'Slide to Decrypt'}
-                          </span>
+                  {/* Form */}
+                  <form onSubmit={handleRegisterSubmit} className="space-y-3.5 overflow-y-auto pr-1 custom-scrollbar">
+                    {regStep === 1 ? (
+                      <div className="space-y-3 animate-fadeIn">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Full Name</label>
+                            <input
+                              type="text"
+                              placeholder="John Doe"
+                              value={regName}
+                              onChange={(e) => setRegName(e.target.value)}
+                              required
+                              className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Username</label>
+                            <input
+                              type="text"
+                              placeholder="john_doe"
+                              value={regUsername}
+                              onChange={(e) => setRegUsername(e.target.value)}
+                              required
+                              className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
+                            />
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="flex gap-3 pt-2">
+                        <div className="space-y-1">
+                          <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Email Address</label>
+                          <input
+                            type="email"
+                            placeholder="john@example.com"
+                            value={regEmail}
+                            onChange={(e) => setRegEmail(e.target.value)}
+                            required
+                            className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Password</label>
+                            <input
+                              type="password"
+                              placeholder="••••••"
+                              value={regPassword}
+                              onChange={(e) => setRegPassword(e.target.value)}
+                              required
+                              className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Confirm</label>
+                            <input
+                              type="password"
+                              placeholder="••••••"
+                              value={regConfirmPassword}
+                              onChange={(e) => setRegConfirmPassword(e.target.value)}
+                              required
+                              className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
+                            />
+                          </div>
+                        </div>
+
+                        {regPassword && (
+                          <div className="p-3 bg-[#070708] border border-[#1F1F23] rounded-xl grid grid-cols-2 gap-2 text-[9px] font-mono text-[#A1A1AA]">
+                            <div className="flex items-center gap-1">
+                              {checks.length ? <span className="text-emerald-500">✓</span> : <span className="text-rose-500">✗</span>}
+                              <span className={checks.length ? 'text-white' : ''}>Min 6 Chars</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              {checks.hasNumber ? <span className="text-emerald-500">✓</span> : <span className="text-rose-500">✗</span>}
+                              <span className={checks.hasNumber ? 'text-white' : ''}>Has Number</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              {checks.hasUpper ? <span className="text-emerald-500">✓</span> : <span className="text-rose-500">✗</span>}
+                              <span className={checks.hasUpper ? 'text-white' : ''}>Has Upper</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              {checks.match ? <span className="text-emerald-500">✓</span> : <span className="text-rose-500">✗</span>}
+                              <span className={checks.match ? 'text-white' : ''}>Match</span>
+                            </div>
+                          </div>
+                        )}
+
                         <button
                           type="button"
-                          onClick={() => setRegStep(1)}
-                          className="flex-1 py-3 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-bold text-white rounded-xl transition-all cursor-pointer"
-                        >
-                          Back
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={!sliderUnlocked || loading}
-                          className={`flex-1 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                            sliderUnlocked && !loading ? 'bg-emerald-500 text-white' : 'bg-transparent border border-[#1F1F23] text-[#52525B] cursor-not-allowed'
+                          disabled={!isStep1Valid}
+                          onClick={() => setRegStep(2)}
+                          className={`w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                            isStep1Valid ? 'bg-emerald-500 text-white' : 'bg-transparent border border-[#1F1F23] text-[#52525B] cursor-not-allowed'
                           }`}
                         >
-                          {loading ? (
-                            <div className="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            <>
-                              <span>Finish Port</span>
-                              <Check size={13} />
-                            </>
-                          )}
+                          <span>Continue Setup</span>
+                          <ArrowRight size={13} />
                         </button>
                       </div>
-                    </div>
-                  )}
-                </form>
+                    ) : (
+                      <div className="space-y-4.5 animate-fadeIn pt-1">
+                        <div className="space-y-1">
+                          <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">School / Affiliation</label>
+                          <input
+                            type="text"
+                            placeholder="Stanford University"
+                            value={regSchool}
+                            onChange={(e) => setRegSchool(e.target.value)}
+                            className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono"
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Interface Language</label>
+                          <select
+                            value={regLang}
+                            onChange={(e) => setRegLang(e.target.value)}
+                            className="w-full bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 font-mono cursor-pointer"
+                          >
+                            <option value="en-US" className="bg-[#0F0F11]">English (en-US)</option>
+                            <option value="zh-CN" className="bg-[#0F0F11]">简体中文 (zh-CN)</option>
+                          </select>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[9px] uppercase font-bold text-[#A1A1AA] tracking-wider block font-sans">Human Decryptor Check</label>
+                          <div className="relative w-full h-11 bg-[#070708] border border-[#1F1F23] rounded-xl flex items-center px-1">
+                            <motion.div
+                              drag="x"
+                              dragConstraints={{ left: 0, right: 180 }}
+                              dragElastic={0.15}
+                              onDrag={handleSliderDrag}
+                              className={`w-9 h-9 rounded-lg flex items-center justify-center cursor-grab active:cursor-grabbing text-white transition-colors duration-300 ${
+                                sliderUnlocked ? 'bg-emerald-500' : 'bg-indigo-600'
+                              }`}
+                            >
+                              {sliderUnlocked ? <Check size={14} /> : <ArrowRight size={14} className="animate-pulse" />}
+                            </motion.div>
+                            
+                            <span className="absolute left-14 text-[9px] uppercase font-black text-[#52525B] tracking-widest font-mono pointer-events-none select-none">
+                              {sliderUnlocked ? 'Decrypted Matrix ✓' : 'Slide to Decrypt'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-3 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => setRegStep(1)}
+                            className="flex-1 py-3 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-bold text-white rounded-xl transition-all cursor-pointer"
+                          >
+                            Back
+                        </button>
+                          <button
+                            type="submit"
+                            disabled={!sliderUnlocked || loading}
+                            className={`flex-1 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                              sliderUnlocked && !loading ? 'bg-emerald-500 text-white' : 'bg-transparent border border-[#1F1F23] text-[#52525B] cursor-not-allowed'
+                            }`}
+                          >
+                            {loading ? (
+                              <div className="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <>
+                                <span>Finish Port</span>
+                                <Check size={13} />
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </form>
+                </div>
+
+                {/* Footer links */}
+                <div className="flex justify-between text-[10px] text-[#A1A1AA] pt-4 border-t border-[#1F1F23]/60 mt-4 max-w-[420px] mx-auto w-full">
+                  <button type="button" onClick={() => alert('Recovery key sent.')} className="hover:text-white transition-all bg-transparent border-none cursor-pointer font-sans">
+                    Forgot Password?
+                  </button>
+                  <button type="button" onClick={() => { window.location.hash = '#discussions'; }} className="hover:text-white transition-all bg-transparent border-none cursor-pointer font-sans">
+                    Return to Lobby
+                  </button>
+                </div>
               </div>
             </div>
 
           </motion.div>
         </div>
-      </div>
 
-      {/* RIGHT HALF: CHARACTER CODER SILHOUETTE CANVAS */}
-      <div className="w-full md:w-1/2 h-full hidden md:flex items-center justify-center p-6 bg-[#050506]/60 border-l border-[#1F1F23]/60 overflow-hidden relative">
-        {/* Glow overlay inside the ASCII canvas */}
-        <div className="absolute inset-0 bg-radial-gradient from-indigo-500/[0.02] via-transparent to-transparent pointer-events-none" />
+      {/* RIGHT HALF: CHARACTER CODER SILHOUETTE CANVAS (FILLS ENTIRE RIGHT PANEL) */}
+      <div className="w-full md:w-1/2 h-full hidden md:flex items-center justify-center bg-[#050506] border-l border-[#1F1F23]/60 overflow-hidden relative">
+        <div className="absolute inset-0 bg-radial-gradient from-indigo-500/[0.03] via-transparent to-transparent pointer-events-none" />
         
-        <div className="font-mono text-[9px] leading-[10.5px] tracking-[1.5px] select-none text-center whitespace-pre py-4">
-          {renderCharacterGrid()}
+        <div className="w-full h-full flex flex-col justify-center items-center font-mono text-[9px] leading-[10px] tracking-[1.5px] select-none text-center whitespace-pre overflow-hidden">
+          <div className="scale-95 lg:scale-100 transition-transform">
+            {renderCharacterGrid()}
+          </div>
         </div>
 
         {/* ASCII Matrix Badge overlay */}
-        <div className="absolute bottom-6 right-8 px-3 py-1 rounded bg-[#09090B]/60 border border-[#1F1F23] text-[8px] tracking-widest text-[#52525B] uppercase font-mono">
+        <div className="absolute bottom-6 right-8 px-3 py-1 rounded bg-[#09090B]/80 border border-[#1F1F23] text-[8px] tracking-widest text-[#52525B] uppercase font-mono z-10">
           Interactive Hologram Matrix
         </div>
       </div>
