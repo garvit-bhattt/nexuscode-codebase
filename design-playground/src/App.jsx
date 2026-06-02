@@ -9,6 +9,7 @@ import HLDWorkspace from '../../mockups/HLDWorkspace';
 import LLDWorkspace from '../../mockups/LLDWorkspace';
 import OSWorkspace from '../../mockups/OSWorkspace';
 import CNWorkspace from '../../mockups/CNWorkspace';
+import ContestWorkspace from '../../mockups/ContestWorkspace';
 
 export default function App() {
   const [activeMockup, setActiveMockup] = useState(null); // null | 'dsa' | 'sql' | 'viva' | 'hld' | 'lld' | 'os' | 'cn'
@@ -37,7 +38,8 @@ export default function App() {
     { id: 'hld', title: 'Design TinyURL Architecture', category: 'High-Level Design', component: HLDWorkspace },
     { id: 'lld', title: 'Design Parking Lot UML Class', category: 'Low-Level Design', component: LLDWorkspace },
     { id: 'os', title: 'LRU Page Replacement simulation', category: 'Operating Systems', component: OSWorkspace },
-    { id: 'cn', title: 'TCP 3-Way Handshake Trace', category: 'Computer Networks', component: CNWorkspace }
+    { id: 'cn', title: 'TCP 3-Way Handshake Trace', category: 'Computer Networks', component: CNWorkspace },
+    { id: 'contest', title: 'Contests Dashboard & Leaderboards', category: 'Contests Portal', component: ContestWorkspace }
   ];
 
   const handlePrev = () => {
