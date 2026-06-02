@@ -2,131 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, Eye, EyeOff, ArrowRight, User, Lock, Check, ShieldAlert, Globe } from 'lucide-react';
 
-// Single Unified SVG Background Drawing spanning 100% width and height
-const BackgroundIllustration = () => (
-  <svg 
-    width="100%" 
-    height="100%" 
-    viewBox="0 0 1440 900" 
-    fill="none" 
-    xmlns="http://www.w3.org/2000/svg" 
-    className="absolute inset-0 w-full h-full pointer-events-none z-0 hidden md:block"
-    preserveAspectRatio="xMidYMid slice"
-  >
-    {/* Floor Line running across the screen */}
-    <line x1="80" y1="680" x2="1360" y2="680" stroke="#1c1c22" strokeWidth="1.5" />
-
-    {/* LEFT SIDE ARTWORK */}
-    {/* Speech / Code box */}
-    <rect x="220" y="240" width="110" height="65" rx="10" className="stroke-zinc-800/80 fill-[#0F0F12]/30" strokeWidth="1.5" />
-    <line x1="240" y1="262" x2="310" y2="262" stroke="#3F3F46" strokeWidth="2.5" strokeLinecap="round" />
-    <line x1="240" y1="278" x2="290" y2="278" stroke="#3F3F46" strokeWidth="2.5" strokeLinecap="round" />
-    <circle cx="185" cy="320" r="3.5" className="stroke-zinc-800 fill-zinc-900" />
-    
-    {/* Amber-Terracotta column with dots */}
-    <rect x="170" y="340" width="60" height="340" rx="6" className="stroke-amber-600/30 fill-amber-500/[0.01]" strokeWidth="1.5" />
-    {/* Dots pattern inside column */}
-    <circle cx="185" cy="365" r="2.5" className="fill-amber-600/30" />
-    <circle cx="200" cy="365" r="2.5" className="fill-amber-600/30" />
-    <circle cx="215" cy="365" r="2.5" className="fill-amber-600/30" />
-    <circle cx="185" cy="395" r="2.5" className="fill-amber-600/30" />
-    <circle cx="200" cy="395" r="2.5" className="fill-amber-600/30" />
-    <circle cx="215" cy="395" r="2.5" className="fill-amber-600/30" />
-    <circle cx="185" cy="425" r="2.5" className="fill-amber-600/30" />
-    <circle cx="200" cy="425" r="2.5" className="fill-amber-600/30" />
-    <circle cx="215" cy="425" r="2.5" className="fill-amber-600/30" />
-    <circle cx="185" cy="455" r="2.5" className="fill-amber-600/30" />
-    <circle cx="200" cy="455" r="2.5" className="fill-amber-600/30" />
-    <circle cx="215" cy="455" r="2.5" className="fill-amber-600/30" />
-    <circle cx="185" cy="485" r="2.5" className="fill-amber-600/30" />
-    <circle cx="200" cy="485" r="2.5" className="fill-amber-600/30" />
-    <circle cx="215" cy="485" r="2.5" className="fill-amber-600/30" />
-    <circle cx="185" cy="515" r="2.5" className="fill-amber-600/30" />
-    <circle cx="200" cy="515" r="2.5" className="fill-amber-600/30" />
-    <circle cx="215" cy="515" r="2.5" className="fill-amber-600/30" />
-    <circle cx="185" cy="545" r="2.5" className="fill-amber-600/30" />
-    <circle cx="200" cy="545" r="2.5" className="fill-amber-600/30" />
-    <circle cx="215" cy="545" r="2.5" className="fill-amber-600/30" />
-    <circle cx="185" cy="575" r="2.5" className="fill-amber-600/30" />
-    <circle cx="200" cy="575" r="2.5" className="fill-amber-600/30" />
-    <circle cx="215" cy="575" r="2.5" className="fill-amber-600/30" />
-    <circle cx="185" cy="605" r="2.5" className="fill-amber-600/30" />
-    <circle cx="200" cy="605" r="2.5" className="fill-amber-600/30" />
-    <circle cx="215" cy="605" r="2.5" className="fill-amber-600/30" />
-    <circle cx="185" cy="635" r="2.5" className="fill-amber-600/30" />
-    <circle cx="200" cy="635" r="2.5" className="fill-amber-600/30" />
-    <circle cx="215" cy="635" r="2.5" className="fill-amber-600/30" />
-
-    {/* White / Zinc block with terracotta arrow */}
-    <rect x="255" y="440" width="80" height="240" rx="6" className="stroke-zinc-700/80 fill-zinc-800/10" strokeWidth="1.5" />
-    {/* Rising Arrow inside */}
-    <path d="M280 500 L310 470 M310 470 L295 470 M310 470 L310 485" stroke="#F97316" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-
-    {/* Abstract background curves and squiggles on left */}
-    <path d="M120 520 C 100 490, 160 550, 190 530" stroke="#16161c" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M190 200 C 210 160, 240 180, 270 150" stroke="#16161c" strokeWidth="1.5" strokeLinecap="round" />
-
-
-    {/* RIGHT SIDE ARTWORK */}
-    {/* Speech Bubble */}
-    <rect x="1000" y="240" width="100" height="55" rx="8" className="stroke-zinc-800/80 fill-[#0F0F12]/30" strokeWidth="1.5" />
-    <line x1="1015" y1="260" x2="1085" y2="260" stroke="#3F3F46" strokeWidth="2.5" strokeLinecap="round" />
-    <line x1="1015" y1="275" x2="1060" y2="275" stroke="#3F3F46" strokeWidth="2.5" strokeLinecap="round" />
-
-    {/* Platform Block Coder sits on (white / zinc block) */}
-    <rect x="1080" y="500" width="70" height="180" rx="6" className="stroke-zinc-700/80 fill-zinc-800/10" strokeWidth="1.5" />
-
-    {/* Tall dotted column to the right of coder (Amber/Terracotta style) */}
-    <rect x="1190" y="520" width="70" height="160" rx="6" className="stroke-amber-600/30 fill-amber-500/[0.01]" strokeWidth="1.5" />
-    {/* Dots inside column */}
-    <circle cx="1205" cy="540" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1220" cy="540" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1235" cy="540" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1250" cy="540" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1205" cy="565" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1220" cy="565" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1235" cy="565" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1250" cy="565" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1205" cy="590" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1220" cy="590" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1235" cy="590" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1250" cy="590" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1205" cy="615" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1220" cy="615" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1235" cy="615" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1250" cy="615" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1205" cy="640" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1220" cy="640" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1235" cy="640" r="2.5" className="fill-amber-600/35" />
-    <circle cx="1250" cy="640" r="2.5" className="fill-amber-600/35" />
-
-    {/* Minimalist silhouette of coder sitting on block */}
-    <path d="M1125 410 C1115 410, 1105 415, 1105 428 C1105 442, 1115 455, 1120 470 L1100 515 L1075 525 L1065 545" stroke="#D4D4D8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M1118 470 L1125 495 L1115 525 L1100 545 L1080 545" stroke="#D4D4D8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    {/* Left shoe */}
-    <path d="M1065 545 L1058 545 L1060 548" stroke="#F97316" strokeWidth="4" strokeLinecap="round" />
-    {/* Right shoe */}
-    <path d="M1080 545 L1073 545 L1075 548" stroke="#F97316" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-    {/* Hair (orange-ish highlights) */}
-    <path d="M1125 410 C1128 408, 1135 410, 1138 415 C1140 420, 1138 428, 1132 432 C1130 434, 1128 436, 1128 438" fill="#F97316" />
-    {/* Face / Head */}
-    <circle cx="1125" cy="415" r="8" className="stroke-zinc-400 fill-[#09090B]" strokeWidth="1.5" />
-    {/* Hands / Arms typing */}
-    <path d="M1110 440 L1088 445 L1075 455" stroke="#D4D4D8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-
-    {/* Laptop outline (Neon Emerald) */}
-    <path d="M1090 455 L1068 455 M1068 455 L1055 430" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    {/* Keyboard line */}
-    <line x1="1068" y1="455" x2="1082" y2="455" stroke="#10B981" strokeWidth="3.5" />
-    {/* Laptop back */}
-    <line x1="1055" y1="430" x2="1068" y2="455" stroke="#10B981" strokeWidth="1.5" />
-
-    {/* Abstract background curves on right */}
-    <path d="M1030 550 C 1050 570, 1120 490, 1180 520 C 1240 550, 1280 510, 1320 540" stroke="#16161c" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M1110 280 C 1130 300, 1150 270, 1170 290" stroke="#16161c" strokeWidth="1.5" />
-  </svg>
-);
-
 export default function LoginWorkspace({ startFlipped = false }) {
   const [isFlipped, setIsFlipped] = useState(startFlipped);
   const [isFlipping, setIsFlipping] = useState(false);
@@ -217,12 +92,22 @@ export default function LoginWorkspace({ startFlipped = false }) {
       onMouseMove={handleMouseMove}
       className="h-full w-full bg-[#030304] text-[#F4F4F5] flex flex-col justify-between overflow-hidden relative font-sans select-none"
     >
-      {/* Grid backdrop */}
-      <div className="absolute inset-0 bg-grid opacity-[0.07] pointer-events-none" />
+      {/* 1. Subtle grid backdrop */}
+      <div className="absolute inset-0 bg-grid opacity-[0.04] pointer-events-none z-0" />
       
-      {/* Interactive mouse spotlight glow */}
+      {/* 2. Premium Noise / Film-Grain Texture Overlay */}
+      <div className="absolute inset-0 bg-noise opacity-[0.03] pointer-events-none z-0" />
+
+      {/* 3. Ambient Glowing Blobs in Background */}
+      {/* Crimson / Deep Red Blob in Top-Left */}
+      <div className="absolute top-[-15%] left-[-15%] w-[600px] h-[600px] rounded-full bg-rose-950/20 blur-[140px] pointer-events-none z-0" />
+      
+      {/* Emerald / Deep Green Blob in Bottom-Right */}
+      <div className="absolute bottom-[-20%] right-[-20%] w-[700px] h-[700px] rounded-full bg-emerald-950/25 blur-[160px] pointer-events-none z-0" />
+
+      {/* 4. Interactive mouse spotlight glow */}
       <div 
-        className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/5 via-transparent to-transparent blur-[120px] transition-all duration-200"
+        className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/5 via-transparent to-transparent blur-[120px] transition-all duration-200 z-0"
         style={{
           width: '700px',
           height: '700px',
@@ -230,9 +115,6 @@ export default function LoginWorkspace({ startFlipped = false }) {
           top: `${mousePos.y - 350}px`,
         }}
       />
-
-      {/* SINGLE UNIFIED BACKGROUND ILLUSTRATION LAYOUT */}
-      <BackgroundIllustration />
 
       {/* HEADER SECTION (Top navigation aligned with the image template) */}
       <header className="w-full px-8 py-5 flex items-center justify-between z-20 flex-shrink-0">
@@ -687,6 +569,9 @@ export default function LoginWorkspace({ startFlipped = false }) {
             linear-gradient(rgba(249, 115, 22, 0.05) 1px, transparent 1px),
             linear-gradient(90deg, rgba(249, 115, 22, 0.05) 1px, transparent 1px);
           background-size: 32px 32px;
+        }
+        .bg-noise {
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
         }
         .custom-scrollbar::-webkit-scrollbar {
           width: 4px;
