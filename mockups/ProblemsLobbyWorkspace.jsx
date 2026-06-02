@@ -3,16 +3,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Flame, Bell, ChevronDown, Search, ArrowUpDown, Shuffle, Calendar, ChevronLeft, ChevronRight, Grid, List, CheckCircle2, XCircle, AlertCircle, AlertTriangle, Filter, Sparkles } from 'lucide-react';
 
 const PROBLEMS_DATA = [
-  { id: 1, title: "Two Sum", status: "solved", acceptance: 49.6, difficulty: "Easy", category: "algorithms", topic: "Arrays", company: "Google", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5" },
-  { id: 2, title: "Min Stack", status: "solved", acceptance: 53.2, difficulty: "Medium", category: "algorithms", topic: "Stack & Queue", company: "Meta", color: "text-orange-400 border-orange-500/20 bg-orange-500/5" },
-  { id: 3, title: "LRU Page Replacement Simulation", status: "unattempted", acceptance: 42.1, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5" },
-  { id: 4, title: "Average Time of Process per Machine", status: "solved", acceptance: 68.4, difficulty: "Medium", category: "databases", topic: "Math", company: "Microsoft", color: "text-orange-400 border-orange-500/20 bg-orange-500/5" },
-  { id: 5, title: "TCP 3-Way Handshake Trace", status: "failed", acceptance: 32.7, difficulty: "Easy", category: "algorithms", topic: "Linked List", company: "Apple", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5" },
-  { id: 6, title: "Design TinyURL Architecture", status: "unattempted", acceptance: 28.5, difficulty: "Hard", category: "algorithms", topic: "Binary Search", company: "Uber", color: "text-rose-400 border-rose-500/20 bg-rose-500/5" },
-  { id: 7, title: "Lowest Common Ancestor", status: "solved", acceptance: 58.9, difficulty: "Medium", category: "algorithms", topic: "Binary Tree", company: "Google", color: "text-orange-400 border-orange-500/20 bg-orange-500/5" },
-  { id: 8, title: "Database Index B-Tree Depth", status: "unattempted", acceptance: 45.3, difficulty: "Hard", category: "databases", topic: "Graphs", company: "Meta", color: "text-rose-400 border-rose-500/20 bg-rose-500/5" },
-  { id: 9, title: "Longest Common Subsequence", status: "unattempted", acceptance: 41.2, difficulty: "Medium", category: "algorithms", topic: "Dynamic Programming", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5" },
-  { id: 10, title: "SQL Department Top Three Salaries", status: "solved", acceptance: 38.9, difficulty: "Hard", category: "databases", topic: "Math", company: "Google", color: "text-rose-400 border-rose-500/20 bg-rose-500/5" }
+  { id: 1, title: "Two Sum", status: "solved", acceptance: 49.6, difficulty: "Easy", category: "algorithms", topic: "Arrays", company: "Google", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "#unified-workspace" },
+  { id: 2, title: "Min Stack", status: "solved", acceptance: 53.2, difficulty: "Medium", category: "algorithms", topic: "Stack & Queue", company: "Meta", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#dsa" },
+  { id: 3, title: "LRU Page Replacement Simulation", status: "unattempted", acceptance: 42.1, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#os" },
+  { id: 4, title: "Average Time of Process per Machine", status: "solved", acceptance: 68.4, difficulty: "Medium", category: "databases", topic: "Math", company: "Microsoft", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#sql" },
+  { id: 5, title: "TCP 3-Way Handshake Trace", status: "failed", acceptance: 32.7, difficulty: "Easy", category: "algorithms", topic: "Linked List", company: "Apple", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "#cn" },
+  { id: 6, title: "Design TinyURL Architecture", status: "unattempted", acceptance: 28.5, difficulty: "Hard", category: "algorithms", topic: "Binary Search", company: "Uber", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "#hld" },
+  { id: 7, title: "Lowest Common Ancestor", status: "solved", acceptance: 58.9, difficulty: "Medium", category: "algorithms", topic: "Binary Tree", company: "Google", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#dsa" },
+  { id: 8, title: "Database Index B-Tree Depth", status: "unattempted", acceptance: 45.3, difficulty: "Hard", category: "databases", topic: "Graphs", company: "Meta", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "#sql" },
+  { id: 9, title: "Longest Common Subsequence", status: "unattempted", acceptance: 41.2, difficulty: "Medium", category: "algorithms", topic: "Dynamic Programming", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#unified-workspace" },
+  { id: 10, title: "SQL Department Top Three Salaries", status: "solved", acceptance: 38.9, difficulty: "Hard", category: "databases", topic: "Math", company: "Google", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "#sql" }
 ];
 
 const TOPICS = [
@@ -187,7 +187,8 @@ export default function ProblemsLobbyWorkspace() {
                 desc: "Crack the top 50 industrial database queries.", 
                 badge: "NEW", 
                 accent: "from-blue-600/10 to-blue-500/5 border-blue-500/25 text-blue-400",
-                badgeStyle: "border-blue-500/30 bg-blue-500/10 text-blue-400"
+                badgeStyle: "border-blue-500/30 bg-blue-500/10 text-blue-400",
+                route: "#sql"
               },
               { 
                 id: 2, 
@@ -196,7 +197,8 @@ export default function ProblemsLobbyWorkspace() {
                 desc: "Essential problems mapped for elite software roles.", 
                 badge: "150", 
                 accent: "from-orange-600/10 to-orange-500/5 border-orange-500/25 text-[#F97316]",
-                badgeStyle: "border-orange-500/30 bg-orange-500/10 text-[#F97316]"
+                badgeStyle: "border-orange-500/30 bg-orange-500/10 text-[#F97316]",
+                route: "#dsa"
               },
               { 
                 id: 3, 
@@ -205,14 +207,16 @@ export default function ProblemsLobbyWorkspace() {
                 desc: "The core 75 coding problems for curriculum mastery.", 
                 badge: "LIVE 75", 
                 accent: "from-emerald-600/10 to-emerald-500/5 border-emerald-500/25 text-emerald-400",
-                badgeStyle: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                badgeStyle: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+                route: "#unified-workspace"
               }
             ].map((col) => (
               <motion.div
                 key={col.id}
                 whileHover={{ y: -4, scale: 1.01 }}
                 transition={{ type: "spring", stiffness: 350, damping: 25 }}
-                className={`bg-gradient-to-tr ${col.accent} border rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between min-h-[140px] shadow-lg shadow-black/10`}
+                onClick={() => window.location.hash = col.route}
+                className={`bg-gradient-to-tr ${col.accent} border rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between min-h-[140px] shadow-lg shadow-black/10 cursor-pointer`}
               >
                 <div className="space-y-1">
                   <div className="flex justify-between items-start">
@@ -377,7 +381,11 @@ export default function ProblemsLobbyWorkspace() {
                           initial={{ opacity: 0, y: 4 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
-                          onClick={() => alert(`Launching ${p.title} problem workspace...`)}
+                          onClick={() => {
+                            if (p.route) {
+                              window.location.hash = p.route;
+                            }
+                          }}
                           className="hover:bg-[#1C1C24]/20 cursor-pointer transition-colors"
                         >
                           {/* Status symbol */}
