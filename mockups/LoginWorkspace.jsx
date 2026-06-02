@@ -98,12 +98,34 @@ export default function LoginWorkspace({ startFlipped = false }) {
       {/* 2. Premium Noise / Film-Grain Texture Overlay */}
       <div className="absolute inset-0 bg-noise opacity-[0.05] pointer-events-none z-0" />
 
-      {/* 3. Ambient Glowing Blobs in Background */}
+      {/* 3. Ambient Glowing Blobs in Background with organic drift paths */}
       {/* Crimson / Deep Red Blob in Top-Left */}
-      <div className="absolute top-[-15%] left-[-15%] w-[650px] h-[650px] rounded-full bg-rose-900/22 blur-[130px] pointer-events-none z-0 animate-pulse-slow" />
+      <motion.div 
+        animate={{
+          x: [0, 45, -25, 0],
+          y: [0, -35, 45, 0],
+        }}
+        transition={{
+          duration: 25,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+        className="absolute top-[-15%] left-[-15%] w-[650px] h-[650px] rounded-full bg-rose-900/22 blur-[130px] pointer-events-none z-0 animate-pulse-slow" 
+      />
       
       {/* Emerald / Deep Green Blob in Bottom-Right */}
-      <div className="absolute bottom-[-20%] right-[-20%] w-[750px] h-[750px] rounded-full bg-emerald-900/22 blur-[140px] pointer-events-none z-0 animate-pulse-slow-reverse" />
+      <motion.div 
+        animate={{
+          x: [0, -55, 35, 0],
+          y: [0, 45, -45, 0],
+        }}
+        transition={{
+          duration: 30,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+        className="absolute bottom-[-20%] right-[-20%] w-[750px] h-[750px] rounded-full bg-emerald-900/22 blur-[140px] pointer-events-none z-0 animate-pulse-slow-reverse" 
+      />
 
       {/* 4. Interactive mouse spotlight glow */}
       <div 
@@ -117,7 +139,12 @@ export default function LoginWorkspace({ startFlipped = false }) {
       />
 
       {/* HEADER SECTION (Top navigation aligned with the image template) */}
-      <header className="w-full px-8 py-5 flex items-center justify-between z-20 flex-shrink-0">
+      <motion.header 
+        initial={{ opacity: 0, y: -25 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full px-8 py-5 flex items-center justify-between z-20 flex-shrink-0"
+      >
         <div className="flex flex-col items-start">
           <span className="text-lg font-black text-white tracking-tight border-b border-zinc-800 pb-1.5 w-[140px] block">
             NexusCode
@@ -151,16 +178,24 @@ export default function LoginWorkspace({ startFlipped = false }) {
             Request Demo
           </button>
         </div>
-      </header>
+      </motion.header>
 
       {/* MAIN CARD CONTAINER */}
       <div className="flex-1 w-full flex items-center justify-center z-10 px-4 relative">
         
         {/* Flip Container holds the cards */}
-        <div className="w-full max-w-[440px] h-[550px] relative [perspective:1200px] will-change-transform">
+        <motion.div 
+          initial={{ opacity: 0, y: 35, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
+          className="w-full max-w-[440px] h-[550px] relative [perspective:1200px] will-change-transform"
+        >
           <motion.div
             className="w-full h-full relative [transform-style:preserve-3d]"
-            animate={{ rotateY: isFlipped ? 180 : 0 }}
+            animate={{ 
+              rotateY: isFlipped ? 180 : 0,
+              scale: isFlipping ? 0.95 : 1
+            }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
             onAnimationStart={() => setIsFlipping(true)}
             onAnimationComplete={() => setIsFlipping(false)}
@@ -553,14 +588,19 @@ export default function LoginWorkspace({ startFlipped = false }) {
             </div>
 
           </motion.div>
-        </div>
+        </motion.div>
 
       </div>
 
       {/* FOOTER SECTION */}
-      <footer className="w-full py-5 text-center text-[10px] text-zinc-600 font-mono z-20 flex-shrink-0 border-t border-zinc-900/50">
+      <motion.footer 
+        initial={{ opacity: 0, y: 25 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+        className="w-full py-5 text-center text-[10px] text-zinc-600 font-mono z-20 flex-shrink-0 border-t border-zinc-900/50"
+      >
         Copyright @nexuscode 2026 | Privacy Policy & Terms of Service
-      </footer>
+      </motion.footer>
 
       {/* Embedded CSS grid and custom scrollbars */}
       <style>{`
