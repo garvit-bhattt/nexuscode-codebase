@@ -1,18 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Flame, Clock, Award, User, LogOut, Code2, Play, Send, ChevronDown } from 'lucide-react';
+import useAuthStore from './store/useAuthStore';
 
 // Import the mockups from the workspace mockups folder
-import DSACodeWorkspace from './mockups/DSACodeWorkspace';
-import SQLWorkspace from './mockups/SQLWorkspace';
-import VivaWorkspace from './mockups/VivaWorkspace';
+import DSACodeWorkspace from './pages/DSACodeWorkspace';
+import SQLWorkspace from './pages/SQLWorkspace';
+import VivaWorkspace from './pages/VivaWorkspace';
 import HLDWorkspace from './mockups/HLDWorkspace';
 import LLDWorkspace from './mockups/LLDWorkspace';
-import OSWorkspace from './mockups/OSWorkspace';
-import CNWorkspace from './mockups/CNWorkspace';
+import OSWorkspace from './pages/OSWorkspace';
+import CNWorkspace from './pages/CNWorkspace';
 import ContestWorkspace from './mockups/ContestWorkspace';
 import ContestLobbyWorkspace from './mockups/ContestLobbyWorkspace';
-import DiscussionsWorkspace from './mockups/DiscussionsWorkspace';
-import DiscussionDetailWorkspace from './mockups/DiscussionDetailWorkspace';
+import DiscussionsWorkspace from './pages/DiscussionsWorkspace';
+import DiscussionDetailWorkspace from './pages/DiscussionDetailWorkspace';
 import LoginWorkspace from './mockups/LoginWorkspace';
 import RegisterWorkspace from './mockups/RegisterWorkspace';
 import DashboardWorkspace from './mockups/DashboardWorkspace';
@@ -21,6 +22,14 @@ import UnifiedWorkspace from './mockups/UnifiedWorkspace';
 import ProblemsLobbyWorkspace from './mockups/ProblemsLobbyWorkspace';
 
 export default function App() {
+  const checkSession = useAuthStore(state => state.checkSession);
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+  const user = useAuthStore(state => state.user);
+
+  useEffect(() => {
+    checkSession();
+  }, []);
+
   const [activeMockup, setActiveMockup] = useState(null); // null | 'dsa' | 'sql' | 'viva' | 'hld' | 'lld' | 'os' | 'cn'
   const [timeLeft, setTimeLeft] = useState(2700); // 45 minutes in seconds
   const [showDropdown, setShowDropdown] = useState(false);
@@ -43,11 +52,12 @@ export default function App() {
         return;
       }
       const cleanHash = hash.replace('#', '');
-      if (cleanHash.startsWith('discussion/')) {
+      const hashPath = cleanHash.split('?')[0];
+      if (hashPath.startsWith('discussion/')) {
         setActiveMockup('discussion-detail');
         return;
       }
-      setActiveMockup(cleanHash);
+      setActiveMockup(hashPath);
     };
     window.addEventListener('hashchange', handleHashChange);
     handleHashChange();
@@ -282,12 +292,22 @@ export default function App() {
           
           <div className="h-4 w-[1px] bg-[#1F1F23]" />
           
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#1F1F23] bg-white/[0.02] hover:bg-white/[0.05] transition-all cursor-pointer" title="User Profile">
-            <div className="w-5 h-5 rounded-full bg-[#6366F1] flex items-center justify-center text-[10px] font-bold text-white">
-              NC
+          {isAuthenticated && user ? (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#1F1F23] bg-white/[0.02] hover:bg-white/[0.05] transition-all cursor-pointer" title="User Profile">
+              <div className="w-5 h-5 rounded-full bg-[#6366F1] flex items-center justify-center text-[10px] font-bold text-white uppercase">
+                {user.username?.substring(0, 2) || 'NC'}
+              </div>
+              <span className="text-xs font-semibold text-white">{user.username}</span>
             </div>
-            <span className="text-xs font-semibold text-white">anant_pandey</span>
-          </div>
+          ) : (
+            <div 
+              onClick={() => window.location.hash = '#login'}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/[0.05] transition-all cursor-pointer" 
+              title="Sign In"
+            >
+              <span className="text-xs font-semibold text-white">Sign In</span>
+            </div>
+          )}
         </div>
       </header>
 

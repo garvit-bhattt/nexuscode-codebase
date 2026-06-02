@@ -6,6 +6,9 @@ import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 
 export default function LoginWorkspace({ startFlipped = false }) {
+  const checkSession = useAuthStore((state) => state.checkSession);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
   const [isFlipped, setIsFlipped] = useState(startFlipped);
   const [isFlipping, setIsFlipping] = useState(false);
   const [username, setUsername] = useState('');
@@ -30,6 +33,18 @@ export default function LoginWorkspace({ startFlipped = false }) {
   // Mouse spotlight coords
   const [mousePos, setMousePos] = useState({ x: 600, y: 400 });
   const containerRef = useRef(null);
+
+  // On mount session evaluation
+  useEffect(() => {
+    checkSession();
+  }, []);
+
+  // Sync session status to auto routing
+  useEffect(() => {
+    if (isAuthenticated) {
+      window.location.hash = '#problems-lobby';
+    }
+  }, [isAuthenticated]);
 
   const handleMouseMove = (e) => {
     if (!containerRef.current) return;
