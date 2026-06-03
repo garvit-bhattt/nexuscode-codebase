@@ -1,11 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Send, RotateCcw, Database, FileText, CheckCircle2, TerminalSquare, Info, ListTodo, BookOpen, MessageSquare, ShieldAlert, Sparkles, SendHorizontal, Home } from 'lucide-react';
+import { Play, Send, RotateCcw, Database, FileText, CheckCircle2, TerminalSquare, Info, ListTodo, BookOpen, MessageSquare, ShieldAlert, Sparkles, SendHorizontal, Home, Clock, Cpu, Bug, ServerCrash, XCircle, AlertCircle } from 'lucide-react';
 import useWorkspaceStore from '../store/useWorkspaceStore';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import Loader from '../components/ui/Loader';
 import CodeEditor from '../components/ui/CodeEditor';
 import Input from '../components/ui/Input';
+import api from '../utils/api';
+import { getStatusConfig } from '../utils/statusConfig';
+
 
 const STATIC_FALLBACK_SCHEMA = [
   { name: "machine_id", type: "int" },
@@ -43,6 +46,36 @@ export default function SQLWorkspace({ problemId: propProblemId }) {
   const submissionDetails = useWorkspaceStore((state) => state.submissionDetails);
   
   const [problemId, setProblemId] = useState(propProblemId || null);
+  const [submissions, setSubmissions] = useState([]);
+  const [loadingSubmissions, setLoadingSubmissions] = useState(false);
+
+  const fetchSubmissionsHistory = async () => {
+    if (!activeProblem) return;
+    setLoadingSubmissions(true);
+    try {
+      const data = await api.getSubmissionList(0, 10, {
+        problem_id: activeProblem._id,
+        myself: '1'
+      });
+      setSubmissions(data.results || []);
+    } catch (err) {
+      console.error('Failed to fetch submissions history:', err);
+    } finally {
+      setLoadingSubmissions(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activePanel === 'submissions' && activeProblem) {
+      fetchSubmissionsHistory();
+    }
+  }, [activePanel, activeProblem]);
+
+  useEffect(() => {
+    if (gradingStatus === 'finished') {
+      fetchSubmissionsHistory();
+    }
+  }, [gradingStatus]);
 
   // Local state fallbacks for offline demo
   const [localQuery, setLocalQuery] = useState('-- Write your SQL query here\nSELECT machine_id, ROUND(AVG(timestamp), 3) AS processing_time\nFROM Activity\nGROUP BY machine_id;');
@@ -259,9 +292,56 @@ export default function SQLWorkspace({ problemId: propProblemId }) {
           )}
 
           {activePanel === 'submissions' && (
-            <div className="space-y-4 animate-fadeIn text-xs font-mono text-[#A1A1AA]">
-              <h2 className="text-sm font-bold text-white font-sans">Submissions</h2>
-              <p className="text-zinc-650">No submissions found in this session.</p>
+            <div className="space-y-4 animate-fadeIn text-xs text-[#A1A1AA]">
+              <h2 className="text-sm font-bold text-white font-sans">History</h2>
+              {loadingSubmissions ? (
+                <div className="py-8 text-center text-zinc-500">Loading history...</div>
+              ) : submissions.length === 0 ? (
+                <p className="text-zinc-650 font-mono">No submissions found in this session.</p>
+              ) : (
+                <div className="space-y-3 overflow-y-auto max-h-[calc(100vh-180px)] pr-1">
+                  {submissions.map((sub) => (
+                    <div key={sub.id} className="p-4 rounded-xl bg-[#0B0B0D] border border-zinc-800/80 hover:border-zinc-700 transition-all space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          {(() => {
+                            const config = getStatusConfig(sub.result);
+                            const StatusIcon = config.icon;
+                            return (
+                              <span className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full border flex items-center gap-1.5 ${config.colorClass}`}>
+                                <StatusIcon size={10} />
+                                {config.label}
+                              </span>
+                            );
+                          })()}
+                          <span className="text-[10px] font-semibold text-zinc-500 bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800 uppercase">
+                            {sub.language}
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-zinc-500">
+                          {new Date(sub.create_time).toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-zinc-400 font-sans">
+                        <div>
+                          <span className="text-zinc-650">Runtime:</span>{' '}
+                          <span className="font-semibold text-zinc-300">
+                            {sub.statistic_info?.time_cost !== undefined ? `${sub.statistic_info.time_cost} ms` : 'N/A'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-zinc-650">Memory:</span>{' '}
+                          <span className="font-semibold text-zinc-300">
+                            {sub.statistic_info?.memory_cost !== undefined 
+                              ? `${Math.round(sub.statistic_info.memory_cost / 1024 / 102.4) / 10} MB` 
+                              : 'N/A'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -364,13 +444,46 @@ export default function SQLWorkspace({ problemId: propProblemId }) {
 
                 {isOnline && gradingStatus === 'finished' && (
                   <div className="w-full space-y-4 animate-fadeIn">
-                    <div className={`flex items-center gap-2 font-semibold text-sm ${gradingResult === 'Accepted' ? 'text-[#10B981]' : 'text-rose-500'}`}>
-                      <CheckCircle2 size={16} />
-                      {gradingResult === 'Accepted' ? 'Query Executed Successfully' : 'Query Failed'}
+                    <div className={`flex items-center gap-2 font-semibold text-sm ${
+                      gradingResult === 'Accepted' || gradingResult === 'Partially Accepted'
+                        ? 'text-[#10B981]'
+                        : gradingResult === 'Compile Error'
+                        ? 'text-amber-500'
+                        : gradingResult === 'Time Limit Exceeded' || gradingResult === 'Memory Limit Exceeded'
+                        ? 'text-orange-500'
+                        : gradingResult === 'Wrong Answer'
+                        ? 'text-rose-500'
+                        : 'text-red-500'
+                    }`}>
+                      {(() => {
+                        let IconComponent = CheckCircle2;
+                        if (gradingResult === 'Wrong Answer' || gradingResult === 'Failed') IconComponent = XCircle;
+                        else if (gradingResult === 'Compile Error') IconComponent = AlertCircle;
+                        else if (gradingResult === 'Time Limit Exceeded') IconComponent = Clock;
+                        else if (gradingResult === 'Memory Limit Exceeded') IconComponent = Cpu;
+                        else if (gradingResult === 'Runtime Error') IconComponent = Bug;
+                        else if (gradingResult === 'System Error') IconComponent = ServerCrash;
+                        return <IconComponent size={16} />;
+                      })()}
+                      {gradingResult}
                     </div>
                     {submissionDetails && (
-                      <div className="p-4 rounded-xl bg-[#070708] border border-[#1F1F23] text-zinc-400">
-                        <p className="text-white font-bold">Runtime: <span className="text-[#06B6D4]">{submissionDetails.time_cost} ms</span></p>
+                      <div className="p-4 rounded-xl bg-[#070708] border border-[#1F1F23] space-y-2 text-[#A1A1AA]">
+                        <p className="text-white font-bold">Runtime: <span className="text-[#06B6D4]">
+                          {submissionDetails.statistic_info?.time_cost !== undefined
+                            ? `${submissionDetails.statistic_info.time_cost} ms`
+                            : 'N/A'}
+                        </span></p>
+                        <p className="text-white font-bold">Memory: <span className="text-[#06B6D4]">
+                          {submissionDetails.statistic_info?.memory_cost !== undefined
+                            ? `${Math.round(submissionDetails.statistic_info.memory_cost / 1024 / 102.4) / 10} MB`
+                            : 'N/A'}
+                        </span></p>
+                        {submissionDetails.statistic_info?.err_info && (
+                          <pre className="bg-zinc-950 p-2 border border-rose-500/20 text-rose-400 rounded-lg text-[10px] whitespace-pre-wrap break-all max-w-full">
+                            {submissionDetails.statistic_info.err_info}
+                          </pre>
+                        )}
                       </div>
                     )}
                   </div>

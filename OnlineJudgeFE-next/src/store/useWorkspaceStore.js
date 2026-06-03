@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import api from '../utils/api';
+import { mapResultStatus } from '../utils/statusConfig';
 
 const LANGUAGE_MAP_FE_TO_BE = {
   'python3': 'Python3',
@@ -111,22 +112,6 @@ const useWorkspaceStore = create((set, get) => ({
         // Result code 6 or 7 often stands for compiling/pending; 0 and negatives are termination states
         if (resultStatus !== 6 && resultStatus !== 7 && attempts < maxAttempts) {
           clearInterval(interval);
-          const mapResultStatus = (result) => {
-            switch (result) {
-              case 0: return 'Accepted';
-              case -1: return 'Wrong Answer';
-              case -2: return 'Compile Error';
-              case 1:
-              case 2: return 'Time Limit Exceeded';
-              case 3: return 'Memory Limit Exceeded';
-              case 4: return 'Runtime Error';
-              case 5: return 'System Error';
-              case 6: return 'Pending';
-              case 7: return 'Judging';
-              case 8: return 'Partially Accepted';
-              default: return 'Failed';
-            }
-          };
           set({
             submissionDetails: details,
             gradingStatus: 'finished',
