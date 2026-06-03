@@ -169,7 +169,7 @@ export default function ProblemsLobbyWorkspace() {
           status: p.my_status || "unattempted",
           acceptance: acceptance,
           difficulty: p.difficulty || "Medium",
-          category: p.problem_type === 'sql' ? 'databases' : 'algorithms',
+          category: p.problem_type?.toLowerCase() === 'sql' ? 'databases' : 'algorithms',
           topic: p.tags?.[0] || "General",
           company: p.source || "NexusCode",
           color: diffColor,

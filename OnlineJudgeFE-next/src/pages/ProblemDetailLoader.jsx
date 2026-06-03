@@ -27,7 +27,8 @@ export default function ProblemDetailLoader({ problemId }) {
       const desc = (activeProblem.description || '').toLowerCase();
 
       // Check for SQL / Database
-      const isSql = tags.some(t => t.toLowerCase().includes('sql') || t.toLowerCase().includes('database')) ||
+      const isSql = (activeProblem.problem_type || '').toLowerCase() === 'sql' ||
+                    tags.some(t => t.toLowerCase().includes('sql') || t.toLowerCase().includes('database')) ||
                     title.includes('sql') || title.includes('query') || title.includes('database');
 
       // Check for Operating Systems
