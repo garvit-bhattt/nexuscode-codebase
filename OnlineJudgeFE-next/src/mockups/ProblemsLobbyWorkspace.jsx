@@ -9,17 +9,14 @@ import {
 import useProblemsStore from '../store/useProblemsStore';
 
 const PROBLEMS_DATA = [
-  { id: 1, title: "Two Sum", status: "solved", acceptance: 49.6, difficulty: "Easy", category: "algorithms", topic: "Arrays", company: "Google", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "/problem/1" },
-  { id: 2, title: "Min Stack", status: "solved", acceptance: 53.2, difficulty: "Medium", category: "algorithms", topic: "Stack & Queue", company: "Meta", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/2" },
-  { id: 3, title: "LRU Page Replacement Simulation", status: "unattempted", acceptance: 42.1, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/3" },
-  { id: 4, title: "Average Time of Process per Machine", status: "solved", acceptance: 68.4, difficulty: "Medium", category: "databases", topic: "Math", company: "Microsoft", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/4" },
-  { id: 5, title: "TCP 3-Way Handshake Trace", status: "failed", acceptance: 32.7, difficulty: "Easy", category: "algorithms", topic: "Linked List", company: "Apple", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "/problem/5" },
-  { id: 6, title: "Design TinyURL Architecture", status: "unattempted", acceptance: 28.5, difficulty: "Hard", category: "algorithms", topic: "Binary Search", company: "Uber", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "#hld" },
-  { id: 7, title: "Lowest Common Ancestor", status: "solved", acceptance: 58.9, difficulty: "Medium", category: "algorithms", topic: "Binary Tree", company: "Google", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/7" },
-  { id: 8, title: "Database Index B-Tree Depth", status: "unattempted", acceptance: 45.3, difficulty: "Hard", category: "databases", topic: "Graphs", company: "Meta", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "/problem/8" },
-  { id: 9, title: "Longest Common Subsequence", status: "unattempted", acceptance: 41.2, difficulty: "Medium", category: "algorithms", topic: "Dynamic Programming", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/9" },
-  { id: 10, title: "SQL Department Top Three Salaries", status: "solved", acceptance: 38.9, difficulty: "Hard", category: "databases", topic: "Math", company: "Google", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "/problem/10" }
+  { id: 1, title: "2Sum Problem", status: "solved", acceptance: 87.0, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Google", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/A2Z-1" },
+  { id: 2, title: "Implement Min Stack", status: "solved", acceptance: 53.2, difficulty: "Medium", category: "algorithms", topic: "Stack & Queue", company: "Meta", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/A2Z-155" },
+  { id: 3, title: "LRU cache (IMPORTANT)", status: "unattempted", acceptance: 42.1, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/A2Z-146" },
+  { id: 4, title: "Average Time of Process per Machine", status: "solved", acceptance: 68.4, difficulty: "Easy", category: "databases", topic: "Math", company: "Microsoft", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "/problem/SQL-010" },
+  { id: 5, title: "Longest Common Subsequence | (DP – 25)", status: "unattempted", acceptance: 41.2, difficulty: "Medium", category: "algorithms", topic: "Dynamic Programming", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/A2Z-1143" },
+  { id: 6, title: "Department Top Three Salaries", status: "solved", acceptance: 38.9, difficulty: "Hard", category: "databases", topic: "Math", company: "Google", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "/problem/SQL-043" }
 ];
+
 
 const HEATMAP_DATA = (() => {
   const data = [];
@@ -193,10 +190,24 @@ export default function ProblemsLobbyWorkspace() {
     setShuffling(true);
     setShuffledProblem(null);
 
+    const sourceList = (storeProblems && storeProblems.length > 0) ? storeProblems : PROBLEMS_DATA;
+    if (sourceList.length === 0) {
+      setShuffling(false);
+      return;
+    }
+
     let count = 0;
     const interval = setInterval(() => {
-      const tempIdx = Math.floor(Math.random() * PROBLEMS_DATA.length);
-      setShuffledProblem(PROBLEMS_DATA[tempIdx]);
+      const tempIdx = Math.floor(Math.random() * sourceList.length);
+      const chosen = sourceList[tempIdx];
+      if (chosen._id) {
+        setShuffledProblem({
+          title: chosen.title,
+          route: `/problem/${chosen._id}`
+        });
+      } else {
+        setShuffledProblem(chosen);
+      }
       count++;
       if (count > 8) {
         clearInterval(interval);
@@ -204,6 +215,7 @@ export default function ProblemsLobbyWorkspace() {
       }
     }, 150);
   };
+
 
   // Format 84 days into 12 weeks array for compact sidebar grid drawing
   const weeksGrid = [];
@@ -498,64 +510,89 @@ export default function ProblemsLobbyWorkspace() {
                   {/* Matrix List Grid */}
                   <div className="w-full space-y-3">
                     <AnimatePresence mode="popLayout">
-                      {filteredProblems.map((p) => (
-                        <motion.div
-                          layout
-                          key={p.id}
-                          initial={{ opacity: 0, y: 5 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -5 }}
-                          onClick={() => {
-                            if (p.route) {
-                              if (p.route.startsWith('/')) {
-                                window.history.pushState(null, '', p.route);
-                              } else {
-                                window.location.hash = p.route;
-                              }
-                            }
-                          }}
-                          className="p-4 bg-zinc-950/40 hover:bg-[#1C1C24]/30 border border-zinc-900 hover:border-zinc-800 rounded-2xl flex items-center justify-between cursor-pointer transition-all shadow-sm"
-                        >
-                          <div className="flex items-center gap-4">
-                            <div className="w-8 h-8 rounded-xl bg-zinc-900 border border-zinc-850 flex items-center justify-center">
-                              {p.status === "solved" ? (
-                                <CheckCircle2 size={15} className="text-emerald-400 fill-emerald-500/5" />
-                              ) : p.status === "failed" ? (
-                                <AlertTriangle size={15} className="text-rose-400 fill-rose-500/5" />
-                              ) : (
-                                <div className="w-2 h-2 rounded-full bg-zinc-700" />
-                              )}
-                            </div>
-
-                            <div className="space-y-0.5">
-                              <h4 className="text-sm font-bold text-white">{p.title}</h4>
-                              <div className="flex items-center gap-2">
-                                <span className="text-[9px] uppercase font-mono text-zinc-500">{p.company}</span>
-                                <span className="w-1 h-1 rounded-full bg-zinc-800" />
-                                <span className="text-[9px] uppercase font-mono text-[#F97316]">{p.topic}</span>
+                      {storeLoading ? (
+                        Array.from({ length: 5 }).map((_, idx) => (
+                          <div
+                            key={`skeleton-${idx}`}
+                            className="p-4 bg-zinc-950/20 border border-zinc-905/40 rounded-2xl flex items-center justify-between animate-pulse pointer-events-none"
+                          >
+                            <div className="flex items-center gap-4 w-2/3">
+                              <div className="w-8 h-8 rounded-xl bg-zinc-900" />
+                              <div className="space-y-2 flex-1">
+                                <div className="h-4 bg-zinc-900 rounded w-1/2" />
+                                <div className="flex gap-2">
+                                  <div className="h-3 bg-zinc-900 rounded w-12" />
+                                  <div className="h-3 bg-zinc-900 rounded w-16" />
+                                </div>
                               </div>
                             </div>
-                          </div>
-
-                          <div className="flex items-center gap-6">
-                            <div className="text-right hidden sm:block">
-                              <span className="text-xs font-mono text-zinc-400 block">{p.acceptance}%</span>
-                              <span className="text-[9px] text-zinc-600 block">Acceptance</span>
+                            <div className="flex items-center gap-6 w-1/4 justify-end">
+                              <div className="h-4 bg-zinc-900 rounded w-12 hidden sm:block" />
+                              <div className="h-5 bg-zinc-900 rounded w-16" />
                             </div>
-                            <span className={`text-[9px] font-bold font-mono px-2 py-0.5 rounded border ${p.color}`}>
-                              {p.difficulty}
-                            </span>
                           </div>
-                        </motion.div>
-                      ))}
+                        ))
+                      ) : (
+                        filteredProblems.map((p) => (
+                          <motion.div
+                            layout
+                            key={p.id}
+                            initial={{ opacity: 0, y: 5 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -5 }}
+                            onClick={() => {
+                              if (p.route) {
+                                if (p.route.startsWith('/')) {
+                                  window.history.pushState(null, '', p.route);
+                                } else {
+                                  window.location.hash = p.route;
+                                }
+                              }
+                            }}
+                            className="p-4 bg-zinc-950/40 hover:bg-[#1C1C24]/30 border border-zinc-900 hover:border-zinc-800 rounded-2xl flex items-center justify-between cursor-pointer transition-all shadow-sm"
+                          >
+                            <div className="flex items-center gap-4">
+                              <div className="w-8 h-8 rounded-xl bg-zinc-900 border border-zinc-850 flex items-center justify-center">
+                                {p.status === "solved" ? (
+                                  <CheckCircle2 size={15} className="text-emerald-400 fill-emerald-500/5" />
+                                ) : p.status === "failed" ? (
+                                  <AlertTriangle size={15} className="text-rose-400 fill-rose-500/5" />
+                                ) : (
+                                  <div className="w-2 h-2 rounded-full bg-zinc-700" />
+                                )}
+                              </div>
+
+                              <div className="space-y-0.5">
+                                <h4 className="text-sm font-bold text-white">{p.title}</h4>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[9px] uppercase font-mono text-zinc-500">{p.company}</span>
+                                  <span className="w-1 h-1 rounded-full bg-zinc-800" />
+                                  <span className="text-[9px] uppercase font-mono text-[#F97316]">{p.topic}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-6">
+                              <div className="text-right hidden sm:block">
+                                <span className="text-xs font-mono text-zinc-400 block">{p.acceptance}%</span>
+                                <span className="text-[9px] text-zinc-600 block">Acceptance</span>
+                              </div>
+                              <span className={`text-[9px] font-bold font-mono px-2 py-0.5 rounded border ${p.color}`}>
+                                {p.difficulty}
+                              </span>
+                            </div>
+                          </motion.div>
+                        ))
+                      )}
                     </AnimatePresence>
 
-                    {filteredProblems.length === 0 && (
+                    {!storeLoading && filteredProblems.length === 0 && (
                       <div className="text-center py-12 text-zinc-600 font-mono text-xs border border-dashed border-zinc-800 rounded-2xl">
                         No targets located matching active pipeline filters.
                       </div>
                     )}
                   </div>
+
                 </div>
               )}
 
@@ -572,13 +609,19 @@ export default function ProblemsLobbyWorkspace() {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {[
-                      { title: "Min Stack", diff: "Medium", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", xp: "+250 XP", target: "#dsa", desc: "Solidify stack memory allocation diagnostics." },
-                      { title: "TCP 3-Way Handshake", diff: "Easy", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", xp: "+150 XP", target: "#cn", desc: "Revise TCP trace state graphs & timeouts." },
-                      { title: "B-Tree Depth", diff: "Hard", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", xp: "+450 XP", target: "#sql", desc: "Practice high-load database indexing depth math." }
+                      { title: "Implement Min Stack", diff: "Medium", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", xp: "+250 XP", target: "/problem/A2Z-155", desc: "Solidify stack memory allocation diagnostics." },
+                      { title: "LRU cache (IMPORTANT)", diff: "Medium", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", xp: "+350 XP", target: "/problem/A2Z-146", desc: "Revise LRU eviction policy logic." },
+                      { title: "Average Time of Process per Machine", diff: "Easy", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", xp: "+150 XP", target: "/problem/SQL-010", desc: "Practice SQL query aggregation functions." }
                     ].map((rec, idx) => (
                       <div 
                         key={idx}
-                        onClick={() => window.location.hash = rec.target}
+                        onClick={() => {
+                          if (rec.target.startsWith('/')) {
+                            window.history.pushState(null, '', rec.target);
+                          } else {
+                            window.location.hash = rec.target;
+                          }
+                        }}
                         className="bg-[#0E0E10] hover:bg-zinc-900 border border-zinc-850 hover:border-zinc-700 p-4 rounded-2xl cursor-pointer flex flex-col justify-between min-h-[140px] transition-all"
                       >
                         <div className="space-y-2">
