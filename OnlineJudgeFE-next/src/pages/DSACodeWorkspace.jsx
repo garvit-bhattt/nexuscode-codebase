@@ -28,7 +28,7 @@ const STATIC_FALLBACK_PROBLEM = {
   tags: ["Stack & Queue", "Learning", "Implement Min Stack"]
 };
 
-export default function DSACodeWorkspace() {
+export default function DSACodeWorkspace({ problemId: propProblemId }) {
   const containerRef = useRef(null);
   const [leftWidth, setLeftWidth] = useState(380);
   const [centerWidth, setCenterWidth] = useState(480);
@@ -50,7 +50,7 @@ export default function DSACodeWorkspace() {
   const submissionDetails = useWorkspaceStore((state) => state.submissionDetails);
   const storeError = useWorkspaceStore((state) => state.error);
 
-  const [problemId, setProblemId] = useState(null);
+  const [problemId, setProblemId] = useState(propProblemId || null);
 
   // Local state fallbacks for offline demo
   const [localCode, setLocalCode] = useState(`class MinStack:
@@ -76,17 +76,22 @@ export default function DSACodeWorkspace() {
 
   const getProblemIdFromHash = () => {
     const hash = window.location.hash;
-    const match = hash.match(/\?id=(\d+)/);
-    return match ? parseInt(match[1], 10) : null;
+    const match = hash.match(/\?id=([^&]+)/);
+    return match ? match[1] : null;
   };
 
   useEffect(() => {
-    const pid = getProblemIdFromHash();
-    setProblemId(pid);
-    if (pid) {
-      loadProblem(pid);
+    if (propProblemId) {
+      setProblemId(propProblemId);
+      loadProblem(propProblemId);
+    } else {
+      const pid = getProblemIdFromHash();
+      setProblemId(pid);
+      if (pid) {
+        loadProblem(pid);
+      }
     }
-  }, []);
+  }, [propProblemId]);
 
   // UI helpers
   const currentProblem = activeProblem || STATIC_FALLBACK_PROBLEM;

@@ -85,7 +85,7 @@ services:
 
   frontend:
     build:
-      context: ./OnlineJudgeFE
+      context: ./OnlineJudgeFE-next
       dockerfile: Dockerfile.dev
     command: npm run dev
     environment:
@@ -93,7 +93,7 @@ services:
       - TARGET=http://oj-backend:8000
       - CHOKIDAR_USEPOLLING=true
     volumes:
-      - ./OnlineJudgeFE:/app
+      - ./OnlineJudgeFE-next:/app
       - /app/node_modules
     ports:
       - "8080:8080"

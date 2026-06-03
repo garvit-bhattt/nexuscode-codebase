@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url'
 import path from 'path'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const target = process.env.TARGET || 'http://localhost:8000'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,6 +13,38 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  server: {
+    host: '0.0.0.0',
+    port: 8080,
+    proxy: {
+      '/api': {
+        target: target,
+        changeOrigin: true,
+        headers: {
+          Referer: target
+        }
+      },
+      '/accounts': {
+        target: target,
+        changeOrigin: true,
+        headers: {
+          Referer: target
+        }
+      },
+      '/public': {
+        target: target,
+        changeOrigin: true,
+        headers: {
+          Referer: target
+        }
+      },
+      '/ws': {
+        target: target,
+        changeOrigin: true,
+        ws: true
+      }
+    }
+  },
   resolve: {
     alias: {
       'react': path.resolve(__dirname, 'node_modules/react'),
@@ -22,3 +55,4 @@ export default defineConfig({
     }
   }
 })
+

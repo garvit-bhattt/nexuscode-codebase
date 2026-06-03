@@ -9,16 +9,16 @@ import {
 import useProblemsStore from '../store/useProblemsStore';
 
 const PROBLEMS_DATA = [
-  { id: 1, title: "Two Sum", status: "solved", acceptance: 49.6, difficulty: "Easy", category: "algorithms", topic: "Arrays", company: "Google", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "#unified-workspace" },
-  { id: 2, title: "Min Stack", status: "solved", acceptance: 53.2, difficulty: "Medium", category: "algorithms", topic: "Stack & Queue", company: "Meta", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#dsa" },
-  { id: 3, title: "LRU Page Replacement Simulation", status: "unattempted", acceptance: 42.1, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#os" },
-  { id: 4, title: "Average Time of Process per Machine", status: "solved", acceptance: 68.4, difficulty: "Medium", category: "databases", topic: "Math", company: "Microsoft", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#sql" },
-  { id: 5, title: "TCP 3-Way Handshake Trace", status: "failed", acceptance: 32.7, difficulty: "Easy", category: "algorithms", topic: "Linked List", company: "Apple", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "#cn" },
+  { id: 1, title: "Two Sum", status: "solved", acceptance: 49.6, difficulty: "Easy", category: "algorithms", topic: "Arrays", company: "Google", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "/problem/1" },
+  { id: 2, title: "Min Stack", status: "solved", acceptance: 53.2, difficulty: "Medium", category: "algorithms", topic: "Stack & Queue", company: "Meta", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/2" },
+  { id: 3, title: "LRU Page Replacement Simulation", status: "unattempted", acceptance: 42.1, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/3" },
+  { id: 4, title: "Average Time of Process per Machine", status: "solved", acceptance: 68.4, difficulty: "Medium", category: "databases", topic: "Math", company: "Microsoft", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/4" },
+  { id: 5, title: "TCP 3-Way Handshake Trace", status: "failed", acceptance: 32.7, difficulty: "Easy", category: "algorithms", topic: "Linked List", company: "Apple", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "/problem/5" },
   { id: 6, title: "Design TinyURL Architecture", status: "unattempted", acceptance: 28.5, difficulty: "Hard", category: "algorithms", topic: "Binary Search", company: "Uber", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "#hld" },
-  { id: 7, title: "Lowest Common Ancestor", status: "solved", acceptance: 58.9, difficulty: "Medium", category: "algorithms", topic: "Binary Tree", company: "Google", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#dsa" },
-  { id: 8, title: "Database Index B-Tree Depth", status: "unattempted", acceptance: 45.3, difficulty: "Hard", category: "databases", topic: "Graphs", company: "Meta", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "#sql" },
-  { id: 9, title: "Longest Common Subsequence", status: "unattempted", acceptance: 41.2, difficulty: "Medium", category: "algorithms", topic: "Dynamic Programming", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#unified-workspace" },
-  { id: 10, title: "SQL Department Top Three Salaries", status: "solved", acceptance: 38.9, difficulty: "Hard", category: "databases", topic: "Math", company: "Google", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "#sql" }
+  { id: 7, title: "Lowest Common Ancestor", status: "solved", acceptance: 58.9, difficulty: "Medium", category: "algorithms", topic: "Binary Tree", company: "Google", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/7" },
+  { id: 8, title: "Database Index B-Tree Depth", status: "unattempted", acceptance: 45.3, difficulty: "Hard", category: "databases", topic: "Graphs", company: "Meta", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "/problem/8" },
+  { id: 9, title: "Longest Common Subsequence", status: "unattempted", acceptance: 41.2, difficulty: "Medium", category: "algorithms", topic: "Dynamic Programming", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/9" },
+  { id: 10, title: "SQL Department Top Three Salaries", status: "solved", acceptance: 38.9, difficulty: "Hard", category: "databases", topic: "Math", company: "Google", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "/problem/10" }
 ];
 
 const HEATMAP_DATA = (() => {
@@ -152,15 +152,6 @@ export default function ProblemsLobbyWorkspace() {
   const getProblemsList = () => {
     if (storeProblems && storeProblems.length > 0) {
       return storeProblems.map(p => {
-        let route = '#unified-workspace';
-        if (p.problem_type === 'dsa') route = '#dsa';
-        else if (p.problem_type === 'sql') route = '#sql';
-        else if (p.problem_type === 'os') route = '#os';
-        else if (p.problem_type === 'cn') route = '#cn';
-        else if (p.problem_type === 'viva') route = '#viva';
-        else if (p.problem_type === 'hld') route = '#hld';
-        else if (p.problem_type === 'lld') route = '#lld';
-
         const acceptance = p.submission_number > 0 
           ? Math.round((p.accepted_number / p.submission_number) * 1000) / 10 
           : 50.0;
@@ -182,7 +173,7 @@ export default function ProblemsLobbyWorkspace() {
           topic: p.tags?.[0] || "General",
           company: p.source || "NexusCode",
           color: diffColor,
-          route: `${route}?id=${p.id}`
+          route: `/problem/${p.id}`
         };
       });
     }
@@ -336,7 +327,13 @@ export default function ProblemsLobbyWorkspace() {
                 key={idx}
                 whileHover={{ y: -4, scale: 1.01 }}
                 transition={{ type: "spring", stiffness: 350, damping: 25 }}
-                onClick={() => window.location.hash = plan.route}
+                onClick={() => {
+                  if (plan.route.startsWith('/')) {
+                    window.history.pushState(null, '', plan.route);
+                  } else {
+                    window.location.hash = plan.route;
+                  }
+                }}
                 className={`bg-gradient-to-tr ${plan.color} border rounded-3xl p-5 relative overflow-hidden flex flex-col justify-between min-h-[160px] shadow-lg shadow-black/10 cursor-pointer`}
               >
                 <div className="absolute -top-6 -right-6 w-20 h-20 bg-white/5 rounded-full blur-xl pointer-events-none" />
@@ -510,7 +507,11 @@ export default function ProblemsLobbyWorkspace() {
                           exit={{ opacity: 0, y: -5 }}
                           onClick={() => {
                             if (p.route) {
-                              window.location.hash = p.route;
+                              if (p.route.startsWith('/')) {
+                                window.history.pushState(null, '', p.route);
+                              } else {
+                                window.location.hash = p.route;
+                              }
                             }
                           }}
                           className="p-4 bg-zinc-950/40 hover:bg-[#1C1C24]/30 border border-zinc-900 hover:border-zinc-800 rounded-2xl flex items-center justify-between cursor-pointer transition-all shadow-sm"

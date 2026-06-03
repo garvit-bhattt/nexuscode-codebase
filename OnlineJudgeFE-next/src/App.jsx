@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Flame, Clock, Award, User, LogOut, Code2, Play, Send, ChevronDown } from 'lucide-react';
 import useAuthStore from './store/useAuthStore';
 
-// Import the mockups from the workspace mockups folder
+// Import the workspaces and mockups
+import ProblemDetailLoader from './pages/ProblemDetailLoader';
 import DSACodeWorkspace from './pages/DSACodeWorkspace';
 import SQLWorkspace from './pages/SQLWorkspace';
 import VivaWorkspace from './pages/VivaWorkspace';
@@ -30,39 +31,145 @@ export default function App() {
     checkSession();
   }, []);
 
-  const [activeMockup, setActiveMockup] = useState(null); // null | 'dsa' | 'sql' | 'viva' | 'hld' | 'lld' | 'os' | 'cn'
   const [timeLeft, setTimeLeft] = useState(2700); // 45 minutes in seconds
   const [showDropdown, setShowDropdown] = useState(false);
 
+  // Parse pathnames and hashes to dynamic routes
+  const parseRoute = () => {
+    const path = window.location.pathname;
+    const hash = window.location.hash;
+
+    // Check pathname routing first
+    if (path.startsWith('/problem/') || path.startsWith('/nexuscode/')) {
+      const segments = path.split('/');
+      const id = segments[2];
+      if (id) {
+        return { page: 'problem-detail', params: { problemId: id } };
+      }
+    }
+
+    if (path.startsWith('/discussion/')) {
+      const segments = path.split('/');
+      const id = segments[2];
+      if (id) {
+        return { page: 'discussion-detail', params: { discussionId: id } };
+      }
+    }
+
+    if (path === '/discussions') {
+      return { page: 'discussions', params: {} };
+    }
+
+    if (path === '/login') {
+      return { page: 'login', params: {} };
+    }
+
+    if (path === '/register') {
+      return { page: 'register', params: {} };
+    }
+
+    if (path === '/dashboard') {
+      return { page: 'dashboard', params: {} };
+    }
+
+    if (path === '/contest') {
+      return { page: 'contest', params: {} };
+    }
+
+    if (path.startsWith('/contest/')) {
+      const segments = path.split('/');
+      if (segments[3] === 'lobby') {
+        return { page: 'contest-lobby', params: { contestId: segments[2] } };
+      }
+    }
+
+    if (path === '/mockups') {
+      return { page: 'mockup-suite', params: {} };
+    }
+
+    // Fallback to Hash routing (for backwards compatibility/mockup toggling)
+    if (hash && hash !== '#') {
+      const cleanHash = hash.replace('#', '');
+      const [hashPath, queryStr] = cleanHash.split('?');
+      
+      const queryParams = {};
+      if (queryStr) {
+        queryStr.split('&').forEach(part => {
+          const [k, v] = part.split('=');
+          if (k) queryParams[k] = decodeURIComponent(v || '');
+        });
+      }
+
+      if (hashPath.startsWith('discussion/')) {
+        const id = hashPath.split('/')[1];
+        return { page: 'discussion-detail', params: { discussionId: id } };
+      }
+
+      if (hashPath === 'problems-lobby' || hashPath === 'problems') {
+        return { page: 'problems-lobby', params: {} };
+      }
+
+      const id = queryParams.id;
+      if (['dsa', 'sql', 'os', 'cn', 'viva'].includes(hashPath)) {
+        if (id) {
+          return { page: 'problem-detail', params: { problemId: id } };
+        } else {
+          return { page: hashPath, params: {} };
+        }
+      }
+
+      return { page: hashPath, params: queryParams };
+    }
+
+    // Default route
+    if (path === '/' || path === '/problem') {
+      return { page: 'problems-lobby', params: {} };
+    }
+
+    return { page: 'problems-lobby', params: {} };
+  };
+
+  const [route, setRoute] = useState(parseRoute());
+
+  // Listen to path history changes and hash changes
+  useEffect(() => {
+    const handleLocationChange = () => {
+      setRoute(parseRoute());
+    };
+
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    
+    // Intercept pushState and replaceState to trigger re-routing
+    const originalPushState = window.history.pushState;
+    const originalReplaceState = window.history.replaceState;
+
+    window.history.pushState = function (...args) {
+      originalPushState.apply(this, args);
+      handleLocationChange();
+    };
+
+    window.history.replaceState = function (...args) {
+      originalReplaceState.apply(this, args);
+      handleLocationChange();
+    };
+
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+      window.history.pushState = originalPushState;
+      window.history.replaceState = originalReplaceState;
+    };
+  }, []);
+
   // Auto decrement timer
   useEffect(() => {
-    if (!activeMockup) return;
+    if (route.page === 'problems-lobby' || route.page === 'mockup-suite') return;
     const timer = setInterval(() => {
       setTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
-  }, [activeMockup]);
-
-  // Dynamic Hash-based routing for all mockup pages
-  useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash;
-      if (!hash || hash === '#') {
-        setActiveMockup(null);
-        return;
-      }
-      const cleanHash = hash.replace('#', '');
-      const hashPath = cleanHash.split('?')[0];
-      if (hashPath.startsWith('discussion/')) {
-        setActiveMockup('discussion-detail');
-        return;
-      }
-      setActiveMockup(hashPath);
-    };
-    window.addEventListener('hashchange', handleHashChange);
-    handleHashChange();
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+  }, [route.page]);
 
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
@@ -91,26 +198,41 @@ export default function App() {
   ];
 
   const handlePrev = () => {
-    const currentIndex = mockupsList.findIndex(m => m.id === activeMockup);
+    const currentIndex = mockupsList.findIndex(m => m.id === route.page);
     const prevIndex = (currentIndex - 1 + mockupsList.length) % mockupsList.length;
-    setActiveMockup(mockupsList[prevIndex].id);
+    const targetPage = mockupsList[prevIndex].id;
+    if (['problems-lobby', 'login', 'register', 'dashboard', 'discussions'].includes(targetPage)) {
+      window.history.pushState(null, '', `/${targetPage === 'problems-lobby' ? 'problem' : targetPage}`);
+    } else {
+      window.location.hash = `#${targetPage}`;
+    }
   };
 
   const handleNext = () => {
-    const currentIndex = mockupsList.findIndex(m => m.id === activeMockup);
+    const currentIndex = mockupsList.findIndex(m => m.id === route.page);
     const nextIndex = (currentIndex + 1) % mockupsList.length;
-    setActiveMockup(nextIndex === 0 ? mockupsList[0].id : mockupsList[nextIndex].id);
+    const targetPage = mockupsList[nextIndex].id;
+    if (['problems-lobby', 'login', 'register', 'dashboard', 'discussions'].includes(targetPage)) {
+      window.history.pushState(null, '', `/${targetPage === 'problems-lobby' ? 'problem' : targetPage}`);
+    } else {
+      window.location.hash = `#${targetPage}`;
+    }
   };
 
   const handleShuffle = () => {
-    const remaining = mockupsList.filter(m => m.id !== activeMockup);
+    const remaining = mockupsList.filter(m => m.id !== route.page);
     if (remaining.length === 0) return;
     const randomIndex = Math.floor(Math.random() * remaining.length);
-    setActiveMockup(remaining[randomIndex].id);
+    const targetPage = remaining[randomIndex].id;
+    if (['problems-lobby', 'login', 'register', 'dashboard', 'discussions'].includes(targetPage)) {
+      window.history.pushState(null, '', `/${targetPage === 'problems-lobby' ? 'problem' : targetPage}`);
+    } else {
+      window.location.hash = `#${targetPage}`;
+    }
   };
 
-  // Render selection dashboard if no mockup is selected
-  if (!activeMockup) {
+  // Render selection dashboard if route.page is mockup-suite
+  if (route.page === 'mockup-suite') {
     return (
       <div className="min-h-screen bg-[#030303] text-[#F4F4F5] p-8 md:p-16 flex flex-col items-center select-none relative">
         <div className="absolute top-0 w-full max-w-7xl h-[300px] bg-gradient-to-r from-[#6366F1]/5 via-[#06B6D4]/5 to-[#10B981]/5 blur-[80px] pointer-events-none rounded-full" />
@@ -138,7 +260,13 @@ export default function App() {
             return (
               <div
                 key={m.id}
-                onClick={() => window.location.hash = `#${m.id}`}
+                onClick={() => {
+                  if (['problems-lobby', 'login', 'register', 'dashboard', 'discussions'].includes(m.id)) {
+                    window.history.pushState(null, '', `/${m.id === 'problems-lobby' ? 'problem' : m.id}`);
+                  } else {
+                    window.location.hash = `#${m.id}`;
+                  }
+                }}
                 className="group relative p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] hover:border-[#6366F1]/60 hover:bg-[#0F0F11]/80 hover:shadow-2xl hover:shadow-[#6366F1]/5 cursor-pointer transition-all duration-300 flex flex-col justify-between"
               >
                 <div className="absolute inset-0 bg-gradient-to-tr from-[#6366F1]/0 to-[#06B6D4]/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
@@ -169,8 +297,20 @@ export default function App() {
     );
   }
 
-  const activeMockupObj = mockupsList.find(m => m.id === activeMockup);
-  const ActiveComponent = activeMockupObj.component;
+  // Resolve component to render
+  let ActiveComponent = null;
+  let componentProps = {};
+
+  if (route.page === 'problem-detail') {
+    ActiveComponent = ProblemDetailLoader;
+    componentProps = { problemId: route.params.problemId };
+  } else if (route.page === 'discussion-detail') {
+    ActiveComponent = DiscussionDetailWorkspace;
+    componentProps = { threadId: route.params.discussionId };
+  } else {
+    const match = mockupsList.find(m => m.id === route.page);
+    ActiveComponent = match ? match.component : ProblemsLobbyWorkspace;
+  }
 
   return (
     <div className="h-screen w-screen flex flex-col bg-[#030303] text-[#F4F4F5] overflow-hidden select-none">
@@ -180,8 +320,8 @@ export default function App() {
         {/* Left Side: Brand Logo (Only Logo, No Branding Text) & Problem Navigation */}
         <div className="flex items-center gap-4">
           <div 
-            onClick={() => window.location.hash = ''}
-            className="cursor-pointer select-none font-extrabold text-[1.4rem] text-white pr-6"
+            onClick={() => window.history.pushState(null, '', '/problem')}
+            className="cursor-pointer select-none font-extrabold text-[1.4rem] text-white pr-6 animate-pulse"
           >
             N
           </div>
@@ -250,11 +390,15 @@ export default function App() {
                   <div
                     key={m.id}
                     onClick={() => {
-                      setActiveMockup(m.id);
+                      if (['problems-lobby', 'login', 'register', 'dashboard', 'discussions'].includes(m.id)) {
+                        window.history.pushState(null, '', `/${m.id === 'problems-lobby' ? 'problem' : m.id}`);
+                      } else {
+                        window.location.hash = `#${m.id}`;
+                      }
                       setShowDropdown(false);
                     }}
                     className={`p-2.5 rounded-lg cursor-pointer text-xs transition-all duration-200 flex flex-col gap-0.5 ${
-                      m.id === activeMockup
+                      m.id === route.page
                         ? 'bg-[#6366F1]/10 text-white font-semibold border border-[#6366F1]/30'
                         : 'text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-white'
                     }`}
@@ -284,7 +428,7 @@ export default function App() {
         {/* Right: Dashboard link & User Profile */}
         <div className="flex items-center gap-3">
           <button
-            onClick={() => window.location.hash = ''}
+            onClick={() => window.history.pushState(null, '', '/problem')}
             className="text-xs font-semibold text-[#A1A1AA] hover:text-white hover:underline cursor-pointer"
           >
             Lobby Dashboard
@@ -293,7 +437,11 @@ export default function App() {
           <div className="h-4 w-[1px] bg-[#1F1F23]" />
           
           {isAuthenticated && user ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#1F1F23] bg-white/[0.02] hover:bg-white/[0.05] transition-all cursor-pointer" title="User Profile">
+            <div 
+              onClick={() => window.history.pushState(null, '', '/dashboard')}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#1F1F23] bg-white/[0.02] hover:bg-white/[0.05] transition-all cursor-pointer" 
+              title="User Profile"
+            >
               <div className="w-5 h-5 rounded-full bg-[#6366F1] flex items-center justify-center text-[10px] font-bold text-white uppercase">
                 {user.username?.substring(0, 2) || 'NC'}
               </div>
@@ -301,7 +449,7 @@ export default function App() {
             </div>
           ) : (
             <div 
-              onClick={() => window.location.hash = '#login'}
+              onClick={() => window.history.pushState(null, '', '/login')}
               className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/[0.05] transition-all cursor-pointer" 
               title="Sign In"
             >
@@ -311,9 +459,9 @@ export default function App() {
         </div>
       </header>
 
-      {/* ── ACTIVE MOCKUP CONTAINER ────────────────────────────────────────── */}
+      {/* ── ACTIVE CONTAINER ────────────────────────────────────────── */}
       <div className="flex-1 h-[calc(100vh-52px)] w-full overflow-hidden relative">
-        <ActiveComponent />
+        <ActiveComponent {...componentProps} />
       </div>
     </div>
   );

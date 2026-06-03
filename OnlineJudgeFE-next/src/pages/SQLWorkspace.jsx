@@ -24,7 +24,7 @@ const STATIC_FALLBACK_TESTCASES = [
   }
 ];
 
-export default function SQLWorkspace() {
+export default function SQLWorkspace({ problemId: propProblemId }) {
   const containerRef = useRef(null);
   const [leftWidth, setLeftWidth] = useState(380);
 
@@ -42,7 +42,7 @@ export default function SQLWorkspace() {
   const gradingResult = useWorkspaceStore((state) => state.gradingResult);
   const submissionDetails = useWorkspaceStore((state) => state.submissionDetails);
   
-  const [problemId, setProblemId] = useState(null);
+  const [problemId, setProblemId] = useState(propProblemId || null);
 
   // Local state fallbacks for offline demo
   const [localQuery, setLocalQuery] = useState('-- Write your SQL query here\nSELECT machine_id, ROUND(AVG(timestamp), 3) AS processing_time\nFROM Activity\nGROUP BY machine_id;');
@@ -51,17 +51,22 @@ export default function SQLWorkspace() {
 
   const getProblemIdFromHash = () => {
     const hash = window.location.hash;
-    const match = hash.match(/\?id=(\d+)/);
-    return match ? parseInt(match[1], 10) : null;
+    const match = hash.match(/\?id=([^&]+)/);
+    return match ? match[1] : null;
   };
 
   useEffect(() => {
-    const pid = getProblemIdFromHash();
-    setProblemId(pid);
-    if (pid) {
-      loadProblem(pid);
+    if (propProblemId) {
+      setProblemId(propProblemId);
+      loadProblem(propProblemId);
+    } else {
+      const pid = getProblemIdFromHash();
+      setProblemId(pid);
+      if (pid) {
+        loadProblem(pid);
+      }
     }
-  }, []);
+  }, [propProblemId]);
 
   const isOnline = !!activeProblem;
   const currentQuery = isOnline ? sourceCode : localQuery;
