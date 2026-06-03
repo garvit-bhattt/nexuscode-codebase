@@ -86,13 +86,6 @@ export default function CNWorkspace({ problemId: propProblemId }) {
   useEffect(() => {
     if (propProblemId) {
       setProblemId(propProblemId);
-      const isAlreadyLoaded = activeProblem && (
-        String(activeProblem.id) === String(propProblemId) || 
-        String(activeProblem._id) === String(propProblemId)
-      );
-      if (!isAlreadyLoaded && !storeLoading) {
-        loadProblem(propProblemId);
-      }
     } else {
       const pid = getProblemIdFromHash();
       setProblemId(pid);
