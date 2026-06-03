@@ -176,6 +176,9 @@ services:
       - ./JudgeServer/server/judge_client.py:/app/judge_client.py
       - ./JudgeServer/server/sql_executor.py:/app/sql_executor.py
       - ./JudgeServer/server/server.py:/app/server.py
+      - ./JudgeServer/server/config.py:/app/config.py
+      - ./JudgeServer/server/entrypoint.sh:/app/entrypoint.sh
+      - ./JudgeServer/server/sync_test_cases.py:/app/sync_test_cases.py
       - ./app:/app/app
       - ./JudgeServer/server/service.py:/app/service.py
       - judge_log_dev:/log

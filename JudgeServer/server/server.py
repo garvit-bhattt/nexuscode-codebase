@@ -612,6 +612,18 @@ class JudgeServer:
                 test_case_info = TEST_CASE_INFO_CACHE.get(test_case_id)
 
                 if not test_case_info and not init_test_case_dir:
+                    # Dynamically copy/sync the testcase folder from /test_case to TEST_CASE_DIR if missing
+                    # This ensures newly uploaded test cases are automatically localized on first run
+                    local_path = os.path.join(TEST_CASE_DIR, test_case_id)
+                    fallback_path = os.path.join("/test_case", test_case_id)
+                    if TEST_CASE_DIR != "/test_case" and not os.path.exists(local_path) and os.path.exists(fallback_path):
+                        try:
+                            import subprocess
+                            subprocess.run(["cp", "-r", fallback_path, local_path], check=True)
+                            logger.info(f"Dynamically localized test cases for {test_case_id}")
+                        except Exception as e:
+                            logger.error(f"Failed to dynamically localize test cases for {test_case_id}: {e}")
+
                     try:
                         test_case_info = load_test_case_info(test_case_id, is_spj=is_spj)
                     except Exception as e:

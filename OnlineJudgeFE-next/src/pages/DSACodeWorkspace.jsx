@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Send, RotateCcw, FileText, Info, ListTodo, CheckCircle2, TerminalSquare, AlertCircle, BookOpen, MessageSquare, ShieldAlert, Sparkles, SendHorizontal, Home } from 'lucide-react';
+import { Play, Send, RotateCcw, FileText, Info, ListTodo, CheckCircle2, TerminalSquare, AlertCircle, BookOpen, MessageSquare, ShieldAlert, Sparkles, SendHorizontal, Home, Clock, Cpu, Bug, ServerCrash, XCircle } from 'lucide-react';
 import useWorkspaceStore from '../store/useWorkspaceStore';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
@@ -8,7 +8,88 @@ import CodeEditor from '../components/ui/CodeEditor';
 import Input from '../components/ui/Input';
 import api from '../utils/api';
 
-
+const getStatusConfig = (result) => {
+  switch (result) {
+    case 0:
+      return {
+        label: 'Accepted',
+        colorClass: 'bg-[#10B981]/10 text-[#10B981] border-[#10B981]/20',
+        textColor: 'text-[#10B981]',
+        icon: CheckCircle2
+      };
+    case -1:
+      return {
+        label: 'Wrong Answer',
+        colorClass: 'bg-rose-500/10 text-rose-500 border-rose-500/20',
+        textColor: 'text-rose-500',
+        icon: XCircle
+      };
+    case -2:
+      return {
+        label: 'Compile Error',
+        colorClass: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
+        textColor: 'text-amber-500',
+        icon: AlertCircle
+      };
+    case 1:
+    case 2:
+      return {
+        label: 'Time Limit Exceeded',
+        colorClass: 'bg-orange-500/10 text-orange-500 border-orange-500/20',
+        textColor: 'text-orange-500',
+        icon: Clock
+      };
+    case 3:
+      return {
+        label: 'Memory Limit Exceeded',
+        colorClass: 'bg-orange-400/10 text-orange-400 border-orange-400/20',
+        textColor: 'text-orange-400',
+        icon: Cpu
+      };
+    case 4:
+      return {
+        label: 'Runtime Error',
+        colorClass: 'bg-red-500/10 text-red-500 border-red-500/20',
+        textColor: 'text-red-500',
+        icon: Bug
+      };
+    case 5:
+      return {
+        label: 'System Error',
+        colorClass: 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20',
+        textColor: 'text-zinc-400',
+        icon: ServerCrash
+      };
+    case 6:
+      return {
+        label: 'Pending',
+        colorClass: 'bg-zinc-800/10 text-zinc-500 border-zinc-800/20',
+        textColor: 'text-zinc-500',
+        icon: Info
+      };
+    case 7:
+      return {
+        label: 'Judging',
+        colorClass: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
+        textColor: 'text-blue-500',
+        icon: Sparkles
+      };
+    case 8:
+      return {
+        label: 'Partially Accepted',
+        colorClass: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
+        textColor: 'text-emerald-500',
+        icon: CheckCircle2
+      };
+    default:
+      return {
+        label: 'Failed',
+        colorClass: 'bg-red-500/10 text-red-400 border-red-500/20',
+        textColor: 'text-red-400',
+        icon: XCircle
+      };
+  }
+};
 
 export default function DSACodeWorkspace({ problemId: propProblemId }) {
   const containerRef = useRef(null);
@@ -319,23 +400,16 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
                     <div key={sub.id} className="p-4 rounded-xl bg-[#0B0B0D] border border-zinc-800/80 hover:border-zinc-700 transition-all space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          {sub.result === 0 ? (
-                            <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/20">
-                              Accepted
-                            </span>
-                          ) : sub.result === -1 ? (
-                            <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-rose-500/10 text-rose-500 border border-rose-500/20">
-                              Wrong Answer
-                            </span>
-                          ) : sub.result === -2 ? (
-                            <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                              Compile Error
-                            </span>
-                          ) : (
-                            <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-orange-500/10 text-orange-500 border border-orange-500/20">
-                              Failed
-                            </span>
-                          )}
+                          {(() => {
+                            const config = getStatusConfig(sub.result);
+                            const StatusIcon = config.icon;
+                            return (
+                              <span className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full border flex items-center gap-1.5 ${config.colorClass}`}>
+                                <StatusIcon size={10} />
+                                {config.label}
+                              </span>
+                            );
+                          })()}
                           <span className="text-[10px] font-semibold text-zinc-500 bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800 uppercase">
                             {sub.language}
                           </span>
@@ -486,14 +560,41 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
 
               {gradingStatus === 'finished' && (
                 <div className="w-full space-y-4 animate-fadeIn">
-                  <div className={`flex items-center gap-2 font-semibold text-sm ${gradingResult === 'Accepted' ? 'text-[#10B981]' : 'text-rose-500'}`}>
-                    <CheckCircle2 size={16} />
+                  <div className={`flex items-center gap-2 font-semibold text-sm ${
+                    gradingResult === 'Accepted' || gradingResult === 'Partially Accepted'
+                      ? 'text-[#10B981]' 
+                      : gradingResult === 'Compile Error'
+                      ? 'text-amber-500'
+                      : gradingResult === 'Time Limit Exceeded' || gradingResult === 'Memory Limit Exceeded'
+                      ? 'text-orange-500'
+                      : gradingResult === 'Wrong Answer'
+                      ? 'text-rose-500'
+                      : 'text-red-500'
+                  }`}>
+                    {(() => {
+                      let IconComponent = CheckCircle2;
+                      if (gradingResult === 'Wrong Answer' || gradingResult === 'Failed') IconComponent = XCircle;
+                      else if (gradingResult === 'Compile Error') IconComponent = AlertCircle;
+                      else if (gradingResult === 'Time Limit Exceeded') IconComponent = Clock;
+                      else if (gradingResult === 'Memory Limit Exceeded') IconComponent = Cpu;
+                      else if (gradingResult === 'Runtime Error') IconComponent = Bug;
+                      else if (gradingResult === 'System Error') IconComponent = ServerCrash;
+                      return <IconComponent size={16} />;
+                    })()}
                     {gradingResult}
                   </div>
                   {submissionDetails && (
                     <div className="p-4 rounded-xl bg-[#070708] border border-[#1F1F23] space-y-2 text-[#A1A1AA]">
-                      <p className="text-white font-bold">Runtime: <span className="text-[#06B6D4]">{submissionDetails.time_cost} ms</span></p>
-                      <p className="text-white font-bold">Memory: <span className="text-[#06B6D4]">{Math.round(submissionDetails.memory_cost / 1024 / 102.4) / 10} MB</span></p>
+                      <p className="text-white font-bold">Runtime: <span className="text-[#06B6D4]">
+                        {submissionDetails.statistic_info?.time_cost !== undefined 
+                          ? `${submissionDetails.statistic_info.time_cost} ms` 
+                          : 'N/A'}
+                      </span></p>
+                      <p className="text-white font-bold">Memory: <span className="text-[#06B6D4]">
+                        {submissionDetails.statistic_info?.memory_cost !== undefined 
+                          ? `${Math.round(submissionDetails.statistic_info.memory_cost / 1024 / 102.4) / 10} MB` 
+                          : 'N/A'}
+                      </span></p>
                       {submissionDetails.statistic_info?.err_info && (
                         <pre className="bg-zinc-950 p-2 border border-rose-500/20 text-rose-400 rounded-lg text-[10px] whitespace-pre-wrap break-all max-w-full">
                           {submissionDetails.statistic_info.err_info}

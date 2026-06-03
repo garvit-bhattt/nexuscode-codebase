@@ -23,4 +23,4 @@ RUN_USER_UID = 902
 RUN_GROUP_GID = 902
 
 # Internal Test Case directory mapping
-TEST_CASE_DIR = "/test_case"
+TEST_CASE_DIR = os.environ.get("TEST_CASE_DIR", "/test_case")
