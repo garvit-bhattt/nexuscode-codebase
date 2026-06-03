@@ -36,8 +36,8 @@ class ChooseJudgeServer:
         self.server = None
     def __enter__(self) -> JudgeServer:
         with transaction.atomic():
-            # Increased threshold to 30s as standard heartbeat is ~10s
-            healthy_since = timezone.now() - timezone.timedelta(seconds=30)
+            # Increased threshold to 45s to accommodate 30s heartbeat intervals safely
+            healthy_since = timezone.now() - timezone.timedelta(seconds=45)
             servers = list(
                 JudgeServer.objects
                 .select_for_update(skip_locked=True)

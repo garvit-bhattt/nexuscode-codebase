@@ -42,6 +42,7 @@ export default function CodeEditor({
     fontSize: 14,
     fontFamily: "'Fira Code', 'JetBrains Mono', 'Courier New', Courier, monospace",
     automaticLayout: true,
+    wordWrap: 'on',
     minimap: { enabled: false },
     padding: { top: 16, bottom: 16 },
     scrollBeyondLastLine: false,

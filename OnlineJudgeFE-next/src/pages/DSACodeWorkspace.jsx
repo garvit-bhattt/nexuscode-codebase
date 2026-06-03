@@ -142,6 +142,16 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
 
   return (
     <div ref={containerRef} className="flex h-full w-full bg-[#030303] text-[#F4F4F5] font-sans overflow-hidden">
+      <style>{`
+        .panel-word-wrap pre, 
+        .panel-word-wrap code,
+        .panel-word-wrap p,
+        .panel-word-wrap div,
+        .panel-word-wrap span {
+          white-space: pre-wrap !important;
+          word-break: break-word !important;
+        }
+      `}</style>
       
       {/* ── FAR LEFT: SIGNATURE VERTICAL DOCK ───────────────────────────────── */}
       <div className="w-[52px] bg-[#09090B] border-r border-[#1F1F23]/80 flex flex-col items-center py-4 gap-4 flex-shrink-0 z-30 justify-between h-full">
@@ -196,20 +206,20 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
           </span>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6 panel-word-wrap">
           {activePanel === 'description' && (
             <div className="space-y-5 animate-fadeIn">
               <h1 className="text-2xl font-bold tracking-tight">{activeProblem.title}</h1>
               
               <div 
-                className="space-y-4 text-sm text-[#A1A1AA] leading-relaxed"
+                className="space-y-4 text-sm text-[#A1A1AA] leading-relaxed break-words whitespace-pre-wrap"
                 dangerouslySetInnerHTML={{ __html: activeProblem.description }}
               />
 
               {activeProblem.samples && activeProblem.samples.map((sample, idx) => (
                 <div key={idx} className="space-y-3">
                   <h3 className="font-bold text-white text-xs uppercase tracking-wider">Example {idx + 1}:</h3>
-                  <div className="p-4 rounded-xl bg-[#070708] border border-[#1F1F23] font-mono text-xs space-y-2 text-[#A1A1AA] overflow-x-auto">
+                  <div className="p-4 rounded-xl bg-[#070708] border border-[#1F1F23] font-mono text-xs space-y-2 text-[#A1A1AA] whitespace-pre-wrap break-all">
                     <p><span className="text-[#6366F1] font-semibold">Input:</span> <br />{sample.input}</p>
                     <p><span className="text-[#10B981] font-semibold">Output:</span> <br />{sample.output}</p>
                   </div>
@@ -371,7 +381,7 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 font-mono text-xs text-[#A1A1AA] leading-relaxed">
+        <div className="flex-1 overflow-y-auto p-5 font-mono text-xs text-[#A1A1AA] leading-relaxed panel-word-wrap">
           {activeConsoleTab === 'console' && (
             <div className="h-full flex flex-col justify-center items-center">
               {gradingStatus === 'idle' && (
@@ -399,7 +409,7 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
                       <p className="text-white font-bold">Runtime: <span className="text-[#06B6D4]">{submissionDetails.time_cost} ms</span></p>
                       <p className="text-white font-bold">Memory: <span className="text-[#06B6D4]">{Math.round(submissionDetails.memory_cost / 1024 / 102.4) / 10} MB</span></p>
                       {submissionDetails.statistic_info?.err_info && (
-                        <pre className="bg-zinc-950 p-2 border border-rose-500/20 text-rose-400 rounded-lg text-[10px] overflow-auto max-w-full">
+                        <pre className="bg-zinc-950 p-2 border border-rose-500/20 text-rose-400 rounded-lg text-[10px] whitespace-pre-wrap break-all max-w-full">
                           {submissionDetails.statistic_info.err_info}
                         </pre>
                       )}

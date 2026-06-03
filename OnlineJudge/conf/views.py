@@ -285,7 +285,7 @@ class DashboardInfoAPI(APIView):
         recent_contest_count = contests_qs.exclude(end_time__lt=timezone.now()).count()
         
         # Judge servers are system-wide, but we might hide them for regular admins later in the UI
-        heartbeat_threshold = timezone.now() - timedelta(seconds=10)
+        heartbeat_threshold = timezone.now() - timedelta(seconds=45)
         judge_server_count = JudgeServer.objects.filter(last_heartbeat__gte=heartbeat_threshold, is_disabled=False).count()
 
         # Last 14 days statistics

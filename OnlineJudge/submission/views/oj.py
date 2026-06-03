@@ -366,7 +366,7 @@ class CodeRunAPI(CSRFExemptAPIView):
                 from django.utils import timezone
                 from datetime import timedelta
                 # Use heartbeat check instead of the property for database filtering
-                heartbeat_threshold = timezone.now() - timedelta(seconds=10)
+                heartbeat_threshold = timezone.now() - timedelta(seconds=45)
                 server = JudgeServer.objects.filter(is_disabled=False, last_heartbeat__gte=heartbeat_threshold).order_by("task_number").first()
                 if not server:
                     return self.error("No available judge server")
@@ -390,11 +390,17 @@ class CodeRunAPI(CSRFExemptAPIView):
                     "io_mode": problem.io_mode
                 }
                 
+                from utils.hmac_auth import sign_judge_request
                 try:
+                    headers = {
+                        "X-Judge-Server-Token": token,
+                        "Content-Type": "application/json"
+                    }
+                    headers.update(sign_judge_request("POST", "/judge", judge_data))
                     r = requests.post(
                         urljoin(server.service_url, "/judge"),
                         json=judge_data,
-                        headers={"X-Judge-Server-Token": token},
+                        headers=headers,
                         timeout=max(problem.time_limit * 3 / 1000 + 5, 15)
                     )
                     result = r.json()
