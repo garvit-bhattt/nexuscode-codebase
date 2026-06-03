@@ -14,7 +14,7 @@ chmod 710 /judger/spj_exe
 
 # Initialize local container storage directory for dynamic test case mirroring
 mkdir -p /test_case_local
-export TEST_CASE_DIR=/test_case
+export TEST_CASE_DIR=/test_case_local
 
 export WORKER_NUM=4;
 
