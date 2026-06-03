@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Award, Zap, BarChart3, Database, Network, Code, FileCode, CheckCircle, XCircle, AlertTriangle, ArrowUpRight, Flame, Trophy, Calendar, Cpu } from 'lucide-react';
+import useAuthStore from '../store/useAuthStore';
 
 const RECENT_SUBMISSIONS = [
   { id: 1, problem: 'Min Stack', status: 'Accepted', lang: 'C++', runtime: '12ms', time: '2 hours ago', difficulty: 'Medium', statusColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
@@ -42,6 +43,9 @@ const generateHeatmap = () => {
 const HEATMAP_GRID = generateHeatmap();
 
 export default function DashboardWorkspace() {
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
   const [hoveredStar, setHoveredStar] = useState(null);
   const [mousePos, setMousePos] = useState({ x: 600, y: 400 });
   const containerRef = useRef(null);
@@ -142,17 +146,17 @@ export default function DashboardWorkspace() {
         >
           <div className="flex items-center gap-4.5">
             <div className="w-16 h-16 rounded-[20px] bg-gradient-to-tr from-[#EA580C] to-[#F97316] p-[2px] shadow-lg shadow-orange-500/10">
-              <div className="w-full h-full rounded-[18px] bg-[#0B0B0D] flex items-center justify-center text-white text-xl font-black">
-                AP
+              <div className="w-full h-full rounded-[18px] bg-[#0B0B0D] flex items-center justify-center text-white text-xl font-black uppercase">
+                {isAuthenticated && user?.username ? user.username.substring(0, 2) : 'AP'}
               </div>
             </div>
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-black text-white tracking-tight leading-none">
-                  Welcome back, <span className="text-[#F97316]">anant_pandey</span>
+                  Welcome back, <span className="text-[#F97316]">{isAuthenticated && user?.username ? user.username : 'Guest'}</span>
                 </h2>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-orange-500/20 bg-orange-500/10 text-[#F97316] font-mono">
-                  Specialist
+                  {user?.admin_type === 'SuperAdmin' || user?.admin_type === 'Admin' ? user.admin_type : 'Specialist'}
                 </span>
               </div>
               <div className="flex flex-col gap-1 w-48">

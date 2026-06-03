@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Network, ArrowRight, ShieldAlert, Cpu, Sparkles, RotateCcw, Send, Settings, CheckCircle2, Terminal, FileText, ListTodo, BookOpen, MessageSquare, Info, SendHorizontal, TerminalSquare } from 'lucide-react';
+import { Network, ArrowRight, ShieldAlert, Cpu, Sparkles, RotateCcw, Send, Settings, CheckCircle2, Terminal, FileText, ListTodo, BookOpen, MessageSquare, Info, SendHorizontal, TerminalSquare, Home } from 'lucide-react';
 import useWorkspaceStore from '../store/useWorkspaceStore';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
@@ -191,18 +191,26 @@ export default function CNWorkspace({ problemId: propProblemId }) {
             </button>
           ))}
         </div>
-
-        <button
-          onClick={() => setActivePanel('report')}
-          className={`w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all ${
-            activePanel === 'report'
-              ? 'bg-[#F43F5E]/15 text-[#F43F5E] border border-[#F43F5E]/40'
-              : 'text-[#A1A1AA] hover:bg-[#F43F5E]/10 hover:text-[#F43F5E]'
-          }`}
-          title="Report Issue"
-        >
-          <ShieldAlert size={18} />
-        </button>
+        <div className="flex flex-col items-center gap-4 w-full">
+          <button
+            onClick={() => setActivePanel('report')}
+            className={`w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all ${
+              activePanel === 'report'
+                ? 'bg-[#F43F5E]/15 text-[#F43F5E] border border-[#F43F5E]/40'
+                : 'text-[#A1A1AA] hover:bg-[#F43F5E]/10 hover:text-[#F43F5E]'
+            }`}
+            title="Report Issue"
+          >
+            <ShieldAlert size={18} />
+          </button>
+          <button
+            onClick={() => window.history.pushState(null, '', '/problem')}
+            className="w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-white"
+            title="Return to Problems Lobby"
+          >
+            <Home size={18} />
+          </button>
+        </div>
       </div>
 
       {/* ── PANEL 1: REQUIREMENTS & TRACES (Left) ──────────────────────────── */}

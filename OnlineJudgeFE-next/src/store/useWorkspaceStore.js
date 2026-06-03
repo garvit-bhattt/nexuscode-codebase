@@ -1,10 +1,18 @@
 import { create } from 'zustand';
 import api from '../utils/api';
 
+const LANGUAGE_MAP_FE_TO_BE = {
+  'python3': 'Python3',
+  'cpp': 'C++',
+  'java': 'Java',
+  'javascript': 'JavaScript',
+  'sql': 'SQL'
+};
+
 const useWorkspaceStore = create((set, get) => ({
   activeProblem: null,
   sourceCode: '',
-  selectedLanguage: 'C++',
+  selectedLanguage: 'cpp',
   loading: false,
   error: null,
   
@@ -19,7 +27,9 @@ const useWorkspaceStore = create((set, get) => ({
     try {
       const data = await api.getProblem(problemId);
       // Load standard template code depending on the languages list
-      const template = data.template?.[get().selectedLanguage] || '// Type your code here...';
+      const feLang = get().selectedLanguage;
+      const beLang = LANGUAGE_MAP_FE_TO_BE[feLang] || feLang;
+      const template = data.template?.[beLang] || data.template?.[feLang] || '// Type your code here...';
       
       set({ 
         activeProblem: data, 
@@ -36,8 +46,21 @@ const useWorkspaceStore = create((set, get) => ({
   setLanguage: (lang) => {
     set({ selectedLanguage: lang });
     const { activeProblem } = get();
-    if (activeProblem?.template?.[lang]) {
-      set({ sourceCode: activeProblem.template[lang] });
+    if (activeProblem) {
+      const beLang = LANGUAGE_MAP_FE_TO_BE[lang] || lang;
+      const template = activeProblem.template?.[beLang] || activeProblem.template?.[lang] || '';
+      if (template) {
+        set({ sourceCode: template });
+      }
+    }
+  },
+
+  resetCode: () => {
+    const { activeProblem, selectedLanguage } = get();
+    if (activeProblem) {
+      const beLang = LANGUAGE_MAP_FE_TO_BE[selectedLanguage] || selectedLanguage;
+      const template = activeProblem.template?.[beLang] || activeProblem.template?.[selectedLanguage] || '// Type your code here...';
+      set({ sourceCode: template });
     }
   },
 
@@ -53,9 +76,10 @@ const useWorkspaceStore = create((set, get) => ({
     });
 
     try {
+      const beLang = LANGUAGE_MAP_FE_TO_BE[selectedLanguage] || selectedLanguage;
       const data = {
         problem_id: activeProblem.id,
-        language: selectedLanguage,
+        language: beLang,
         code: sourceCode
       };
 

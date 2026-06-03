@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Send, RotateCcw, FileText, Info, ListTodo, CheckCircle2, TerminalSquare, AlertCircle, BookOpen, MessageSquare, ShieldAlert, Sparkles, SendHorizontal } from 'lucide-react';
+import { Play, Send, RotateCcw, FileText, Info, ListTodo, CheckCircle2, TerminalSquare, AlertCircle, BookOpen, MessageSquare, ShieldAlert, Sparkles, SendHorizontal, Home } from 'lucide-react';
 import useWorkspaceStore from '../store/useWorkspaceStore';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
@@ -7,26 +7,7 @@ import Loader from '../components/ui/Loader';
 import CodeEditor from '../components/ui/CodeEditor';
 import Input from '../components/ui/Input';
 
-const STATIC_FALLBACK_PROBLEM = {
-  title: "Implement Min Stack",
-  description: `<p>Design a stack that supports push, pop, top, and retrieving the minimum element in constant time.</p>
-  <p class="font-semibold text-white">Implement the <code class="bg-[#1F1F23] text-[#06B6D4] px-1.5 py-0.5 rounded font-mono text-xs">MinStack</code> class:</p>
-  <ul class="list-disc pl-5 space-y-2 text-[#A1A1AA] mt-2">
-    <li><code class="text-white font-semibold">MinStack()</code> initializes the stack object.</li>
-    <li><code class="text-white font-semibold">void push(int val)</code> pushes the element <code class="text-[#06B6D4]">val</code> onto the stack.</li>
-    <li><code class="text-white font-semibold">void pop()</code> removes the element on the top of the stack.</li>
-    <li><code class="text-white font-semibold">int top()</code> gets the top element of the stack.</li>
-    <li><code class="text-white font-semibold">int getMin()</code> retrieves the minimum element in the stack.</li>
-  </ul>
-  <p class="mt-2">You must implement a solution with <code class="bg-[#1F1F23] text-white px-1.5 py-0.5 rounded text-xs font-mono">O(1)</code> time complexity for each function.</p>`,
-  difficulty: "Medium",
-  time_limit: 2000,
-  memory_limit: 256,
-  samples: [
-    { input: '["MinStack","push","push","push","getMin","pop","top","getMin"]\n[[],[-2],[0],[-3],[],[],[],[]]', output: '[null,null,null,null,-3,null,0,-2]' }
-  ],
-  tags: ["Stack & Queue", "Learning", "Implement Min Stack"]
-};
+
 
 export default function DSACodeWorkspace({ problemId: propProblemId }) {
   const containerRef = useRef(null);
@@ -44,6 +25,7 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
   const setSourceCode = useWorkspaceStore((state) => state.setSourceCode);
   const selectedLanguage = useWorkspaceStore((state) => state.selectedLanguage);
   const setLanguage = useWorkspaceStore((state) => state.setLanguage);
+  const resetCode = useWorkspaceStore((state) => state.resetCode);
   const submitSolution = useWorkspaceStore((state) => state.submitSolution);
   const gradingStatus = useWorkspaceStore((state) => state.gradingStatus);
   const gradingResult = useWorkspaceStore((state) => state.gradingResult);
@@ -52,27 +34,7 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
 
   const [problemId, setProblemId] = useState(propProblemId || null);
 
-  // Local state fallbacks for offline demo
-  const [localCode, setLocalCode] = useState(`class MinStack:
-    def __init__(self):
-        self.stk1 = []
-        self.stk2 = [float('inf')]
 
-    def push(self, val: int) -> None:
-        self.stk1.append(val)
-        self.stk2.append(min(val, self.stk2[-1]))
-
-    def pop(self) -> None:
-        self.stk1.pop()
-        self.stk2.pop()
-
-    def top(self) -> int:
-        return self.stk1[-1]
-
-    def getMin(self) -> int:
-        return self.stk2[-1]`);
-  const [localLanguage, setLocalLanguage] = useState('python3');
-  const [localGrading, setLocalGrading] = useState('idle'); // idle | running | success
 
   const getProblemIdFromHash = () => {
     const hash = window.location.hash;
@@ -98,43 +60,20 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
     }
   }, [propProblemId, activeProblem, storeLoading]);
 
-  // UI helpers
-  const currentProblem = activeProblem || STATIC_FALLBACK_PROBLEM;
-  const isOnline = !!activeProblem;
-
-  const currentCode = isOnline ? sourceCode : localCode;
-  const handleCodeChange = (code) => {
-    if (isOnline) setSourceCode(code);
-    else setLocalCode(code);
-  };
-
-  const currentLang = isOnline ? selectedLanguage : localLanguage;
-  const handleLangChange = (lang) => {
-    if (isOnline) setLanguage(lang);
-    else setLocalLanguage(lang);
-  };
+  const handleCodeChange = (code) => setSourceCode(code);
+  const handleLangChange = (lang) => setLanguage(lang);
 
   const handleRunSubmit = async () => {
-    if (isOnline) {
-      setActiveConsoleTab('console');
-      try {
-        await submitSolution();
-      } catch (err) {
-        alert(`Evaluation Request Failed: ${err.message}`);
-      }
-    } else {
-      setLocalGrading('running');
-      setActiveConsoleTab('console');
-      setTimeout(() => {
-        setLocalGrading('success');
-      }, 1500);
+    setActiveConsoleTab('console');
+    try {
+      await submitSolution();
+    } catch (err) {
+      alert(`Evaluation Request Failed: ${err.message}`);
     }
   };
 
   const handleReset = () => {
-    const defaultTemplate = '// Resetting code template...\n';
-    if (isOnline) setSourceCode(defaultTemplate);
-    else setLocalCode(defaultTemplate);
+    resetCode();
   };
 
   // Draggable panels sizing handlers
@@ -174,6 +113,33 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
     window.addEventListener('mouseup', handleMouseUp2);
   };
 
+  // Show loading state while problem is being fetched
+  if (!activeProblem && storeLoading) {
+    return (
+      <div ref={containerRef} className="flex h-full w-full bg-[#030303] text-[#F4F4F5] font-sans items-center justify-center">
+        <Loader title="Loading Problem" subtitle="Fetching problem data..." />
+      </div>
+    );
+  }
+
+  // Show error state if no problem is loaded and not loading
+  if (!activeProblem && !storeLoading) {
+    return (
+      <div ref={containerRef} className="flex h-full w-full bg-[#030303] text-[#F4F4F5] font-sans items-center justify-center">
+        <div className="text-center space-y-3">
+          <AlertCircle size={32} className="mx-auto text-rose-500" />
+          <p className="text-sm text-[#A1A1AA]">Problem not found. Please select a problem from the lobby.</p>
+          <button
+            onClick={() => window.history.pushState(null, '', '/problem')}
+            className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#6366F1] text-white hover:bg-[#4F46E5] transition-colors"
+          >
+            Go to Lobby
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div ref={containerRef} className="flex h-full w-full bg-[#030303] text-[#F4F4F5] font-sans overflow-hidden">
       
@@ -201,6 +167,15 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
             </button>
           ))}
         </div>
+        <div className="flex flex-col items-center w-full">
+          <button
+            onClick={() => window.history.pushState(null, '', '/problem')}
+            className="w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-white"
+            title="Return to Problems Lobby"
+          >
+            <Home size={18} />
+          </button>
+        </div>
       </div>
 
       {/* ── PANEL 1: REQUIREMENTS & STATS (Left) ──────────────────────── */}
@@ -217,21 +192,21 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
             {activePanel === 'submissions' && 'Submissions'}
           </span>
           <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-[#F59E0B]/10 text-[#F59E0B] border border-[#F59E0B]/20">
-            {currentProblem.difficulty}
+            {activeProblem.difficulty}
           </span>
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {activePanel === 'description' && (
             <div className="space-y-5 animate-fadeIn">
-              <h1 className="text-2xl font-bold tracking-tight">{currentProblem.title}</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{activeProblem.title}</h1>
               
               <div 
                 className="space-y-4 text-sm text-[#A1A1AA] leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: currentProblem.description }}
+                dangerouslySetInnerHTML={{ __html: activeProblem.description }}
               />
 
-              {currentProblem.samples && currentProblem.samples.map((sample, idx) => (
+              {activeProblem.samples && activeProblem.samples.map((sample, idx) => (
                 <div key={idx} className="space-y-3">
                   <h3 className="font-bold text-white text-xs uppercase tracking-wider">Example {idx + 1}:</h3>
                   <div className="p-4 rounded-xl bg-[#070708] border border-[#1F1F23] font-mono text-xs space-y-2 text-[#A1A1AA] overflow-x-auto">
@@ -248,22 +223,22 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl border border-[#1F1F23] bg-[#070708] space-y-1">
                   <span className="text-[#A1A1AA] block text-[10px] uppercase font-bold tracking-wider">Difficulty</span>
-                  <span className="text-[#F59E0B] font-extrabold text-lg">{currentProblem.difficulty}</span>
+                  <span className="text-[#F59E0B] font-extrabold text-lg">{activeProblem.difficulty}</span>
                 </div>
                 <div className="p-4 rounded-xl border border-[#1F1F23] bg-[#070708] space-y-1">
                   <span className="text-[#A1A1AA] block text-[10px] uppercase font-bold tracking-wider">Time Limit</span>
-                  <span className="text-white font-extrabold text-lg">{currentProblem.time_limit}ms</span>
+                  <span className="text-white font-extrabold text-lg">{activeProblem.time_limit}ms</span>
                 </div>
                 <div className="p-4 rounded-xl border border-[#1F1F23] bg-[#070708] space-y-1 col-span-2">
                   <span className="text-[#A1A1AA] block text-[10px] uppercase font-bold tracking-wider">Memory Limit</span>
-                  <span className="text-white font-extrabold text-lg">{currentProblem.memory_limit}MB</span>
+                  <span className="text-white font-extrabold text-lg">{activeProblem.memory_limit}MB</span>
                 </div>
               </div>
 
               <div className="space-y-3 pt-2">
                 <h3 className="text-xs uppercase font-bold text-white tracking-wider">Tags</h3>
                 <div className="flex flex-wrap gap-2">
-                  {currentProblem.tags?.map((tag, idx) => (
+                  {activeProblem.tags?.map((tag, idx) => (
                     <span 
                       key={idx} 
                       className="px-3 py-1.5 rounded-full border border-blue-500/20 text-[#3B82F6] bg-blue-500/5 font-semibold text-xs transition-colors hover:bg-blue-500/10 cursor-default"
@@ -276,11 +251,10 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
             </div>
           )}
 
-          {/* Fallback descriptions for dummy tabs */}
           {activePanel === 'editorial' && (
             <div className="space-y-4 animate-fadeIn text-xs text-[#A1A1AA]">
               <h2 className="text-sm font-bold text-white">Algorithm Explanation</h2>
-              <p>To implement this in O(1) time complexity, maintain an auxiliary minimum stack in sync with the primary stack. At each push, append the running minimum to the auxiliary stack.</p>
+              <p>Editorial content is not yet available for this problem.</p>
             </div>
           )}
 
@@ -316,7 +290,7 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
         <div className="h-12 border-b border-[#1F1F23] bg-[#0F0F11] flex items-center justify-between px-6 flex-shrink-0">
           <div className="flex items-center gap-3">
             <select
-              value={currentLang}
+              value={selectedLanguage}
               onChange={(e) => handleLangChange(e.target.value)}
               className="bg-[#1F1F23] text-white text-xs font-semibold px-2.5 py-1 rounded border border-[#3A3A40] outline-none cursor-pointer"
             >
@@ -337,7 +311,7 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
             />
             <Button
               onClick={handleRunSubmit}
-              disabled={isOnline ? gradingStatus === 'compiling' || gradingStatus === 'running' : localGrading === 'running'}
+              disabled={gradingStatus === 'compiling' || gradingStatus === 'running'}
               variant="secondary"
               size="sm"
               icon={Play}
@@ -346,7 +320,7 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
             </Button>
             <Button
               onClick={handleRunSubmit}
-              disabled={isOnline ? gradingStatus === 'compiling' || gradingStatus === 'running' : localGrading === 'running'}
+              disabled={gradingStatus === 'compiling' || gradingStatus === 'running'}
               variant="primary"
               size="sm"
               icon={Send}
@@ -358,10 +332,10 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
 
         <div className="flex-1 flex bg-[#0E0E10] font-mono text-sm overflow-hidden">
           <CodeEditor
-            value={currentCode}
+            value={sourceCode}
             onChange={handleCodeChange}
-            language={currentLang}
-            disabled={isOnline ? gradingStatus === 'compiling' || gradingStatus === 'running' : localGrading === 'running'}
+            language={selectedLanguage}
+            disabled={gradingStatus === 'compiling' || gradingStatus === 'running'}
           />
         </div>
       </div>
@@ -400,21 +374,21 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
         <div className="flex-1 overflow-y-auto p-5 font-mono text-xs text-[#A1A1AA] leading-relaxed">
           {activeConsoleTab === 'console' && (
             <div className="h-full flex flex-col justify-center items-center">
-              {((isOnline && gradingStatus === 'idle') || (!isOnline && localGrading === 'idle')) && (
+              {gradingStatus === 'idle' && (
                 <div className="text-center space-y-2">
                   <TerminalSquare size={24} className="mx-auto text-[#52525B]" />
                   <p className="text-[#52525B]">Run code to trigger execution logs.</p>
                 </div>
               )}
 
-              {((isOnline && (gradingStatus === 'compiling' || gradingStatus === 'running')) || (!isOnline && localGrading === 'running')) && (
+              {(gradingStatus === 'compiling' || gradingStatus === 'running') && (
                 <Loader 
-                  title={isOnline && gradingStatus === 'compiling' ? "Compiling Code" : "Executing Test Cases"}
+                  title={gradingStatus === 'compiling' ? "Compiling Code" : "Executing Test Cases"}
                   subtitle="Synchronizing thread channels..."
                 />
               )}
 
-              {isOnline && gradingStatus === 'finished' && (
+              {gradingStatus === 'finished' && (
                 <div className="w-full space-y-4 animate-fadeIn">
                   <div className={`flex items-center gap-2 font-semibold text-sm ${gradingResult === 'Accepted' ? 'text-[#10B981]' : 'text-rose-500'}`}>
                     <CheckCircle2 size={16} />
@@ -433,25 +407,12 @@ export default function DSACodeWorkspace({ problemId: propProblemId }) {
                   )}
                 </div>
               )}
-
-              {!isOnline && localGrading === 'success' && (
-                <div className="w-full space-y-4 animate-fadeIn">
-                  <div className="flex items-center gap-2 text-[#10B981] font-semibold text-sm">
-                    <CheckCircle2 size={16} />
-                    Accepted
-                  </div>
-                  <div className="p-4 rounded-xl bg-[#070708] border border-[#1F1F23] space-y-2">
-                    <p className="text-white font-bold">Runtime: <span className="text-[#06B6D4]">8 ms</span></p>
-                    <p className="text-white font-bold">Memory: <span className="text-[#06B6D4]">14.2 MB</span></p>
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
           {activeConsoleTab === 'testcase' && (
             <div className="space-y-4 animate-fadeIn">
-              {currentProblem.samples?.map((sample, idx) => (
+              {activeProblem.samples?.map((sample, idx) => (
                 <div key={idx} className="p-4 rounded-xl bg-[#070708] border border-[#1F1F23] space-y-2">
                   <span className="font-semibold text-white font-sans">Sample Case {idx + 1}</span>
                   <div className="space-y-2 pt-1">

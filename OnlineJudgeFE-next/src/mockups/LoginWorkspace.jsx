@@ -42,7 +42,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
   // Sync session status to auto routing
   useEffect(() => {
     if (isAuthenticated) {
-      window.location.hash = '#problems-lobby';
+      window.history.pushState(null, '', '/problem');
     }
   }, [isAuthenticated]);
 
@@ -68,7 +68,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
     try {
       await loginAction(username, password);
       alert('Welcome back to NexusCode Arena! Syncing DRF Session...');
-      window.location.hash = '#problems-lobby';
+      window.history.pushState(null, '', '/problem');
     } catch (err) {
       // Fallback for preview/offline/demo purposes:
       if (username === 'admin' && password === 'admin123') {
@@ -83,7 +83,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
           return;
         }
         alert('Welcome back to NexusCode Arena! Syncing Preview Session...');
-        window.location.hash = '#problems-lobby';
+        window.history.pushState(null, '', '/problem');
       } else {
         setErrorMsg(err.message || 'Login request failed');
       }
