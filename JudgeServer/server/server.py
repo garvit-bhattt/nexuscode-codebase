@@ -368,10 +368,14 @@ def _safe_copy_file(src_path, dst_path, retries=6):
     import subprocess
     import time
     last_err = None
+    
+    # 1. Standard Python copy with retries
     for attempt in range(retries):
         try:
-            with open(src_path, "rb") as src_file, open(dst_path, "wb") as dst_file:
-                shutil.copyfileobj(src_file, dst_file)
+            with open(src_path, "rb") as src_file:
+                content = src_file.read()
+            with open(dst_path, "wb") as dst_file:
+                dst_file.write(content)
             return
         except OSError as e:
             last_err = e
@@ -380,7 +384,16 @@ def _safe_copy_file(src_path, dst_path, retries=6):
                 continue
             raise
             
-    # macOS fallback
+    # 2. Binary-safe shell 'cat' fallback to bypass VirtioFS locking contentions
+    try:
+        result = subprocess.run(["cat", src_path], capture_output=True, check=True)
+        with open(dst_path, "wb") as dst_file:
+            dst_file.write(result.stdout)
+        return
+    except Exception as e:
+        logger.error(f"Fallback cat copy failed: {e}")
+
+    # 3. Last resort: standard cp command
     try:
         subprocess.run(["cp", src_path, dst_path], check=True)
         return
