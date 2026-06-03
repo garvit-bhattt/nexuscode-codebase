@@ -163,7 +163,9 @@ def check_contest_permission(check_type="details"):
 
             # Check for batch restriction
             if self.contest.target_batches.exists():
-                user_batches = set(user.userprofile.batches.all())
+                from .models import UserProfile
+                user_profile, _ = UserProfile.objects.get_or_create(user=user)
+                user_batches = set(user_profile.batches.all())
                 contest_batches = set(self.contest.target_batches.all())
                 if not (user_batches & contest_batches):
                     return self.error("This contest is restricted to specific batches.")

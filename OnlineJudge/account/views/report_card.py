@@ -37,7 +37,7 @@ class StudentReportCardAPI(APIView):
         except User.DoesNotExist:
             return self.error("Student not found")
         
-        profile = user.userprofile
+        profile, _ = UserProfile.objects.get_or_create(user=user)
         
         # Build comprehensive report
         data = {
@@ -420,12 +420,15 @@ class StudentSearchAPI(APIView):
             admin_type=AdminType.REGULAR_USER
         ).select_related('userprofile')[:10]
         
-        results = [{
-            'username': u.username,
-            'real_name': u.userprofile.real_name or u.username,
-            'avatar': u.userprofile.avatar,
-            'problems_solved': u.userprofile.accepted_number
-        } for u in users]
+        results = []
+        for u in users:
+            profile, _ = UserProfile.objects.get_or_create(user=u)
+            results.append({
+                'username': u.username,
+                'real_name': profile.real_name or u.username,
+                'avatar': profile.avatar,
+                'problems_solved': profile.accepted_number
+            })
         
         return self.success(results)
 

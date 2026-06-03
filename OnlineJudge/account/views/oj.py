@@ -57,32 +57,31 @@ class UserProfileAPI(APIView):
 
         try:
             profile = user.userprofile
-            
-            # Lazy Rank Snapshot for Delta
-            from django.utils.timezone import now as dj_now
-            current_now = dj_now()
-            # Cache rank for 1 hour to prevent constant recalculation if user refreshes profile
-            cache_key = f"user_rank_{user.id}"
-            current_rank = cache.get(cache_key)
-            
-            if current_rank is None or not profile.rank_updated_at or profile.rank_updated_at.date() < current_now.date():
-                from account.models import AdminType
-                from django.db.models import Q
-                current_rank = UserProfile.objects.filter(
-                    user__admin_type=AdminType.REGULAR_USER,
-                    user__is_disabled=False
-                ).filter(
-                    Q(accepted_number__gt=profile.accepted_number) |
-                    Q(accepted_number=profile.accepted_number, submission_number__lt=profile.submission_number)
-                ).count() + 1
-                
-                profile.previous_rank = current_rank
-                profile.rank_updated_at = current_now
-                profile.save(update_fields=['previous_rank', 'rank_updated_at'])
-                cache.set(cache_key, current_rank, 3600)
-                
         except UserProfile.DoesNotExist:
-            return self.success()
+            profile = UserProfile.objects.create(user=user)
+            
+        # Lazy Rank Snapshot for Delta
+        from django.utils.timezone import now as dj_now
+        current_now = dj_now()
+        # Cache rank for 1 hour to prevent constant recalculation if user refreshes profile
+        cache_key = f"user_rank_{user.id}"
+        current_rank = cache.get(cache_key)
+        
+        if current_rank is None or not profile.rank_updated_at or profile.rank_updated_at.date() < current_now.date():
+            from account.models import AdminType
+            from django.db.models import Q
+            current_rank = UserProfile.objects.filter(
+                user__admin_type=AdminType.REGULAR_USER,
+                user__is_disabled=False
+            ).filter(
+                Q(accepted_number__gt=profile.accepted_number) |
+                Q(accepted_number=profile.accepted_number, submission_number__lt=profile.submission_number)
+            ).count() + 1
+            
+            profile.previous_rank = current_rank
+            profile.rank_updated_at = current_now
+            profile.save(update_fields=['previous_rank', 'rank_updated_at'])
+            cache.set(cache_key, current_rank, 3600)
             
         return self.success(UserProfileSerializer(profile, show_real_name=show_real_name).data)
 
@@ -90,7 +89,7 @@ class UserProfileAPI(APIView):
     @login_required
     def put(self, request):
         data = request.data
-        user_profile = request.user.userprofile
+        user_profile, _ = UserProfile.objects.get_or_create(user=request.user)
         for k, v in data.items():
             setattr(user_profile, k, v)
         user_profile.save()
@@ -117,7 +116,7 @@ class AvatarUploadAPI(APIView):
         with open(os.path.join(settings.AVATAR_UPLOAD_DIR, name), "wb") as img:
             for chunk in avatar:
                 img.write(chunk)
-        user_profile = request.user.userprofile
+        user_profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
         user_profile.avatar = f"{settings.AVATAR_URI_PREFIX}/{name}"
         user_profile.save()
@@ -303,7 +302,8 @@ class TokenLoginAPI(CSRFExemptAPIView):
         
         AdminActivityLog.log(request, 'LOGIN_TOKEN', 'User', user.id, user.username, {'contest_id': contest_id})
         
-        return self.success(UserProfileSerializer(user.userprofile, show_real_name=True).data)
+        user_profile, _ = UserProfile.objects.get_or_create(user=user)
+        return self.success(UserProfileSerializer(user_profile, show_real_name=True).data)
 
 
 class SupabaseLoginAPI(CSRFExemptAPIView):
@@ -740,7 +740,7 @@ class UserRankAPI(APIView):
 class ProfileProblemDisplayIDRefreshAPI(APIView):
     @login_required
     def get(self, request):
-        profile = request.user.userprofile
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
         acm_problems = profile.acm_problems_status.get("problems", {})
         oi_problems = profile.oi_problems_status.get("problems", {})
         ids = list(acm_problems.keys()) + list(oi_problems.keys())
@@ -789,7 +789,8 @@ class SSOAPI(CSRFExemptAPIView):
             user = User.objects.get(auth_token=request.data["token"])
         except User.DoesNotExist:
             return self.error("User does not exist")
-        return self.success({"username": user.username, "avatar": user.userprofile.avatar, "admin_type": user.admin_type})
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        return self.success({"username": user.username, "avatar": profile.avatar, "admin_type": user.admin_type})
 
 
 class UserSubmissionHeatmapAPI(APIView):
