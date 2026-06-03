@@ -4,9 +4,10 @@ import {
   Flame, Bell, ChevronDown, Search, ArrowUpDown, Shuffle, Calendar, 
   ChevronLeft, ChevronRight, CheckCircle2, XCircle, AlertTriangle, 
   Sparkles, Network, Brain, Activity, Target, Cpu, RefreshCw, BookOpen,
-  Award, Clock, ShieldCheck, Database, Layers, Globe
+  Award, Clock, ShieldCheck, Database, Layers, Globe, LogOut
 } from 'lucide-react';
 import useProblemsStore from '../store/useProblemsStore';
+import useAuthStore from '../store/useAuthStore';
 
 const PROBLEMS_DATA = [
   { id: 1, title: "2Sum Problem", status: "solved", acceptance: 87.0, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Google", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/A2Z-1" },
@@ -65,6 +66,9 @@ const HEATMAP_DATA = (() => {
 
 export default function ProblemsLobbyWorkspace() {
   const storeProblems = useProblemsStore((state) => state.problems);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
   const storeLoading = useProblemsStore((state) => state.loading);
   const storeFilters = useProblemsStore((state) => state.filters);
   const fetchProblems = useProblemsStore((state) => state.fetchProblems);
@@ -283,14 +287,46 @@ export default function ProblemsLobbyWorkspace() {
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-500/5 border border-orange-500/10 text-[#F97316] text-[10px] font-black font-mono">
-            <Flame size={12} className="fill-[#F97316]" />
-            <span>12 DAYS</span>
-          </div>
-          <div className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-lg border border-zinc-800 bg-zinc-900/30 text-xs font-bold">
-            <div className="w-5 h-5 rounded bg-[#F97316] flex items-center justify-center text-[10px] font-black text-white">AP</div>
-            <span className="text-zinc-200">anant_pandey</span>
-          </div>
+          {isAuthenticated ? (
+            <>
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-500/5 border border-orange-500/10 text-[#F97316] text-[10px] font-black font-mono">
+                <Flame size={12} className="fill-[#F97316]" />
+                <span>12 DAYS</span>
+              </div>
+              <div className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-lg border border-zinc-800 bg-zinc-900/30 text-xs font-bold">
+                <div className="w-5 h-5 rounded bg-[#F97316] flex items-center justify-center text-[10px] font-black text-white">
+                  {user?.username ? user.username.slice(0, 2).toUpperCase() : 'AP'}
+                </div>
+                <span className="text-zinc-200">{user?.username || 'anant_pandey'}</span>
+              </div>
+              <button 
+                onClick={async () => {
+                  await logout();
+                  window.history.pushState(null, '', '/login');
+                }}
+                className="text-xs font-bold text-zinc-400 hover:text-rose-400 transition-colors flex items-center gap-1.5 cursor-pointer"
+                title="Sign Out"
+              >
+                <LogOut size={14} />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button 
+                onClick={() => window.history.pushState(null, '', '/login')}
+                className="text-xs font-bold text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              >
+                Sign In
+              </button>
+              <button 
+                onClick={() => window.history.pushState(null, '', '/register')}
+                className="px-3.5 py-1.5 rounded-lg bg-[#F97316] hover:bg-orange-600 text-xs font-bold text-white transition-all shadow-lg shadow-orange-500/10 cursor-pointer"
+              >
+                Register
+              </button>
+            </>
+          )}
         </div>
       </header>
 
