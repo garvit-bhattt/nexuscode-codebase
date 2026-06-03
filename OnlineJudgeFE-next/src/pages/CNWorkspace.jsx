@@ -22,7 +22,7 @@ const STATIC_FALLBACK_CN_PROBLEM = {
   tags: ["Systems", "Socket Protocols", "TCP Handshakes"]
 };
 
-export default function CNWorkspace() {
+export default function CNWorkspace({ problemId: propProblemId }) {
   const containerRef = useRef(null);
   const [leftWidth, setLeftWidth] = useState(380);
 
@@ -34,7 +34,7 @@ export default function CNWorkspace() {
   const activeProblem = useWorkspaceStore((state) => state.activeProblem);
   const storeLoading = useWorkspaceStore((state) => state.loading);
 
-  const [problemId, setProblemId] = useState(null);
+  const [problemId, setProblemId] = useState(propProblemId || null);
 
   // Local state fallbacks for offline simulation
   const [execStatus, setExecStatus] = useState('idle'); // idle | running | success
@@ -79,17 +79,34 @@ export default function CNWorkspace() {
 
   const getProblemIdFromHash = () => {
     const hash = window.location.hash;
-    const match = hash.match(/\?id=(\d+)/);
-    return match ? parseInt(match[1], 10) : null;
+    const match = hash.match(/\?id=([^&]+)/);
+    return match ? match[1] : null;
   };
 
   useEffect(() => {
-    const pid = getProblemIdFromHash();
-    setProblemId(pid);
-    if (pid) {
-      loadProblem(pid);
+    if (propProblemId) {
+      setProblemId(propProblemId);
+      const isAlreadyLoaded = activeProblem && (
+        String(activeProblem.id) === String(propProblemId) || 
+        String(activeProblem._id) === String(propProblemId)
+      );
+      if (!isAlreadyLoaded && !storeLoading) {
+        loadProblem(propProblemId);
+      }
+    } else {
+      const pid = getProblemIdFromHash();
+      setProblemId(pid);
+      if (pid) {
+        const isAlreadyLoaded = activeProblem && (
+          String(activeProblem.id) === String(pid) || 
+          String(activeProblem._id) === String(pid)
+        );
+        if (!isAlreadyLoaded && !storeLoading) {
+          loadProblem(pid);
+        }
+      }
     }
-  }, []);
+  }, [propProblemId, activeProblem, storeLoading]);
 
   const isOnline = !!activeProblem;
   const currentProblem = activeProblem || STATIC_FALLBACK_CN_PROBLEM;

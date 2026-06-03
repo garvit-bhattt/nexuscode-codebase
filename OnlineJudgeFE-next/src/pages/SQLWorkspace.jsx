@@ -58,15 +58,27 @@ export default function SQLWorkspace({ problemId: propProblemId }) {
   useEffect(() => {
     if (propProblemId) {
       setProblemId(propProblemId);
-      loadProblem(propProblemId);
+      const isAlreadyLoaded = activeProblem && (
+        String(activeProblem.id) === String(propProblemId) || 
+        String(activeProblem._id) === String(propProblemId)
+      );
+      if (!isAlreadyLoaded && !storeLoading) {
+        loadProblem(propProblemId);
+      }
     } else {
       const pid = getProblemIdFromHash();
       setProblemId(pid);
       if (pid) {
-        loadProblem(pid);
+        const isAlreadyLoaded = activeProblem && (
+          String(activeProblem.id) === String(pid) || 
+          String(activeProblem._id) === String(pid)
+        );
+        if (!isAlreadyLoaded && !storeLoading) {
+          loadProblem(pid);
+        }
       }
     }
-  }, [propProblemId]);
+  }, [propProblemId, activeProblem, storeLoading]);
 
   const isOnline = !!activeProblem;
   const currentQuery = isOnline ? sourceCode : localQuery;

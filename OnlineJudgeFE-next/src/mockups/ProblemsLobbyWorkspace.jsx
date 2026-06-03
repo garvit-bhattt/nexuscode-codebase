@@ -173,7 +173,7 @@ export default function ProblemsLobbyWorkspace() {
           topic: p.tags?.[0] || "General",
           company: p.source || "NexusCode",
           color: diffColor,
-          route: `/problem/${p.id}`
+          route: `/problem/${p._id}`
         };
       });
     }
