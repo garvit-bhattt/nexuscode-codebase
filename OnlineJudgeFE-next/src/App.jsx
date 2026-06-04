@@ -27,6 +27,9 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminProblemList from './pages/admin/AdminProblemList';
 import AdminProblemEditor from './pages/admin/AdminProblemEditor';
 import AdminServerMonitor from './pages/admin/AdminServerMonitor';
+import VivaDashboard from './pages/admin/viva/VivaDashboard';
+import VivaCreate from './pages/admin/viva/VivaCreate';
+import VivaMentors from './pages/admin/viva/VivaMentors';
 import NotFound from './pages/NotFound';
 
 export default function App() {
@@ -68,6 +71,15 @@ export default function App() {
         if (id) {
           return { page: 'admin-problem-editor', params: { problemId: id } };
         }
+      }
+      if (path === '/admin/viva') {
+        return { page: 'admin-viva-dashboard', params: {} };
+      }
+      if (path === '/admin/viva/create') {
+        return { page: 'admin-viva-create', params: {} };
+      }
+      if (path === '/admin/viva/mentors') {
+        return { page: 'admin-viva-mentors', params: {} };
       }
       if (path === '/admin/servers') {
         return { page: 'admin-servers', params: {} };
@@ -353,6 +365,15 @@ export default function App() {
   } else if (route.page === 'admin-problem-editor') {
     ActiveComponent = AdminProblemEditor;
     componentProps = { problemId: route.params.problemId };
+  } else if (route.page === 'admin-viva-dashboard') {
+    ActiveComponent = VivaDashboard;
+    componentProps = {};
+  } else if (route.page === 'admin-viva-create') {
+    ActiveComponent = VivaCreate;
+    componentProps = {};
+  } else if (route.page === 'admin-viva-mentors') {
+    ActiveComponent = VivaMentors;
+    componentProps = {};
   } else if (route.page === 'admin-servers') {
     ActiveComponent = AdminServerMonitor;
     componentProps = {};

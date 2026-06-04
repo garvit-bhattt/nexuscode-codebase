@@ -273,6 +273,30 @@ const api = {
       params
     });
   },
+
+  // ═══ AI Viva System ═══
+  vivaGetSubjects() { return request({ url: 'viva/subjects', method: 'get' }) },
+  vivaCreateSubject(data) { return request({ url: 'viva/subject', method: 'post', data }) },
+  vivaGetDocuments(subjectId) { return request({ url: 'viva/documents', method: 'get', params: { subject_id: subjectId } }) },
+  vivaDeleteDocument(id) { return request({ url: 'viva/document', method: 'delete', params: { id } }) },
+  vivaGetVoiceProfile(subjectId) { return request({ url: 'viva/voice_profile', method: 'get', params: { subject_id: subjectId } }) },
+  vivaSaveVoiceProfile(data) { return request({ url: 'viva/voice_profile', method: 'post', data }) },
+  vivaDeleteVoiceProfile(id) { return request({ url: 'viva/voice_profile', method: 'delete', params: { id } }) },
+  vivaGetMentors() { return request({ url: 'viva/voice_profile', method: 'get' }) },
+  vivaGetSessions() { return request({ url: 'viva/sessions', method: 'get' }) },
+  vivaGetSession(id) { return request({ url: 'viva/session', method: 'get', params: { id } }) },
+  vivaCreateSession(data) { return request({ url: 'viva/session', method: 'post', data }) },
+  vivaUpdateSession(data) { return request({ url: 'viva/session', method: 'put', data }) },
+  vivaDeleteSession(id) { return request({ url: 'viva/session', method: 'delete', params: { id } }) },
+  vivaUpdateSessionStatus(id, status) { return request({ url: 'viva/session/status', method: 'patch', params: { id }, data: { status } }) },
+  vivaGetParticipants(sessionId) { return request({ url: 'viva/participants', method: 'get', params: { session_id: sessionId } }) },
+  vivaGetLeaderboard(sessionId) { return request({ url: 'viva/leaderboard', method: 'get', params: { session_id: sessionId } }) },
+  vivaGetDashboard() { return request({ url: 'viva/dashboard', method: 'get' }) },
+  vivaBuildIndex(data) { return request({ url: 'viva/build_index', method: 'post', data }) },
+  vivaRegisterParticipant(sessionId) { return request({ url: 'viva/participant', method: 'post', data: { session_id: sessionId } }) },
+  vivaGetQuestion(participantId) { return request({ url: 'viva/question', method: 'get', params: { participant_id: participantId } }) },
+  vivaSubmitAnswer(data) { return request({ url: 'viva/answer', method: 'post', data }) },
+  vivaGetResult(participantId) { return request({ url: 'viva/result', method: 'get', params: { participant_id: participantId } }) },
 };
 
 export default api;
