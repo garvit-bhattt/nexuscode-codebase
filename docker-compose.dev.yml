@@ -104,6 +104,27 @@ services:
     networks:
       - oj-network
 
+  legacy-frontend:
+    build:
+      context: ./OnlineJudgeFE
+      dockerfile: Dockerfile.dev
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+      - TARGET=http://oj-backend:8000
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - ./OnlineJudgeFE:/app
+      - /app/node_modules
+    ports:
+      - "8081:8080"
+    tty: true
+    stdin_open: true
+    depends_on:
+      - oj-backend
+    networks:
+      - oj-network
+
   noids:
     build:
       context: ./noids
