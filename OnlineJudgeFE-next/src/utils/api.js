@@ -172,6 +172,107 @@ const api = {
   createDiscussionThread(data) {
     return request({ url: 'discussion/threads/create/', method: 'post', data });
   },
+
+  // Admin Operations
+  getAdminDashboardInfo() {
+    return request({ url: 'admin/dashboard_info', method: 'get' });
+  },
+
+  getAdminProblems(offset, limit, params = {}) {
+    return request({
+      url: 'admin/problem',
+      method: 'get',
+      params: { offset, limit, ...params }
+    });
+  },
+
+  getAdminProblem(id) {
+    return request({
+      url: 'admin/problem',
+      method: 'get',
+      params: { id }
+    });
+  },
+
+  createAdminProblem(data) {
+    return request({
+      url: 'admin/problem',
+      method: 'post',
+      data
+    });
+  },
+
+  updateAdminProblem(data) {
+    return request({
+      url: 'admin/problem',
+      method: 'put',
+      data
+    });
+  },
+
+  deleteAdminProblem(id) {
+    return request({
+      url: 'admin/problem',
+      method: 'delete',
+      params: { id }
+    });
+  },
+
+  getAdminJudgeServers() {
+    return request({ url: 'admin/judge_server', method: 'get' });
+  },
+
+  deleteAdminJudgeServer(hostname) {
+    return request({
+      url: 'admin/judge_server',
+      method: 'delete',
+      params: { hostname }
+    });
+  },
+
+  compileSpj(data) {
+    return request({
+      url: 'admin/compile_spj',
+      method: 'post',
+      data
+    });
+  },
+
+  getLanguages() {
+    return request({ url: 'languages', method: 'get' });
+  },
+
+  getTestCaseDetail(problemId) {
+    return request({
+      url: 'admin/test_case/detail',
+      method: 'get',
+      params: { problem_id: problemId }
+    });
+  },
+
+  saveTestCaseDetail(data) {
+    return request({
+      url: 'admin/test_case/detail',
+      method: 'post',
+      data
+    });
+  },
+
+  getQueueHealth() {
+    return request({ url: 'admin/queue_health', method: 'get' });
+  },
+
+  getSessions() {
+    return request({ url: 'sessions', method: 'get' });
+  },
+
+  getAdminAuditLogs(params) {
+    return request({
+      url: 'admin/analytics/audit_logs',
+      method: 'get',
+      params
+    });
+  },
 };
 
 export default api;

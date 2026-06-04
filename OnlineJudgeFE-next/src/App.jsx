@@ -22,6 +22,12 @@ import NavbarMockup from './mockups/NavbarMockup';
 import UnifiedWorkspace from './mockups/UnifiedWorkspace';
 import ProblemsLobbyWorkspace from './mockups/ProblemsLobbyWorkspace';
 
+// Import Admin Workspace Views
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminProblemList from './pages/admin/AdminProblemList';
+import AdminProblemEditor from './pages/admin/AdminProblemEditor';
+import AdminServerMonitor from './pages/admin/AdminServerMonitor';
+
 export default function App() {
   const checkSession = useAuthStore(state => state.checkSession);
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
@@ -40,6 +46,28 @@ export default function App() {
     const hash = window.location.hash;
 
     // Check pathname routing first
+    if (path.startsWith('/admin')) {
+      if (path === '/admin') {
+        return { page: 'admin-dashboard', params: {} };
+      }
+      if (path === '/admin/problems') {
+        return { page: 'admin-problems', params: {} };
+      }
+      if (path === '/admin/problem/create') {
+        return { page: 'admin-problem-editor', params: { problemId: null } };
+      }
+      if (path.startsWith('/admin/problem/edit/')) {
+        const segments = path.split('/');
+        const id = segments[4];
+        if (id) {
+          return { page: 'admin-problem-editor', params: { problemId: id } };
+        }
+      }
+      if (path === '/admin/servers') {
+        return { page: 'admin-servers', params: {} };
+      }
+    }
+
     if (path.startsWith('/problem/') || path.startsWith('/nexuscode/')) {
       const segments = path.split('/');
       const id = segments[2];
@@ -307,6 +335,18 @@ export default function App() {
   } else if (route.page === 'discussion-detail') {
     ActiveComponent = DiscussionDetailWorkspace;
     componentProps = { threadId: route.params.discussionId };
+  } else if (route.page === 'admin-dashboard') {
+    ActiveComponent = AdminDashboard;
+    componentProps = {};
+  } else if (route.page === 'admin-problems') {
+    ActiveComponent = AdminProblemList;
+    componentProps = {};
+  } else if (route.page === 'admin-problem-editor') {
+    ActiveComponent = AdminProblemEditor;
+    componentProps = { problemId: route.params.problemId };
+  } else if (route.page === 'admin-servers') {
+    ActiveComponent = AdminServerMonitor;
+    componentProps = {};
   } else {
     const match = mockupsList.find(m => m.id === route.page);
     ActiveComponent = match ? match.component : ProblemsLobbyWorkspace;

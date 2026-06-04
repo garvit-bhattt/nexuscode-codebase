@@ -182,7 +182,7 @@ services:
       - ./app:/app/app
       - ./JudgeServer/server/service.py:/app/service.py
       - judge_log_dev:/log
-      - ./OnlineJudge/data/test_case:/test_case:ro
+      # - ./OnlineJudge/data/test_case:/test_case:ro
     networks:
       - oj-network
 
