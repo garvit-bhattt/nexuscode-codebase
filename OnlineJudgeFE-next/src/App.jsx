@@ -27,6 +27,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminProblemList from './pages/admin/AdminProblemList';
 import AdminProblemEditor from './pages/admin/AdminProblemEditor';
 import AdminServerMonitor from './pages/admin/AdminServerMonitor';
+import NotFound from './pages/NotFound';
 
 export default function App() {
   const checkSession = useAuthStore(state => state.checkSession);
@@ -42,8 +43,13 @@ export default function App() {
 
   // Parse pathnames and hashes to dynamic routes
   const parseRoute = () => {
-    const path = window.location.pathname;
+    let path = window.location.pathname;
     const hash = window.location.hash;
+
+    // Clean trailing slash if it is not just '/'
+    if (path.length > 1 && path.endsWith('/')) {
+      path = path.slice(0, -1);
+    }
 
     // Check pathname routing first
     if (path.startsWith('/admin')) {
@@ -115,6 +121,10 @@ export default function App() {
       return { page: 'mockup-suite', params: {} };
     }
 
+    if (path === '/' || path === '/problem') {
+      return { page: 'problems-lobby', params: {} };
+    }
+
     // Fallback to Hash routing (for backwards compatibility/mockup toggling)
     if (hash && hash !== '#') {
       const cleanHash = hash.replace('#', '');
@@ -146,15 +156,14 @@ export default function App() {
         }
       }
 
-      return { page: hashPath, params: queryParams };
+      const validHashPages = ['dsa', 'sql', 'viva', 'hld', 'lld', 'os', 'cn', 'contest', 'contest-lobby', 'discussions', 'discussion-detail', 'login', 'register', 'dashboard', 'navbar-demo', 'unified-workspace', 'problems-lobby'];
+      if (validHashPages.includes(hashPath)) {
+        return { page: hashPath, params: queryParams };
+      }
     }
 
-    // Default route
-    if (path === '/' || path === '/problem') {
-      return { page: 'problems-lobby', params: {} };
-    }
-
-    return { page: 'problems-lobby', params: {} };
+    // Any other pathname is invalid -> 404
+    return { page: 'not-found', params: {} };
   };
 
   const [route, setRoute] = useState(parseRoute());
@@ -347,9 +356,12 @@ export default function App() {
   } else if (route.page === 'admin-servers') {
     ActiveComponent = AdminServerMonitor;
     componentProps = {};
+  } else if (route.page === 'not-found') {
+    ActiveComponent = NotFound;
+    componentProps = {};
   } else {
     const match = mockupsList.find(m => m.id === route.page);
-    ActiveComponent = match ? match.component : ProblemsLobbyWorkspace;
+    ActiveComponent = match ? match.component : NotFound;
   }
 
   return (
