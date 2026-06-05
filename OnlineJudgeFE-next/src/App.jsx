@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Flame, Clock, Award, User, LogOut, Code2, Play, Send, ChevronDown } from 'lucide-react';
 import useAuthStore from './store/useAuthStore';
+import Navbar from './components/Navbar';
 
 // Import the workspaces and mockups
 import ProblemDetailLoader from './pages/ProblemDetailLoader';
@@ -64,6 +65,43 @@ export default function App() {
     // Clean trailing slash if it is not just '/'
     if (path.length > 1 && path.endsWith('/')) {
       path = path.slice(0, -1);
+    }
+
+    // Evaluate Hash routing first (since hash routing is used for mockups)
+    if (hash && hash !== '#') {
+      const cleanHash = hash.replace('#', '');
+      const [hashPath, queryStr] = cleanHash.split('?');
+      
+      const queryParams = {};
+      if (queryStr) {
+        queryStr.split('&').forEach(part => {
+          const [k, v] = part.split('=');
+          if (k) queryParams[k] = decodeURIComponent(v || '');
+        });
+      }
+
+      if (hashPath.startsWith('discussion/')) {
+        const id = hashPath.split('/')[1];
+        return { page: 'discussion-detail', params: { discussionId: id } };
+      }
+
+      if (hashPath === 'problems-lobby' || hashPath === 'problems') {
+        return { page: 'problems-lobby', params: {} };
+      }
+
+      const id = queryParams.id;
+      if (['dsa', 'sql', 'os', 'cn', 'viva'].includes(hashPath)) {
+        if (id) {
+          return { page: 'problem-detail', params: { problemId: id } };
+        } else {
+          return { page: hashPath, params: {} };
+        }
+      }
+
+      const validHashPages = ['dsa', 'sql', 'viva', 'hld', 'lld', 'os', 'cn', 'contest', 'contest-lobby', 'discussions', 'discussion-detail', 'login', 'register', 'dashboard', 'navbar-demo', 'unified-workspace', 'problems-lobby', 'leaderboard', 'contest-live', 'topic-rankings'];
+      if (validHashPages.includes(hashPath)) {
+        return { page: hashPath, params: queryParams };
+      }
     }
 
     // Check pathname routing first
@@ -145,45 +183,12 @@ export default function App() {
       return { page: 'mockup-suite', params: {} };
     }
 
-    if (path === '/problem') {
-      return { page: 'problems-lobby', params: {} };
+    if (path === '/leaderboard') {
+      return { page: 'leaderboard', params: {} };
     }
 
-    // Fallback to Hash routing (for backwards compatibility/mockup toggling)
-    if (hash && hash !== '#') {
-      const cleanHash = hash.replace('#', '');
-      const [hashPath, queryStr] = cleanHash.split('?');
-      
-      const queryParams = {};
-      if (queryStr) {
-        queryStr.split('&').forEach(part => {
-          const [k, v] = part.split('=');
-          if (k) queryParams[k] = decodeURIComponent(v || '');
-        });
-      }
-
-      if (hashPath.startsWith('discussion/')) {
-        const id = hashPath.split('/')[1];
-        return { page: 'discussion-detail', params: { discussionId: id } };
-      }
-
-      if (hashPath === 'problems-lobby' || hashPath === 'problems') {
-        return { page: 'problems-lobby', params: {} };
-      }
-
-      const id = queryParams.id;
-      if (['dsa', 'sql', 'os', 'cn', 'viva'].includes(hashPath)) {
-        if (id) {
-          return { page: 'problem-detail', params: { problemId: id } };
-        } else {
-          return { page: hashPath, params: {} };
-        }
-      }
-
-      const validHashPages = ['dsa', 'sql', 'viva', 'hld', 'lld', 'os', 'cn', 'contest', 'contest-lobby', 'discussions', 'discussion-detail', 'login', 'register', 'dashboard', 'navbar-demo', 'unified-workspace', 'problems-lobby', 'leaderboard', 'contest-live', 'topic-rankings'];
-      if (validHashPages.includes(hashPath)) {
-        return { page: hashPath, params: queryParams };
-      }
+    if (path === '/problem') {
+      return { page: 'problems-lobby', params: {} };
     }
 
     // Any other pathname is invalid -> 404
@@ -384,10 +389,25 @@ export default function App() {
     ActiveComponent = match ? match.component : NotFound;
   }
 
+  const showNavbar = ![
+    'login',
+    'register',
+    'mockup-suite',
+    'not-found',
+    'admin-dashboard',
+    'admin-problems',
+    'admin-problem-editor',
+    'admin-viva-dashboard',
+    'admin-viva-create',
+    'admin-viva-mentors',
+    'admin-servers'
+  ].includes(route.page);
+
   return (
     <div className="h-screen w-screen flex flex-col bg-[#030303] text-[#F4F4F5] overflow-hidden select-none">
+      {showNavbar && <Navbar />}
       {/* ── ACTIVE CONTAINER ────────────────────────────────────────── */}
-      <div className="flex-1 h-screen w-full overflow-hidden relative">
+      <div className={`flex-1 w-full overflow-hidden relative ${showNavbar ? '' : 'h-screen'}`}>
         <ActiveComponent {...componentProps} />
       </div>
     </div>
