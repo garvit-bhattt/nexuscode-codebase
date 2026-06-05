@@ -15,12 +15,24 @@ import ContestWorkspace from './mockups/ContestWorkspace';
 import ContestLobbyWorkspace from './mockups/ContestLobbyWorkspace';
 import DiscussionsWorkspace from './pages/DiscussionsWorkspace';
 import DiscussionDetailWorkspace from './pages/DiscussionDetailWorkspace';
+
+// Import mockup components for the offline sandbox suite
+import DSACodeWorkspaceMockup from './mockups/DSACodeWorkspace';
+import SQLWorkspaceMockup from './mockups/SQLWorkspace';
+import VivaWorkspaceMockup from './mockups/VivaWorkspace';
+import OSWorkspaceMockup from './mockups/OSWorkspace';
+import CNWorkspaceMockup from './mockups/CNWorkspace';
+import DiscussionsWorkspaceMockup from './mockups/DiscussionsWorkspace';
+import DiscussionDetailWorkspaceMockup from './mockups/DiscussionDetailWorkspace';
 import LoginWorkspace from './mockups/LoginWorkspace';
 import RegisterWorkspace from './mockups/RegisterWorkspace';
 import DashboardWorkspace from './mockups/DashboardWorkspace';
 import NavbarMockup from './mockups/NavbarMockup';
 import UnifiedWorkspace from './mockups/UnifiedWorkspace';
 import ProblemsLobbyWorkspace from './mockups/ProblemsLobbyWorkspace';
+import GlobalLeaderboardMockup from './mockups/GlobalLeaderboardMockup';
+import ContestLiveRankingMockup from './mockups/ContestLiveRankingMockup';
+import TopicWiseRankingsMockup from './mockups/TopicWiseRankingsMockup';
 
 // Import Admin Workspace Views
 import AdminDashboard from './pages/admin/AdminDashboard';
@@ -129,11 +141,11 @@ export default function App() {
       }
     }
 
-    if (path === '/mockups') {
+    if (path === '/mockups' || path === '/') {
       return { page: 'mockup-suite', params: {} };
     }
 
-    if (path === '/' || path === '/problem') {
+    if (path === '/problem') {
       return { page: 'problems-lobby', params: {} };
     }
 
@@ -168,7 +180,7 @@ export default function App() {
         }
       }
 
-      const validHashPages = ['dsa', 'sql', 'viva', 'hld', 'lld', 'os', 'cn', 'contest', 'contest-lobby', 'discussions', 'discussion-detail', 'login', 'register', 'dashboard', 'navbar-demo', 'unified-workspace', 'problems-lobby'];
+      const validHashPages = ['dsa', 'sql', 'viva', 'hld', 'lld', 'os', 'cn', 'contest', 'contest-lobby', 'discussions', 'discussion-detail', 'login', 'register', 'dashboard', 'navbar-demo', 'unified-workspace', 'problems-lobby', 'leaderboard', 'contest-live', 'topic-rankings'];
       if (validHashPages.includes(hashPath)) {
         return { page: hashPath, params: queryParams };
       }
@@ -227,23 +239,26 @@ export default function App() {
   };
 
   const mockupsList = [
-    { id: 'dsa', title: 'Implement Min Stack', category: 'DSA Coding', component: DSACodeWorkspace },
-    { id: 'sql', title: 'Average Time of Process per Machine', category: 'Database SQL', component: SQLWorkspace },
-    { id: 'viva', title: 'System Architecture Viva #4', category: 'AI Viva Mentor', component: VivaWorkspace },
+    { id: 'dsa', title: 'Implement Min Stack', category: 'DSA Coding', component: DSACodeWorkspaceMockup },
+    { id: 'sql', title: 'Average Time of Process per Machine', category: 'Database SQL', component: SQLWorkspaceMockup },
+    { id: 'viva', title: 'System Architecture Viva #4', category: 'AI Viva Mentor', component: VivaWorkspaceMockup },
     { id: 'hld', title: 'Design TinyURL Architecture', category: 'High-Level Design', component: HLDWorkspace },
     { id: 'lld', title: 'Design Parking Lot UML Class', category: 'Low-Level Design', component: LLDWorkspace },
-    { id: 'os', title: 'LRU Page Replacement simulation', category: 'Operating Systems', component: OSWorkspace },
-    { id: 'cn', title: 'TCP 3-Way Handshake Trace', category: 'Computer Networks', component: CNWorkspace },
+    { id: 'os', title: 'LRU Page Replacement simulation', category: 'Operating Systems', component: OSWorkspaceMockup },
+    { id: 'cn', title: 'TCP 3-Way Handshake Trace', category: 'Computer Networks', component: CNWorkspaceMockup },
     { id: 'contest', title: 'Contests Dashboard & Leaderboards', category: 'Contests Portal', component: ContestWorkspace },
     { id: 'contest-lobby', title: 'Contest Lobby & Live Arena', category: 'Contests Portal', component: ContestLobbyWorkspace },
-    { id: 'discussions', title: 'Community Discussions', category: 'Discussions Forum', component: DiscussionsWorkspace },
-    { id: 'discussion-detail', title: 'Discussion Details #248', category: 'Discussions Forum', component: DiscussionDetailWorkspace },
+    { id: 'discussions', title: 'Community Discussions', category: 'Discussions Forum', component: DiscussionsWorkspaceMockup },
+    { id: 'discussion-detail', title: 'Discussion Details #248', category: 'Discussions Forum', component: DiscussionDetailWorkspaceMockup },
     { id: 'login', title: 'Secure Login Portal', category: 'Authentication Portal', component: LoginWorkspace },
     { id: 'register', title: 'Secure Registration Portal', category: 'Authentication Portal', component: RegisterWorkspace },
     { id: 'dashboard', title: 'User Performance Dashboard', category: 'User Dashboard', component: DashboardWorkspace },
     { id: 'navbar-demo', title: 'Interactive Navbar Showcase', category: 'Global Components', component: NavbarMockup },
     { id: 'unified-workspace', title: 'Unified Coding Workspace', category: 'IDE Workspaces', component: UnifiedWorkspace },
-    { id: 'problems-lobby', title: 'Problems Lobby & Dashboard', category: 'Portal Dashboards', component: ProblemsLobbyWorkspace }
+    { id: 'problems-lobby', title: 'Problems Lobby & Dashboard', category: 'Portal Dashboards', component: ProblemsLobbyWorkspace },
+    { id: 'leaderboard', title: 'Global Leaderboard & Top 10', category: 'Rankings & Leaderboards', component: GlobalLeaderboardMockup },
+    { id: 'contest-live', title: 'Live Contest Ranking Board', category: 'Rankings & Leaderboards', component: ContestLiveRankingMockup },
+    { id: 'topic-rankings', title: 'Topic-wise Skill Rankings', category: 'Rankings & Leaderboards', component: TopicWiseRankingsMockup }
   ];
 
   const handlePrev = () => {
