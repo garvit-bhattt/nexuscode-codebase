@@ -80,7 +80,7 @@ export default function Navbar({ currentPath = window.location.pathname }) {
   const navLinks = [
     { label: 'Problems', path: '/problem' },
     { label: 'Contests', path: '/contest' },
-    { label: 'Discussions', path: '/discussions' },
+    { label: 'Community', path: '/discussions' },
   ];
 
   if (isAuthenticated && isAdmin) {
@@ -100,7 +100,7 @@ export default function Navbar({ currentPath = window.location.pathname }) {
         {/* Left Area: Logo & Navigation */}
         <div className="flex items-center gap-8">
           <div 
-            onClick={() => handleNavigate(isAuthenticated ? '/problem' : '/')}
+            onClick={() => window.location.href = 'https://nexuscode.codes/'}
             className="flex items-center gap-2.5 cursor-pointer select-none"
           >
             <div className="w-7 h-7 rounded-[8px] bg-gradient-to-tr from-[#EA580C] to-[#F97316] flex items-center justify-center text-white text-base font-black shadow-lg shadow-orange-500/10">
