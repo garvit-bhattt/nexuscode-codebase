@@ -297,6 +297,41 @@ const api = {
   vivaGetQuestion(participantId) { return request({ url: 'viva/question', method: 'get', params: { participant_id: participantId } }) },
   vivaSubmitAnswer(data) { return request({ url: 'viva/answer', method: 'post', data }) },
   vivaGetResult(participantId) { return request({ url: 'viva/result', method: 'get', params: { participant_id: participantId } }) },
+
+  // ═══ Notifications ═══
+  getNotifications(offset, limit, params = {}) {
+    return request({
+      url: 'notification/',
+      method: 'get',
+      params: { offset, limit, ...params }
+    });
+  },
+  getNotificationCount() {
+    return request({
+      url: 'notification/count/',
+      method: 'get'
+    });
+  },
+  markNotificationRead(notificationId, markAll = false) {
+    return request({
+      url: 'notification/mark-read/',
+      method: 'post',
+      data: { notification_id: notificationId, mark_all: markAll }
+    });
+  },
+  markNotificationsSeen() {
+    return request({
+      url: 'notification/mark-seen/',
+      method: 'post'
+    });
+  },
+  deleteNotification(notificationId, deleteAllRead = false) {
+    return request({
+      url: 'notification/delete/',
+      method: 'post',
+      data: { notification_id: notificationId, delete_all_read: deleteAllRead }
+    });
+  },
 };
 
 export default api;

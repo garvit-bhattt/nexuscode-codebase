@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Flame, ChevronDown, User, Settings, LogOut, Menu, X, Trophy, ShieldAlert } from 'lucide-react';
 import useAuthStore from '../store/useAuthStore';
+import useNotificationStore from '../store/useNotificationStore';
 
 export default function Navbar({ currentPath = window.location.pathname }) {
   const { isAuthenticated, user, logout } = useAuthStore();
@@ -30,12 +31,33 @@ export default function Navbar({ currentPath = window.location.pathname }) {
     handleNavigate('/login');
   };
 
-  // Mock Notifications data
-  const notifications = [
-    { id: 1, text: "Contest 'ByteForge #12' starts in 15 minutes!", time: "5m ago", type: "contest" },
-    { id: 2, text: "Your solution to 'Min Stack' passed all testcases.", time: "2h ago", type: "success" },
-    { id: 3, text: "anant_pandey mentioned you in a discussion thread.", time: "1d ago", type: "mention" },
-  ];
+  // Notifications Store Hook
+  const notifications = useNotificationStore(state => state.notifications);
+  const unseenCount = useNotificationStore(state => state.unseenCount);
+  const unreadCount = useNotificationStore(state => state.unreadCount);
+  const markAsRead = useNotificationStore(state => state.markAsRead);
+  const markAllAsRead = useNotificationStore(state => state.markAllAsRead);
+  const markAllAsSeen = useNotificationStore(state => state.markAllAsSeen);
+
+  const formatNotificationTime = (dateStr) => {
+    if (!dateStr) return '';
+    try {
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHrs = Math.floor(diffMs / 3600000);
+      const diffDays = Math.floor(diffMs / 86400000);
+
+      if (diffMins < 1) return 'just now';
+      if (diffMins < 60) return `${diffMins}m ago`;
+      if (diffHrs < 24) return `${diffHrs}h ago`;
+      if (diffDays < 7) return `${diffDays}d ago`;
+      return date.toLocaleDateString();
+    } catch (e) {
+      return '';
+    }
+  };
 
   const isActive = (path) => {
     if (path === '/problem') {
@@ -157,13 +179,19 @@ export default function Navbar({ currentPath = window.location.pathname }) {
                   <button 
                     onClick={(e) => {
                       e.stopPropagation();
-                      setShowNotificationDropdown(!showNotificationDropdown);
+                      const nextShow = !showNotificationDropdown;
+                      setShowNotificationDropdown(nextShow);
                       setShowProfileDropdown(false);
+                      if (nextShow) {
+                        markAllAsSeen();
+                      }
                     }}
                     className="p-2 border border-zinc-800/80 bg-zinc-900/30 hover:bg-zinc-900/80 rounded-xl text-zinc-400 hover:text-white transition-all cursor-pointer relative"
                   >
                     <Bell size={15} />
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EA580C] animate-pulse" />
+                    {unseenCount > 0 && (
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EA580C] animate-pulse" />
+                    )}
                   </button>
 
                   {/* Notifications Dropdown */}
@@ -178,15 +206,42 @@ export default function Navbar({ currentPath = window.location.pathname }) {
                       >
                         <div className="flex justify-between items-center px-1 pb-1.5 border-b border-zinc-900">
                           <span className="text-[10px] uppercase font-bold text-zinc-500 font-mono">Notifications</span>
-                          <span className="text-[9px] text-[#F97316] font-bold font-mono cursor-pointer hover:underline">Mark all read</span>
+                          {unreadCount > 0 && (
+                            <span 
+                              onClick={markAllAsRead}
+                              className="text-[9px] text-[#F97316] font-bold font-mono cursor-pointer hover:underline"
+                            >
+                              Mark all read
+                            </span>
+                          )}
                         </div>
-                        <div className="flex flex-col gap-1.5">
-                          {notifications.map((n) => (
-                            <div key={n.id} className="p-2.5 rounded-xl border border-zinc-900/50 hover:bg-zinc-900/40 cursor-pointer transition-colors text-left flex flex-col gap-1">
-                              <p className="text-[11px] text-zinc-300 leading-normal">{n.text}</p>
-                              <span className="text-[8px] font-mono text-zinc-500">{n.time}</span>
+                        <div className="flex flex-col gap-1.5 max-h-64 overflow-y-auto pr-1">
+                          {notifications.length === 0 ? (
+                            <div className="py-6 text-center text-xs text-zinc-500">
+                              No notifications
                             </div>
-                          ))}
+                          ) : (
+                            notifications.map((n) => (
+                              <div 
+                                key={n.id} 
+                                onClick={() => {
+                                  markAsRead(n.id);
+                                  if (n.action_url) {
+                                    handleNavigate(n.action_url);
+                                  }
+                                  setShowNotificationDropdown(false);
+                                }}
+                                className={`p-2.5 rounded-xl border transition-colors text-left flex flex-col gap-1 ${
+                                  n.is_read 
+                                    ? 'bg-zinc-950/20 border-zinc-900/30 text-zinc-400 hover:bg-zinc-900/35' 
+                                    : 'bg-zinc-900/60 border-orange-500/10 text-white hover:bg-zinc-900/80 shadow-sm shadow-orange-500/5'
+                                }`}
+                              >
+                                <p className="text-[11px] leading-normal">{n.message}</p>
+                                <span className="text-[8px] font-mono text-zinc-500">{formatNotificationTime(n.created_at)}</span>
+                              </div>
+                            ))
+                          )}
                         </div>
                       </motion.div>
                     )}

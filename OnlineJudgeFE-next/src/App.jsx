@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Flame, Clock, Award, User, LogOut, Code2, Play, Send, ChevronDown } from 'lucide-react';
 import useAuthStore from './store/useAuthStore';
+import useNotificationStore from './store/useNotificationStore';
 import Navbar from './components/Navbar';
 
 // Import the workspaces and mockups
@@ -51,9 +52,25 @@ export default function App() {
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
   const user = useAuthStore(state => state.user);
 
+  const fetchNotifications = useNotificationStore(state => state.fetchNotifications);
+  const connectWebSocket = useNotificationStore(state => state.connectWebSocket);
+  const disconnectWebSocket = useNotificationStore(state => state.disconnectWebSocket);
+
   useEffect(() => {
     checkSession();
   }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      fetchNotifications();
+      connectWebSocket();
+    } else {
+      disconnectWebSocket();
+    }
+    return () => {
+      disconnectWebSocket();
+    };
+  }, [isAuthenticated, user, fetchNotifications, connectWebSocket, disconnectWebSocket]);
 
   const [timeLeft, setTimeLeft] = useState(2700); // 45 minutes in seconds
   const [showDropdown, setShowDropdown] = useState(false);
