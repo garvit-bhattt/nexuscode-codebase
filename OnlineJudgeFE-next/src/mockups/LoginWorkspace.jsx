@@ -30,8 +30,7 @@ export default function LoginWorkspace({ startFlipped = false }) {
   const [regLang, setRegLang] = useState('en-US');
   const [sliderUnlocked, setSliderUnlocked] = useState(false);
 
-  // Mouse spotlight coords
-  const [mousePos, setMousePos] = useState({ x: 600, y: 400 });
+  const spotlightRef = useRef(null);
   const containerRef = useRef(null);
 
   // On mount session evaluation
@@ -45,12 +44,12 @@ export default function LoginWorkspace({ startFlipped = false }) {
   }, [isAuthenticated]);
 
   const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
+    if (!spotlightRef.current || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    spotlightRef.current.style.left = `${x - 350}px`;
+    spotlightRef.current.style.top = `${y - 350}px`;
   };
 
   const loginAction = useAuthStore((state) => state.login);
@@ -173,12 +172,13 @@ export default function LoginWorkspace({ startFlipped = false }) {
 
       {/* 4. Interactive mouse spotlight glow */}
       <div 
+        ref={spotlightRef}
         className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/5 via-transparent to-transparent blur-[115px] transition-all duration-200 z-0"
         style={{
           width: '700px',
           height: '700px',
-          left: `${mousePos.x - 350}px`,
-          top: `${mousePos.y - 350}px`,
+          left: '-9999px',
+          top: '-9999px',
         }}
       />
 

@@ -24,7 +24,7 @@ export default function UnifiedWorkspace() {
     { sender: 'ai', text: "Hey! I'm Nexus AI. Paste your code or ask any questions about time complexity or edge cases." }
   ]);
   const [notesText, setNotesText] = useState("// Write your scratch notes and system layouts here...\n\n- Time Complexity: O(1) for all operations\n- Space Complexity: O(N) auxiliary space");
-  const [mousePos, setMousePos] = useState({ x: 600, y: 400 });
+  const spotlightRef = useRef(null);
   const containerRef = useRef(null);
 
   // Sync template on language change
@@ -33,12 +33,12 @@ export default function UnifiedWorkspace() {
   }, [lang]);
 
   const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
+    if (!spotlightRef.current || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    spotlightRef.current.style.left = `${x - 325}px`;
+    spotlightRef.current.style.top = `${y - 325}px`;
   };
 
   const runCodeSimulation = () => {
@@ -111,12 +111,13 @@ export default function UnifiedWorkspace() {
 
       {/* Mouse spotlight glow */}
       <div 
+        ref={spotlightRef}
         className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/5 via-transparent to-transparent blur-[125px] transition-all duration-200 z-0"
         style={{
           width: '650px',
           height: '650px',
-          left: `${mousePos.x - 325}px`,
-          top: `${mousePos.y - 325}px`,
+          left: '-9999px',
+          top: '-9999px',
         }}
       />
 

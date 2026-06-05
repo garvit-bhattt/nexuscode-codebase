@@ -47,16 +47,16 @@ export default function DashboardWorkspace() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const [hoveredStar, setHoveredStar] = useState(null);
-  const [mousePos, setMousePos] = useState({ x: 600, y: 400 });
+  const spotlightRef = useRef(null);
   const containerRef = useRef(null);
 
   const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
+    if (!spotlightRef.current || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    spotlightRef.current.style.left = `${x - 325}px`;
+    spotlightRef.current.style.top = `${y - 325}px`;
   };
 
   // Convert Contest Rating array to SVG path coordinates
@@ -123,12 +123,13 @@ export default function DashboardWorkspace() {
 
       {/* Mouse spotlight glow */}
       <div 
+        ref={spotlightRef}
         className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/5 via-transparent to-transparent blur-[125px] transition-all duration-200 z-0"
         style={{
           width: '650px',
           height: '650px',
-          left: `${mousePos.x - 325}px`,
-          top: `${mousePos.y - 325}px`,
+          left: '-9999px',
+          top: '-9999px',
         }}
       />
 

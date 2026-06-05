@@ -6,7 +6,7 @@ export default function NavbarMockup() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showNotificationDropdown, setShowNotificationDropdown] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 400, y: 300 });
+  const spotlightRef = useRef(null);
   const containerRef = useRef(null);
 
   // Notifications data
@@ -17,12 +17,12 @@ export default function NavbarMockup() {
   ];
 
   const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
+    if (!spotlightRef.current || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    spotlightRef.current.style.left = `${x - 300}px`;
+    spotlightRef.current.style.top = `${y - 300}px`;
   };
 
   // Close dropdowns on click outside
@@ -65,12 +65,13 @@ export default function NavbarMockup() {
 
       {/* Mouse spotlight glow */}
       <div 
+        ref={spotlightRef}
         className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/5 via-transparent to-transparent blur-[120px] transition-all duration-200 z-0"
         style={{
           width: '600px',
           height: '600px',
-          left: `${mousePos.x - 300}px`,
-          top: `${mousePos.y - 300}px`,
+          left: '-9999px',
+          top: '-9999px',
         }}
       />
 
