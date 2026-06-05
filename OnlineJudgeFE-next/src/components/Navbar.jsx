@@ -3,21 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Flame, ChevronDown, User, Settings, LogOut, Menu, X, Trophy, ShieldAlert } from 'lucide-react';
 import useAuthStore from '../store/useAuthStore';
 
-export default function Navbar() {
+export default function Navbar({ currentPath = window.location.pathname }) {
   const { isAuthenticated, user, logout } = useAuthStore();
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showNotificationDropdown, setShowNotificationDropdown] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
-
-  // Sync current pathname on location change
-  useEffect(() => {
-    const handleLocationChange = () => {
-      setCurrentPath(window.location.pathname);
-    };
-    window.addEventListener('popstate', handleLocationChange);
-    return () => window.removeEventListener('popstate', handleLocationChange);
-  }, []);
 
   // Close dropdowns on click outside
   useEffect(() => {

@@ -422,7 +422,7 @@ export default function App() {
 
   return (
     <div className="h-screen w-screen flex flex-col bg-[#030303] text-[#F4F4F5] overflow-hidden select-none">
-      {showNavbar && <Navbar />}
+      {showNavbar && <Navbar currentPath={window.location.pathname} />}
       {/* ── ACTIVE CONTAINER ────────────────────────────────────────── */}
       <div className={`flex-1 w-full overflow-hidden relative ${showNavbar ? '' : 'h-screen'}`}>
         <ActiveComponent {...componentProps} />
