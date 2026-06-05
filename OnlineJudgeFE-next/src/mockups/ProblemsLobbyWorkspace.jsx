@@ -266,69 +266,7 @@ export default function ProblemsLobbyWorkspace() {
         }}
       />
 
-      {/* ── STICKY TOP NAVBAR ── */}
-      <header className="h-[52px] bg-[#09090B]/90 border-b border-zinc-800/80 flex items-center justify-between px-6 z-50 flex-shrink-0 shadow-lg backdrop-blur-md">
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2.5 cursor-pointer">
-            <div className="w-6 h-6 rounded bg-gradient-to-tr from-[#EA580C] to-[#F97316] flex items-center justify-center text-white text-xs font-black shadow-lg shadow-orange-500/10">
-              N
-            </div>
-            <span className="text-sm font-black text-white tracking-tight">NexusCode</span>
-          </div>
 
-          <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-zinc-400">
-            <span className="text-white cursor-pointer transition-colors relative py-1">
-              Problems
-              <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F97316]" />
-            </span>
-            <span className="hover:text-white cursor-pointer transition-colors">Contests</span>
-            <span className="hover:text-white cursor-pointer transition-colors">Community</span>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-4">
-          {isAuthenticated ? (
-            <>
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-500/5 border border-orange-500/10 text-[#F97316] text-[10px] font-black font-mono">
-                <Flame size={12} className="fill-[#F97316]" />
-                <span>12 DAYS</span>
-              </div>
-              <div className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-lg border border-zinc-800 bg-zinc-900/30 text-xs font-bold">
-                <div className="w-5 h-5 rounded bg-[#F97316] flex items-center justify-center text-[10px] font-black text-white">
-                  {user?.username ? user.username.slice(0, 2).toUpperCase() : 'AP'}
-                </div>
-                <span className="text-zinc-200">{user?.username || 'anant_pandey'}</span>
-              </div>
-              <button 
-                onClick={async () => {
-                  await logout();
-                  window.location.hash = '#login';
-                }}
-                className="text-xs font-bold text-zinc-400 hover:text-rose-400 transition-colors flex items-center gap-1.5 cursor-pointer"
-                title="Sign Out"
-              >
-                <LogOut size={14} />
-                <span className="hidden sm:inline">Sign Out</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <button 
-                onClick={() => window.location.hash = '#login'}
-                className="text-xs font-bold text-zinc-400 hover:text-white transition-colors cursor-pointer"
-              >
-                Sign In
-              </button>
-              <button 
-                onClick={() => window.location.hash = '#register'}
-                className="px-3.5 py-1.5 rounded-lg bg-[#F97316] hover:bg-orange-600 text-xs font-bold text-white transition-all shadow-lg shadow-orange-500/10 cursor-pointer"
-              >
-                Register
-              </button>
-            </>
-          )}
-        </div>
-      </header>
 
       {/* ── SCROLLABLE FORGE CONTENT ── */}
       <div className="flex-1 w-full overflow-y-auto custom-scrollbar z-10 relative flex flex-col justify-between">

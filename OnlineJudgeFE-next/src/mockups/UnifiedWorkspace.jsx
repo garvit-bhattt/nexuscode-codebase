@@ -120,71 +120,7 @@ export default function UnifiedWorkspace() {
         }}
       />
 
-      {/* ==================== 1. FIXED TOP NAVBAR ==================== */}
-      <header className="h-[52px] bg-[#09090B]/90 border-b border-zinc-800/80 flex items-center justify-between px-6 z-50 flex-shrink-0 shadow-lg backdrop-blur-md">
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2 cursor-pointer">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-[#EA580C] to-[#F97316] flex items-center justify-center text-white text-xs font-black shadow-lg shadow-orange-500/10">
-              N
-            </div>
-            <span className="text-sm font-black text-white tracking-tight">NexusCode</span>
-          </div>
 
-          <div className="h-4 w-[1px] bg-zinc-800" />
-
-          {/* Quick Problem selector / Nav */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-zinc-400">Min Stack</span>
-            <span className="text-[9px] uppercase px-1.5 py-0.5 rounded border border-orange-500/20 bg-orange-500/10 text-[#F97316] font-mono font-bold">
-              Medium
-            </span>
-          </div>
-        </div>
-
-        {/* Logged in state info */}
-        <div className="flex items-center gap-4">
-          {isAuthenticated ? (
-            <>
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-500/5 border border-orange-500/10 text-[#F97316] text-[10px] font-black font-mono">
-                <Flame size={12} className="fill-[#F97316]" />
-                <span>12 DAYS</span>
-              </div>
-              <div className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-lg border border-zinc-800 bg-zinc-900/30 text-xs font-bold">
-                <div className="w-5 h-5 rounded bg-[#F97316] flex items-center justify-center text-[10px] font-black text-white">
-                  {user?.username ? user.username.slice(0, 2).toUpperCase() : 'AP'}
-                </div>
-                <span className="text-zinc-200">{user?.username || 'anant_pandey'}</span>
-              </div>
-              <button 
-                onClick={async () => {
-                  await logout();
-                  window.location.hash = '#login';
-                }}
-                className="text-xs font-bold text-zinc-400 hover:text-rose-400 transition-colors flex items-center gap-1.5 cursor-pointer"
-                title="Sign Out"
-              >
-                <LogOut size={14} />
-                <span className="hidden sm:inline">Sign Out</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <button 
-                onClick={() => window.location.hash = '#login'}
-                className="text-xs font-bold text-zinc-400 hover:text-white transition-colors cursor-pointer"
-              >
-                Sign In
-              </button>
-              <button 
-                onClick={() => window.location.hash = '#register'}
-                className="px-3.5 py-1.5 rounded-lg bg-[#F97316] hover:bg-orange-600 text-xs font-bold text-white transition-all shadow-lg shadow-orange-500/10 cursor-pointer"
-              >
-                Register
-              </button>
-            </>
-          )}
-        </div>
-      </header>
 
       {/* ==================== 2. MAIN 3-PANEL LAYOUT GRID ==================== */}
       <div className="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 overflow-hidden z-10 relative">
