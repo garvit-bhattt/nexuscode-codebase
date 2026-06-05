@@ -428,8 +428,8 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 
 # Auth throttle hardening (NAT-safe + noid isolation)
-AUTH_THROTTLE_ENABLED = get_env("AUTH_THROTTLE_ENABLED", "true")
-AUTH_PROGRESSIVE_ENABLED = get_env("AUTH_PROGRESSIVE_ENABLED", "true")
+AUTH_THROTTLE_ENABLED = get_env("AUTH_THROTTLE_ENABLED", "false" if not production_env else "true")
+AUTH_PROGRESSIVE_ENABLED = get_env("AUTH_PROGRESSIVE_ENABLED", "false" if not production_env else "true")
 
 AUTH_LOGIN_IP_CAPACITY = int(get_env("AUTH_LOGIN_IP_CAPACITY", 30))
 AUTH_LOGIN_IP_FILL_RATE = float(get_env("AUTH_LOGIN_IP_FILL_RATE", 10 / 60))

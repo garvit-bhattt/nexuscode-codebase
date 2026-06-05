@@ -639,6 +639,10 @@ def rate_limit(endpoint: str, key_types: list = None, methods: list = None):
             else:
                 request = args[1]
                 
+            # Bypass rate limiting in DEBUG/development mode
+            if getattr(settings, "DEBUG", False):
+                return view_func(*args, **kwargs)
+
             # Check if method should be rate limited
             if methods and request.method not in methods:
                 return view_func(*args, **kwargs)
@@ -731,6 +735,10 @@ class RateLimitMiddleware:
         self.get_response = get_response
     
     def __call__(self, request):
+        # Bypass rate limiting in DEBUG/development mode
+        if getattr(settings, "DEBUG", False):
+            return self.get_response(request)
+
         # Skip rate limiting for internal and health check endpoints
         internal_paths = [
             '/health', '/ping', '/api/health', 
