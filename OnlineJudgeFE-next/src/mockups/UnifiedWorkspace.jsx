@@ -158,7 +158,7 @@ export default function UnifiedWorkspace() {
               <button 
                 onClick={async () => {
                   await logout();
-                  window.history.pushState(null, '', '/login');
+                  window.location.hash = '#login';
                 }}
                 className="text-xs font-bold text-zinc-400 hover:text-rose-400 transition-colors flex items-center gap-1.5 cursor-pointer"
                 title="Sign Out"
@@ -170,13 +170,13 @@ export default function UnifiedWorkspace() {
           ) : (
             <>
               <button 
-                onClick={() => window.history.pushState(null, '', '/login')}
+                onClick={() => window.location.hash = '#login'}
                 className="text-xs font-bold text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
                 Sign In
               </button>
               <button 
-                onClick={() => window.history.pushState(null, '', '/register')}
+                onClick={() => window.location.hash = '#register'}
                 className="px-3.5 py-1.5 rounded-lg bg-[#F97316] hover:bg-orange-600 text-xs font-bold text-white transition-all shadow-lg shadow-orange-500/10 cursor-pointer"
               >
                 Register

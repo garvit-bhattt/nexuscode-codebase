@@ -265,22 +265,14 @@ export default function App() {
     const currentIndex = mockupsList.findIndex(m => m.id === route.page);
     const prevIndex = (currentIndex - 1 + mockupsList.length) % mockupsList.length;
     const targetPage = mockupsList[prevIndex].id;
-    if (['problems-lobby', 'login', 'register', 'dashboard', 'discussions'].includes(targetPage)) {
-      window.history.pushState(null, '', `/${targetPage === 'problems-lobby' ? 'problem' : targetPage}`);
-    } else {
-      window.location.hash = `#${targetPage}`;
-    }
+    window.location.hash = `#${targetPage}`;
   };
 
   const handleNext = () => {
     const currentIndex = mockupsList.findIndex(m => m.id === route.page);
     const nextIndex = (currentIndex + 1) % mockupsList.length;
     const targetPage = mockupsList[nextIndex].id;
-    if (['problems-lobby', 'login', 'register', 'dashboard', 'discussions'].includes(targetPage)) {
-      window.history.pushState(null, '', `/${targetPage === 'problems-lobby' ? 'problem' : targetPage}`);
-    } else {
-      window.location.hash = `#${targetPage}`;
-    }
+    window.location.hash = `#${targetPage}`;
   };
 
   const handleShuffle = () => {
@@ -288,11 +280,7 @@ export default function App() {
     if (remaining.length === 0) return;
     const randomIndex = Math.floor(Math.random() * remaining.length);
     const targetPage = remaining[randomIndex].id;
-    if (['problems-lobby', 'login', 'register', 'dashboard', 'discussions'].includes(targetPage)) {
-      window.history.pushState(null, '', `/${targetPage === 'problems-lobby' ? 'problem' : targetPage}`);
-    } else {
-      window.location.hash = `#${targetPage}`;
-    }
+    window.location.hash = `#${targetPage}`;
   };
 
   // Render selection dashboard if route.page is mockup-suite
@@ -325,11 +313,7 @@ export default function App() {
               <div
                 key={m.id}
                 onClick={() => {
-                  if (['problems-lobby', 'login', 'register', 'dashboard', 'discussions'].includes(m.id)) {
-                    window.history.pushState(null, '', `/${m.id === 'problems-lobby' ? 'problem' : m.id}`);
-                  } else {
-                    window.location.hash = `#${m.id}`;
-                  }
+                  window.location.hash = `#${m.id}`;
                 }}
                 className="group relative p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] hover:border-[#6366F1]/60 hover:bg-[#0F0F11]/80 hover:shadow-2xl hover:shadow-[#6366F1]/5 cursor-pointer transition-all duration-300 flex flex-col justify-between"
               >

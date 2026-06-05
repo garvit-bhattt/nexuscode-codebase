@@ -10,12 +10,12 @@ import useProblemsStore from '../store/useProblemsStore';
 import useAuthStore from '../store/useAuthStore';
 
 const PROBLEMS_DATA = [
-  { id: 1, title: "2Sum Problem", status: "solved", acceptance: 87.0, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Google", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/A2Z-1" },
-  { id: 2, title: "Implement Min Stack", status: "solved", acceptance: 53.2, difficulty: "Medium", category: "algorithms", topic: "Stack & Queue", company: "Meta", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/A2Z-155" },
-  { id: 3, title: "LRU cache (IMPORTANT)", status: "unattempted", acceptance: 42.1, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/A2Z-146" },
-  { id: 4, title: "Average Time of Process per Machine", status: "solved", acceptance: 68.4, difficulty: "Easy", category: "databases", topic: "Math", company: "Microsoft", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "/problem/SQL-010" },
-  { id: 5, title: "Longest Common Subsequence | (DP – 25)", status: "unattempted", acceptance: 41.2, difficulty: "Medium", category: "algorithms", topic: "Dynamic Programming", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "/problem/A2Z-1143" },
-  { id: 6, title: "Department Top Three Salaries", status: "solved", acceptance: 38.9, difficulty: "Hard", category: "databases", topic: "Math", company: "Google", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "/problem/SQL-043" }
+  { id: 1, title: "2Sum Problem", status: "solved", acceptance: 87.0, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Google", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#dsa" },
+  { id: 2, title: "Implement Min Stack", status: "solved", acceptance: 53.2, difficulty: "Medium", category: "algorithms", topic: "Stack & Queue", company: "Meta", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#dsa" },
+  { id: 3, title: "LRU cache (IMPORTANT)", status: "unattempted", acceptance: 42.1, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#os" },
+  { id: 4, title: "Average Time of Process per Machine", status: "solved", acceptance: 68.4, difficulty: "Easy", category: "databases", topic: "Math", company: "Microsoft", color: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", route: "#sql" },
+  { id: 5, title: "Longest Common Subsequence | (DP – 25)", status: "unattempted", acceptance: 41.2, difficulty: "Medium", category: "algorithms", topic: "Dynamic Programming", company: "Amazon", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#dsa" },
+  { id: 6, title: "Department Top Three Salaries", status: "solved", acceptance: 38.9, difficulty: "Hard", category: "databases", topic: "Math", company: "Google", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "#sql" }
 ];
 
 
@@ -302,7 +302,7 @@ export default function ProblemsLobbyWorkspace() {
               <button 
                 onClick={async () => {
                   await logout();
-                  window.history.pushState(null, '', '/login');
+                  window.location.hash = '#login';
                 }}
                 className="text-xs font-bold text-zinc-400 hover:text-rose-400 transition-colors flex items-center gap-1.5 cursor-pointer"
                 title="Sign Out"
@@ -314,13 +314,13 @@ export default function ProblemsLobbyWorkspace() {
           ) : (
             <>
               <button 
-                onClick={() => window.history.pushState(null, '', '/login')}
+                onClick={() => window.location.hash = '#login'}
                 className="text-xs font-bold text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
                 Sign In
               </button>
               <button 
-                onClick={() => window.history.pushState(null, '', '/register')}
+                onClick={() => window.location.hash = '#register'}
                 className="px-3.5 py-1.5 rounded-lg bg-[#F97316] hover:bg-orange-600 text-xs font-bold text-white transition-all shadow-lg shadow-orange-500/10 cursor-pointer"
               >
                 Register
@@ -377,7 +377,7 @@ export default function ProblemsLobbyWorkspace() {
                 transition={{ type: "spring", stiffness: 350, damping: 25 }}
                 onClick={() => {
                   if (plan.route.startsWith('/')) {
-                    window.history.pushState(null, '', plan.route);
+                    window.location.hash = `#${plan.route.replace('/', '')}`;
                   } else {
                     window.location.hash = plan.route;
                   }
@@ -578,8 +578,21 @@ export default function ProblemsLobbyWorkspace() {
                             exit={{ opacity: 0, y: -5 }}
                             onClick={() => {
                               if (p.route) {
-                                if (p.route.startsWith('/')) {
-                                  window.history.pushState(null, '', p.route);
+                                if (p.route.startsWith('/problem/')) {
+                                  const idLower = p.route.toLowerCase();
+                                  if (idLower.includes('sql') || idLower.includes('query') || idLower.includes('database')) {
+                                    window.location.hash = '#sql';
+                                  } else if (idLower.includes('os') || idLower.includes('lru') || idLower.includes('replacement')) {
+                                    window.location.hash = '#os';
+                                  } else if (idLower.includes('cn') || idLower.includes('tcp') || idLower.includes('network') || idLower.includes('handshake')) {
+                                    window.location.hash = '#cn';
+                                  } else if (idLower.includes('viva') || idLower.includes('oral') || idLower.includes('interview')) {
+                                    window.location.hash = '#viva';
+                                  } else {
+                                    window.location.hash = '#dsa';
+                                  }
+                                } else if (p.route.startsWith('/')) {
+                                  window.location.hash = `#${p.route.replace('/', '')}`;
                                 } else {
                                   window.location.hash = p.route;
                                 }
@@ -652,8 +665,15 @@ export default function ProblemsLobbyWorkspace() {
                       <div 
                         key={idx}
                         onClick={() => {
-                          if (rec.target.startsWith('/')) {
-                            window.history.pushState(null, '', rec.target);
+                          if (rec.target.startsWith('/problem/')) {
+                            const idLower = rec.target.toLowerCase();
+                            if (idLower.includes('sql') || idLower.includes('query') || idLower.includes('database')) {
+                              window.location.hash = '#sql';
+                            } else {
+                              window.location.hash = '#dsa';
+                            }
+                          } else if (rec.target.startsWith('/')) {
+                            window.location.hash = `#${rec.target.replace('/', '')}`;
                           } else {
                             window.location.hash = rec.target;
                           }
