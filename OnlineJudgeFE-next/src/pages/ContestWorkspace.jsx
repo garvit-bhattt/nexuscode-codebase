@@ -150,6 +150,28 @@ export default function ContestWorkspace() {
       });
   }, [selectedContest]);
 
+  // Handle deep-linking on page load / contests fetch
+  useEffect(() => {
+    const queryParams = new URLSearchParams(window.location.search);
+    const contestIdFromUrl = queryParams.get('contestId');
+    if (contestIdFromUrl) {
+      const matched = contests.find(c => String(c.id) === String(contestIdFromUrl));
+      if (matched) {
+        setSelectedContest(matched);
+      } else {
+        api.getContest(contestIdFromUrl)
+          .then(res => {
+            if (res) {
+              setSelectedContest(res);
+            }
+          })
+          .catch(err => {
+            console.error('Failed to fetch deep-linked contest:', err);
+          });
+      }
+    }
+  }, [contests]);
+
   const featuredContest = contests.find(c => String(c.status) === '0') || contests.find(c => String(c.status) === '1') || contests[0];
 
   const [countdown, setCountdown] = useState({ days: '00', hours: '00', mins: '00', secs: '00' });
@@ -224,6 +246,23 @@ export default function ContestWorkspace() {
     } else {
       setBellSubscribed(prev => [...prev, id]);
     }
+  };
+
+  const openContestDetails = (contest) => {
+    setSelectedContest(contest);
+    if (contest) {
+      const params = new URLSearchParams(window.location.search);
+      params.set('contestId', contest.id);
+      window.history.pushState(null, '', `${window.location.pathname}?${params.toString()}`);
+    }
+  };
+
+  const closeContestDetails = () => {
+    setSelectedContest(null);
+    const params = new URLSearchParams(window.location.search);
+    params.delete('contestId');
+    const newUrl = params.toString() ? `${window.location.pathname}?${params.toString()}` : window.location.pathname;
+    window.history.pushState(null, '', newUrl);
   };
 
   const filteredContests = contests; // backend paginated and filtered already!
@@ -304,7 +343,7 @@ export default function ContestWorkspace() {
                       </>
                     )}
                     <button 
-                      onClick={() => setSelectedContest(featuredContest)}
+                      onClick={() => openContestDetails(featuredContest)}
                       className="px-4 py-2.5 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-semibold text-white rounded-xl active:scale-95 transition-all cursor-pointer"
                     >
                       View Details
@@ -498,7 +537,7 @@ export default function ContestWorkspace() {
               return (
                 <div
                   key={c.id}
-                  onClick={() => setSelectedContest(c)}
+                  onClick={() => openContestDetails(c)}
                   className={`p-6 rounded-2xl border bg-[#0F0F11] hover:border-[#6366F1]/50 hover:bg-[#0F0F11]/80 hover:shadow-xl hover:shadow-[#6366F1]/5 transition-all duration-300 flex flex-col justify-between relative group cursor-pointer ${
                     String(c.status) === '0'
                       ? 'border-emerald-500/30 hover:border-emerald-500/50'
@@ -635,7 +674,7 @@ export default function ContestWorkspace() {
         <div className="fixed inset-0 z-[100] flex justify-end animate-fadeIn">
           {/* Overlay background */}
           <div 
-            onClick={() => setSelectedContest(null)}
+            onClick={() => closeContestDetails()}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-all"
           />
 
@@ -649,7 +688,7 @@ export default function ContestWorkspace() {
                 <h2 className="text-base font-extrabold text-white leading-tight">{selectedContest.title}</h2>
               </div>
               <button 
-                onClick={() => setSelectedContest(null)}
+                onClick={() => closeContestDetails()}
                 className="p-1.5 rounded-lg border border-[#1F1F23] hover:border-[#3A3A40] text-[#A1A1AA] hover:text-white bg-transparent transition-all cursor-pointer"
               >
                 <X size={15} />
