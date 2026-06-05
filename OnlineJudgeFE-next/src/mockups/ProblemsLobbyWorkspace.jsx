@@ -54,11 +54,12 @@ export default function ProblemsLobbyWorkspace() {
   const [activeTab, setActiveTab] = useState("matrix"); // matrix | recommendation | weakness
   const [shuffling, setShuffling] = useState(false);
   const [shuffledProblem, setShuffledProblem] = useState(null);
-  const [mousePos, setMousePos] = useState({ x: 600, y: 400 });
   const [selectedDay, setSelectedDay] = useState(null);
   const [heatmapCounts, setHeatmapCounts] = useState({});
   const [heatmapData, setHeatmapData] = useState([]);
+  const [submissionsList, setSubmissionsList] = useState([]);
   const containerRef = useRef(null);
+  const spotlightRef = useRef(null);
 
   // Live activity terminal ticker log simulator
   const [logs, setLogs] = useState([
@@ -72,7 +73,18 @@ export default function ProblemsLobbyWorkspace() {
     fetchProblems();
   }, []);
 
-  // Fetch submission heatmap counts on mount or when user changes
+  const getStatusLabel = (result) => {
+    if (result === 0) return "Accepted";
+    if (result === -1) return "Wrong Answer";
+    if (result === -2) return "Compile Error";
+    if (result === 1 || result === 2) return "Time Limit Exceeded";
+    if (result === 3) return "Memory Limit Exceeded";
+    if (result === 4) return "Runtime Error";
+    if (result === 8) return "Partially Accepted";
+    return "Failed";
+  };
+
+  // Fetch submission heatmap counts and submissions list on mount or when user changes
   useEffect(() => {
     if (isAuthenticated && user?.username) {
       api.getSubmissionHeatmap(user.username)
@@ -86,6 +98,15 @@ export default function ProblemsLobbyWorkspace() {
         })
         .catch(err => {
           console.error("Failed to fetch heatmap data:", err);
+        });
+
+      api.getSubmissionList(0, 250, { myself: 1, username: user.username })
+        .then(res => {
+          const list = res?.results || res?.data?.results || [];
+          setSubmissionsList(list);
+        })
+        .catch(err => {
+          console.error("Failed to fetch submissions list:", err);
         });
     }
   }, [isAuthenticated, user]);
@@ -109,15 +130,66 @@ export default function ProblemsLobbyWorkspace() {
       const dateStr = `${year}-${month}-${dayVal}`;
 
       const solvedCount = heatmapCounts[dateStr] || 0;
-      
-      let note = "Took a rest day to review system architecture references.";
-      if (solvedCount > 0) {
-        note = PROGRAMMER_NOTES[i % PROGRAMMER_NOTES.length];
-      } else {
-        const seed = (i * 13) % 100;
-        if (seed < 40) {
-          note = "Logged in to review system architecture designs and community discussions.";
+
+      // Group submissions of this day
+      const daySubmissions = submissionsList.filter(sub => {
+        if (!sub.create_time) return false;
+        const subDate = new Date(sub.create_time);
+        const subYear = subDate.getFullYear();
+        const subMonth = String(subDate.getMonth() + 1).padStart(2, '0');
+        const subDayVal = String(subDate.getDate()).padStart(2, '0');
+        return `${subYear}-${subMonth}-${subDayVal}` === dateStr;
+      });
+
+      const solvedSet = new Map();
+      const attemptedSet = new Map();
+
+      daySubmissions.forEach(sub => {
+        const title = sub.problem_title || sub.problem || "Unknown Problem";
+        if (sub.result === 0) {
+          solvedSet.set(title, sub.language || 'Code');
+        } else {
+          attemptedSet.set(title, sub.result);
         }
+      });
+
+      for (const title of solvedSet.keys()) {
+        attemptedSet.delete(title);
+      }
+
+      let note = "";
+      if (solvedSet.size > 0) {
+        const solvedArr = Array.from(solvedSet.entries());
+        if (solvedArr.length === 1) {
+          note = `You successfully solved '${solvedArr[0][0]}' in ${solvedArr[0][1]}.`;
+        } else {
+          const titles = solvedArr.map(([title]) => `'${title}'`);
+          if (titles.length === 2) {
+            note = `You successfully solved ${titles[0]} and ${titles[1]}!`;
+          } else {
+            note = `You successfully solved ${titles.slice(0, -1).join(', ')}, and ${titles[titles.length - 1]}!`;
+          }
+        }
+      } else if (attemptedSet.size > 0) {
+        const attemptedArr = Array.from(attemptedSet.entries());
+        if (attemptedArr.length === 1) {
+          const statusLabel = getStatusLabel(attemptedArr[0][1]);
+          note = `You attempted '${attemptedArr[0][0]}' (${statusLabel}).`;
+        } else {
+          const titles = attemptedArr.map(([title]) => `'${title}'`);
+          if (titles.length === 2) {
+            note = `You made attempts on ${titles[0]} and ${titles[1]}.`;
+          } else {
+            note = `You made attempts on ${titles.slice(0, -1).join(', ')}, and ${titles[titles.length - 1]}.`;
+          }
+        }
+      } else {
+        const placeholders = [
+          "No submissions on this date. Keep coding to maintain your streak!",
+          "Logged in to review system architecture designs and community discussions.",
+          "Took a rest day to review system architecture references."
+        ];
+        note = placeholders[i % placeholders.length];
       }
 
       data.push({
@@ -136,7 +208,7 @@ export default function ProblemsLobbyWorkspace() {
       const updated = data.find(d => d.dateStr === prev.dateStr);
       return updated || data[data.length - 1];
     });
-  }, [heatmapCounts]);
+  }, [heatmapCounts, submissionsList]);
 
   const getMonthLabels = () => {
     if (heatmapData.length === 0) return ["", "", "", ""];
@@ -182,12 +254,12 @@ export default function ProblemsLobbyWorkspace() {
   }, []);
 
   const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
+    if (!spotlightRef.current || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    spotlightRef.current.style.left = `${x - 300}px`;
+    spotlightRef.current.style.top = `${y - 300}px`;
   };
 
   const handleCategoryChange = (catId) => {
@@ -312,12 +384,13 @@ export default function ProblemsLobbyWorkspace() {
 
       {/* Mouse spotlight glow */}
       <div 
-        className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/4 via-transparent to-transparent blur-[120px] transition-all duration-200 z-0"
+        ref={spotlightRef}
+        className="absolute pointer-events-none rounded-full bg-radial-gradient from-[#F97316]/4 via-transparent to-transparent blur-[120px] z-0"
         style={{
           width: '600px',
           height: '600px',
-          left: `${mousePos.x - 300}px`,
-          top: `${mousePos.y - 300}px`,
+          left: '-9999px',
+          top: '-9999px',
         }}
       />
 
