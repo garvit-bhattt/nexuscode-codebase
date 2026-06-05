@@ -1,88 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { Trophy, Calendar, Clock, Lock, Users, Play, X, Bell, AlertTriangle, Shield, CheckCircle2, XCircle, RefreshCw, Send, ChevronRight, HelpCircle, FileText, ChevronDown } from 'lucide-react';
 
-export default function ContestLobbyWorkspace() {
-  const [timeLeft, setTimeLeft] = useState(9735); // 2 hours, 42 minutes, 15 seconds in seconds
+import api from '../utils/api';
+
+export default function ContestLobbyWorkspace({ contestId }) {
+  const [timeLeft, setTimeLeft] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [contestFinished, setContestFinished] = useState(false);
   const [selectedProblem, setSelectedProblem] = useState(null); // problem for preview drawer
   const [isRefreshingRank, setIsRefreshingRank] = useState(false);
-  const [rankData, setRankData] = useState({ rank: 18, score: 100, penalty: 42 });
+  const [rankData, setRankData] = useState({ rank: 1, score: 0, penalty: 0 });
+
+  const [contestInfo, setContestInfo] = useState(null);
+  const [problems, setProblems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   // Mock Announcements
   const [announcements, setAnnouncements] = useState([
     { id: 1, time: '2 mins ago', text: 'Clarification on Task C: The graph is guaranteed to be a Directed Acyclic Graph (DAG).' },
     { id: 2, time: '15 mins ago', text: 'System load is stable. Compilation servers are operating normally. Good luck!' }
   ]);
-
-  // Mock Contest Details
-  const contestInfo = {
-    title: 'NexusCode Biweekly Challenge #14',
-    rule_type: 'ACM',
-    start_time: '2026-06-02T12:00:00+05:30',
-    end_time: '2026-06-02T15:00:00+05:30',
-    duration: '3 Hours',
-    total_participants: 1240,
-    solved_ratio: '1/4',
-    total_possible_score: 1100,
-  };
-
-  // Mock Problems List
-  const problems = [
-    { 
-      id: 'A', 
-      _id: '101', 
-      title: 'Two Sum II', 
-      difficulty: 'Easy', 
-      points: 100, 
-      status: 'solved', 
-      ac_rate: '78.4%', 
-      desc: 'Given an array of integers that is already sorted in non-decreasing order, find two numbers such that they add up to a specific target number.',
-      input: 'numbers = [2,7,11,15], target = 9',
-      output: '[1,2]',
-      constraints: '2 <= numbers.length <= 3 * 10^4\n-1000 <= numbers[i] <= 1000'
-    },
-    { 
-      id: 'B', 
-      _id: '102', 
-      title: 'LRU Cache Frame allocation', 
-      difficulty: 'Medium', 
-      points: 200, 
-      status: 'failed', 
-      ac_rate: '42.1%', 
-      desc: 'Design a data structure that follows the constraints of a Least Recently Used (LRU) cache. Implement allocation methods for kernel memory frames.',
-      input: 'capacity = 2, put(1, 1), put(2, 2), get(1)',
-      output: '1',
-      constraints: '1 <= capacity <= 3000\nAt most 2 * 10^5 calls to get and put.'
-    },
-    { 
-      id: 'C', 
-      _id: '103', 
-      title: 'Verify Routing Hops Path', 
-      difficulty: 'Medium', 
-      points: 300, 
-      status: 'unattempted', 
-      ac_rate: '35.8%', 
-      desc: 'Verify if a packet can traverse a set of nodes following a routing table path configuration, checking for circular forwarding dependency hops.',
-      input: 'nodes = 4, edges = [[0,1],[1,2],[2,3]], path = [0,1,2,3]',
-      output: 'true',
-      constraints: '1 <= nodes <= 10^4\n1 <= path.length <= nodes'
-    },
-    { 
-      id: 'D', 
-      _id: '104', 
-      title: 'Design TinyURL Map', 
-      difficulty: 'Hard', 
-      points: 500, 
-      status: 'unattempted', 
-      ac_rate: '14.2%', 
-      desc: 'Design a system that generates a short alias for a long URL and redirects users back. Ensure scalability and distribute storage partitions.',
-      input: 'url = "https://nexuscode.org/contest/challenge/104"',
-      output: '"http://tiny.cc/nc104"',
-      constraints: 'Maximum throughput: 10,000 queries per second.\nURL lengths up to 2048 characters.'
-    }
-  ];
 
   // Recent Submissions Feed
   const [submissions, setSubmissions] = useState([
@@ -101,14 +40,73 @@ export default function ContestLobbyWorkspace() {
     { rank: 19, name: 'algorithms_guru', solved: 1, score: 100, penalty: 48 }
   ];
 
-  // Decrement countdown timer
+  // Fetch contest details and problems list dynamically
   useEffect(() => {
-    if (timeLeft <= 0) return;
-    const timer = setInterval(() => {
-      setTimeLeft(prev => prev - 1);
-    }, 1000);
+    if (!contestId) return;
+    setLoading(true);
+    setError('');
+
+    api.getContest(contestId)
+      .then(res => {
+        setContestInfo(res);
+      })
+      .catch(err => {
+        console.error('Failed to fetch contest:', err);
+        setError('Failed to fetch contest details.');
+      });
+
+    api.getContestProblemList(contestId)
+      .then(res => {
+        setProblems(res || []);
+      })
+      .catch(err => {
+        console.error('Failed to fetch contest problems:', err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [contestId]);
+
+  // Decrement countdown timer based on end_time
+  useEffect(() => {
+    if (!contestInfo) return;
+    
+    const updateTime = () => {
+      const diff = new Date(contestInfo.end_time) - new Date();
+      if (diff <= 0) {
+        setTimeLeft(0);
+        setContestFinished(true);
+        return;
+      }
+      setTimeLeft(Math.floor(diff / 1000));
+    };
+    
+    updateTime();
+    const timer = setInterval(updateTime, 1000);
     return () => clearInterval(timer);
-  }, [timeLeft]);
+  }, [contestInfo]);
+
+  const [loadingProblemDetail, setLoadingProblemDetail] = useState(false);
+  const [problemDetail, setProblemDetail] = useState(null);
+
+  // Fetch specific contest problem details when selected
+  useEffect(() => {
+    if (!selectedProblem || !contestId) {
+      setProblemDetail(null);
+      return;
+    }
+    setLoadingProblemDetail(true);
+    api.getContestProblem(selectedProblem._id, contestId)
+      .then(res => {
+        setProblemDetail(res);
+      })
+      .catch(err => {
+        console.error('Failed to load contest problem details:', err);
+      })
+      .finally(() => {
+        setLoadingProblemDetail(false);
+      });
+  }, [selectedProblem, contestId]);
 
   const formatCountdown = (seconds) => {
     const hrs = Math.floor(seconds / 3600);
@@ -134,6 +132,38 @@ export default function ContestLobbyWorkspace() {
       setContestFinished(true);
     }, 1500);
   };
+
+  const mapDifficulty = (diff) => {
+    if (diff === 'Low') return 'Easy';
+    if (diff === 'Mid') return 'Medium';
+    if (diff === 'High') return 'Hard';
+    return diff;
+  };
+
+  if (loading) {
+    return (
+      <div className="h-full w-full bg-[#030303] flex items-center justify-center flex-col gap-3">
+        <span className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs uppercase text-[#A1A1AA] tracking-wider font-bold">Loading Arena...</p>
+      </div>
+    );
+  }
+
+  if (error || !contestInfo) {
+    return (
+      <div className="h-full w-full bg-[#030303] flex items-center justify-center flex-col gap-3 text-rose-400">
+        <Trophy size={36} />
+        <p className="text-xs uppercase tracking-wider font-bold font-mono">Failed to load Arena</p>
+        <p className="text-[11px] text-[#A1A1AA]">{error || 'Contest info is empty.'}</p>
+        <button
+          onClick={() => window.history.pushState(null, '', '/contest')}
+          className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#6366F1] text-white hover:bg-[#4F46E5] transition-colors cursor-pointer"
+        >
+          Go to Contests
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="h-full w-full bg-[#030303] text-[#F4F4F5] p-6 md:p-8 flex flex-col items-center overflow-y-auto select-none relative pb-20">
@@ -242,11 +272,15 @@ export default function ContestLobbyWorkspace() {
             <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
               <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
                 <h3 className="text-sm font-bold text-white uppercase tracking-wider">Contest Problems</h3>
-                <span className="text-[10px] text-[#A1A1AA] font-mono">Target Score: {contestInfo.total_possible_score} pts</span>
+                <span className="text-[10px] text-[#A1A1AA] font-mono">Rule Mode: {contestInfo.rule_type}</span>
               </div>
 
               <div className="divide-y divide-[#1F1F23]/60">
                 {problems.map((prob) => {
+                  const isSolved = prob.my_status === 0;
+                  const isFailed = prob.my_status !== null && prob.my_status !== undefined && prob.my_status !== 0;
+                  const difficulty = mapDifficulty(prob.difficulty);
+
                   return (
                     <div 
                       key={prob.id}
@@ -256,17 +290,17 @@ export default function ContestLobbyWorkspace() {
                       <div className="flex items-center gap-4">
                         {/* Status Icon */}
                         <div className="shrink-0">
-                          {prob.status === 'solved' && (
+                          {isSolved && (
                             <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center" title="Accepted Solution">
                               <CheckCircle2 size={16} />
                             </div>
                           )}
-                          {prob.status === 'failed' && (
+                          {isFailed && (
                             <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20 flex items-center justify-center" title="Rejected Attempts">
                               <XCircle size={16} />
                             </div>
                           )}
-                          {prob.status === 'unattempted' && (
+                          {!isSolved && !isFailed && (
                             <div className="w-8 h-8 rounded-lg border border-[#1F1F23] bg-[#070708] flex items-center justify-center text-[#52525B]">
                               <span className="w-1.5 h-1.5 rounded-full bg-[#3A3A40]" />
                             </div>
@@ -276,18 +310,18 @@ export default function ContestLobbyWorkspace() {
                         {/* Title and stats */}
                         <div className="space-y-1">
                           <h4 className="text-sm font-bold text-white group-hover:text-[#6366F1] transition-colors flex items-center gap-2">
-                            <span className="font-mono text-indigo-400 text-xs">{prob.id}.</span>
+                            <span className="font-mono text-indigo-400 text-xs">{prob._id}.</span>
                             {prob.title}
                           </h4>
                           <div className="flex gap-3 text-[10px] text-[#A1A1AA] font-mono">
                             <span className={`font-semibold ${
-                              prob.difficulty === 'Easy' 
+                              difficulty === 'Easy' 
                                 ? 'text-[#10B981]' 
-                                : prob.difficulty === 'Medium' 
+                                : difficulty === 'Medium' 
                                 ? 'text-[#F59E0B]' 
                                 : 'text-[#F43F5E]'
-                            }`}>{prob.difficulty}</span>
-                            <span>AC Rate: {prob.ac_rate}</span>
+                            }`}>{difficulty}</span>
+                            <span>{prob.tags?.join(', ')}</span>
                           </div>
                         </div>
                       </div>
@@ -295,7 +329,7 @@ export default function ContestLobbyWorkspace() {
                       {/* Score and action */}
                       <div className="flex items-center gap-6 justify-between w-full md:w-auto shrink-0 md:justify-end">
                         <span className="font-mono text-xs font-bold text-white text-right shrink-0">
-                          {prob.points} pts
+                          {prob.total_score || 100} pts
                         </span>
                         
                         <div className="flex items-center gap-1.5 text-[10px] font-semibold text-white group-hover:text-[#6366F1] transition-all">
@@ -491,78 +525,94 @@ export default function ContestLobbyWorkspace() {
             </div>
 
             {/* Content Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              
-              {/* Stats Bar */}
-              <div className="grid grid-cols-3 gap-4 border border-[#1F1F23] bg-[#070708] rounded-xl p-3 text-center text-xs">
-                <div>
-                  <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Value</span>
-                  <span className="text-white font-bold font-mono">{selectedProblem.points} pts</span>
-                </div>
-                <div>
-                  <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Difficulty</span>
-                  <span className={`font-bold ${
-                    selectedProblem.difficulty === 'Easy' 
-                      ? 'text-[#10B981]' 
-                      : selectedProblem.difficulty === 'Medium' 
-                      ? 'text-[#F59E0B]' 
-                      : 'text-[#F43F5E]'
-                  }`}>{selectedProblem.difficulty}</span>
-                </div>
-                <div>
-                  <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">AC Rate</span>
-                  <span className="text-white font-bold font-mono">{selectedProblem.ac_rate}</span>
-                </div>
+            {loadingProblemDetail ? (
+              <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[#0F0F11]">
+                <span className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                <p className="text-xs text-[#A1A1AA] mt-2 font-mono">Loading details...</p>
               </div>
+            ) : problemDetail ? (
+              <>
+                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                  {/* Stats Bar */}
+                  <div className="grid grid-cols-3 gap-4 border border-[#1F1F23] bg-[#070708] rounded-xl p-3 text-center text-xs">
+                    <div>
+                      <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Value</span>
+                      <span className="text-white font-bold font-mono">{problemDetail.total_score || 100} pts</span>
+                    </div>
+                    <div>
+                      <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Difficulty</span>
+                      <span className={`font-bold ${
+                        problemDetail.difficulty === 'Easy' 
+                          ? 'text-[#10B981]' 
+                          : problemDetail.difficulty === 'Medium' 
+                          ? 'text-[#F59E0B]' 
+                          : 'text-[#F43F5E]'
+                      }`}>{mapDifficulty(problemDetail.difficulty)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Rule Mode</span>
+                      <span className="text-white font-bold font-mono">{problemDetail.rule_type}</span>
+                    </div>
+                  </div>
 
-              {/* Description */}
-              <div className="space-y-2">
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Description</h3>
-                <p className="text-xs text-[#A1A1AA] leading-relaxed bg-[#070708] p-4 rounded-xl border border-[#1F1F23]">
-                  {selectedProblem.desc}
-                </p>
-              </div>
+                  {/* Description */}
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Description</h3>
+                    <div 
+                      className="text-xs text-[#A1A1AA] leading-relaxed bg-[#070708] p-4 rounded-xl border border-[#1F1F23] whitespace-pre-wrap break-words"
+                      dangerouslySetInnerHTML={{ __html: problemDetail.description }}
+                    />
+                  </div>
 
-              {/* Input Output cases */}
-              <div className="space-y-4">
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Sample Cases</h3>
-                
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] text-[#A1A1AA] font-mono">Sample Input:</span>
-                    <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-3 rounded-lg overflow-x-auto text-[#E4E4E7]">
-                      {selectedProblem.input}
+                  {/* Input Output cases */}
+                  {problemDetail.samples && problemDetail.samples.length > 0 && (
+                    <div className="space-y-4">
+                      <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Sample Cases</h3>
+                      <div className="space-y-3">
+                        {problemDetail.samples.map((sample, idx) => (
+                          <div key={idx} className="space-y-2">
+                            <span className="text-[10px] text-[#A1A1AA] font-mono">Sample Case {idx + 1}:</span>
+                            <div className="space-y-1.5">
+                              <span className="text-[10px] text-[#A1A1AA] font-mono">Input:</span>
+                              <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-3 rounded-lg overflow-x-auto text-[#E4E4E7]">{sample.input}</pre>
+                            </div>
+                            <div className="space-y-1.5">
+                              <span className="text-[10px] text-[#A1A1AA] font-mono">Output:</span>
+                              <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-3 rounded-lg overflow-x-auto text-[#10B981]">{sample.output}</pre>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Constraints */}
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Constraints</h3>
+                    <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-4 rounded-xl text-[#A1A1AA] leading-relaxed whitespace-pre-wrap">
+                      {`Time Limit: ${problemDetail.time_limit}ms\nMemory Limit: ${problemDetail.memory_limit}MB`}
                     </pre>
                   </div>
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] text-[#A1A1AA] font-mono">Sample Output:</span>
-                    <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-3 rounded-lg overflow-x-auto text-[#10B981]">
-                      {selectedProblem.output}
-                    </pre>
-                  </div>
                 </div>
+
+                {/* Bottom Actions */}
+                <div className="p-6 border-t border-[#1F1F23] bg-[#0B0B0C] flex gap-3">
+                  <button 
+                    onClick={() => {
+                      window.history.pushState(null, '', `/problem/${selectedProblem._id}?contestId=${contestId}`);
+                    }}
+                    className="flex-1 py-3 bg-[#6366F1] hover:bg-[#5254D8] text-white font-bold text-xs rounded-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-500/10"
+                  >
+                    <Play size={12} className="fill-white" />
+                    Launch Coding Environment
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex-1 flex items-center justify-center p-8 bg-[#0F0F11]">
+                <p className="text-xs text-[#A1A1AA] font-mono">Failed to load problem details.</p>
               </div>
-
-              {/* Constraints */}
-              <div className="space-y-2">
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Constraints</h3>
-                <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-4 rounded-xl text-[#A1A1AA] leading-relaxed">
-                  {selectedProblem.constraints}
-                </pre>
-              </div>
-
-            </div>
-
-            {/* Bottom Actions */}
-            <div className="p-6 border-t border-[#1F1F23] bg-[#0B0B0C] flex gap-3">
-              <button 
-                onClick={() => alert(`Redirecting to editor workspace for task ${selectedProblem.id}...`)}
-                className="flex-1 py-3 bg-[#6366F1] hover:bg-[#5254D8] text-white font-bold text-xs rounded-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-500/10"
-              >
-                <Play size={12} className="fill-white" />
-                Launch Coding Environment
-              </button>
-            </div>
+            )}
           </div>
         </div>
       )}

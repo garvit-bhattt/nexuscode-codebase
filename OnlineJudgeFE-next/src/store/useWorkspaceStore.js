@@ -23,10 +23,15 @@ const useWorkspaceStore = create((set, get) => ({
   gradingStatus: 'idle', // idle | compiling | running | finished
   gradingResult: null,   // Accepted | Wrong Answer | TLE | CE
 
-  loadProblem: async (problemId) => {
+  loadProblem: async (problemId, contestId = null) => {
     set({ loading: true, error: null, activeProblem: null });
     try {
-      const data = await api.getProblem(problemId);
+      let data;
+      if (contestId) {
+        data = await api.getContestProblem(problemId, contestId);
+      } else {
+        data = await api.getProblem(problemId);
+      }
       // Load standard template code depending on the languages list
       const feLang = get().selectedLanguage;
       const beLang = LANGUAGE_MAP_FE_TO_BE[feLang] || feLang;
@@ -83,6 +88,14 @@ const useWorkspaceStore = create((set, get) => ({
         language: beLang,
         code: sourceCode
       };
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const contestId = urlParams.get('contestId');
+      if (contestId) {
+        data.contest_id = parseInt(contestId, 10);
+      } else if (activeProblem.contest) {
+        data.contest_id = activeProblem.contest;
+      }
 
       const res = await api.submitCode(data);
       const subId = res.submission_id;

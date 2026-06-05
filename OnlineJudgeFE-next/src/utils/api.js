@@ -119,6 +119,14 @@ const api = {
     });
   },
 
+  getContestSubmissionList(offset, limit, contestId, params = {}) {
+    return request({
+      url: 'contest_submissions',
+      method: 'get',
+      params: { limit, offset, contest_id: contestId, ...params },
+    });
+  },
+
   getSubmissionHeatmap(username) {
     return request({
       url: 'submission_heatmap',

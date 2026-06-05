@@ -106,6 +106,16 @@ export default function OSWorkspace({ problemId: propProblemId }) {
     }
   }, [propProblemId, activeProblem, storeLoading]);
 
+  const handleBackToLobby = () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const contestId = urlParams.get('contestId');
+    if (contestId) {
+      window.history.pushState(null, '', `/contest/${contestId}/lobby`);
+    } else {
+      window.history.pushState(null, '', '/problem');
+    }
+  };
+
   const isOnline = !!activeProblem;
   const currentProblem = activeProblem || STATIC_FALLBACK_OS_PROBLEM;
 
@@ -242,7 +252,7 @@ export default function OSWorkspace({ problemId: propProblemId }) {
             <ShieldAlert size={18} />
           </button>
           <button
-            onClick={() => window.history.pushState(null, '', '/problem')}
+            onClick={handleBackToLobby}
             className="w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-white"
             title="Return to Problems Lobby"
           >

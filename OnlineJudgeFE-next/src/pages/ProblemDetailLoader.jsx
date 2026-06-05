@@ -16,7 +16,9 @@ export default function ProblemDetailLoader({ problemId }) {
 
   useEffect(() => {
     if (problemId) {
-      loadProblem(problemId);
+      const urlParams = new URLSearchParams(window.location.search);
+      const contestId = urlParams.get('contestId');
+      loadProblem(problemId, contestId);
     }
   }, [problemId]);
 

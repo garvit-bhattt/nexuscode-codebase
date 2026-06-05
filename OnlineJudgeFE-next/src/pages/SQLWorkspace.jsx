@@ -49,14 +49,34 @@ export default function SQLWorkspace({ problemId: propProblemId }) {
   const [submissions, setSubmissions] = useState([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(false);
 
+  const handleBackToLobby = () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const contestId = urlParams.get('contestId');
+    if (contestId) {
+      window.history.pushState(null, '', `/contest/${contestId}/lobby`);
+    } else {
+      window.history.pushState(null, '', '/problem');
+    }
+  };
+
   const fetchSubmissionsHistory = async () => {
     if (!activeProblem) return;
     setLoadingSubmissions(true);
     try {
-      const data = await api.getSubmissionList(0, 10, {
-        problem_id: activeProblem._id,
-        myself: '1'
-      });
+      const urlParams = new URLSearchParams(window.location.search);
+      const contestId = urlParams.get('contestId');
+      let data;
+      if (contestId) {
+        data = await api.getContestSubmissionList(0, 10, contestId, {
+          problem_id: activeProblem._id,
+          myself: '1'
+        });
+      } else {
+        data = await api.getSubmissionList(0, 10, {
+          problem_id: activeProblem._id,
+          myself: '1'
+        });
+      }
       setSubmissions(data.results || []);
     } catch (err) {
       console.error('Failed to fetch submissions history:', err);
@@ -202,7 +222,7 @@ export default function SQLWorkspace({ problemId: propProblemId }) {
             <ShieldAlert size={18} />
           </button>
           <button
-            onClick={() => window.history.pushState(null, '', '/problem')}
+            onClick={handleBackToLobby}
             className="w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all text-[#A1A1AA] hover:bg-[#1F1F23] hover:text-white"
             title="Return to Problems Lobby"
           >
