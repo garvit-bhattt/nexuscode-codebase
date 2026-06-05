@@ -75,7 +75,7 @@ export default function Navbar({ currentPath = window.location.pathname }) {
     return currentPath === path;
   };
 
-  const isAdmin = user?.admin_type === 'SuperAdmin' || user?.admin_type === 'Admin';
+  const isAdmin = user?.admin_type === 'Super Admin' || user?.admin_type === 'SuperAdmin' || user?.admin_type === 'Admin';
   
   const navLinks = [
     { label: 'Problems', path: '/problem' },
@@ -295,7 +295,7 @@ export default function Navbar({ currentPath = window.location.pathname }) {
                           My Profile
                         </div>
 
-                        {(user?.admin_type === 'SuperAdmin' || user?.admin_type === 'Admin') && (
+                        {isAdmin && (
                           <div 
                             onClick={() => {
                               handleNavigate('/admin');

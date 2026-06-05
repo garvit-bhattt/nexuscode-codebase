@@ -156,7 +156,7 @@ export default function DashboardWorkspace() {
                   Welcome back, <span className="text-[#F97316]">{isAuthenticated && user?.username ? user.username : 'Guest'}</span>
                 </h2>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-orange-500/20 bg-orange-500/10 text-[#F97316] font-mono">
-                  {user?.admin_type === 'SuperAdmin' || user?.admin_type === 'Admin' ? user.admin_type : 'Specialist'}
+                  {user?.admin_type === 'Super Admin' || user?.admin_type === 'SuperAdmin' || user?.admin_type === 'Admin' ? user.admin_type : 'Specialist'}
                 </span>
               </div>
               <div className="flex flex-col gap-1 w-48">
