@@ -74,6 +74,10 @@ export default function ProblemsLobbyWorkspace() {
   const fetchProblems = useProblemsStore((state) => state.fetchProblems);
   const setFilter = useProblemsStore((state) => state.setFilter);
   const resetFilters = useProblemsStore((state) => state.resetFilters);
+  const total = useProblemsStore((state) => state.total);
+  const offset = useProblemsStore((state) => state.offset);
+  const limit = useProblemsStore((state) => state.limit);
+  const setPage = useProblemsStore((state) => state.setPage);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all"); 
@@ -579,6 +583,88 @@ export default function ProblemsLobbyWorkspace() {
                       </div>
                     )}
                   </div>
+
+                  {/* Premium Nexus Pagination */}
+                  {(() => {
+                    const totalPages = Math.ceil(total / limit);
+                    const currentPage = Math.floor(offset / limit);
+
+                    if (totalPages <= 1) return null;
+
+                    const pages = [];
+                    if (totalPages <= 7) {
+                      for (let i = 0; i < totalPages; i++) pages.push(i);
+                    } else {
+                      pages.push(0);
+                      if (currentPage > 3) pages.push('...');
+
+                      const start = Math.max(1, currentPage - 2);
+                      const end = Math.min(totalPages - 2, currentPage + 2);
+
+                      for (let i = start; i <= end; i++) {
+                        if (!pages.includes(i)) pages.push(i);
+                      }
+
+                      if (currentPage < totalPages - 4) pages.push('...');
+                      if (!pages.includes(totalPages - 1)) pages.push(totalPages - 1);
+                    }
+
+                    return (
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-zinc-900 pt-5 mt-6">
+                        <div className="text-xs font-mono text-zinc-500">
+                          Total <strong className="text-zinc-350 font-black">{total}</strong> problems
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          {/* Prev button */}
+                          <button
+                            disabled={currentPage === 0 || storeLoading}
+                            onClick={() => setPage(currentPage - 1)}
+                            className="p-1.5 border border-zinc-850 hover:border-zinc-700 bg-[#070709] hover:bg-zinc-900/60 disabled:opacity-30 disabled:hover:bg-[#070709] disabled:hover:border-zinc-850 rounded-xl text-zinc-400 hover:text-white transition-all cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <ChevronLeft size={14} />
+                          </button>
+
+                          {/* Page Numbers */}
+                          <div className="flex items-center gap-1">
+                            {pages.map((p, idx) => {
+                              if (p === '...') {
+                                  return (
+                                    <span key={`dots-${idx}`} className="w-8 h-8 flex items-center justify-center text-zinc-650 font-mono text-xs select-none">
+                                      ...
+                                    </span>
+                                  );
+                                }
+                                const isActive = currentPage === p;
+                                return (
+                                  <button
+                                    key={`page-${p}`}
+                                    disabled={storeLoading}
+                                    onClick={() => setPage(p)}
+                                    className={`w-8 h-8 rounded-xl text-xs font-mono font-bold flex items-center justify-center transition-all ${
+                                      isActive
+                                        ? 'bg-gradient-to-tr from-[#EA580C] to-[#F97316] text-white shadow-md shadow-orange-500/10 border border-orange-500/30'
+                                        : 'border border-zinc-850 hover:border-zinc-750 bg-zinc-950/40 hover:bg-zinc-900/40 text-zinc-400 hover:text-zinc-200 cursor-pointer'
+                                    }`}
+                                  >
+                                    {p + 1}
+                                  </button>
+                                );
+                            })}
+                          </div>
+
+                          {/* Next button */}
+                          <button
+                            disabled={currentPage >= totalPages - 1 || storeLoading}
+                            onClick={() => setPage(currentPage + 1)}
+                            className="p-1.5 border border-zinc-850 hover:border-zinc-700 bg-[#070709] hover:bg-zinc-900/60 disabled:opacity-30 disabled:hover:bg-[#070709] disabled:hover:border-zinc-850 rounded-xl text-zinc-400 hover:text-white transition-all cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <ChevronRight size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                 </div>
               )}
