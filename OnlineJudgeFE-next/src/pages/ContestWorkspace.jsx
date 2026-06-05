@@ -66,33 +66,27 @@ export default function ContestWorkspace() {
 
     api.getContestList(offset, limit, params)
       .then(res => {
-        if (res.data && res.data.error) {
-          setError(res.data.data || 'Failed to load tournaments.');
-          setContests([]);
-          setTotalContests(0);
+        const fetchedResults = res?.results || [];
+        const fetchedTotal = res?.total || 0;
+        
+        if (isLocalFilter) {
+          const filtered = fetchedResults.filter(c => {
+            if (activeTab === 'my') {
+              return userAttemptedContestIds.includes(c.id) || registeredIds.includes(c.id);
+            } else if (activeTab === 'registered') {
+              return registeredIds.includes(c.id);
+            }
+            return true;
+          });
+          setContests(filtered);
+          setTotalContests(filtered.length);
         } else {
-          const fetchedResults = res.data?.data?.results || [];
-          const fetchedTotal = res.data?.data?.total || 0;
-          
-          if (isLocalFilter) {
-            const filtered = fetchedResults.filter(c => {
-              if (activeTab === 'my') {
-                return userAttemptedContestIds.includes(c.id) || registeredIds.includes(c.id);
-              } else if (activeTab === 'registered') {
-                return registeredIds.includes(c.id);
-              }
-              return true;
-            });
-            setContests(filtered);
-            setTotalContests(filtered.length);
-          } else {
-            setContests(fetchedResults);
-            setTotalContests(fetchedTotal);
-          }
+          setContests(fetchedResults);
+          setTotalContests(fetchedTotal);
         }
       })
       .catch(err => {
-        setError('Failed to connect to backend.');
+        setError(err.message || 'Failed to connect to backend.');
         setContests([]);
         setTotalContests(0);
       })
@@ -119,15 +113,10 @@ export default function ContestWorkspace() {
     setProblemsError('');
     api.getContestProblemList(selectedContest.id)
       .then(res => {
-        if (res.data && res.data.error) {
-          setProblemsError(res.data.data || 'Failed to load problems.');
-          setContestProblems([]);
-        } else {
-          setContestProblems(res.data?.data || []);
-        }
+        setContestProblems(res || []);
       })
       .catch(err => {
-        setProblemsError('Failed to load challenges.');
+        setProblemsError(err.message || 'Failed to load challenges.');
         setContestProblems([]);
       })
       .finally(() => {
