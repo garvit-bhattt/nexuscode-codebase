@@ -60,6 +60,16 @@ class UserProfileAPI(APIView):
         except UserProfile.DoesNotExist:
             profile = UserProfile.objects.create(user=user)
             
+        # Check and update streak expiry on profile load
+        from datetime import timedelta
+        from django.utils.timezone import now as dj_now
+        current_now = dj_now()
+        today = current_now.date()
+        yesterday = today - timedelta(days=1)
+        if profile.last_activity_date and profile.last_activity_date < yesterday:
+            profile.current_streak = 0
+            profile.save(update_fields=['current_streak'])
+            
         # Lazy Rank Snapshot for Delta
         from django.utils.timezone import now as dj_now
         current_now = dj_now()

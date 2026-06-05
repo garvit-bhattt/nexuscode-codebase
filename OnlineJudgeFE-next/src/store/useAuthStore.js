@@ -15,12 +15,14 @@ const useAuthStore = create((set) => ({
       // 2. Fetch full profile details
       const profile = await api.getUserInfo();
       
+      const { user: uDetails, ...profDetails } = profile;
+      const mergedUser = { ...profDetails, ...uDetails };
       set({ 
-        user: profile.user, 
+        user: mergedUser, 
         isAuthenticated: true, 
         loading: false 
       });
-      return profile.user;
+      return mergedUser;
     } catch (err) {
       set({ error: err.message, loading: false });
       throw err;
@@ -59,8 +61,10 @@ const useAuthStore = create((set) => ({
     try {
       const profile = await api.getUserInfo();
       if (profile && profile.user) {
+        const { user: uDetails, ...profDetails } = profile;
+        const mergedUser = { ...profDetails, ...uDetails };
         set({ 
-          user: profile.user, 
+          user: mergedUser, 
           isAuthenticated: true, 
           loading: false 
         });

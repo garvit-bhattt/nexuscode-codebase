@@ -16,6 +16,55 @@ from account.models_report import StudentActivity
 from contest.models import ACMContestRank, OIContestRank
 
 
+def update_user_streak(profile):
+    """Recalculate user's consecutive coding days streak"""
+    from django.db.models.functions import TruncDate
+    
+    # Fetch unique submission dates for this user, sorted descending
+    submission_dates = list(
+        Submission.objects.filter(user_id=profile.user_id)
+        .annotate(date=TruncDate('create_time'))
+        .values_list('date', flat=True)
+        .order_by('-date')
+        .distinct()
+    )
+    
+    if not submission_dates:
+        profile.current_streak = 0
+        profile.last_activity_date = None
+        profile.save(update_fields=['current_streak', 'last_activity_date'])
+        return
+        
+    most_recent = submission_dates[0]
+    today = timezone.now().date()
+    yesterday = today - timedelta(days=1)
+    
+    # If the user has a submission today or yesterday, streak is active
+    if most_recent == today or most_recent == yesterday:
+        current_streak = 1
+        expected_date = most_recent - timedelta(days=1)
+        for d in submission_dates[1:]:
+            if d == expected_date:
+                current_streak += 1
+                expected_date = d - timedelta(days=1)
+            elif d > expected_date:
+                # Duplicate date check (should be filtered by distinct, but just in case)
+                continue
+            else:
+                # Gap detected
+                break
+    else:
+        # Gap is too long, streak is broken
+        current_streak = 0
+        
+    profile.current_streak = current_streak
+    profile.last_activity_date = most_recent
+    if current_streak > profile.longest_streak:
+        profile.longest_streak = current_streak
+        
+    profile.save(update_fields=['current_streak', 'longest_streak', 'last_activity_date'])
+
+
 @receiver(post_save, sender=Submission)
 def track_submission_activities(sender, instance, created, **kwargs):
     """Track activities related to submissions"""
@@ -27,6 +76,9 @@ def track_submission_activities(sender, instance, created, **kwargs):
         profile = user.userprofile
     except (User.DoesNotExist, UserProfile.DoesNotExist):
         return
+    
+    # Recalculate streak in real-time
+    update_user_streak(profile)
     
     # First submission ever
     if profile.submission_number == 1:

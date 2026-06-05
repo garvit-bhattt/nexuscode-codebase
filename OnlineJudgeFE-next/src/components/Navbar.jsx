@@ -171,7 +171,7 @@ export default function Navbar({ currentPath = window.location.pathname }) {
                 {/* Streak widget */}
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/5 border border-orange-500/15 text-[#F97316] text-xs font-bold font-mono">
                   <Flame size={14} className="fill-[#F97316]" />
-                  <span>{user?.streak !== undefined ? user.streak : 12}</span>
+                  <span>{user?.current_streak !== undefined ? user.current_streak : 0}</span>
                 </div>
 
                 {/* Notifications bell */}
