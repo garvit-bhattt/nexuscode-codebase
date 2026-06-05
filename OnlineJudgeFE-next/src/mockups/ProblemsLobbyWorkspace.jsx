@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import useProblemsStore from '../store/useProblemsStore';
 import useAuthStore from '../store/useAuthStore';
+import api from '../utils/api';
 
 const PROBLEMS_DATA = [
   { id: 1, title: "2Sum Problem", status: "solved", acceptance: 87.0, difficulty: "Medium", category: "algorithms", topic: "Arrays", company: "Google", color: "text-orange-400 border-orange-500/20 bg-orange-500/5", route: "#dsa" },
@@ -18,51 +19,20 @@ const PROBLEMS_DATA = [
   { id: 6, title: "Department Top Three Salaries", status: "solved", acceptance: 38.9, difficulty: "Hard", category: "databases", topic: "Math", company: "Google", color: "text-rose-400 border-rose-500/20 bg-rose-500/5", route: "#sql" }
 ];
 
-
-const HEATMAP_DATA = (() => {
-  const data = [];
-  const notes = [
-    "Cracked Two Sum in JavaScript with 98% runtime percentile.",
-    "Solved Min Stack challenge and debugged memory reference errors.",
-    "Completed relational SQL queries with nested joins and sub-queries.",
-    "Examined TCP 3-way handshake trace logs and validated SYN-ACK timeouts.",
-    "Designed TinyURL architecture using consistent hashing and Redis cache.",
-    "Reviewed Lowest Common Ancestor tree traversal algorithm.",
-    "Investigated Database B-Tree depth analysis and node split logic.",
-    "Solved Longest Common Subsequence using 2D grid dynamic programming.",
-    "Studied SQL Department Top Three Salaries query using window functions.",
-    "Rest day. Researched OS semaphores and concurrency locks theory.",
-    "Read network socket binding specs and analyzed UDP packet losses.",
-    "Completed heap sorting exercises and compared runtime performance."
-  ];
-
-  const startDate = new Date(2026, 2, 15); // March 15th, 2026
-  for (let i = 0; i < 84; i++) { // 12 weeks of data
-    const currentDate = new Date(startDate);
-    currentDate.setDate(startDate.getDate() + i);
-    
-    // Deterministic random solves
-    const seed = (i * 19) % 100;
-    const solved = seed > 78 ? 3 : seed > 50 ? 1 : seed > 35 ? 2 : 0;
-    const active = solved > 0 || seed < 12; // active if solved > 0 or visited
-    
-    let note = "Took a rest day to review system architecture references.";
-    if (solved > 0) {
-      note = notes[i % notes.length];
-    } else if (active) {
-      note = "Logged in to review system architecture designs and community discussions.";
-    }
-
-    data.push({
-      id: i,
-      date: currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      solved,
-      active,
-      note
-    });
-  }
-  return data;
-})();
+const PROGRAMMER_NOTES = [
+  "Cracked Two Sum in JavaScript with 98% runtime percentile.",
+  "Solved Min Stack challenge and debugged memory reference errors.",
+  "Completed relational SQL queries with nested joins and sub-queries.",
+  "Examined TCP 3-way handshake trace logs and validated SYN-ACK timeouts.",
+  "Designed TinyURL architecture using consistent hashing and Redis cache.",
+  "Reviewed Lowest Common Ancestor tree traversal algorithm.",
+  "Investigated Database B-Tree depth analysis and node split logic.",
+  "Solved Longest Common Subsequence using 2D grid dynamic programming.",
+  "Studied SQL Department Top Three Salaries query using window functions.",
+  "Read network socket binding specs and analyzed UDP packet losses.",
+  "Completed heap sorting exercises and compared runtime performance.",
+  "Reviewed OS page replacement algorithms and analyzed page faults."
+];
 
 export default function ProblemsLobbyWorkspace() {
   const storeProblems = useProblemsStore((state) => state.problems);
@@ -85,7 +55,9 @@ export default function ProblemsLobbyWorkspace() {
   const [shuffling, setShuffling] = useState(false);
   const [shuffledProblem, setShuffledProblem] = useState(null);
   const [mousePos, setMousePos] = useState({ x: 600, y: 400 });
-  const [selectedDay, setSelectedDay] = useState(HEATMAP_DATA[HEATMAP_DATA.length - 1]); // default to last day
+  const [selectedDay, setSelectedDay] = useState(null);
+  const [heatmapCounts, setHeatmapCounts] = useState({});
+  const [heatmapData, setHeatmapData] = useState([]);
   const containerRef = useRef(null);
 
   // Live activity terminal ticker log simulator
@@ -99,6 +71,85 @@ export default function ProblemsLobbyWorkspace() {
   useEffect(() => {
     fetchProblems();
   }, []);
+
+  // Fetch submission heatmap counts on mount or when user changes
+  useEffect(() => {
+    if (isAuthenticated && user?.username) {
+      api.getSubmissionHeatmap(user.username)
+        .then(res => {
+          const counts = {};
+          const list = Array.isArray(res) ? res : (res?.data || []);
+          list.forEach(([dateStr, count]) => {
+            counts[dateStr] = count;
+          });
+          setHeatmapCounts(counts);
+        })
+        .catch(err => {
+          console.error("Failed to fetch heatmap data:", err);
+        });
+    }
+  }, [isAuthenticated, user]);
+
+  // Generate rolling 84 days ending on today
+  useEffect(() => {
+    const data = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const startDate = new Date(today);
+    startDate.setDate(today.getDate() - 83);
+
+    for (let i = 0; i < 84; i++) {
+      const currentDate = new Date(startDate);
+      currentDate.setDate(startDate.getDate() + i);
+
+      const year = currentDate.getFullYear();
+      const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+      const dayVal = String(currentDate.getDate()).padStart(2, '0');
+      const dateStr = `${year}-${month}-${dayVal}`;
+
+      const solvedCount = heatmapCounts[dateStr] || 0;
+      
+      let note = "Took a rest day to review system architecture references.";
+      if (solvedCount > 0) {
+        note = PROGRAMMER_NOTES[i % PROGRAMMER_NOTES.length];
+      } else {
+        const seed = (i * 13) % 100;
+        if (seed < 40) {
+          note = "Logged in to review system architecture designs and community discussions.";
+        }
+      }
+
+      data.push({
+        id: i,
+        date: currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        dateStr,
+        solved: solvedCount,
+        active: solvedCount > 0,
+        note
+      });
+    }
+
+    setHeatmapData(data);
+    setSelectedDay(prev => {
+      if (!prev) return data[data.length - 1];
+      const updated = data.find(d => d.dateStr === prev.dateStr);
+      return updated || data[data.length - 1];
+    });
+  }, [heatmapCounts]);
+
+  const getMonthLabels = () => {
+    if (heatmapData.length === 0) return ["", "", "", ""];
+    const m1 = new Date(heatmapData[0].dateStr).toLocaleString('default', { month: 'long' });
+    const m2 = new Date(heatmapData[28].dateStr).toLocaleString('default', { month: 'long' });
+    const m3 = new Date(heatmapData[56].dateStr).toLocaleString('default', { month: 'long' });
+    const m4 = new Date(heatmapData[83].dateStr).toLocaleString('default', { month: 'long' });
+    const labels = [m1];
+    if (m2 !== m1) labels.push(m2);
+    if (m3 !== m2 && m3 !== m1) labels.push(m3);
+    if (m4 !== m3 && m4 !== m2 && m4 !== m1) labels.push(m4);
+    return labels;
+  };
 
   useEffect(() => {
     const actions = [
@@ -228,7 +279,7 @@ export default function ProblemsLobbyWorkspace() {
   // Format 84 days into 12 weeks array for compact sidebar grid drawing
   const weeksGrid = [];
   for (let w = 0; w < 12; w++) {
-    weeksGrid.push(HEATMAP_DATA.slice(w * 7, (w + 1) * 7));
+    weeksGrid.push(heatmapData.slice(w * 7, (w + 1) * 7));
   }
 
   return (
@@ -883,7 +934,7 @@ export default function ProblemsLobbyWorkspace() {
                                 className={`w-2.5 h-2.5 rounded-[2px] border ${colorClass} cursor-pointer transition-all ${
                                   isSelected ? 'ring-1 ring-orange-500 ring-offset-1 ring-offset-black' : ''
                                 }`}
-                                title={`${day.date}: ${day.solved} solved`}
+                                title={`${day.date}: ${day.solved} submission${day.solved === 1 ? '' : 's'}`}
                               />
                             );
                           })}
@@ -893,11 +944,10 @@ export default function ProblemsLobbyWorkspace() {
                   </div>
 
                   {/* Horizontal months labels */}
-                  <div className="flex justify-between text-[7px] font-mono text-zinc-600 pl-6 mt-2 select-none">
-                    <span>March</span>
-                    <span>April</span>
-                    <span>May</span>
-                    <span>June</span>
+                  <div className="flex justify-between text-[7px] font-mono text-zinc-600 pl-6 mt-2 select-none pr-2">
+                    {getMonthLabels().map((m, idx) => (
+                      <span key={idx}>{m}</span>
+                    ))}
                   </div>
                 </div>
 
@@ -922,7 +972,7 @@ export default function ProblemsLobbyWorkspace() {
 
                       <div className="flex items-center gap-1.5 py-0.5 px-2 bg-zinc-950 border border-zinc-900 rounded-md text-[9px] font-mono text-zinc-400">
                         <Flame size={10} className={selectedDay.solved > 0 ? "text-[#F97316] fill-[#F97316]/10" : "text-zinc-600"} />
-                        <span>{selectedDay.solved} problems solved</span>
+                        <span>{selectedDay.solved} submission{selectedDay.solved === 1 ? '' : 's'}</span>
                       </div>
 
                       <p className="text-[9px] text-zinc-400 font-mono leading-relaxed">
