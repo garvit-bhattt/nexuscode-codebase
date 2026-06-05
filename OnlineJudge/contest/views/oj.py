@@ -654,3 +654,52 @@ class ContestLaunchTokenAPI(APIView):
         cache.set(cache_key, {"user_id": request.user.id, "contest_id": contest.id}, timeout=300)
         
         return self.success({"token": token})
+
+
+class ContestRegisterAPI(APIView):
+    def get(self, request):
+        if request.user.is_authenticated:
+            from ..models import ContestRegistration
+            registrations = ContestRegistration.objects.filter(user=request.user)
+            contest_ids = list(registrations.values_list("contest_id", flat=True))
+            return self.success(contest_ids)
+        return self.success([])
+
+    def post(self, request):
+        data = request.data
+        contest_id = data.get("contest_id")
+        email = data.get("email")
+
+        if not contest_id:
+            return self.error("contest_id is required")
+        if not email:
+            return self.error("email is required")
+
+        try:
+            contest = Contest.objects.get(id=contest_id, visible=True)
+        except Contest.DoesNotExist:
+            return self.error("Contest does not exist")
+
+        if contest.status != ContestStatus.CONTEST_NOT_START:
+            return self.error("Can only register for upcoming contests")
+
+        # Basic email validation
+        from django.core.validators import validate_email
+        from django.core.exceptions import ValidationError
+        try:
+            validate_email(email)
+        except ValidationError:
+            return self.error("Invalid email address")
+
+        user = request.user if request.user.is_authenticated else None
+        
+        # Save registration
+        from ..models import ContestRegistration
+        registration, created = ContestRegistration.objects.get_or_create(
+            contest=contest,
+            email=email,
+            defaults={"user": user}
+        )
+
+        return self.success({"registered": True, "created": created})
+

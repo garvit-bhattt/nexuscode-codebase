@@ -180,3 +180,15 @@ class ContestUserTimeExtension(models.Model):
     def __str__(self):
         return f"{self.user.username} - {self.contest.title}: +{self.extra_minutes}min"
 
+
+class ContestRegistration(models.Model):
+    contest = models.ForeignKey(Contest, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    email = models.EmailField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "contest_registration"
+        unique_together = (("contest", "email"),)
+
+

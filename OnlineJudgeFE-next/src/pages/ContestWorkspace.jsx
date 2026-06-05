@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Trophy, Calendar, Clock, Search, ArrowRight, Lock, Monitor, CheckCircle2, Sparkles, TrendingUp, User, Users, Play, Filter, ChevronRight, X, Bell, Shield, Medal, ChevronLeft } from 'lucide-react';
 import api from '../utils/api';
+import useAuthStore from '../store/useAuthStore';
 
 export default function ContestWorkspace() {
   const [activeTab, setActiveTab] = useState('all'); // all | my | registered
@@ -16,9 +17,34 @@ export default function ContestWorkspace() {
   const [error, setError] = useState('');
   
   const [userAttemptedContestIds, setUserAttemptedContestIds] = useState([]);
-  const [registeredIds, setRegisteredIds] = useState([102, 104]); // pre-registered contests
+  const [registeredIds, setRegisteredIds] = useState([]);
   const [selectedContest, setSelectedContest] = useState(null); // contest for preview drawer
   const [bellSubscribed, setBellSubscribed] = useState([102]);
+
+  const user = useAuthStore(state => state.user);
+  const [heroEmail, setHeroEmail] = useState('');
+  const [drawerEmail, setDrawerEmail] = useState('');
+
+  // Fetch registered contest IDs dynamically
+  useEffect(() => {
+    api.getRegisteredContestIds()
+      .then(res => {
+        if (res) {
+          setRegisteredIds(res);
+        }
+      })
+      .catch(err => {
+        console.error('Failed to fetch registered contest IDs:', err);
+      });
+  }, [user]);
+
+  // Autofill email when user profile loads
+  useEffect(() => {
+    if (user && user.email) {
+      setHeroEmail(user.email);
+      setDrawerEmail(user.email);
+    }
+  }, [user]);
 
   // Problems state for currently selected contest in the drawer
   const [contestProblems, setContestProblems] = useState([]);
@@ -126,7 +152,7 @@ export default function ContestWorkspace() {
 
   const featuredContest = contests.find(c => String(c.status) === '0') || contests.find(c => String(c.status) === '1') || contests[0];
 
-  const [countdown, setCountdown] = useState({ days: '00', hours: '00', mins: '00' });
+  const [countdown, setCountdown] = useState({ days: '00', hours: '00', mins: '00', secs: '00' });
   
   useEffect(() => {
     if (!featuredContest) return;
@@ -136,22 +162,24 @@ export default function ContestWorkspace() {
     const updateCountdown = () => {
       const diff = targetTime - new Date();
       if (diff <= 0) {
-        setCountdown({ days: '00', hours: '00', mins: '00' });
+        setCountdown({ days: '00', hours: '00', mins: '00', secs: '00' });
         return;
       }
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
       const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
       
       setCountdown({
         days: String(days).padStart(2, '0'),
         hours: String(hours).padStart(2, '0'),
-        mins: String(mins).padStart(2, '0')
+        mins: String(mins).padStart(2, '0'),
+        secs: String(secs).padStart(2, '0')
       });
     };
     
     updateCountdown();
-    const interval = setInterval(updateCountdown, 60000);
+    const interval = setInterval(updateCountdown, 1000);
     return () => clearInterval(interval);
   }, [featuredContest]);
 
@@ -173,12 +201,21 @@ export default function ContestWorkspace() {
     return diff;
   };
 
-  const handleRegister = (id) => {
+  const handleRegister = (id, email) => {
     if (registeredIds.includes(id)) {
-      setRegisteredIds(prev => prev.filter(rId => rId !== id));
-    } else {
-      setRegisteredIds(prev => [...prev, id]);
+      return;
     }
+    if (!email || !email.trim()) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+    api.registerContest(id, email)
+      .then(res => {
+        setRegisteredIds(prev => [...prev, id]);
+      })
+      .catch(err => {
+        alert(err.message || "Failed to register for the contest.");
+      });
   };
 
   const handleToggleBell = (id) => {
@@ -233,23 +270,38 @@ export default function ContestWorkspace() {
                       <span className="text-[9px] uppercase text-[#A1A1AA] tracking-wider font-semibold">Hrs</span>
                     </div>
                     <div className="text-center bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2 w-14">
-                      <span className="text-lg font-bold text-[#06B6D4] font-mono block">{countdown.mins}</span>
+                      <span className="text-lg font-bold text-white font-mono block">{countdown.mins}</span>
                       <span className="text-[9px] uppercase text-[#A1A1AA] tracking-wider font-semibold">Mins</span>
+                    </div>
+                    <div className="text-center bg-[#070708] border border-[#1F1F23] rounded-xl px-3 py-2 w-14">
+                      <span className="text-lg font-bold text-[#06B6D4] font-mono block">{countdown.secs}</span>
+                      <span className="text-[9px] uppercase text-[#A1A1AA] tracking-wider font-semibold">Secs</span>
                     </div>
                   </div>
 
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     {String(featuredContest.status) === '1' && (
-                      <button
-                        onClick={() => handleRegister(featuredContest.id)}
-                        className={`px-5 py-2.5 rounded-xl font-bold text-xs transition-all shadow-lg active:scale-95 cursor-pointer border ${
-                          registeredIds.includes(featuredContest.id)
-                            ? 'bg-transparent border-[#10B981] text-[#10B981] shadow-none'
-                            : 'bg-[#6366F1] hover:bg-[#5254D8] text-white border-transparent shadow-[#6366F1]/10'
-                        }`}
-                      >
-                        {registeredIds.includes(featuredContest.id) ? '✓ Registered' : 'Register Now'}
-                      </button>
+                      <>
+                        {!registeredIds.includes(featuredContest.id) && (
+                          <input
+                            type="email"
+                            placeholder="Enter your email"
+                            value={heroEmail}
+                            onChange={(e) => setHeroEmail(e.target.value)}
+                            className="px-3 py-2.5 bg-[#070708] border border-[#1F1F23] focus:border-[#6366F1] rounded-xl text-xs text-white placeholder-[#52525B] outline-none transition-all w-48"
+                          />
+                        )}
+                        <button
+                          onClick={() => handleRegister(featuredContest.id, heroEmail)}
+                          className={`px-5 py-2.5 rounded-xl font-bold text-xs transition-all shadow-lg active:scale-95 cursor-pointer border ${
+                            registeredIds.includes(featuredContest.id)
+                              ? 'bg-transparent border-[#10B981] text-[#10B981] shadow-none'
+                              : 'bg-[#6366F1] hover:bg-[#5254D8] text-white border-transparent shadow-[#6366F1]/10'
+                          }`}
+                        >
+                          {registeredIds.includes(featuredContest.id) ? '✓ Registered' : 'Register Now'}
+                        </button>
+                      </>
                     )}
                     <button 
                       onClick={() => setSelectedContest(featuredContest)}
@@ -738,16 +790,27 @@ export default function ContestWorkspace() {
               )}
  
               {String(selectedContest.status) === '1' && (
-                <button 
-                  onClick={() => handleRegister(selectedContest.id)}
-                  className={`flex-1 py-3 font-bold text-xs rounded-xl active:scale-95 transition-all cursor-pointer border ${
-                    registeredIds.includes(selectedContest.id)
-                      ? 'bg-transparent border-[#10B981] text-[#10B981]'
-                      : 'bg-[#6366F1] hover:bg-[#5254D8] text-white border-transparent shadow-lg shadow-[#6366F1]/10'
-                  }`}
-                >
-                  {registeredIds.includes(selectedContest.id) ? '✓ Registered' : 'Register for Tournament'}
-                </button>
+                <div className="flex-1 flex flex-col gap-2">
+                  {!registeredIds.includes(selectedContest.id) && (
+                    <input
+                      type="email"
+                      placeholder="Enter your email to register"
+                      value={drawerEmail}
+                      onChange={(e) => setDrawerEmail(e.target.value)}
+                      className="px-3 py-2.5 bg-[#070708] border border-[#1F1F23] focus:border-[#6366F1] rounded-xl text-xs text-white placeholder-[#52525B] outline-none transition-all w-full"
+                    />
+                  )}
+                  <button 
+                    onClick={() => handleRegister(selectedContest.id, drawerEmail)}
+                    className={`w-full py-3 font-bold text-xs rounded-xl active:scale-95 transition-all cursor-pointer border ${
+                      registeredIds.includes(selectedContest.id)
+                        ? 'bg-transparent border-[#10B981] text-[#10B981]'
+                        : 'bg-[#6366F1] hover:bg-[#5254D8] text-white border-transparent shadow-lg shadow-[#6366F1]/10'
+                    }`}
+                  >
+                    {registeredIds.includes(selectedContest.id) ? '✓ Registered' : 'Register for Tournament'}
+                  </button>
+                </div>
               )}
  
               {String(selectedContest.status) === '-1' && (

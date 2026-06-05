@@ -31,3 +31,8 @@ Here is the checklist of enhancements to implement for the modern React Problems
   * **Action**: Replace mock submission feed logs in the sidebar.
   * **Details**: Wire the logs feed to the real public submissions websocket route (`/ws/submissions/`) or poll the public submissions list API.
   * **Benefit**: Makes the community activity feed fully live and functional.
+
+- [ ] **7. Upcoming Contest Email Reminder Service**
+  * **Action**: Implement a background worker or email microservice that queries registered user emails from the `contest_registration` table.
+  * **Details**: When a contest is within a certain threshold of starting (e.g. 15 minutes before start time), send an automated email to all registered participants with a link to the arena.
+  * **Benefit**: Enhances tournament participation rates and user retention.

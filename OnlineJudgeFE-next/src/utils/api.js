@@ -167,6 +167,21 @@ const api = {
     });
   },
 
+  registerContest(contestId, email) {
+    return request({
+      url: 'contest/register',
+      method: 'post',
+      data: { contest_id: contestId, email }
+    });
+  },
+
+  getRegisteredContestIds() {
+    return request({
+      url: 'contest/register',
+      method: 'get',
+    });
+  },
+
   // Discussions
   getDiscussions(params = {}) {
     return request({ url: 'discussion', method: 'get', params });
