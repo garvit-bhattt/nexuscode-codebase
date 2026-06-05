@@ -160,6 +160,13 @@ const api = {
     });
   },
 
+  getContestUserAttempts() {
+    return request({
+      url: 'contest/user_attempts',
+      method: 'get',
+    });
+  },
+
   // Discussions
   getDiscussions(params = {}) {
     return request({ url: 'discussion', method: 'get', params });
