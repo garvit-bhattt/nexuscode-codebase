@@ -12,10 +12,11 @@ import HLDWorkspace from './mockups/HLDWorkspace';
 import LLDWorkspace from './mockups/LLDWorkspace';
 import OSWorkspace from './pages/OSWorkspace';
 import CNWorkspace from './pages/CNWorkspace';
-import ContestWorkspace from './mockups/ContestWorkspace';
-import ContestLobbyWorkspace from './mockups/ContestLobbyWorkspace';
+import ContestWorkspace from './pages/ContestWorkspace';
+import ContestLobbyWorkspace from './pages/ContestLobbyWorkspace';
 import DiscussionsWorkspace from './pages/DiscussionsWorkspace';
 import DiscussionDetailWorkspace from './pages/DiscussionDetailWorkspace';
+import StatusWorkspace from './pages/StatusWorkspace';
 
 // Import mockup components for the offline sandbox suite
 import DSACodeWorkspaceMockup from './mockups/DSACodeWorkspace';
@@ -181,6 +182,10 @@ export default function App() {
 
     if (path === '/mockups' || path === '/') {
       return { page: 'mockup-suite', params: {} };
+    }
+
+    if (path === '/status') {
+      return { page: 'status', params: {} };
     }
 
     if (path === '/leaderboard') {
@@ -360,6 +365,18 @@ export default function App() {
   } else if (route.page === 'discussion-detail') {
     ActiveComponent = DiscussionDetailWorkspace;
     componentProps = { threadId: route.params.discussionId };
+  } else if (route.page === 'discussions') {
+    ActiveComponent = DiscussionsWorkspace;
+    componentProps = {};
+  } else if (route.page === 'contest') {
+    ActiveComponent = ContestWorkspace;
+    componentProps = { contestId: route.params.contestId };
+  } else if (route.page === 'contest-lobby') {
+    ActiveComponent = ContestLobbyWorkspace;
+    componentProps = { contestId: route.params.contestId };
+  } else if (route.page === 'status') {
+    ActiveComponent = StatusWorkspace;
+    componentProps = {};
   } else if (route.page === 'admin-dashboard') {
     ActiveComponent = AdminDashboard;
     componentProps = {};

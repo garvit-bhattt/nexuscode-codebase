@@ -1,0 +1,667 @@
+import React, { useState, useEffect } from 'react';
+import { Trophy, Calendar, Clock, Lock, Users, Play, X, Bell, AlertTriangle, Shield, CheckCircle2, XCircle, RefreshCw, Send, ChevronRight, HelpCircle, FileText, ChevronDown } from 'lucide-react';
+
+export default function ContestLobbyWorkspace() {
+  const [timeLeft, setTimeLeft] = useState(9735); // 2 hours, 42 minutes, 15 seconds in seconds
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [contestFinished, setContestFinished] = useState(false);
+  const [selectedProblem, setSelectedProblem] = useState(null); // problem for preview drawer
+  const [isRefreshingRank, setIsRefreshingRank] = useState(false);
+  const [rankData, setRankData] = useState({ rank: 18, score: 100, penalty: 42 });
+
+  // Mock Announcements
+  const [announcements, setAnnouncements] = useState([
+    { id: 1, time: '2 mins ago', text: 'Clarification on Task C: The graph is guaranteed to be a Directed Acyclic Graph (DAG).' },
+    { id: 2, time: '15 mins ago', text: 'System load is stable. Compilation servers are operating normally. Good luck!' }
+  ]);
+
+  // Mock Contest Details
+  const contestInfo = {
+    title: 'NexusCode Biweekly Challenge #14',
+    rule_type: 'ACM',
+    start_time: '2026-06-02T12:00:00+05:30',
+    end_time: '2026-06-02T15:00:00+05:30',
+    duration: '3 Hours',
+    total_participants: 1240,
+    solved_ratio: '1/4',
+    total_possible_score: 1100,
+  };
+
+  // Mock Problems List
+  const problems = [
+    { 
+      id: 'A', 
+      _id: '101', 
+      title: 'Two Sum II', 
+      difficulty: 'Easy', 
+      points: 100, 
+      status: 'solved', 
+      ac_rate: '78.4%', 
+      desc: 'Given an array of integers that is already sorted in non-decreasing order, find two numbers such that they add up to a specific target number.',
+      input: 'numbers = [2,7,11,15], target = 9',
+      output: '[1,2]',
+      constraints: '2 <= numbers.length <= 3 * 10^4\n-1000 <= numbers[i] <= 1000'
+    },
+    { 
+      id: 'B', 
+      _id: '102', 
+      title: 'LRU Cache Frame allocation', 
+      difficulty: 'Medium', 
+      points: 200, 
+      status: 'failed', 
+      ac_rate: '42.1%', 
+      desc: 'Design a data structure that follows the constraints of a Least Recently Used (LRU) cache. Implement allocation methods for kernel memory frames.',
+      input: 'capacity = 2, put(1, 1), put(2, 2), get(1)',
+      output: '1',
+      constraints: '1 <= capacity <= 3000\nAt most 2 * 10^5 calls to get and put.'
+    },
+    { 
+      id: 'C', 
+      _id: '103', 
+      title: 'Verify Routing Hops Path', 
+      difficulty: 'Medium', 
+      points: 300, 
+      status: 'unattempted', 
+      ac_rate: '35.8%', 
+      desc: 'Verify if a packet can traverse a set of nodes following a routing table path configuration, checking for circular forwarding dependency hops.',
+      input: 'nodes = 4, edges = [[0,1],[1,2],[2,3]], path = [0,1,2,3]',
+      output: 'true',
+      constraints: '1 <= nodes <= 10^4\n1 <= path.length <= nodes'
+    },
+    { 
+      id: 'D', 
+      _id: '104', 
+      title: 'Design TinyURL Map', 
+      difficulty: 'Hard', 
+      points: 500, 
+      status: 'unattempted', 
+      ac_rate: '14.2%', 
+      desc: 'Design a system that generates a short alias for a long URL and redirects users back. Ensure scalability and distribute storage partitions.',
+      input: 'url = "https://nexuscode.org/contest/challenge/104"',
+      output: '"http://tiny.cc/nc104"',
+      constraints: 'Maximum throughput: 10,000 queries per second.\nURL lengths up to 2048 characters.'
+    }
+  ];
+
+  // Recent Submissions Feed
+  const [submissions, setSubmissions] = useState([
+    { id: 401, problem: 'B', time: '1 min ago', result: 'Wrong Answer', testcases: '12/40 passed', lang: 'C++', runtime: '4ms', memory: '1.2MB' },
+    { id: 402, problem: 'A', time: '15 mins ago', result: 'Accepted', testcases: '40/40 passed', lang: 'Python', runtime: '32ms', memory: '4.8MB' },
+    { id: 403, problem: 'A', time: '17 mins ago', result: 'Compile Error', testcases: '0/40 passed', lang: 'Python', runtime: '--', memory: '--' }
+  ]);
+
+  // Mini Leaderboard
+  const leaderboard = [
+    { rank: 1, name: 'tourist', solved: 4, score: 1100, penalty: 28 },
+    { rank: 2, name: 'benq', solved: 4, score: 1100, penalty: 34 },
+    { rank: 3, name: 'ecnerwala', solved: 4, score: 1100, penalty: 41 },
+    { rank: 17, name: 'coder_pro', solved: 2, score: 300, penalty: 28 },
+    { rank: 18, name: 'anant_pandey (You)', solved: 1, score: 100, penalty: 42 },
+    { rank: 19, name: 'algorithms_guru', solved: 1, score: 100, penalty: 48 }
+  ];
+
+  // Decrement countdown timer
+  useEffect(() => {
+    if (timeLeft <= 0) return;
+    const timer = setInterval(() => {
+      setTimeLeft(prev => prev - 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [timeLeft]);
+
+  const formatCountdown = (seconds) => {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleRefreshRank = () => {
+    setIsRefreshingRank(true);
+    setTimeout(() => {
+      setIsRefreshingRank(false);
+      // Simulate slightly updated rating metrics
+      setRankData({ rank: 18, score: 100, penalty: 42 });
+    }, 1200);
+  };
+
+  const handleSubmitContest = () => {
+    setIsSubmitting(true);
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setShowSubmitModal(false);
+      setContestFinished(true);
+    }, 1500);
+  };
+
+  return (
+    <div className="h-full w-full bg-[#030303] text-[#F4F4F5] p-6 md:p-8 flex flex-col items-center overflow-y-auto select-none relative pb-20">
+      {/* Background radiant ambient glow */}
+      <div className="absolute top-0 left-1/3 w-[500px] h-[300px] bg-gradient-to-r from-[#6366F1]/5 via-[#06B6D4]/5 to-[#10B981]/5 blur-[120px] pointer-events-none rounded-full" />
+
+      {/* Main Layout Sheet */}
+      <div className="w-full max-w-6xl space-y-6 z-10">
+        
+        {/* ── TOP HERO HEADER SECTION ────────────────────────────────────────── */}
+        <div className="flex flex-col lg:flex-row gap-6 justify-between items-stretch">
+          {/* Title & Metadata */}
+          <div className="flex-1 p-6 md:p-8 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] flex flex-col justify-between relative overflow-hidden group">
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#6366F1]/3 to-transparent opacity-50 pointer-events-none" />
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold uppercase tracking-wider border border-emerald-500/20">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Live Arena
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border border-[#1F1F23] text-[#A1A1AA] text-[9px] font-bold bg-[#070708] font-mono">
+                  {contestInfo.rule_type} Evaluation
+                </span>
+              </div>
+              <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                {contestInfo.title}
+              </h1>
+              <p className="text-xs text-[#A1A1AA] font-mono">
+                Duration: {contestInfo.duration} | Scheduled: 12:00 — 15:00 UTC
+              </p>
+            </div>
+            
+            <div className="flex flex-wrap items-center gap-6 mt-6 pt-6 border-t border-[#1F1F23]/60">
+              <div className="flex items-center gap-1.5 text-xs text-[#A1A1AA]">
+                <Users size={13} />
+                <span className="font-bold text-white font-mono">{contestInfo.total_participants}</span> competitors
+              </div>
+              <div className="flex items-center gap-1.5 text-xs text-[#A1A1AA]">
+                <Trophy size={13} />
+                <span className="font-bold text-white font-mono">{contestInfo.solved_ratio}</span> tasks completed
+              </div>
+            </div>
+          </div>
+
+          {/* Countdown Clock Widget */}
+          <div className="p-6 md:p-8 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] flex flex-col justify-between items-center text-center w-full lg:w-80 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-[2px] bg-[#6366F1]/50" />
+            <div className="space-y-1">
+              <span className="text-[10px] uppercase font-bold text-[#A1A1AA] tracking-wider font-mono">Arena Session Timer</span>
+              <span className="text-xs text-rose-500 font-semibold flex items-center justify-center gap-1">
+                <Clock size={12} /> Live grading countdown
+              </span>
+            </div>
+
+            <div className="py-6">
+              {contestFinished ? (
+                <span className="text-3xl font-extrabold text-[#52525B] tracking-wider font-mono">CONTEST ENDED</span>
+              ) : (
+                <span className="text-4xl md:text-5xl font-black text-white font-mono tracking-widest drop-shadow-[0_0_15px_rgba(99,102,241,0.15)]">
+                  {formatCountdown(timeLeft)}
+                </span>
+              )}
+            </div>
+
+            <button 
+              onClick={() => {
+                if (contestFinished) return;
+                setShowSubmitModal(true);
+              }}
+              disabled={contestFinished}
+              className={`w-full py-3 rounded-xl font-bold text-xs transition-all active:scale-95 cursor-pointer border flex items-center justify-center gap-2 ${
+                contestFinished 
+                  ? 'bg-transparent border-[#1F1F23] text-[#52525B] cursor-not-allowed shadow-none'
+                  : 'bg-[#ef4444] hover:bg-[#dc2626] text-white border-transparent shadow-lg shadow-rose-500/10'
+              }`}
+            >
+              <Send size={12} />
+              Submit & Close Attempt
+            </button>
+          </div>
+        </div>
+
+        {/* ── BROADCAST ALERTS TICKER ────────────────────────────────────────── */}
+        {announcements.length > 0 && (
+          <div className="border border-indigo-500/20 bg-indigo-500/5 rounded-xl p-4 flex flex-col gap-2.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-wider font-mono">
+              <Bell size={13} className="animate-bounce" />
+              Broadcast Announcements
+            </div>
+            <div className="space-y-2">
+              {announcements.map((ann) => (
+                <div key={ann.id} className="text-xs flex gap-3 leading-relaxed">
+                  <span className="text-indigo-400/70 font-semibold font-mono shrink-0">{ann.time}:</span>
+                  <span className="text-[#E4E4E7]">{ann.text}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── MAIN CONTENT GRID ──────────────────────────────────────────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          
+          {/* Left Columns: Problem Matrix */}
+          <div className="lg:col-span-2 space-y-6">
+            <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
+              <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Contest Problems</h3>
+                <span className="text-[10px] text-[#A1A1AA] font-mono">Target Score: {contestInfo.total_possible_score} pts</span>
+              </div>
+
+              <div className="divide-y divide-[#1F1F23]/60">
+                {problems.map((prob) => {
+                  return (
+                    <div 
+                      key={prob.id}
+                      onClick={() => setSelectedProblem(prob)}
+                      className="py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 cursor-pointer hover:bg-white/[0.01] px-2 rounded-xl transition-all group"
+                    >
+                      <div className="flex items-center gap-4">
+                        {/* Status Icon */}
+                        <div className="shrink-0">
+                          {prob.status === 'solved' && (
+                            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center" title="Accepted Solution">
+                              <CheckCircle2 size={16} />
+                            </div>
+                          )}
+                          {prob.status === 'failed' && (
+                            <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20 flex items-center justify-center" title="Rejected Attempts">
+                              <XCircle size={16} />
+                            </div>
+                          )}
+                          {prob.status === 'unattempted' && (
+                            <div className="w-8 h-8 rounded-lg border border-[#1F1F23] bg-[#070708] flex items-center justify-center text-[#52525B]">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#3A3A40]" />
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Title and stats */}
+                        <div className="space-y-1">
+                          <h4 className="text-sm font-bold text-white group-hover:text-[#6366F1] transition-colors flex items-center gap-2">
+                            <span className="font-mono text-indigo-400 text-xs">{prob.id}.</span>
+                            {prob.title}
+                          </h4>
+                          <div className="flex gap-3 text-[10px] text-[#A1A1AA] font-mono">
+                            <span className={`font-semibold ${
+                              prob.difficulty === 'Easy' 
+                                ? 'text-[#10B981]' 
+                                : prob.difficulty === 'Medium' 
+                                ? 'text-[#F59E0B]' 
+                                : 'text-[#F43F5E]'
+                            }`}>{prob.difficulty}</span>
+                            <span>AC Rate: {prob.ac_rate}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Score and action */}
+                      <div className="flex items-center gap-6 justify-between w-full md:w-auto shrink-0 md:justify-end">
+                        <span className="font-mono text-xs font-bold text-white text-right shrink-0">
+                          {prob.points} pts
+                        </span>
+                        
+                        <div className="flex items-center gap-1.5 text-[10px] font-semibold text-white group-hover:text-[#6366F1] transition-all">
+                          <span>Code Challenge</span>
+                          <ChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Submissions Feed */}
+            <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
+              <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Your Submission Log</h3>
+                <span className="text-[10px] text-[#A1A1AA] font-mono">Submissions are auto-logged</span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead>
+                    <tr className="text-[#A1A1AA] border-b border-[#1F1F23] pb-2">
+                      <th className="py-2">TASK</th>
+                      <th>RESULT</th>
+                      <th>TESTCASES</th>
+                      <th>LANG</th>
+                      <th>RUN TIME</th>
+                      <th>TIME</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#1F1F23]/40">
+                    {submissions.map((sub) => (
+                      <tr key={sub.id} className="hover:bg-white/[0.01] transition-all">
+                        <td className="py-3.5 font-bold text-white">{sub.problem}</td>
+                        <td>
+                          <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${
+                            sub.result === 'Accepted'
+                              ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
+                              : sub.result === 'Wrong Answer'
+                              ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20'
+                              : 'bg-yellow-500/10 text-[#F59E0B] border border-yellow-500/20'
+                          }`}>
+                            {sub.result}
+                          </span>
+                        </td>
+                        <td className="text-[#A1A1AA]">{sub.testcases}</td>
+                        <td className="text-[#E4E4E7]">{sub.lang}</td>
+                        <td className="text-[#E4E4E7]">{sub.runtime}</td>
+                        <td className="text-[#A1A1AA]">{sub.time}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Standings & Leaderboard */}
+          <div className="space-y-6">
+            
+            {/* Standings widget */}
+            <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] flex flex-col justify-between relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#06B6D4]/5 via-transparent to-transparent pointer-events-none" />
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-[10px] uppercase font-bold text-[#A1A1AA] tracking-wider font-mono">Your standing</span>
+                  <button 
+                    onClick={handleRefreshRank}
+                    disabled={isRefreshingRank}
+                    className="p-1 rounded bg-transparent border border-[#1F1F23] hover:border-[#3A3A40] text-[#A1A1AA] hover:text-white transition-all cursor-pointer"
+                  >
+                    <RefreshCw size={11} className={`${isRefreshingRank ? 'animate-spin' : ''}`} />
+                  </button>
+                </div>
+
+                <div className="flex items-baseline gap-1">
+                  <span className="text-3xl font-black text-white font-mono">#{rankData.rank}</span>
+                  <span className="text-xs text-[#A1A1AA] font-mono">/ {contestInfo.total_participants} users</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#1F1F23]/60 text-xs">
+                  <div>
+                    <span className="text-[#A1A1AA] block">Points</span>
+                    <span className="text-white font-bold font-mono">{rankData.score} pts</span>
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block">Penalty Time</span>
+                    <span className="text-[#8B5CF6] font-bold font-mono">{rankData.penalty} mins</span>
+                  </div>
+                </div>
+
+                {/* Progress bar */}
+                <div className="space-y-1 pt-2">
+                  <div className="flex justify-between text-[9px] font-semibold text-[#A1A1AA]">
+                    <span>SOLVED CHECKS</span>
+                    <span>25%</span>
+                  </div>
+                  <div className="h-1.5 w-full bg-[#1F1F23] rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-full" style={{ width: '25%' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Mini Leaderboard Standings */}
+            <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
+              <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Top Competitors</h3>
+                <span className="text-[10px] text-[#A1A1AA] font-mono">ACM Rules</span>
+              </div>
+
+              <div className="space-y-3">
+                {leaderboard.map((user) => {
+                  const isUser = user.name.includes('(You)');
+                  return (
+                    <div 
+                      key={user.rank}
+                      className={`flex justify-between items-center p-2 rounded-lg text-xs transition-all ${
+                        isUser 
+                          ? 'bg-[#6366F1]/10 border border-[#6366F1]/20 font-bold' 
+                          : 'hover:bg-white/[0.02]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className={`font-mono font-bold w-5 text-center ${
+                          user.rank === 1 ? 'text-[#F59E0B]' : user.rank === 2 ? 'text-slate-300' : user.rank === 3 ? 'text-amber-600' : 'text-[#A1A1AA]'
+                        }`}>
+                          #{user.rank}
+                        </span>
+                        <span className={isUser ? 'text-white' : 'text-[#E4E4E7]'}>{user.name}</span>
+                      </div>
+                      <div className="flex gap-4 font-mono text-[10px] text-right">
+                        <span className="text-white font-bold">{user.solved} AC</span>
+                        <span className="text-[#A1A1AA]">{user.penalty}m</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Help / Proctor Guidelines */}
+            <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0B0B0C] space-y-3 text-xs text-[#A1A1AA]">
+              <span className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                <Shield size={13} className="text-indigo-400" />
+                Exam Honor Code
+              </span>
+              <p className="leading-relaxed">
+                This is a proctored programming arena. Switching tabs, opening multiple browser windows, or accessing external AI utilities may trigger integrity reports.
+              </p>
+              <div className="flex gap-2">
+                <button 
+                  onClick={() => alert('Support ticket raised. Administrator will assist shortly.')}
+                  className="flex-1 py-2 bg-[#1F1F23] hover:bg-[#2C2C32] border border-[#3A3A40] text-white text-[10px] font-bold rounded-lg transition-all cursor-pointer text-center"
+                >
+                  Clarification Ticket
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* ── PROBLEM PREVIEW DRAWER (SLIDE DRAWER) ───────────────────────────── */}
+      {selectedProblem && (
+        <div className="fixed inset-0 z-[100] flex justify-end animate-fadeIn">
+          {/* Overlay background */}
+          <div 
+            onClick={() => setSelectedProblem(null)}
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-all"
+          />
+
+          {/* Slide out Panel */}
+          <div className="w-full max-w-lg bg-[#0F0F11] border-l border-[#1F1F23] h-full z-10 flex flex-col justify-between shadow-2xl relative animate-slideLeft">
+            
+            {/* Header section */}
+            <div className="p-6 border-b border-[#1F1F23] bg-[#0B0B0C] flex items-center justify-between">
+              <div className="space-y-1">
+                <span className="text-[9px] font-bold tracking-wider uppercase text-[#6366F1] block">Task {selectedProblem.id} Preview</span>
+                <h2 className="text-base font-extrabold text-white leading-tight">{selectedProblem.title}</h2>
+              </div>
+              <button 
+                onClick={() => setSelectedProblem(null)}
+                className="p-1.5 rounded-lg border border-[#1F1F23] hover:border-[#3A3A40] text-[#A1A1AA] hover:text-white bg-transparent transition-all cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            {/* Content Body */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              
+              {/* Stats Bar */}
+              <div className="grid grid-cols-3 gap-4 border border-[#1F1F23] bg-[#070708] rounded-xl p-3 text-center text-xs">
+                <div>
+                  <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Value</span>
+                  <span className="text-white font-bold font-mono">{selectedProblem.points} pts</span>
+                </div>
+                <div>
+                  <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Difficulty</span>
+                  <span className={`font-bold ${
+                    selectedProblem.difficulty === 'Easy' 
+                      ? 'text-[#10B981]' 
+                      : selectedProblem.difficulty === 'Medium' 
+                      ? 'text-[#F59E0B]' 
+                      : 'text-[#F43F5E]'
+                  }`}>{selectedProblem.difficulty}</span>
+                </div>
+                <div>
+                  <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">AC Rate</span>
+                  <span className="text-white font-bold font-mono">{selectedProblem.ac_rate}</span>
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Description</h3>
+                <p className="text-xs text-[#A1A1AA] leading-relaxed bg-[#070708] p-4 rounded-xl border border-[#1F1F23]">
+                  {selectedProblem.desc}
+                </p>
+              </div>
+
+              {/* Input Output cases */}
+              <div className="space-y-4">
+                <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Sample Cases</h3>
+                
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] text-[#A1A1AA] font-mono">Sample Input:</span>
+                    <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-3 rounded-lg overflow-x-auto text-[#E4E4E7]">
+                      {selectedProblem.input}
+                    </pre>
+                  </div>
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] text-[#A1A1AA] font-mono">Sample Output:</span>
+                    <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-3 rounded-lg overflow-x-auto text-[#10B981]">
+                      {selectedProblem.output}
+                    </pre>
+                  </div>
+                </div>
+              </div>
+
+              {/* Constraints */}
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Constraints</h3>
+                <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-4 rounded-xl text-[#A1A1AA] leading-relaxed">
+                  {selectedProblem.constraints}
+                </pre>
+              </div>
+
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="p-6 border-t border-[#1F1F23] bg-[#0B0B0C] flex gap-3">
+              <button 
+                onClick={() => alert(`Redirecting to editor workspace for task ${selectedProblem.id}...`)}
+                className="flex-1 py-3 bg-[#6366F1] hover:bg-[#5254D8] text-white font-bold text-xs rounded-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-500/10"
+              >
+                <Play size={12} className="fill-white" />
+                Launch Coding Environment
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── FINALIZE SUBMIT CONTEST MODAL ────────────────────────────────────── */}
+      {showSubmitModal && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center animate-fadeIn p-4">
+          {/* Overlay background */}
+          <div 
+            onClick={() => setShowSubmitModal(false)}
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-all"
+          />
+
+          {/* Modal Card */}
+          <div className="w-full max-w-md bg-[#0F0F11] border border-[#1F1F23] rounded-2xl p-6 z-10 space-y-6 relative shadow-2xl animate-scaleUp">
+            
+            <div className="flex gap-4 items-start">
+              <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20 flex items-center justify-center shrink-0">
+                <AlertTriangle size={20} />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-extrabold text-white">Finalize Contest Attempt</h3>
+                <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                  Are you sure you want to lock and finalize your attempt? Once submitted, you cannot make any further changes or solve tasks.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl border border-[#1F1F23] bg-[#070708] space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-[#A1A1AA]">Problems Attempted</span>
+                <span className="text-white font-bold font-mono">2 / 4 tasks</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#A1A1AA]">Current Points</span>
+                <span className="text-emerald-500 font-bold font-mono">100 pts</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#A1A1AA]">Penalty Score</span>
+                <span className="text-[#8B5CF6] font-bold font-mono">42 mins</span>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button 
+                onClick={() => setShowSubmitModal(false)}
+                className="flex-1 py-3 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-semibold text-white rounded-xl active:scale-95 transition-all cursor-pointer"
+              >
+                Go Back
+              </button>
+              <button 
+                onClick={handleSubmitContest}
+                className="flex-1 py-3 bg-[#ef4444] hover:bg-[#dc2626] text-white font-bold text-xs rounded-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-lg shadow-rose-500/10"
+              >
+                {isSubmitting ? 'Submitting...' : 'Finalize & Lock'}
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* ── CONTEST COMPLETED STATE OVERLAY ─────────────────────────────────── */}
+      {contestFinished && (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-[#030303]/95 backdrop-blur-sm p-4 animate-fadeIn">
+          <div className="w-full max-w-lg bg-[#0F0F11] border border-[#1F1F23] rounded-2xl p-8 space-y-8 text-center shadow-2xl relative">
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#10B981]/5 to-transparent rounded-2xl opacity-50 pointer-events-none" />
+            
+            <div className="space-y-4">
+              <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/5">
+                <CheckCircle2 size={32} />
+              </div>
+              <h2 className="text-xl md:text-2xl font-extrabold text-white">CONTEST ATTEMPT COMPLETE</h2>
+              <p className="text-xs text-[#A1A1AA] max-w-md mx-auto leading-relaxed">
+                Your answers and metrics have been safely transmitted and logged. Final standings will be validated and updated in the main board once the contest window shuts down.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 p-4 rounded-xl border border-[#1F1F23] bg-[#070708] text-xs max-w-xs mx-auto font-mono">
+              <div className="text-center">
+                <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Final Score</span>
+                <span className="text-emerald-500 text-lg font-black">100 pts</span>
+              </div>
+              <div className="text-center">
+                <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Total Penalty</span>
+                <span className="text-[#8B5CF6] text-lg font-black">42 mins</span>
+              </div>
+            </div>
+
+            <button 
+              onClick={() => alert('Returning to contests registry lobby...')}
+              className="px-6 py-3 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-semibold text-white rounded-xl active:scale-95 transition-all cursor-pointer mx-auto flex items-center gap-1.5"
+            >
+              Return to Archives
+            </button>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

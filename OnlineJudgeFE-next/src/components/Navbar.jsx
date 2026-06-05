@@ -57,15 +57,26 @@ export default function Navbar() {
     if (path === '/contest') {
       return currentPath === '/contest' || currentPath.startsWith('/contest/');
     }
+    if (path === '/admin') {
+      return currentPath === '/admin' || currentPath.startsWith('/admin/');
+    }
     return currentPath === path;
   };
 
+  const isAdmin = user?.admin_type === 'SuperAdmin' || user?.admin_type === 'Admin';
+  
   const navLinks = [
     { label: 'Problems', path: '/problem' },
     { label: 'Contests', path: '/contest' },
     { label: 'Discussions', path: '/discussions' },
-    { label: 'Leaderboard', path: '/leaderboard' },
   ];
+
+  if (isAuthenticated && isAdmin) {
+    navLinks.push(
+      { label: 'Status', path: '/status' },
+      { label: 'Admin', path: '/admin' }
+    );
+  }
 
   // Derive initials for avatar
   const initials = user?.username ? user.username.slice(0, 2).toUpperCase() : 'AP';
