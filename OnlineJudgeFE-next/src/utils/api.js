@@ -191,6 +191,15 @@ const api = {
     });
   },
 
+  getContestRank(params) {
+    return request({
+      url: 'contest_rank',
+      method: 'get',
+      params,
+    });
+  },
+
+
 
   registerContest(contestId, email) {
     return request({
