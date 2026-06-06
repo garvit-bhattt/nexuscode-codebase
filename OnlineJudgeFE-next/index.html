@@ -5,6 +5,38 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>design-playground</title>
+    <script>
+      window.addEventListener('error', function(e) {
+        const root = document.getElementById('root');
+        if (root) {
+          root.style.padding = '20px';
+          root.style.color = '#f43f5e';
+          root.style.fontFamily = 'monospace';
+          root.style.fontSize = '12px';
+          root.style.whiteSpace = 'pre-wrap';
+          root.style.background = '#09090b';
+          root.style.height = '100vh';
+          root.style.overflow = 'auto';
+          root.style.display = 'block';
+          root.innerHTML = '<h2>[Global Error]</h2><pre>' + (e.error?.stack || e.message) + '</pre>';
+        }
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        const root = document.getElementById('root');
+        if (root) {
+          root.style.padding = '20px';
+          root.style.color = '#f43f5e';
+          root.style.fontFamily = 'monospace';
+          root.style.fontSize = '12px';
+          root.style.whiteSpace = 'pre-wrap';
+          root.style.background = '#09090b';
+          root.style.height = '100vh';
+          root.style.overflow = 'auto';
+          root.style.display = 'block';
+          root.innerHTML = '<h2>[Unhandled Rejection]</h2><pre>' + (e.reason?.stack || e.reason?.message || String(e.reason)) + '</pre>';
+        }
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>

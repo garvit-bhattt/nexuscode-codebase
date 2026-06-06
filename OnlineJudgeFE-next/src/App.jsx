@@ -58,6 +58,22 @@ export default function App() {
   const disconnectWebSocket = useNotificationStore(state => state.disconnectWebSocket);
 
   const [sessionChecked, setSessionChecked] = useState(false);
+  const [runtimeError, setRuntimeError] = useState(null);
+
+  useEffect(() => {
+    const handleError = (e) => {
+      setRuntimeError(e.error?.stack || e.message);
+    };
+    const handleRejection = (e) => {
+      setRuntimeError(e.reason?.stack || e.reason?.message || String(e.reason));
+    };
+    window.addEventListener('error', handleError);
+    window.addEventListener('unhandledrejection', handleRejection);
+    return () => {
+      window.removeEventListener('error', handleError);
+      window.removeEventListener('unhandledrejection', handleRejection);
+    };
+  }, []);
 
   useEffect(() => {
     checkSession().finally(() => {
@@ -350,6 +366,15 @@ export default function App() {
     const targetPage = remaining[randomIndex].id;
     window.location.hash = `#${targetPage}`;
   };
+
+  if (runtimeError) {
+    return (
+      <div className="p-8 bg-zinc-950 text-rose-400 font-mono text-xs overflow-auto h-screen w-screen select-text">
+        <h1 className="text-sm font-bold text-rose-500 mb-4">Runtime Error Captured:</h1>
+        <pre className="whitespace-pre-wrap">{runtimeError}</pre>
+      </div>
+    );
+  }
 
   if (!sessionChecked) {
     return (
