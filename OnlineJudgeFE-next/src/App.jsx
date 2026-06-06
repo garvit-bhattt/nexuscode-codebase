@@ -43,6 +43,10 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminProblemList from './pages/admin/AdminProblemList';
 import AdminProblemEditor from './pages/admin/AdminProblemEditor';
 import AdminServerMonitor from './pages/admin/AdminServerMonitor';
+import AdminUserManagement from './pages/admin/AdminUserManagement';
+import AdminAnnouncements from './pages/admin/AdminAnnouncements';
+import AdminContests from './pages/admin/AdminContests';
+import AdminContestEditor from './pages/admin/AdminContestEditor';
 import VivaDashboard from './pages/admin/viva/VivaDashboard';
 import VivaCreate from './pages/admin/viva/VivaCreate';
 import VivaMentors from './pages/admin/viva/VivaMentors';
@@ -99,6 +103,25 @@ const parseRoute = () => {
   if (path.startsWith('/admin')) {
     if (path === '/admin') {
       return { page: 'admin-dashboard', params: {} };
+    }
+    if (path === '/admin/users') {
+      return { page: 'admin-users', params: {} };
+    }
+    if (path === '/admin/announcements') {
+      return { page: 'admin-announcements', params: {} };
+    }
+    if (path === '/admin/contests') {
+      return { page: 'admin-contests', params: {} };
+    }
+    if (path === '/admin/contest/create') {
+      return { page: 'admin-contest-editor', params: { contestId: null } };
+    }
+    if (path.startsWith('/admin/contest/edit/')) {
+      const segments = path.split('/');
+      const id = segments[4];
+      if (id) {
+        return { page: 'admin-contest-editor', params: { contestId: id } };
+      }
     }
     if (path === '/admin/problems') {
       return { page: 'admin-problems', params: {} };
@@ -470,6 +493,18 @@ export default function App() {
   } else if (route.page === 'admin-dashboard') {
     ActiveComponent = AdminDashboard;
     componentProps = {};
+  } else if (route.page === 'admin-users') {
+    ActiveComponent = AdminUserManagement;
+    componentProps = {};
+  } else if (route.page === 'admin-announcements') {
+    ActiveComponent = AdminAnnouncements;
+    componentProps = {};
+  } else if (route.page === 'admin-contests') {
+    ActiveComponent = AdminContests;
+    componentProps = {};
+  } else if (route.page === 'admin-contest-editor') {
+    ActiveComponent = AdminContestEditor;
+    componentProps = { contestId: route.params.contestId };
   } else if (route.page === 'admin-problems') {
     ActiveComponent = AdminProblemList;
     componentProps = {};
@@ -506,6 +541,10 @@ export default function App() {
     'not-found',
     'contest-lobby',
     'admin-dashboard',
+    'admin-users',
+    'admin-announcements',
+    'admin-contests',
+    'admin-contest-editor',
     'admin-problems',
     'admin-problem-editor',
     'admin-viva-dashboard',

@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#030304"/>
+      <stop offset="100%" stop-color="#0a0a12"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD86B"/>
+      <stop offset="100%" stop-color="#B8860B"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E8E8EC"/>
+      <stop offset="100%" stop-color="#8A8A95"/>
+    </linearGradient>
+    <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E8A878"/>
+      <stop offset="100%" stop-color="#8B5A2B"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#13131A" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#0A0A10" stop-opacity="0.7"/>
+    </linearGradient>
+    <linearGradient id="goldGlow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFD86B" stop-opacity="0.25"/>
+      <stop offset="50%" stop-color="#FFD86B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFD86B" stop-opacity="0.25"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a1a25" stroke-width="0.5"/>
+    </pattern>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect width="1200" height="900" fill="url(#grid)" opacity="0.4"/>
+
+  <!-- Ambient glows -->
+  <circle cx="200" cy="200" r="280" fill="#7C3AED" opacity="0.08"/>
+  <circle cx="1000" cy="700" r="300" fill="#3B82F6" opacity="0.08"/>
+
+  <!-- Top bar -->
+  <g>
+    <rect x="40" y="30" width="1120" height="60" rx="14" fill="url(#cardGrad)" stroke="#1f1f2a"/>
+    <text x="70" y="68" fill="#F4F4F5" font-size="20" font-weight="700">codejudge.io</text>
+    <g transform="translate(900,52)" fill="#A1A1AA" font-size="14">
+      <text x="0" y="5">Problems</text>
+      <text x="90" y="5">Contests</text>
+      <text x="180" y="5" fill="#F4F4F5" font-weight="600">Leaderboard</text>
+      <text x="295" y="5">Discuss</text>
+    </g>
+    <circle cx="1110" cy="60" r="18" fill="#7C3AED"/>
+    <text x="1110" y="66" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">AP</text>
+  </g>
+
+  <!-- Header -->
+  <g transform="translate(40,120)">
+    <text x="0" y="32" fill="#F4F4F5" font-size="36" font-weight="800">Global Leaderboard</text>
+    <text x="0" y="62" fill="#71717A" font-size="15">Top competitive programmers worldwide · Updated 2 min ago</text>
+
+    <!-- Tabs -->
+    <g transform="translate(820,18)">
+      <rect x="0" y="0" width="80" height="38" rx="10" fill="#1a1a25" stroke="#27272f"/>
+      <text x="40" y="24" fill="#A1A1AA" font-size="13" text-anchor="middle">Weekly</text>
+
+      <rect x="90" y="0" width="80" height="38" rx="10" fill="#7C3AED"/>
+      <text x="130" y="24" fill="#fff" font-size="13" text-anchor="middle" font-weight="600">All-time</text>
+
+      <rect x="180" y="0" width="80" height="38" rx="10" fill="#1a1a25" stroke="#27272f"/>
+      <text x="220" y="24" fill="#A1A1AA" font-size="13" text-anchor="middle">Friends</text>
+    </g>
+  </g>
+
+  <!-- Podium -->
+  <g transform="translate(40,220)">
+    <rect x="0" y="0" width="1120" height="240" rx="18" fill="url(#cardGrad)" stroke="#1f1f2a"/>
+    <rect x="0" y="0" width="1120" height="240" rx="18" fill="url(#goldGlow)" opacity="0.5"/>
+
+    <!-- 2nd place -->
+    <g transform="translate(160,30)">
+      <rect x="0" y="0" width="220" height="180" rx="14" fill="#0E0E16" stroke="#3a3a48"/>
+      <circle cx="110" cy="50" r="32" fill="url(#silver)"/>
+      <text x="110" y="60" fill="#1a1a25" font-size="22" font-weight="800" text-anchor="middle">2</text>
+      <text x="110" y="110" fill="#F4F4F5" font-size="15" font-weight="700" text-anchor="middle">meera_codes</text>
+      <text x="110" y="128" fill="#71717A" font-size="11" text-anchor="middle">★ 5 · @iitb</text>
+      <text x="110" y="158" fill="#FFD86B" font-size="22" font-weight="800" text-anchor="middle">2,847</text>
+      <text x="110" y="174" fill="#71717A" font-size="10" text-anchor="middle" letter-spacing="1">RATING</text>
+    </g>
+
+    <!-- 1st place -->
+    <g transform="translate(450,0)">
+      <rect x="0" y="0" width="220" height="210" rx="14" fill="#0E0E16" stroke="#FFD86B" stroke-width="1.5"/>
+      <g filter="url(#softGlow)">
+        <circle cx="110" cy="55" r="40" fill="url(#gold)"/>
+        <text x="110" y="68" fill="#1a1a25" font-size="28" font-weight="900" text-anchor="middle">1</text>
+      </g>
+      <path d="M 85 30 L 90 15 L 95 30 L 110 22 L 105 38 L 120 32 L 110 48" fill="#FFD86B" opacity="0.6"/>
+      <text x="110" y="120" fill="#F4F4F5" font-size="16" font-weight="700" text-anchor="middle">anant_pandey</text>
+      <text x="110" y="138" fill="#A1A1AA" font-size="11" text-anchor="middle">★ 7 · Grandmaster</text>
+      <text x="110" y="172" fill="#FFD86B" font-size="26" font-weight="800" text-anchor="middle">3,142</text>
+      <text x="110" y="190" fill="#71717A" font-size="10" text-anchor="middle" letter-spacing="1">RATING</text>
+    </g>
+
+    <!-- 3rd place -->
+    <g transform="translate(740,30)">
+      <rect x="0" y="0" width="220" height="180" rx="14" fill="#0E0E16" stroke="#3a3a48"/>
+      <circle cx="110" cy="50" r="32" fill="url(#bronze)"/>
+      <text x="110" y="60" fill="#1a1a25" font-size="22" font-weight="800" text-anchor="middle">3</text>
+      <text x="110" y="110" fill="#F4F4F5" font-size="15" font-weight="700" text-anchor="middle">rahul_dp</text>
+      <text x="110" y="128" fill="#71717A" font-size="11" text-anchor="middle">★ 5 · @nitw</text>
+      <text x="110" y="158" fill="#FFD86B" font-size="22" font-weight="800" text-anchor="middle">2,654</text>
+      <text x="110" y="174" fill="#71717A" font-size="10" text-anchor="middle" letter-spacing="1">RATING</text>
+    </g>
+  </g>
+
+  <!-- Ranking table -->
+  <g transform="translate(40,490)">
+    <rect x="0" y="0" width="1120" height="370" rx="18" fill="url(#cardGrad)" stroke="#1f1f2a"/>
+
+    <!-- Table header -->
+    <g transform="translate(0,0)">
+      <text x="40" y="40" fill="#71717A" font-size="12" font-weight="600" letter-spacing="1">RANK</text>
+      <text x="120" y="40" fill="#71717A" font-size="12" font-weight="600" letter-spacing="1">USER</text>
+      <text x="640" y="40" fill="#71717A" font-size="12" font-weight="600" letter-spacing="1">SOLVED</text>
+      <text x="780" y="40" fill="#71717A" font-size="12" font-weight="600" letter-spacing="1">CONTEST RATING</text>
+      <text x="980" y="40" fill="#71717A" font-size="12" font-weight="600" letter-spacing="1">STREAK</text>
+      <line x1="20" y1="60" x2="1100" y2="60" stroke="#1f1f2a"/>
+    </g>
+
+    <!-- Row 4 -->
+    <g transform="translate(0,80)">
+      <text x="40" y="32" fill="#A1A1AA" font-size="16" font-weight="700">4</text>
+      <circle cx="170" cy="26" r="18" fill="#3B82F6"/>
+      <text x="170" y="32" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">VS</text>
+      <text x="200" y="22" fill="#F4F4F5" font-size="15" font-weight="600">vikram.s</text>
+      <text x="200" y="40" fill="#71717A" font-size="11">@iitm · Candidate Master</text>
+      <text x="640" y="32" fill="#F4F4F5" font-size="15" font-weight="600">1,847</text>
+      <text x="780" y="32" fill="#F4F4F5" font-size="15" font-weight="700">2,489</text>
+      <g transform="translate(960,12)">
+        <rect x="0" y="0" width="20" height="28" rx="2" fill="#7C3AED"/>
+        <rect x="24" y="-4" width="20" height="32" rx="2" fill="#7C3AED" opacity="0.7"/>
+        <rect x="48" y="6" width="20" height="22" rx="2" fill="#7C3AED" opacity="0.5"/>
+        <rect x="72" y="-8" width="20" height="36" rx="2" fill="#7C3AED"/>
+        <rect x="96" y="2" width="20" height="26" rx="2" fill="#7C3AED" opacity="0.6"/>
+        <text x="58" y="56" fill="#A1A1AA" font-size="11" text-anchor="middle">42 days</text>
+      </g>
+      <line x1="20" y1="65" x2="1100" y2="65" stroke="#1a1a25" opacity="0.5"/>
+    </g>
+
+    <!-- Row 5 -->
+    <g transform="translate(0,160)">
+      <text x="40" y="32" fill="#A1A1AA" font-size="16" font-weight="700">5</text>
+      <circle cx="170" cy="26" r="18" fill="#10B981"/>
+      <text x="170" y="32" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">PK</text>
+      <text x="200" y="22" fill="#F4F4F5" font-size="15" font-weight="600">priya.k</text>
+      <text x="200" y="40" fill="#71717A" font-size="11">@iiith · Expert</text>
+      <text x="640" y="32" fill="#F4F4F5" font-size="15" font-weight="600">1,724</text>
+      <text x="780" y="32" fill="#F4F4F5" font-size="15" font-weight="700">2,341</text>
+      <g transform="translate(960,12)">
+        <rect x="0" y="4" width="20" height="24" rx="2" fill="#10B981" opacity="0.6"/>
+        <rect x="24" y="-6" width="20" height="34" rx="2" fill="#10B981"/>
+        <rect x="48" y="2" width="20" height="26" rx="2" fill="#10B981" opacity="0.7"/>
+        <rect x="72" y="-2" width="20" height="30" rx="2" fill="#10B981" opacity="0.8"/>
+        <rect x="96" y="6" width="20" height="22" rx="2" fill="#10B981" opacity="0.5"/>
+        <text x="58" y="56" fill="#A1A1AA" font-size="11" text-anchor="middle">28 days</text>
+      </g>
+      <line x1="20" y1="65" x2="1100" y2="65" stroke="#1a1a25" opacity="0.5"/>
+    </g>
+
+    <!-- Row 6 -->
+    <g transform="translate(0,240)">
+      <text x="40" y="32" fill="#A1A1AA" font-size="16" font-weight="700">6</text>
+      <circle cx="170" cy="26" r="18" fill="#F59E0B"/>
+      <text x="170" y="32" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">AJ</text>
+      <text x="200" y="22" fill="#F4F4F5" font-size="15" font-weight="600">arjun_j</text>
+      <text x="200" y="40" fill="#71717A" font-size="11">@iisc · Specialist</text>
+      <text x="640" y="32" fill="#F4F4F5" font-size="15" font-weight="600">1,602</text>
+      <text x="780" y="32" fill="#F4F4F5" font-size="15" font-weight="700">2,198</text>
+      <g transform="translate(960,12)">
+        <rect x="0" y="2" width="20" height="26" rx="2" fill="#F59E0B" opacity="0.7"/>
+        <rect x="24" y="6" width="20" height="22" rx="2" fill="#F59E0B" opacity="0.5"/>
+        <rect x="48" y="-4" width="20" height="32" rx="2" fill="#F59E0B"/>
+        <rect x="72" y="4" width="20" height="24" rx="2" fill="#F59E0B" opacity="0.6"/>
+        <rect x="96" y="0" width="20" height="28" rx="2" fill="#F59E0B" opacity="0.8"/>
+        <text x="58" y="56" fill="#A1A1AA" font-size="11" text-anchor="middle">15 days</text>
+      </g>
+      <line x1="20" y1="65" x2="1100" y2="65" stroke="#1a1a25" opacity="0.5"/>
+    </g>
+
+    <!-- Row 7 -->
+    <g transform="translate(0,320)">
+      <text x="40" y="32" fill="#A1A1AA" font-size="16" font-weight="700">7</text>
+      <circle cx="170" cy="26" r="18" fill="#EC4899"/>
+      <text x="170" y="32" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">NR</text>
+      <text x="200" y="22" fill="#F4F4F5" font-size="15" font-weight="600">naina.r</text>
+      <text x="200" y="40" fill="#71717A" font-size="11">@bits · Specialist</text>
+      <text x="640" y="32" fill="#F4F4F5" font-size="15" font-weight="600">1,488</text>
+      <text x="780" y="32" fill="#F4F4F5" font-size="15" font-weight="700">2,054</text>
+      <g transform="translate(960,12)">
+        <rect x="0" y="6" width="20" height="22" rx="2" fill="#EC4899" opacity="0.5"/>
+        <rect x="24" y="0" width="20" height="28" rx="2" fill="#EC4899" opacity="0.7"/>
+        <rect x="48" y="-2" width="20" height="30" rx="2" fill="#EC4899" opacity="0.8"/>
+        <rect x="72" y="4" width="20" height="24" rx="2" fill="#EC4899" opacity="0.6"/>
+        <rect x="96" y="8" width="20" height="20" rx="2" fill="#EC4899" opacity="0.4"/>
+        <text x="58" y="56" fill="#A1A1AA" font-size="11" text-anchor="middle">9 days</text>
+      </g>
+    </g>
+  </g>
+</svg>

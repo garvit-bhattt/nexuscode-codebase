@@ -556,6 +556,122 @@ const api = {
       method: 'get'
     });
   },
+
+  // Admin User Management
+  getAdminUserList(offset, limit, searchParams = {}) {
+    return request({
+      url: 'admin/user',
+      method: 'get',
+      params: { paging: true, offset, limit, ...searchParams }
+    });
+  },
+  getAdminUser(id) {
+    return request({
+      url: 'admin/user',
+      method: 'get',
+      params: { id }
+    });
+  },
+  editAdminUser(data) {
+    return request({
+      url: 'admin/user',
+      method: 'put',
+      data
+    });
+  },
+  deleteAdminUsers(id) {
+    return request({
+      url: 'admin/user',
+      method: 'delete',
+      params: { id }
+    });
+  },
+  importAdminUsers(users) {
+    return request({
+      url: 'admin/user',
+      method: 'post',
+      data: { users }
+    });
+  },
+  generateAdminUsers(data) {
+    return request({
+      url: 'admin/generate_user',
+      method: 'post',
+      data
+    });
+  },
+
+  // Admin Announcements CRUD
+  getAdminAnnouncementList(offset, limit) {
+    return request({
+      url: 'admin/announcement',
+      method: 'get',
+      params: { paging: true, offset, limit }
+    });
+  },
+  createAdminAnnouncement(data) {
+    return request({
+      url: 'admin/announcement',
+      method: 'post',
+      data
+    });
+  },
+  updateAdminAnnouncement(data) {
+    return request({
+      url: 'admin/announcement',
+      method: 'put',
+      data
+    });
+  },
+  deleteAdminAnnouncement(id) {
+    return request({
+      url: 'admin/announcement',
+      method: 'delete',
+      params: { id }
+    });
+  },
+
+  // Admin Contests CRUD
+  getAdminContestList(offset, limit, keyword = '') {
+    const params = { paging: true, offset, limit };
+    if (keyword) params.keyword = keyword;
+    return request({
+      url: 'admin/contest',
+      method: 'get',
+      params
+    });
+  },
+  getAdminContest(id) {
+    return request({
+      url: 'admin/contest',
+      method: 'get',
+      params: { id }
+    });
+  },
+  createAdminContest(data) {
+    return request({
+      url: 'admin/contest',
+      method: 'post',
+      data
+    });
+  },
+  editAdminContest(data) {
+    return request({
+      url: 'admin/contest',
+      method: 'put',
+      data
+    });
+  },
+  getAdminBatchList(offset, limit, organization_id = null, keyword = '') {
+    const params = { paging: true, offset, limit };
+    if (organization_id) params.organization_id = organization_id;
+    if (keyword) params.keyword = keyword;
+    return request({
+      url: 'admin/batches',
+      method: 'get',
+      params
+    });
+  },
 };
 
 export default api;

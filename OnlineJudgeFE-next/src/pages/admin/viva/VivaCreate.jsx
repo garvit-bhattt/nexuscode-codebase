@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Mic, Calendar, Shield, Cpu, HelpCircle, Upload, Trash2, CheckCircle, AlertTriangle, ArrowLeft, RefreshCw, Sparkles, X } from 'lucide-react';
+import { Mic, Calendar, Shield, Cpu, HelpCircle, Upload, Trash2, CheckCircle, AlertTriangle, ArrowLeft, RefreshCw, Sparkles, X, Award } from 'lucide-react';
 import AdminLayout from '../AdminLayout';
 import api from '../../../utils/api';
 

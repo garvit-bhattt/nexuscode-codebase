@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, Database, PlusCircle, Server, Home, LogOut, ShieldAlert, Mic, CalendarClock, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Database, PlusCircle, Server, Home, LogOut, ShieldAlert, Mic, CalendarClock, Sparkles, Users, Megaphone, Trophy } from 'lucide-react';
 import useAuthStore from '../../store/useAuthStore';
 
 export default function AdminLayout({ children, activeTab }) {
@@ -8,6 +8,9 @@ export default function AdminLayout({ children, activeTab }) {
 
   const navItems = [
     { id: 'admin-dashboard', label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
+    { id: 'admin-users', label: 'Users List', path: '/admin/users', icon: Users },
+    { id: 'admin-announcements', label: 'Announcements', path: '/admin/announcements', icon: Megaphone },
+    { id: 'admin-contests', label: 'Contests List', path: '/admin/contests', icon: Trophy },
     { id: 'admin-problems', label: 'Problems List', path: '/admin/problems', icon: Database },
     { id: 'admin-problem-create', label: 'Create Problem', path: '/admin/problem/create', icon: PlusCircle },
     { id: 'admin-viva-dashboard', label: 'Viva Dashboard', path: '/admin/viva', icon: Mic },
