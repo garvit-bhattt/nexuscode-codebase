@@ -184,6 +184,16 @@ export default function SQLWorkspace({ problemId: propProblemId }) {
 
   return (
     <div ref={containerRef} className="flex h-full w-full bg-[#030303] text-[#F4F4F5] font-sans overflow-hidden">
+      <style>{`
+        .panel-word-wrap pre, 
+        .panel-word-wrap code,
+        .panel-word-wrap p,
+        .panel-word-wrap div,
+        .panel-word-wrap span {
+          white-space: pre-wrap !important;
+          word-break: break-word !important;
+        }
+      `}</style>
       
       {/* ── FAR LEFT: SIGNATURE VERTICAL DOCK ───────────────────────────────── */}
       <div className="w-[52px] bg-[#09090B] border-r border-[#1F1F23]/80 flex flex-col items-center py-4 gap-4 flex-shrink-0 z-30 justify-between h-full">

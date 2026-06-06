@@ -158,6 +158,13 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
   const gradingStatus = useWorkspaceStore((s) => s.gradingStatus);
   const gradingResult = useWorkspaceStore((s) => s.gradingResult);
   const submissionDetails = useWorkspaceStore((s) => s.submissionDetails);
+  
+  // Custom Input Store Hooks
+  const customInput = useWorkspaceStore((s) => s.customInput);
+  const setCustomInput = useWorkspaceStore((s) => s.setCustomInput);
+  const runCodeWithCustomInput = useWorkspaceStore((s) => s.runCodeWithCustomInput);
+
+  const [useCustomInput, setUseCustomInput] = useState(false);
 
   const [problemId, setProblemId] = useState(propProblemId || null);
   const [submissions, setSubmissions] = useState([]);
@@ -239,7 +246,30 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
   const handleBackToLobby = () => { contestId ? window.history.pushState(null, '', `/contest/${contestId}/lobby`) : window.history.pushState(null, '', '/problem'); };
   const handleProblemSwitch = (prob) => { window.history.pushState(null, '', `/problem/${prob._id}?contestId=${contestId}`); };
 
-  const handleRun = async () => { setActiveRightTab('console'); try { await submitSolution(); } catch (e) { console.error(e); } };
+  const handleRun = async () => {
+    setActiveRightTab('console');
+    try {
+      if (useCustomInput) {
+        await runCodeWithCustomInput();
+      } else {
+        const fallbackInput = activeProblem?.samples?.[0]?.input || '';
+        setCustomInput(fallbackInput);
+        await runCodeWithCustomInput();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleSubmit = async () => {
+    setActiveRightTab('console');
+    try {
+      await submitSolution();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const handleReset = () => resetCode();
 
   const isOnline = !!activeProblem;
@@ -422,7 +452,7 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
             <div className="flex items-center gap-2">
               <Button onClick={handleReset} variant="secondary" size="sm" icon={RotateCcw} title="Reset" />
               <Button onClick={handleRun} disabled={gradingStatus === 'compiling' || gradingStatus === 'running'} variant="secondary" size="sm" icon={Play}>Run</Button>
-              <Button onClick={handleRun} disabled={gradingStatus === 'compiling' || gradingStatus === 'running'} variant="primary" size="sm" icon={Send}>Submit</Button>
+              <Button onClick={handleSubmit} disabled={gradingStatus === 'compiling' || gradingStatus === 'running'} variant="primary" size="sm" icon={Send}>Submit</Button>
             </div>
           </div>
           <div className="flex-1 flex bg-[#0E0E10] font-mono text-sm overflow-hidden">
@@ -449,29 +479,74 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
 
           <div className="flex-1 overflow-hidden">
             {activeRightTab === 'console' && (
-              <div className="h-full flex flex-col justify-center items-center p-4 font-mono text-xs text-[#A1A1AA]">
-                {gradingStatus === 'idle' && (
-                  <div className="text-center space-y-2">
-                    <TerminalSquare size={24} className="mx-auto text-[#52525B]" />
-                    <p className="text-[#52525B]">Run your code to see output.</p>
-                  </div>
-                )}
-                {(gradingStatus === 'compiling' || gradingStatus === 'running') && <Loader title="Compiling & Executing" subtitle="Running test cases..." />}
-                {gradingStatus === 'finished' && (
-                  <div className="w-full space-y-4 animate-fadeIn overflow-y-auto max-h-full">
-                    <div className={`flex items-center gap-2 font-semibold text-sm ${gradingResult === 'Accepted' ? 'text-[#10B981]' : gradingResult === 'Compile Error' ? 'text-amber-500' : gradingResult === 'Wrong Answer' ? 'text-rose-500' : 'text-red-500'}`}>
-                      {(() => { let I = CheckCircle2; if (gradingResult === 'Wrong Answer' || gradingResult === 'Failed') I = XCircle; else if (gradingResult === 'Compile Error') I = AlertCircle; else if (gradingResult?.includes('Time')) I = Clock; else if (gradingResult === 'Runtime Error') I = Bug; return <I size={16} />; })()}
-                      {gradingResult}
+              <div className="h-full flex flex-col justify-between overflow-hidden text-xs">
+                {/* Outputs View */}
+                <div className="flex-1 overflow-y-auto p-4 font-mono text-[#A1A1AA] flex flex-col justify-center min-h-0">
+                  {gradingStatus === 'idle' && (
+                    <div className="text-center space-y-2 py-8">
+                      <TerminalSquare size={24} className="mx-auto text-[#52525B]" />
+                      <p className="text-[#52525B]">Run your code to see output.</p>
                     </div>
-                    {submissionDetails && (
-                      <div className="p-3 rounded-lg bg-[#070708] border border-[#1F1F23] space-y-1.5 text-[#A1A1AA]">
-                        <p className="text-white text-[11px] font-bold">Runtime: <span className="text-[#06B6D4]">{submissionDetails.statistic_info?.time_cost !== undefined ? `${submissionDetails.statistic_info.time_cost} ms` : 'N/A'}</span></p>
-                        <p className="text-white text-[11px] font-bold">Memory: <span className="text-[#06B6D4]">{submissionDetails.statistic_info?.memory_cost !== undefined ? `${Math.round(submissionDetails.statistic_info.memory_cost / 1024 / 102.4) / 10} MB` : 'N/A'}</span></p>
-                        {submissionDetails.statistic_info?.err_info && <pre className="bg-zinc-950 p-2 border border-rose-500/20 text-rose-400 rounded-lg text-[10px] whitespace-pre-wrap break-all mt-2">{submissionDetails.statistic_info.err_info}</pre>}
+                  )}
+                  {(gradingStatus === 'compiling' || gradingStatus === 'running') && (
+                    <div className="py-8">
+                      <Loader title="Compiling & Executing" subtitle="Evaluating code..." />
+                    </div>
+                  )}
+                  {gradingStatus === 'finished' && (
+                    <div className="w-full space-y-4 animate-fadeIn">
+                      <div className={`flex items-center gap-2 font-semibold text-sm ${gradingResult === 'Accepted' ? 'text-[#10B981]' : gradingResult === 'Compile Error' ? 'text-amber-500' : gradingResult === 'Wrong Answer' ? 'text-rose-500' : 'text-red-500'}`}>
+                        {(() => { let I = CheckCircle2; if (gradingResult === 'Wrong Answer' || gradingResult === 'Failed') I = XCircle; else if (gradingResult === 'Compile Error') I = AlertCircle; else if (gradingResult?.includes('Time')) I = Clock; else if (gradingResult === 'Runtime Error') I = Bug; return <I size={16} />; })()}
+                        {gradingResult}
                       </div>
-                    )}
-                  </div>
-                )}
+                      
+                      {submissionDetails && (
+                        <div className="space-y-3">
+                          <div className="p-3 rounded-lg bg-[#070708] border border-[#1F1F23] space-y-1.5 text-[#A1A1AA]">
+                            <p className="text-white text-[11px] font-bold">Runtime: <span className="text-[#06B6D4]">{submissionDetails.statistic_info?.time_cost !== undefined ? `${submissionDetails.statistic_info.time_cost} ms` : 'N/A'}</span></p>
+                            <p className="text-white text-[11px] font-bold">Memory: <span className="text-[#06B6D4]">{submissionDetails.statistic_info?.memory_cost !== undefined ? `${Math.round(submissionDetails.statistic_info.memory_cost / 1024 / 102.4) / 10} MB` : 'N/A'}</span></p>
+                            {submissionDetails.statistic_info?.err_info && (
+                              <pre className="bg-zinc-950 p-2 border border-rose-500/20 text-rose-400 rounded-lg text-[10px] whitespace-pre-wrap break-all mt-2 font-mono">
+                                {submissionDetails.statistic_info.err_info}
+                              </pre>
+                            )}
+                          </div>
+                          
+                          {/* If a custom run succeeded, print user output */}
+                          {submissionDetails.statistic_info?.user_output !== undefined && (
+                            <div className="space-y-1 text-[11px]">
+                              <span className="text-white font-bold uppercase tracking-wider text-[9px]">Your Output</span>
+                              <pre className="bg-[#070708] border border-[#1F1F23] p-3 rounded-lg text-white font-mono whitespace-pre-wrap break-all max-h-[160px] overflow-y-auto">
+                                {submissionDetails.statistic_info.user_output || <span className="text-[#52525B] italic">No standard output</span>}
+                              </pre>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Custom Input Drawer */}
+                <div className="border-t border-[#1F1F23] bg-[#070708] p-3 flex flex-col gap-2 flex-shrink-0">
+                  <label className="flex items-center gap-2 text-[10px] uppercase font-bold text-[#A1A1AA] cursor-pointer select-none">
+                    <input 
+                      type="checkbox" 
+                      checked={useCustomInput} 
+                      onChange={(e) => setUseCustomInput(e.target.checked)}
+                      className="accent-[#6366F1]"
+                    />
+                    Test with custom input
+                  </label>
+                  {useCustomInput && (
+                    <textarea
+                      value={customInput}
+                      onChange={(e) => setCustomInput(e.target.value)}
+                      placeholder="Type custom test input here..."
+                      className="w-full h-20 bg-[#0F0F11] border border-[#1F1F23] rounded-lg p-2.5 font-mono text-[11px] text-white placeholder:text-[#52525B] focus:border-[#6366F1]/40 outline-none transition-colors resize-none"
+                    />
+                  )}
+                </div>
               </div>
             )}
             {activeRightTab === 'clarifications' && <ClarificationPanel contestId={contestId} announcements={announcements} />}

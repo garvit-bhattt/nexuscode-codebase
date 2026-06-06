@@ -579,6 +579,16 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
 
   return (
     <div ref={containerRef} className="flex flex-col h-full w-full bg-[#030303] text-[#F4F4F5] font-sans overflow-hidden">
+      <style>{`
+        .panel-word-wrap pre, 
+        .panel-word-wrap code,
+        .panel-word-wrap p,
+        .panel-word-wrap div,
+        .panel-word-wrap span {
+          white-space: pre-wrap !important;
+          word-break: break-word !important;
+        }
+      `}</style>
       {/* ── CONTEST HUD HEADER ──────────────────────────────────────────── */}
       <ContestHUD
         contestInfo={contestInfo}

@@ -103,6 +103,14 @@ const api = {
     });
   },
 
+  runCode(data) {
+    return request({
+      url: 'code_run',
+      method: 'post',
+      data,
+    });
+  },
+
   getSubmission(id) {
     return request({
       url: 'submission',

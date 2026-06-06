@@ -145,6 +145,54 @@ const useWorkspaceStore = create((set, get) => ({
         set({ gradingStatus: 'idle', error: 'Submission grading timeout' });
       }
     }, 1000);
+  },
+
+  customInput: '',
+  setCustomInput: (input) => set({ customInput: input }),
+
+  runCodeWithCustomInput: async () => {
+    const { activeProblem, sourceCode, selectedLanguage, customInput } = get();
+    if (!activeProblem) throw new Error('No active problem loaded');
+
+    set({ 
+      gradingStatus: 'running', 
+      gradingResult: null, 
+      submissionId: null, 
+      submissionDetails: null,
+      error: null
+    });
+
+    try {
+      const beLang = LANGUAGE_MAP_FE_TO_BE[selectedLanguage] || selectedLanguage;
+      const data = {
+        problem_id: activeProblem.id,
+        language: beLang,
+        code: sourceCode,
+        input: customInput
+      };
+
+      const res = await api.runCode(data);
+      if (res && res.status === 'success') {
+        set({
+          gradingStatus: 'finished',
+          gradingResult: res.result === 0 ? 'Accepted' : mapResultStatus(res.result),
+          submissionDetails: {
+            result: res.result,
+            statistic_info: {
+              time_cost: res.cpu_time,
+              memory_cost: res.memory,
+              err_info: res.error,
+              user_output: res.output
+            }
+          }
+        });
+      } else {
+        throw new Error(res?.error || 'Execution failed');
+      }
+    } catch (err) {
+      set({ gradingStatus: 'idle', error: err.message });
+      throw err;
+    }
   }
 }));
 
