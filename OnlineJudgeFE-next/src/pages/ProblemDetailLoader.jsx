@@ -5,6 +5,8 @@ import SQLWorkspace from './SQLWorkspace';
 import OSWorkspace from './OSWorkspace';
 import CNWorkspace from './CNWorkspace';
 import VivaWorkspace from './VivaWorkspace';
+import ContestBrowserSQLWorkspace from './ContestBrowserSQLWorkspace';
+import ContestBrowserDSAWorkspace from './ContestBrowserDSAWorkspace';
 import Loader from '../components/ui/Loader';
 
 export default function ProblemDetailLoader({ problemId }) {
@@ -13,11 +15,13 @@ export default function ProblemDetailLoader({ problemId }) {
   const loading = useWorkspaceStore((state) => state.loading);
 
   const [workspaceType, setWorkspaceType] = useState('dsa'); // dsa | sql | os | cn | viva
+  const [isContestMode, setIsContestMode] = useState(false);
 
   useEffect(() => {
     if (problemId) {
       const urlParams = new URLSearchParams(window.location.search);
       const contestId = urlParams.get('contestId');
+      setIsContestMode(!!contestId);
       loadProblem(problemId, contestId);
     }
   }, [problemId]);
@@ -81,7 +85,16 @@ export default function ProblemDetailLoader({ problemId }) {
     );
   }
 
-  // Render respective workspace component
+  // ── CONTEST MODE: use contest-specific workspaces ──
+  if (isContestMode) {
+    if (workspaceType === 'sql') {
+      return <ContestBrowserSQLWorkspace problemId={problemId} />;
+    }
+    // All non-SQL contest problems use the DSA contest workspace
+    return <ContestBrowserDSAWorkspace problemId={problemId} />;
+  }
+
+  // ── PRACTICE MODE: standard workspaces ──
   switch (workspaceType) {
     case 'sql':
       return <SQLWorkspace problemId={problemId} />;

@@ -423,6 +423,9 @@ export default function App() {
     ActiveComponent = match ? match.component : NotFound;
   }
 
+  const urlParams = new URLSearchParams(window.location.search);
+  const hasContestId = !!urlParams.get('contestId');
+
   const showNavbar = ![
     'login',
     'register',
@@ -436,7 +439,7 @@ export default function App() {
     'admin-viva-create',
     'admin-viva-mentors',
     'admin-servers'
-  ].includes(route.page);
+  ].includes(route.page) && !hasContestId;
 
   return (
     <div className="h-screen w-screen flex flex-col bg-[#030303] text-[#F4F4F5] overflow-hidden select-none">
