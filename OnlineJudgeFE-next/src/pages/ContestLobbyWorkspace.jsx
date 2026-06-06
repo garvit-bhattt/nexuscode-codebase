@@ -3,6 +3,7 @@ import { Trophy, Calendar, Clock, Lock, Users, Play, X, Bell, AlertTriangle, Shi
 
 import api from '../utils/api';
 import useAuthStore from '../store/useAuthStore';
+import { getStatusConfig } from '../utils/statusConfig';
 
 export default function ContestLobbyWorkspace({ contestId }) {
   const { user } = useAuthStore();
@@ -14,34 +15,21 @@ export default function ContestLobbyWorkspace({ contestId }) {
   const [isRefreshingRank, setIsRefreshingRank] = useState(false);
   const [rankData, setRankData] = useState({ rank: 1, score: 0, penalty: 0 });
 
-
   const [contestInfo, setContestInfo] = useState(null);
   const [problems, setProblems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Mock Announcements
-  const [announcements, setAnnouncements] = useState([
-    { id: 1, time: '2 mins ago', text: 'Clarification on Task C: The graph is guaranteed to be a Directed Acyclic Graph (DAG).' },
-    { id: 2, time: '15 mins ago', text: 'System load is stable. Compilation servers are operating normally. Good luck!' }
-  ]);
+  // Dynamic Announcements
+  const [announcements, setAnnouncements] = useState([]);
 
   // Recent Submissions Feed
-  const [submissions, setSubmissions] = useState([
-    { id: 401, problem: 'B', time: '1 min ago', result: 'Wrong Answer', testcases: '12/40 passed', lang: 'C++', runtime: '4ms', memory: '1.2MB' },
-    { id: 402, problem: 'A', time: '15 mins ago', result: 'Accepted', testcases: '40/40 passed', lang: 'Python', runtime: '32ms', memory: '4.8MB' },
-    { id: 403, problem: 'A', time: '17 mins ago', result: 'Compile Error', testcases: '0/40 passed', lang: 'Python', runtime: '--', memory: '--' }
-  ]);
+  const [submissions, setSubmissions] = useState([]);
+  const [loadingSubmissions, setLoadingSubmissions] = useState(false);
 
-  // Mini Leaderboard
-  const leaderboard = [
-    { rank: 1, name: 'tourist', solved: 4, score: 1100, penalty: 28 },
-    { rank: 2, name: 'benq', solved: 4, score: 1100, penalty: 34 },
-    { rank: 3, name: 'ecnerwala', solved: 4, score: 1100, penalty: 41 },
-    { rank: 17, name: 'coder_pro', solved: 2, score: 300, penalty: 28 },
-    { rank: 18, name: 'anant_pandey (You)', solved: 1, score: 100, penalty: 42 },
-    { rank: 19, name: 'algorithms_guru', solved: 1, score: 100, penalty: 48 }
-  ];
+  // Dynamic Leaderboard
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
 
   // Fetch contest details and problems list dynamically
   useEffect(() => {
@@ -67,6 +55,14 @@ export default function ContestLobbyWorkspace({ contestId }) {
       .catch(err => {
         console.error('Failed to fetch contest:', err);
         setError('Failed to fetch contest details.');
+      });
+
+    api.getContestAnnouncementList(contestId)
+      .then(res => {
+        setAnnouncements(res || []);
+      })
+      .catch(err => {
+        console.error('Failed to fetch contest announcements:', err);
       });
 
     api.getContestProblemList(contestId)
@@ -148,15 +144,60 @@ export default function ContestLobbyWorkspace({ contestId }) {
       });
   };
 
+  const fetchSubmissions = () => {
+    if (!contestId || !user) return;
+    setLoadingSubmissions(true);
+    api.getContestSubmissionList(0, 20, contestId, { myself: '1' })
+      .then(res => {
+        setSubmissions(res.results || []);
+      })
+      .catch(err => {
+        console.error('Failed to fetch contest submissions:', err);
+      })
+      .finally(() => {
+        setLoadingSubmissions(false);
+      });
+  };
+
+  const fetchLeaderboard = () => {
+    if (!contestId) return;
+    setLoadingLeaderboard(true);
+    const rule = contestInfo?.rule_type?.toLowerCase() || 'acm';
+    api.getContestRank({ contest_id: contestId, limit: 6, rule })
+      .then(res => {
+        if (res && res.results) {
+          setLeaderboard(res.results.map(item => ({
+            rank: item.rank,
+            name: item.user.username,
+            solved: item.accepted_number !== undefined ? item.accepted_number : (item.total_score || 0),
+            penalty: item.total_time ? Math.floor(item.total_time / 60) : 0
+          })));
+        }
+      })
+      .catch(err => {
+        console.error('Failed to fetch leaderboard:', err);
+      })
+      .finally(() => {
+        setLoadingLeaderboard(false);
+      });
+  };
+
   useEffect(() => {
     if (contestInfo) {
       fetchUserRank();
+      fetchSubmissions();
+      fetchLeaderboard();
     }
   }, [contestId, user, contestInfo, contestFinished]);
 
   const handleRefreshRank = () => {
     setIsRefreshingRank(true);
     fetchUserRank();
+    fetchSubmissions();
+    fetchLeaderboard();
+    api.getContestAnnouncementList(contestId)
+      .then(res => setAnnouncements(res || []))
+      .catch(err => console.error(err));
     setTimeout(() => {
       setIsRefreshingRank(false);
     }, 800);
@@ -303,11 +344,16 @@ export default function ContestLobbyWorkspace({ contestId }) {
               <Bell size={13} className="animate-bounce" />
               Broadcast Announcements
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {announcements.map((ann) => (
-                <div key={ann.id} className="text-xs flex gap-3 leading-relaxed">
-                  <span className="text-indigo-400/70 font-semibold font-mono shrink-0">{ann.time}:</span>
-                  <span className="text-[#E4E4E7]">{ann.text}</span>
+                <div key={ann.id} className="text-xs flex gap-3 leading-relaxed items-start">
+                  <span className="text-indigo-400/70 font-semibold font-mono shrink-0">
+                    [{new Date(ann.create_time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}]
+                  </span>
+                  <div className="flex-1">
+                    <span className="text-white font-bold mr-2">{ann.title}:</span>
+                    <span className="text-[#E4E4E7]" dangerouslySetInnerHTML={{ __html: ann.content }} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -406,33 +452,42 @@ export default function ContestLobbyWorkspace({ contestId }) {
                     <tr className="text-[#A1A1AA] border-b border-[#1F1F23] pb-2">
                       <th className="py-2">TASK</th>
                       <th>RESULT</th>
-                      <th>TESTCASES</th>
                       <th>LANG</th>
                       <th>RUN TIME</th>
+                      <th>MEMORY</th>
                       <th>TIME</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#1F1F23]/40">
-                    {submissions.map((sub) => (
-                      <tr key={sub.id} className="hover:bg-white/[0.01] transition-all">
-                        <td className="py-3.5 font-bold text-white">{sub.problem}</td>
-                        <td>
-                          <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${
-                            sub.result === 'Accepted'
-                              ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                              : sub.result === 'Wrong Answer'
-                              ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20'
-                              : 'bg-yellow-500/10 text-[#F59E0B] border border-yellow-500/20'
-                          }`}>
-                            {sub.result}
-                          </span>
+                    {submissions.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-4 text-center text-[#A1A1AA] font-mono text-[11px]">
+                          {loadingSubmissions ? 'Fetching submission log...' : 'No submissions recorded in this session.'}
                         </td>
-                        <td className="text-[#A1A1AA]">{sub.testcases}</td>
-                        <td className="text-[#E4E4E7]">{sub.lang}</td>
-                        <td className="text-[#E4E4E7]">{sub.runtime}</td>
-                        <td className="text-[#A1A1AA]">{sub.time}</td>
                       </tr>
-                    ))}
+                    ) : (
+                      submissions.map((sub) => {
+                        const config = getStatusConfig(sub.result);
+                        return (
+                          <tr key={sub.id} className="hover:bg-white/[0.01] transition-all">
+                            <td className="py-3.5 font-bold text-white">{sub.problem}</td>
+                            <td>
+                              <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${config.colorClass}`}>
+                                {config.label}
+                              </span>
+                            </td>
+                            <td className="text-[#A1A1AA]">{sub.language}</td>
+                            <td className="text-[#E4E4E7]">
+                              {sub.statistic_info?.time_cost !== undefined ? `${sub.statistic_info.time_cost} ms` : '--'}
+                            </td>
+                            <td className="text-[#E4E4E7]">
+                              {sub.statistic_info?.memory_cost !== undefined ? `${Math.round(sub.statistic_info.memory_cost / 1024)} KB` : '--'}
+                            </td>
+                            <td className="text-[#A1A1AA]">{new Date(sub.create_time).toLocaleTimeString()}</td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -477,10 +532,10 @@ export default function ContestLobbyWorkspace({ contestId }) {
                 <div className="space-y-1 pt-2">
                   <div className="flex justify-between text-[9px] font-semibold text-[#A1A1AA]">
                     <span>SOLVED CHECKS</span>
-                    <span>25%</span>
+                    <span>{problems.length > 0 ? Math.round((problems.filter(p => p.my_status === 0).length / problems.length) * 100) : 0}%</span>
                   </div>
                   <div className="h-1.5 w-full bg-[#1F1F23] rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-full" style={{ width: '25%' }} />
+                    <div className="h-full bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-full" style={{ width: `${problems.length > 0 ? (problems.filter(p => p.my_status === 0).length / problems.length) * 100 : 0}%` }} />
                   </div>
                 </div>
               </div>
@@ -490,36 +545,46 @@ export default function ContestLobbyWorkspace({ contestId }) {
             <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
               <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
                 <h3 className="text-sm font-bold text-white uppercase tracking-wider">Top Competitors</h3>
-                <span className="text-[10px] text-[#A1A1AA] font-mono">ACM Rules</span>
+                <span className="text-[10px] text-[#A1A1AA] font-mono">{contestInfo?.rule_type || 'ACM'} Rules</span>
               </div>
 
               <div className="space-y-3">
-                {leaderboard.map((user) => {
-                  const isUser = user.name.includes('(You)');
-                  return (
-                    <div 
-                      key={user.rank}
-                      className={`flex justify-between items-center p-2 rounded-lg text-xs transition-all ${
-                        isUser 
-                          ? 'bg-[#6366F1]/10 border border-[#6366F1]/20 font-bold' 
-                          : 'hover:bg-white/[0.02]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className={`font-mono font-bold w-5 text-center ${
-                          user.rank === 1 ? 'text-[#F59E0B]' : user.rank === 2 ? 'text-slate-300' : user.rank === 3 ? 'text-amber-600' : 'text-[#A1A1AA]'
-                        }`}>
-                          #{user.rank}
-                        </span>
-                        <span className={isUser ? 'text-white' : 'text-[#E4E4E7]'}>{user.name}</span>
+                {leaderboard.length === 0 ? (
+                  <p className="text-xs text-[#A1A1AA] font-mono text-center py-4">
+                    {loadingLeaderboard ? 'Loading leaderboard...' : 'No standings recorded.'}
+                  </p>
+                ) : (
+                  leaderboard.map((competitor) => {
+                    const isUser = user && competitor.name === user.username;
+                    return (
+                      <div 
+                        key={competitor.rank}
+                        className={`flex justify-between items-center p-2 rounded-lg text-xs transition-all ${
+                          isUser 
+                            ? 'bg-[#6366F1]/10 border border-[#6366F1]/20 font-bold' 
+                            : 'hover:bg-white/[0.02]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`font-mono font-bold w-5 text-center ${
+                            competitor.rank === 1 ? 'text-[#F59E0B]' : competitor.rank === 2 ? 'text-slate-300' : competitor.rank === 3 ? 'text-amber-600' : 'text-[#A1A1AA]'
+                          }`}>
+                            #{competitor.rank}
+                          </span>
+                          <span className={isUser ? 'text-white' : 'text-[#E4E4E7]'}>
+                            {competitor.name} {isUser ? '(You)' : ''}
+                          </span>
+                        </div>
+                        <div className="flex gap-4 font-mono text-[10px] text-right">
+                          <span className="text-white font-bold">{competitor.solved} {contestInfo?.rule_type === 'ACM' ? 'AC' : 'pts'}</span>
+                          {contestInfo?.rule_type === 'ACM' && (
+                            <span className="text-[#A1A1AA]">{competitor.penalty}m</span>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex gap-4 font-mono text-[10px] text-right">
-                        <span className="text-white font-bold">{user.solved} AC</span>
-                        <span className="text-[#A1A1AA]">{user.penalty}m</span>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
             </div>
 

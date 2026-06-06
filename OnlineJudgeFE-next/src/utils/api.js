@@ -199,6 +199,15 @@ const api = {
     });
   },
 
+  getContestAnnouncementList(contestId) {
+    return request({
+      url: 'contest/announcement',
+      method: 'get',
+      params: { contest_id: contestId },
+    });
+  },
+
+
 
 
   registerContest(contestId, email) {
