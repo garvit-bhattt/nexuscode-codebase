@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Trophy, Calendar, Clock, Lock, Users, Play, X, Bell, AlertTriangle, Shield, CheckCircle2, XCircle, RefreshCw, Send, ChevronRight, HelpCircle, FileText, ChevronDown } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Trophy, Calendar, Clock, Lock, Users, Play, X, Bell, AlertTriangle, Shield, CheckCircle2, XCircle, RefreshCw, Send, ChevronRight, HelpCircle, FileText, ChevronDown, ArrowLeft, Radio, Zap, ExternalLink } from 'lucide-react';
 
 import api from '../utils/api';
 import useAuthStore from '../store/useAuthStore';
@@ -11,7 +11,6 @@ export default function ContestLobbyWorkspace({ contestId }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [contestFinished, setContestFinished] = useState(false);
-  const [selectedProblem, setSelectedProblem] = useState(null); // problem for preview drawer
   const [isRefreshingRank, setIsRefreshingRank] = useState(false);
   const [rankData, setRankData] = useState({ rank: 1, score: 0, penalty: 0 });
 
@@ -23,13 +22,19 @@ export default function ContestLobbyWorkspace({ contestId }) {
   // Dynamic Announcements
   const [announcements, setAnnouncements] = useState([]);
 
-  // Recent Submissions Feed
-  const [submissions, setSubmissions] = useState([]);
-  const [loadingSubmissions, setLoadingSubmissions] = useState(false);
+  // Recent Submissions Feed — Two tabs
+  const [submissionTab, setSubmissionTab] = useState('mine'); // 'mine' | 'live'
+  const [mySubmissions, setMySubmissions] = useState([]);
+  const [liveSubmissions, setLiveSubmissions] = useState([]);
+  const [loadingMySubmissions, setLoadingMySubmissions] = useState(false);
+  const [loadingLiveSubmissions, setLoadingLiveSubmissions] = useState(false);
 
   // Dynamic Leaderboard
   const [leaderboard, setLeaderboard] = useState([]);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
+
+  // Auto-refresh for live feed
+  const liveRefreshRef = useRef(null);
 
   // Fetch contest details and problems list dynamically
   useEffect(() => {
@@ -96,28 +101,6 @@ export default function ContestLobbyWorkspace({ contestId }) {
     return () => clearInterval(timer);
   }, [contestInfo]);
 
-  const [loadingProblemDetail, setLoadingProblemDetail] = useState(false);
-  const [problemDetail, setProblemDetail] = useState(null);
-
-  // Fetch specific contest problem details when selected
-  useEffect(() => {
-    if (!selectedProblem || !contestId) {
-      setProblemDetail(null);
-      return;
-    }
-    setLoadingProblemDetail(true);
-    api.getContestProblem(selectedProblem._id, contestId)
-      .then(res => {
-        setProblemDetail(res);
-      })
-      .catch(err => {
-        console.error('Failed to load contest problem details:', err);
-      })
-      .finally(() => {
-        setLoadingProblemDetail(false);
-      });
-  }, [selectedProblem, contestId]);
-
   const formatCountdown = (seconds) => {
     const hrs = Math.floor(seconds / 3600);
     const mins = Math.floor((seconds % 3600) / 60);
@@ -144,18 +127,33 @@ export default function ContestLobbyWorkspace({ contestId }) {
       });
   };
 
-  const fetchSubmissions = () => {
+  const fetchMySubmissions = () => {
     if (!contestId || !user) return;
-    setLoadingSubmissions(true);
+    setLoadingMySubmissions(true);
     api.getContestSubmissionList(0, 20, contestId, { myself: '1' })
       .then(res => {
-        setSubmissions(res.results || []);
+        setMySubmissions(res.results || []);
       })
       .catch(err => {
-        console.error('Failed to fetch contest submissions:', err);
+        console.error('Failed to fetch my submissions:', err);
       })
       .finally(() => {
-        setLoadingSubmissions(false);
+        setLoadingMySubmissions(false);
+      });
+  };
+
+  const fetchLiveSubmissions = () => {
+    if (!contestId) return;
+    setLoadingLiveSubmissions(true);
+    api.getContestSubmissionList(0, 30, contestId, {})
+      .then(res => {
+        setLiveSubmissions(res.results || []);
+      })
+      .catch(err => {
+        console.error('Failed to fetch live submissions:', err);
+      })
+      .finally(() => {
+        setLoadingLiveSubmissions(false);
       });
   };
 
@@ -185,15 +183,29 @@ export default function ContestLobbyWorkspace({ contestId }) {
   useEffect(() => {
     if (contestInfo) {
       fetchUserRank();
-      fetchSubmissions();
+      fetchMySubmissions();
+      fetchLiveSubmissions();
       fetchLeaderboard();
     }
   }, [contestId, user, contestInfo, contestFinished]);
 
+  // Auto-refresh live feed every 15 seconds
+  useEffect(() => {
+    if (submissionTab === 'live' && contestInfo && !contestFinished) {
+      liveRefreshRef.current = setInterval(() => {
+        fetchLiveSubmissions();
+      }, 15000);
+    }
+    return () => {
+      if (liveRefreshRef.current) clearInterval(liveRefreshRef.current);
+    };
+  }, [submissionTab, contestInfo, contestFinished]);
+
   const handleRefreshRank = () => {
     setIsRefreshingRank(true);
     fetchUserRank();
-    fetchSubmissions();
+    fetchMySubmissions();
+    fetchLiveSubmissions();
     fetchLeaderboard();
     api.getContestAnnouncementList(contestId)
       .then(res => setAnnouncements(res || []))
@@ -222,6 +234,11 @@ export default function ContestLobbyWorkspace({ contestId }) {
       .finally(() => {
         setIsSubmitting(false);
       });
+  };
+
+  const handleProblemClick = (prob) => {
+    // Navigate directly to the coding workspace
+    window.history.pushState(null, '', `/problem/${prob._id}?contestId=${contestId}`);
   };
 
   const mapDifficulty = (diff) => {
@@ -256,481 +273,420 @@ export default function ContestLobbyWorkspace({ contestId }) {
     );
   }
 
-  return (
-    <div className="h-full w-full bg-[#030303] text-[#F4F4F5] p-6 md:p-8 flex flex-col items-center overflow-y-auto select-none relative pb-20">
-      {/* Background radiant ambient glow */}
-      <div className="absolute top-0 left-1/3 w-[500px] h-[300px] bg-gradient-to-r from-[#6366F1]/5 via-[#06B6D4]/5 to-[#10B981]/5 blur-[120px] pointer-events-none rounded-full" />
+  const currentSubmissions = submissionTab === 'mine' ? mySubmissions : liveSubmissions;
+  const isLoadingSubmissions = submissionTab === 'mine' ? loadingMySubmissions : loadingLiveSubmissions;
 
-      {/* Main Layout Sheet */}
-      <div className="w-full max-w-6xl space-y-6 z-10">
-        
-        {/* ── TOP HERO HEADER SECTION ────────────────────────────────────────── */}
-        <div className="flex flex-col lg:flex-row gap-6 justify-between items-stretch">
-          {/* Title & Metadata */}
-          <div className="flex-1 p-6 md:p-8 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] flex flex-col justify-between relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-tr from-[#6366F1]/3 to-transparent opacity-50 pointer-events-none" />
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold uppercase tracking-wider border border-emerald-500/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Live Arena
-                </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border border-[#1F1F23] text-[#A1A1AA] text-[9px] font-bold bg-[#070708] font-mono">
-                  {contestInfo.rule_type} Evaluation
-                </span>
-              </div>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight tracking-tight">
-                {contestInfo.title}
-              </h1>
-              <p className="text-xs text-[#A1A1AA] font-mono">
-                Duration: {contestInfo.duration} | Scheduled: 12:00 — 15:00 UTC
-              </p>
-            </div>
-            
-            <div className="flex flex-wrap items-center gap-6 mt-6 pt-6 border-t border-[#1F1F23]/60">
-              <div className="flex items-center gap-1.5 text-xs text-[#A1A1AA]">
-                <Users size={13} />
-                <span className="font-bold text-white font-mono">{contestInfo.total_participants}</span> competitors
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-[#A1A1AA]">
-                <Trophy size={13} />
-                <span className="font-bold text-white font-mono">{contestInfo.solved_ratio}</span> tasks completed
-              </div>
+  return (
+    <div className="h-full w-full bg-[#030303] text-[#F4F4F5] flex flex-col overflow-hidden select-none relative">
+      
+      {/* ── COMPACT CONTEST HEADER BAR ─────────────────────────────────────── */}
+      <div className="sticky top-0 z-50 bg-[#0A0A0B]/95 backdrop-blur-xl border-b border-[#1F1F23]">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-4">
+          
+          {/* Left: Back + Contest Title */}
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <button
+              onClick={() => window.history.pushState(null, '', '/contest')}
+              className="p-1.5 rounded-lg border border-[#1F1F23] hover:border-[#3A3A40] bg-transparent text-[#A1A1AA] hover:text-white transition-all cursor-pointer shrink-0"
+              title="Exit Contest"
+            >
+              <ArrowLeft size={14} />
+            </button>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500 text-[9px] font-bold uppercase tracking-wider border border-emerald-500/20 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live
+              </span>
+              <h1 className="text-sm font-bold text-white truncate">{contestInfo.title}</h1>
+              <span className="text-[9px] text-[#52525B] font-mono shrink-0 hidden md:inline">{contestInfo.rule_type}</span>
             </div>
           </div>
 
-          {/* Countdown Clock Widget */}
-          <div className="p-6 md:p-8 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] flex flex-col justify-between items-center text-center w-full lg:w-80 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-[2px] bg-[#6366F1]/50" />
-            <div className="space-y-1">
-              <span className="text-[10px] uppercase font-bold text-[#A1A1AA] tracking-wider font-mono">Arena Session Timer</span>
-              <span className="text-xs text-rose-500 font-semibold flex items-center justify-center gap-1">
-                <Clock size={12} /> Live grading countdown
+          {/* Center: Timer */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Clock size={12} className="text-rose-500" />
+            {contestFinished ? (
+              <span className="text-sm font-bold text-[#52525B] font-mono tracking-wider">ENDED</span>
+            ) : (
+              <span className="text-lg font-black text-white font-mono tracking-widest tabular-nums drop-shadow-[0_0_8px_rgba(99,102,241,0.15)]">
+                {formatCountdown(timeLeft)}
+              </span>
+            )}
+          </div>
+
+          {/* Right: Stats + Submit */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="hidden md:flex items-center gap-3 text-[10px] text-[#A1A1AA]">
+              <span className="flex items-center gap-1">
+                <Users size={11} />
+                <span className="font-bold text-white font-mono">{contestInfo.total_participants}</span>
+              </span>
+              <span className="flex items-center gap-1">
+                <Trophy size={11} />
+                <span className="font-bold text-white font-mono">#{rankData.rank}</span>
               </span>
             </div>
-
-            <div className="py-6">
-              {contestFinished ? (
-                <span className="text-3xl font-extrabold text-[#52525B] tracking-wider font-mono">CONTEST ENDED</span>
-              ) : (
-                <span className="text-4xl md:text-5xl font-black text-white font-mono tracking-widest drop-shadow-[0_0_15px_rgba(99,102,241,0.15)]">
-                  {formatCountdown(timeLeft)}
-                </span>
-              )}
-            </div>
-
+            <button
+              onClick={handleRefreshRank}
+              disabled={isRefreshingRank}
+              className="p-1.5 rounded-lg border border-[#1F1F23] hover:border-[#3A3A40] bg-transparent text-[#A1A1AA] hover:text-white transition-all cursor-pointer"
+              title="Refresh data"
+            >
+              <RefreshCw size={12} className={isRefreshingRank ? 'animate-spin' : ''} />
+            </button>
             <button 
               onClick={() => {
                 if (contestFinished) return;
                 setShowSubmitModal(true);
               }}
               disabled={contestFinished}
-              className={`w-full py-3 rounded-xl font-bold text-xs transition-all active:scale-95 cursor-pointer border flex items-center justify-center gap-2 ${
+              className={`px-3.5 py-1.5 rounded-lg font-bold text-[11px] transition-all active:scale-95 cursor-pointer border flex items-center gap-1.5 ${
                 contestFinished 
                   ? 'bg-transparent border-[#1F1F23] text-[#52525B] cursor-not-allowed shadow-none'
                   : 'bg-[#ef4444] hover:bg-[#dc2626] text-white border-transparent shadow-lg shadow-rose-500/10'
               }`}
             >
-              <Send size={12} />
-              Submit & Close Attempt
+              <Send size={10} />
+              Submit
             </button>
           </div>
         </div>
+      </div>
 
-        {/* ── BROADCAST ALERTS TICKER ────────────────────────────────────────── */}
-        {announcements.length > 0 && (
-          <div className="border border-indigo-500/20 bg-indigo-500/5 rounded-xl p-4 flex flex-col gap-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-wider font-mono">
-              <Bell size={13} className="animate-bounce" />
-              Broadcast Announcements
-            </div>
-            <div className="space-y-2.5">
-              {announcements.map((ann) => (
-                <div key={ann.id} className="text-xs flex gap-3 leading-relaxed items-start">
-                  <span className="text-indigo-400/70 font-semibold font-mono shrink-0">
-                    [{new Date(ann.create_time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}]
-                  </span>
-                  <div className="flex-1">
-                    <span className="text-white font-bold mr-2">{ann.title}:</span>
-                    <span className="text-[#E4E4E7]" dangerouslySetInnerHTML={{ __html: ann.content }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+      {/* ── SCROLLABLE MAIN CONTENT ────────────────────────────────────────── */}
+      <div className="flex-1 overflow-y-auto pb-20">
+        {/* Background radiant ambient glow */}
+        <div className="absolute top-14 left-1/3 w-[500px] h-[300px] bg-gradient-to-r from-[#6366F1]/5 via-[#06B6D4]/5 to-[#10B981]/5 blur-[120px] pointer-events-none rounded-full" />
 
-        {/* ── MAIN CONTENT GRID ──────────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          
-          {/* Left Columns: Problem Matrix */}
-          <div className="lg:col-span-2 space-y-6">
-            <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
-              <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Contest Problems</h3>
-                <span className="text-[10px] text-[#A1A1AA] font-mono">Rule Mode: {contestInfo.rule_type}</span>
+        <div className="w-full max-w-6xl mx-auto px-4 md:px-6 py-6 space-y-6 relative z-10">
+
+          {/* ── BROADCAST ALERTS TICKER ────────────────────────────────────────── */}
+          {announcements.length > 0 && (
+            <div className="border border-indigo-500/20 bg-indigo-500/5 rounded-xl p-4 flex flex-col gap-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-wider font-mono">
+                <Bell size={13} className="animate-bounce" />
+                Broadcast Announcements
               </div>
+              <div className="space-y-2.5">
+                {announcements.map((ann) => (
+                  <div key={ann.id} className="text-xs flex gap-3 leading-relaxed items-start">
+                    <span className="text-indigo-400/70 font-semibold font-mono shrink-0">
+                      [{new Date(ann.create_time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}]
+                    </span>
+                    <div className="flex-1">
+                      <span className="text-white font-bold mr-2">{ann.title}:</span>
+                      <span className="text-[#E4E4E7]" dangerouslySetInnerHTML={{ __html: ann.content }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
-              <div className="divide-y divide-[#1F1F23]/60">
-                {problems.map((prob) => {
-                  const isSolved = prob.my_status === 0;
-                  const isFailed = prob.my_status !== null && prob.my_status !== undefined && prob.my_status !== 0;
-                  const difficulty = mapDifficulty(prob.difficulty);
+          {/* ── MAIN CONTENT GRID ──────────────────────────────────────────────── */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            
+            {/* Left Columns: Problem Matrix + Submissions */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Contest Problems */}
+              <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
+                <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
+                  <h3 className="text-sm font-bold text-white uppercase tracking-wider">Contest Problems</h3>
+                  <span className="text-[10px] text-[#A1A1AA] font-mono">Rule Mode: {contestInfo.rule_type}</span>
+                </div>
 
-                  return (
-                    <div 
-                      key={prob.id}
-                      onClick={() => setSelectedProblem(prob)}
-                      className="py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 cursor-pointer hover:bg-white/[0.01] px-2 rounded-xl transition-all group"
-                    >
-                      <div className="flex items-center gap-4">
-                        {/* Status Icon */}
-                        <div className="shrink-0">
-                          {isSolved && (
-                            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center" title="Accepted Solution">
-                              <CheckCircle2 size={16} />
+                <div className="divide-y divide-[#1F1F23]/60">
+                  {problems.map((prob) => {
+                    const isSolved = prob.my_status === 0;
+                    const isFailed = prob.my_status !== null && prob.my_status !== undefined && prob.my_status !== 0;
+                    const difficulty = mapDifficulty(prob.difficulty);
+
+                    return (
+                      <div 
+                        key={prob.id}
+                        onClick={() => handleProblemClick(prob)}
+                        className="py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 cursor-pointer hover:bg-white/[0.02] px-2 rounded-xl transition-all group"
+                      >
+                        <div className="flex items-center gap-4">
+                          {/* Status Icon */}
+                          <div className="shrink-0">
+                            {isSolved && (
+                              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center" title="Accepted Solution">
+                                <CheckCircle2 size={16} />
+                              </div>
+                            )}
+                            {isFailed && (
+                              <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20 flex items-center justify-center" title="Rejected Attempts">
+                                <XCircle size={16} />
+                              </div>
+                            )}
+                            {!isSolved && !isFailed && (
+                              <div className="w-8 h-8 rounded-lg border border-[#1F1F23] bg-[#070708] flex items-center justify-center text-[#52525B]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#3A3A40]" />
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Title and stats */}
+                          <div className="space-y-1">
+                            <h4 className="text-sm font-bold text-white group-hover:text-[#6366F1] transition-colors flex items-center gap-2">
+                              <span className="font-mono text-indigo-400 text-xs">{prob._id}.</span>
+                              {prob.title}
+                            </h4>
+                            <div className="flex gap-3 text-[10px] text-[#A1A1AA] font-mono">
+                              <span className={`font-semibold ${
+                                difficulty === 'Easy' 
+                                  ? 'text-[#10B981]' 
+                                  : difficulty === 'Medium' 
+                                  ? 'text-[#F59E0B]' 
+                                  : 'text-[#F43F5E]'
+                              }`}>{difficulty}</span>
+                              <span>{prob.tags?.join(', ')}</span>
                             </div>
-                          )}
-                          {isFailed && (
-                            <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20 flex items-center justify-center" title="Rejected Attempts">
-                              <XCircle size={16} />
-                            </div>
-                          )}
-                          {!isSolved && !isFailed && (
-                            <div className="w-8 h-8 rounded-lg border border-[#1F1F23] bg-[#070708] flex items-center justify-center text-[#52525B]">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#3A3A40]" />
-                            </div>
-                          )}
+                          </div>
                         </div>
 
-                        {/* Title and stats */}
-                        <div className="space-y-1">
-                          <h4 className="text-sm font-bold text-white group-hover:text-[#6366F1] transition-colors flex items-center gap-2">
-                            <span className="font-mono text-indigo-400 text-xs">{prob._id}.</span>
-                            {prob.title}
-                          </h4>
-                          <div className="flex gap-3 text-[10px] text-[#A1A1AA] font-mono">
-                            <span className={`font-semibold ${
-                              difficulty === 'Easy' 
-                                ? 'text-[#10B981]' 
-                                : difficulty === 'Medium' 
-                                ? 'text-[#F59E0B]' 
-                                : 'text-[#F43F5E]'
-                            }`}>{difficulty}</span>
-                            <span>{prob.tags?.join(', ')}</span>
+                        {/* Score and action */}
+                        <div className="flex items-center gap-6 justify-between w-full md:w-auto shrink-0 md:justify-end">
+                          <span className="font-mono text-xs font-bold text-white text-right shrink-0">
+                            {prob.total_score || 100} pts
+                          </span>
+                          
+                          <div className="flex items-center gap-1.5 text-[10px] font-semibold text-white group-hover:text-[#6366F1] transition-all">
+                            <Play size={10} className="fill-current" />
+                            <span>Solve Now</span>
+                            <ExternalLink size={10} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
                         </div>
                       </div>
-
-                      {/* Score and action */}
-                      <div className="flex items-center gap-6 justify-between w-full md:w-auto shrink-0 md:justify-end">
-                        <span className="font-mono text-xs font-bold text-white text-right shrink-0">
-                          {prob.total_score || 100} pts
-                        </span>
-                        
-                        <div className="flex items-center gap-1.5 text-[10px] font-semibold text-white group-hover:text-[#6366F1] transition-all">
-                          <span>Code Challenge</span>
-                          <ChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Submissions Feed */}
-            <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
-              <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Your Submission Log</h3>
-                <span className="text-[10px] text-[#A1A1AA] font-mono">Submissions are auto-logged</span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs font-mono">
-                  <thead>
-                    <tr className="text-[#A1A1AA] border-b border-[#1F1F23] pb-2">
-                      <th className="py-2">TASK</th>
-                      <th>RESULT</th>
-                      <th>LANG</th>
-                      <th>RUN TIME</th>
-                      <th>MEMORY</th>
-                      <th>TIME</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#1F1F23]/40">
-                    {submissions.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="py-4 text-center text-[#A1A1AA] font-mono text-[11px]">
-                          {loadingSubmissions ? 'Fetching submission log...' : 'No submissions recorded in this session.'}
-                        </td>
-                      </tr>
-                    ) : (
-                      submissions.map((sub) => {
-                        const config = getStatusConfig(sub.result);
-                        return (
-                          <tr key={sub.id} className="hover:bg-white/[0.01] transition-all">
-                            <td className="py-3.5 font-bold text-white">{sub.problem}</td>
-                            <td>
-                              <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${config.colorClass}`}>
-                                {config.label}
-                              </span>
-                            </td>
-                            <td className="text-[#A1A1AA]">{sub.language}</td>
-                            <td className="text-[#E4E4E7]">
-                              {sub.statistic_info?.time_cost !== undefined ? `${sub.statistic_info.time_cost} ms` : '--'}
-                            </td>
-                            <td className="text-[#E4E4E7]">
-                              {sub.statistic_info?.memory_cost !== undefined ? `${Math.round(sub.statistic_info.memory_cost / 1024)} KB` : '--'}
-                            </td>
-                            <td className="text-[#A1A1AA]">{new Date(sub.create_time).toLocaleTimeString()}</td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Standings & Leaderboard */}
-          <div className="space-y-6">
-            
-            {/* Standings widget */}
-            <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] flex flex-col justify-between relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#06B6D4]/5 via-transparent to-transparent pointer-events-none" />
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-[10px] uppercase font-bold text-[#A1A1AA] tracking-wider font-mono">Your standing</span>
-                  <button 
-                    onClick={handleRefreshRank}
-                    disabled={isRefreshingRank}
-                    className="p-1 rounded bg-transparent border border-[#1F1F23] hover:border-[#3A3A40] text-[#A1A1AA] hover:text-white transition-all cursor-pointer"
-                  >
-                    <RefreshCw size={11} className={`${isRefreshingRank ? 'animate-spin' : ''}`} />
-                  </button>
-                </div>
-
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-black text-white font-mono">#{rankData.rank}</span>
-                  <span className="text-xs text-[#A1A1AA] font-mono">/ {contestInfo.total_participants} users</span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#1F1F23]/60 text-xs">
-                  <div>
-                    <span className="text-[#A1A1AA] block">Points</span>
-                    <span className="text-white font-bold font-mono">{rankData.score} pts</span>
-                  </div>
-                  <div>
-                    <span className="text-[#A1A1AA] block">Penalty Time</span>
-                    <span className="text-[#8B5CF6] font-bold font-mono">{rankData.penalty} mins</span>
-                  </div>
-                </div>
-
-                {/* Progress bar */}
-                <div className="space-y-1 pt-2">
-                  <div className="flex justify-between text-[9px] font-semibold text-[#A1A1AA]">
-                    <span>SOLVED CHECKS</span>
-                    <span>{problems.length > 0 ? Math.round((problems.filter(p => p.my_status === 0).length / problems.length) * 100) : 0}%</span>
-                  </div>
-                  <div className="h-1.5 w-full bg-[#1F1F23] rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-full" style={{ width: `${problems.length > 0 ? (problems.filter(p => p.my_status === 0).length / problems.length) * 100 : 0}%` }} />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Mini Leaderboard Standings */}
-            <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
-              <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Top Competitors</h3>
-                <span className="text-[10px] text-[#A1A1AA] font-mono">{contestInfo?.rule_type || 'ACM'} Rules</span>
-              </div>
-
-              <div className="space-y-3">
-                {leaderboard.length === 0 ? (
-                  <p className="text-xs text-[#A1A1AA] font-mono text-center py-4">
-                    {loadingLeaderboard ? 'Loading leaderboard...' : 'No standings recorded.'}
-                  </p>
-                ) : (
-                  leaderboard.map((competitor) => {
-                    const isUser = user && competitor.name === user.username;
-                    return (
-                      <div 
-                        key={competitor.rank}
-                        className={`flex justify-between items-center p-2 rounded-lg text-xs transition-all ${
-                          isUser 
-                            ? 'bg-[#6366F1]/10 border border-[#6366F1]/20 font-bold' 
-                            : 'hover:bg-white/[0.02]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className={`font-mono font-bold w-5 text-center ${
-                            competitor.rank === 1 ? 'text-[#F59E0B]' : competitor.rank === 2 ? 'text-slate-300' : competitor.rank === 3 ? 'text-amber-600' : 'text-[#A1A1AA]'
-                          }`}>
-                            #{competitor.rank}
-                          </span>
-                          <span className={isUser ? 'text-white' : 'text-[#E4E4E7]'}>
-                            {competitor.name} {isUser ? '(You)' : ''}
-                          </span>
-                        </div>
-                        <div className="flex gap-4 font-mono text-[10px] text-right">
-                          <span className="text-white font-bold">{competitor.solved} {contestInfo?.rule_type === 'ACM' ? 'AC' : 'pts'}</span>
-                          {contestInfo?.rule_type === 'ACM' && (
-                            <span className="text-[#A1A1AA]">{competitor.penalty}m</span>
-                          )}
-                        </div>
-                      </div>
                     );
-                  })
+                  })}
+                </div>
+              </div>
+
+              {/* Submissions Feed — Two Tabs */}
+              <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
+                <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
+                  {/* Tab Switcher */}
+                  <div className="flex items-center gap-1 bg-[#070708] rounded-lg p-0.5 border border-[#1F1F23]">
+                    <button
+                      onClick={() => setSubmissionTab('mine')}
+                      className={`px-3 py-1.5 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                        submissionTab === 'mine'
+                          ? 'bg-[#6366F1] text-white shadow-sm shadow-indigo-500/20'
+                          : 'text-[#A1A1AA] hover:text-white'
+                      }`}
+                    >
+                      My Submissions
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSubmissionTab('live');
+                        fetchLiveSubmissions();
+                      }}
+                      className={`px-3 py-1.5 text-[11px] font-bold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                        submissionTab === 'live'
+                          ? 'bg-[#6366F1] text-white shadow-sm shadow-indigo-500/20'
+                          : 'text-[#A1A1AA] hover:text-white'
+                      }`}
+                    >
+                      <Radio size={10} className={submissionTab === 'live' ? 'animate-pulse' : ''} />
+                      Live Feed
+                    </button>
+                  </div>
+                  <span className="text-[10px] text-[#A1A1AA] font-mono">
+                    {submissionTab === 'live' ? 'Auto-refreshes every 15s' : 'Your submissions only'}
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs font-mono">
+                    <thead>
+                      <tr className="text-[#A1A1AA] border-b border-[#1F1F23] pb-2">
+                        {submissionTab === 'live' && <th className="py-2">USER</th>}
+                        <th className="py-2">TASK</th>
+                        <th>RESULT</th>
+                        <th>LANG</th>
+                        <th>RUN TIME</th>
+                        <th>MEMORY</th>
+                        <th>TIME</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#1F1F23]/40">
+                      {currentSubmissions.length === 0 ? (
+                        <tr>
+                          <td colSpan={submissionTab === 'live' ? 7 : 6} className="py-4 text-center text-[#A1A1AA] font-mono text-[11px]">
+                            {isLoadingSubmissions ? 'Fetching submission log...' : (
+                              submissionTab === 'mine'
+                                ? 'No submissions recorded in this session.'
+                                : 'No live submissions from participants yet.'
+                            )}
+                          </td>
+                        </tr>
+                      ) : (
+                        currentSubmissions.map((sub) => {
+                          const config = getStatusConfig(sub.result);
+                          const isMe = user && sub.username === user.username;
+                          return (
+                            <tr key={sub.id} className={`transition-all ${isMe && submissionTab === 'live' ? 'bg-[#6366F1]/[0.04]' : 'hover:bg-white/[0.01]'}`}>
+                              {submissionTab === 'live' && (
+                                <td className="py-3.5 text-[#E4E4E7]">
+                                  <span className={`${isMe ? 'text-[#6366F1] font-bold' : ''}`}>
+                                    {sub.username} {isMe ? '(You)' : ''}
+                                  </span>
+                                </td>
+                              )}
+                              <td className="py-3.5 font-bold text-white">{sub.problem}</td>
+                              <td>
+                                <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${config.colorClass}`}>
+                                  {config.label}
+                                </span>
+                              </td>
+                              <td className="text-[#A1A1AA]">{sub.language}</td>
+                              <td className="text-[#E4E4E7]">
+                                {sub.statistic_info?.time_cost !== undefined ? `${sub.statistic_info.time_cost} ms` : '--'}
+                              </td>
+                              <td className="text-[#E4E4E7]">
+                                {sub.statistic_info?.memory_cost !== undefined ? `${Math.round(sub.statistic_info.memory_cost / 1024)} KB` : '--'}
+                              </td>
+                              <td className="text-[#A1A1AA]">{new Date(sub.create_time).toLocaleTimeString()}</td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Live Feed indicator */}
+                {submissionTab === 'live' && !contestFinished && (
+                  <div className="flex items-center justify-center gap-2 pt-2 border-t border-[#1F1F23]/40">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="text-[10px] text-[#52525B] font-mono">Polling live submissions...</span>
+                  </div>
                 )}
               </div>
             </div>
 
-            {/* Help / Proctor Guidelines */}
-            <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0B0B0C] space-y-3 text-xs text-[#A1A1AA]">
-              <span className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                <Shield size={13} className="text-indigo-400" />
-                Exam Honor Code
-              </span>
-              <p className="leading-relaxed">
-                This is a proctored programming arena. Switching tabs, opening multiple browser windows, or accessing external AI utilities may trigger integrity reports.
-              </p>
-              <div className="flex gap-2">
-                <button 
-                  onClick={() => alert('Support ticket raised. Administrator will assist shortly.')}
-                  className="flex-1 py-2 bg-[#1F1F23] hover:bg-[#2C2C32] border border-[#3A3A40] text-white text-[10px] font-bold rounded-lg transition-all cursor-pointer text-center"
-                >
-                  Clarification Ticket
-                </button>
-              </div>
-            </div>
+            {/* Right Column: Standings & Leaderboard */}
+            <div className="space-y-6">
+              
+              {/* Standings widget */}
+              <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] flex flex-col justify-between relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#06B6D4]/5 via-transparent to-transparent pointer-events-none" />
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] uppercase font-bold text-[#A1A1AA] tracking-wider font-mono">Your standing</span>
+                    <button 
+                      onClick={handleRefreshRank}
+                      disabled={isRefreshingRank}
+                      className="p-1 rounded bg-transparent border border-[#1F1F23] hover:border-[#3A3A40] text-[#A1A1AA] hover:text-white transition-all cursor-pointer"
+                    >
+                      <RefreshCw size={11} className={`${isRefreshingRank ? 'animate-spin' : ''}`} />
+                    </button>
+                  </div>
 
-          </div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-3xl font-black text-white font-mono">#{rankData.rank}</span>
+                    <span className="text-xs text-[#A1A1AA] font-mono">/ {contestInfo.total_participants} users</span>
+                  </div>
 
-        </div>
-
-      </div>
-
-      {/* ── PROBLEM PREVIEW DRAWER (SLIDE DRAWER) ───────────────────────────── */}
-      {selectedProblem && (
-        <div className="fixed inset-0 z-[100] flex justify-end animate-fadeIn">
-          {/* Overlay background */}
-          <div 
-            onClick={() => setSelectedProblem(null)}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-all"
-          />
-
-          {/* Slide out Panel */}
-          <div className="w-full max-w-lg bg-[#0F0F11] border-l border-[#1F1F23] h-full z-10 flex flex-col justify-between shadow-2xl relative animate-slideLeft">
-            
-            {/* Header section */}
-            <div className="p-6 border-b border-[#1F1F23] bg-[#0B0B0C] flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-[9px] font-bold tracking-wider uppercase text-[#6366F1] block">Task {selectedProblem.id} Preview</span>
-                <h2 className="text-base font-extrabold text-white leading-tight">{selectedProblem.title}</h2>
-              </div>
-              <button 
-                onClick={() => setSelectedProblem(null)}
-                className="p-1.5 rounded-lg border border-[#1F1F23] hover:border-[#3A3A40] text-[#A1A1AA] hover:text-white bg-transparent transition-all cursor-pointer"
-              >
-                <X size={15} />
-              </button>
-            </div>
-
-            {/* Content Body */}
-            {loadingProblemDetail ? (
-              <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[#0F0F11]">
-                <span className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                <p className="text-xs text-[#A1A1AA] mt-2 font-mono">Loading details...</p>
-              </div>
-            ) : problemDetail ? (
-              <>
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                  {/* Stats Bar */}
-                  <div className="grid grid-cols-3 gap-4 border border-[#1F1F23] bg-[#070708] rounded-xl p-3 text-center text-xs">
+                  <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#1F1F23]/60 text-xs">
                     <div>
-                      <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Value</span>
-                      <span className="text-white font-bold font-mono">{problemDetail.total_score || 100} pts</span>
+                      <span className="text-[#A1A1AA] block">Points</span>
+                      <span className="text-white font-bold font-mono">{rankData.score} pts</span>
                     </div>
                     <div>
-                      <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Difficulty</span>
-                      <span className={`font-bold ${
-                        problemDetail.difficulty === 'Easy' 
-                          ? 'text-[#10B981]' 
-                          : problemDetail.difficulty === 'Medium' 
-                          ? 'text-[#F59E0B]' 
-                          : 'text-[#F43F5E]'
-                      }`}>{mapDifficulty(problemDetail.difficulty)}</span>
-                    </div>
-                    <div>
-                      <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Rule Mode</span>
-                      <span className="text-white font-bold font-mono">{problemDetail.rule_type}</span>
+                      <span className="text-[#A1A1AA] block">Penalty Time</span>
+                      <span className="text-[#8B5CF6] font-bold font-mono">{rankData.penalty} mins</span>
                     </div>
                   </div>
 
-                  {/* Description */}
-                  <div className="space-y-2">
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Description</h3>
-                    <div 
-                      className="text-xs text-[#A1A1AA] leading-relaxed bg-[#070708] p-4 rounded-xl border border-[#1F1F23] whitespace-pre-wrap break-words"
-                      dangerouslySetInnerHTML={{ __html: problemDetail.description }}
-                    />
-                  </div>
-
-                  {/* Input Output cases */}
-                  {problemDetail.samples && problemDetail.samples.length > 0 && (
-                    <div className="space-y-4">
-                      <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Sample Cases</h3>
-                      <div className="space-y-3">
-                        {problemDetail.samples.map((sample, idx) => (
-                          <div key={idx} className="space-y-2">
-                            <span className="text-[10px] text-[#A1A1AA] font-mono">Sample Case {idx + 1}:</span>
-                            <div className="space-y-1.5">
-                              <span className="text-[10px] text-[#A1A1AA] font-mono">Input:</span>
-                              <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-3 rounded-lg overflow-x-auto text-[#E4E4E7]">{sample.input}</pre>
-                            </div>
-                            <div className="space-y-1.5">
-                              <span className="text-[10px] text-[#A1A1AA] font-mono">Output:</span>
-                              <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-3 rounded-lg overflow-x-auto text-[#10B981]">{sample.output}</pre>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                  {/* Progress bar */}
+                  <div className="space-y-1 pt-2">
+                    <div className="flex justify-between text-[9px] font-semibold text-[#A1A1AA]">
+                      <span>SOLVED CHECKS</span>
+                      <span>{problems.length > 0 ? Math.round((problems.filter(p => p.my_status === 0).length / problems.length) * 100) : 0}%</span>
                     </div>
-                  )}
-
-                  {/* Constraints */}
-                  <div className="space-y-2">
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">Constraints</h3>
-                    <pre className="text-[11px] font-mono bg-[#070708] border border-[#1F1F23] p-4 rounded-xl text-[#A1A1AA] leading-relaxed whitespace-pre-wrap">
-                      {`Time Limit: ${problemDetail.time_limit}ms\nMemory Limit: ${problemDetail.memory_limit}MB`}
-                    </pre>
+                    <div className="h-1.5 w-full bg-[#1F1F23] rounded-full overflow-hidden">
+                      <div className="h-full bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-full" style={{ width: `${problems.length > 0 ? (problems.filter(p => p.my_status === 0).length / problems.length) * 100 : 0}%` }} />
+                    </div>
                   </div>
                 </div>
+              </div>
 
-                {/* Bottom Actions */}
-                <div className="p-6 border-t border-[#1F1F23] bg-[#0B0B0C] flex gap-3">
+              {/* Mini Leaderboard Standings */}
+              <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] space-y-4">
+                <div className="flex justify-between items-center pb-2 border-b border-[#1F1F23]">
+                  <h3 className="text-sm font-bold text-white uppercase tracking-wider">Top Competitors</h3>
+                  <span className="text-[10px] text-[#A1A1AA] font-mono">{contestInfo?.rule_type || 'ACM'} Rules</span>
+                </div>
+
+                <div className="space-y-3">
+                  {leaderboard.length === 0 ? (
+                    <p className="text-xs text-[#A1A1AA] font-mono text-center py-4">
+                      {loadingLeaderboard ? 'Loading leaderboard...' : 'No standings recorded.'}
+                    </p>
+                  ) : (
+                    leaderboard.map((competitor) => {
+                      const isUser = user && competitor.name === user.username;
+                      return (
+                        <div 
+                          key={competitor.rank}
+                          className={`flex justify-between items-center p-2 rounded-lg text-xs transition-all ${
+                            isUser 
+                              ? 'bg-[#6366F1]/10 border border-[#6366F1]/20 font-bold' 
+                              : 'hover:bg-white/[0.02]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className={`font-mono font-bold w-5 text-center ${
+                              competitor.rank === 1 ? 'text-[#F59E0B]' : competitor.rank === 2 ? 'text-slate-300' : competitor.rank === 3 ? 'text-amber-600' : 'text-[#A1A1AA]'
+                            }`}>
+                              #{competitor.rank}
+                            </span>
+                            <span className={isUser ? 'text-white' : 'text-[#E4E4E7]'}>
+                              {competitor.name} {isUser ? '(You)' : ''}
+                            </span>
+                          </div>
+                          <div className="flex gap-4 font-mono text-[10px] text-right">
+                            <span className="text-white font-bold">{competitor.solved} {contestInfo?.rule_type === 'ACM' ? 'AC' : 'pts'}</span>
+                            {contestInfo?.rule_type === 'ACM' && (
+                              <span className="text-[#A1A1AA]">{competitor.penalty}m</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
+              {/* Help / Proctor Guidelines */}
+              <div className="p-6 rounded-2xl border border-[#1F1F23] bg-[#0B0B0C] space-y-3 text-xs text-[#A1A1AA]">
+                <span className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                  <Shield size={13} className="text-indigo-400" />
+                  Exam Honor Code
+                </span>
+                <p className="leading-relaxed">
+                  This is a proctored programming arena. Switching tabs, opening multiple browser windows, or accessing external AI utilities may trigger integrity reports.
+                </p>
+                <div className="flex gap-2">
                   <button 
-                    onClick={() => {
-                      window.history.pushState(null, '', `/problem/${selectedProblem._id}?contestId=${contestId}`);
-                    }}
-                    className="flex-1 py-3 bg-[#6366F1] hover:bg-[#5254D8] text-white font-bold text-xs rounded-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-500/10"
+                    onClick={() => alert('Support ticket raised. Administrator will assist shortly.')}
+                    className="flex-1 py-2 bg-[#1F1F23] hover:bg-[#2C2C32] border border-[#3A3A40] text-white text-[10px] font-bold rounded-lg transition-all cursor-pointer text-center"
                   >
-                    <Play size={12} className="fill-white" />
-                    Launch Coding Environment
+                    Clarification Ticket
                   </button>
                 </div>
-              </>
-            ) : (
-              <div className="flex-1 flex items-center justify-center p-8 bg-[#0F0F11]">
-                <p className="text-xs text-[#A1A1AA] font-mono">Failed to load problem details.</p>
               </div>
-            )}
+
+            </div>
+
           </div>
+
         </div>
-      )}
+      </div>
 
       {/* ── FINALIZE SUBMIT CONTEST MODAL ────────────────────────────────────── */}
       {showSubmitModal && (

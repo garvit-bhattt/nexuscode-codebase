@@ -428,6 +428,7 @@ export default function App() {
     'register',
     'mockup-suite',
     'not-found',
+    'contest-lobby',
     'admin-dashboard',
     'admin-problems',
     'admin-problem-editor',
