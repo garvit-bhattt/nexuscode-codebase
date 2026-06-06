@@ -50,6 +50,15 @@ import AdminContestEditor from './pages/admin/AdminContestEditor';
 import VivaDashboard from './pages/admin/viva/VivaDashboard';
 import VivaCreate from './pages/admin/viva/VivaCreate';
 import VivaMentors from './pages/admin/viva/VivaMentors';
+import AdminNoidManagement from './pages/admin/AdminNoidManagement';
+import AdminIntegrity from './pages/admin/AdminIntegrity';
+import AdminContestAnalysis from './pages/admin/AdminContestAnalysis';
+import AdminBatchManagement from './pages/admin/AdminBatchManagement';
+import AdminOrganizationManagement from './pages/admin/AdminOrganizationManagement';
+import AdminContestProblems from './pages/admin/AdminContestProblems';
+import AdminContestAnnouncements from './pages/admin/AdminContestAnnouncements';
+import AdminContestLiveMonitor from './pages/admin/AdminContestLiveMonitor';
+import AdminContestProctorLogs from './pages/admin/AdminContestProctorLogs';
 import NotFound from './pages/NotFound';
 
 // Parse pathnames and hashes to dynamic routes
@@ -147,6 +156,37 @@ const parseRoute = () => {
     }
     if (path === '/admin/servers') {
       return { page: 'admin-servers', params: {} };
+    }
+    if (path === '/admin/noid-management') {
+      return { page: 'admin-noid-management', params: {} };
+    }
+    if (path === '/admin/integrity') {
+      return { page: 'admin-integrity', params: {} };
+    }
+    if (path === '/admin/contest-analysis') {
+      return { page: 'admin-contest-analysis', params: {} };
+    }
+    if (path === '/admin/batches') {
+      return { page: 'admin-batches', params: {} };
+    }
+    if (path === '/admin/organizations') {
+      return { page: 'admin-organizations', params: {} };
+    }
+    if (path.match(/^\/admin\/contest\/\d+\/problems$/)) {
+      const id = path.split('/')[3];
+      return { page: 'admin-contest-problems', params: { contestId: id } };
+    }
+    if (path.match(/^\/admin\/contest\/\d+\/announcements$/)) {
+      const id = path.split('/')[3];
+      return { page: 'admin-contest-announcements', params: { contestId: id } };
+    }
+    if (path.match(/^\/admin\/contest\/\d+\/live-monitor$/)) {
+      const id = path.split('/')[3];
+      return { page: 'admin-contest-live-monitor', params: { contestId: id } };
+    }
+    if (path.match(/^\/admin\/contest\/\d+\/proctor-logs$/)) {
+      const id = path.split('/')[3];
+      return { page: 'admin-contest-proctor-logs', params: { contestId: id } };
     }
   }
 
@@ -268,7 +308,16 @@ export default function App() {
       'admin-viva-dashboard',
       'admin-viva-create',
       'admin-viva-mentors',
-      'admin-servers'
+      'admin-servers',
+      'admin-noid-management',
+      'admin-integrity',
+      'admin-contest-analysis',
+      'admin-batches',
+      'admin-organizations',
+      'admin-contest-problems',
+      'admin-contest-announcements',
+      'admin-contest-live-monitor',
+      'admin-contest-proctor-logs'
     ];
 
     if (protectedPages.includes(route.page) && !isAuthenticated) {
@@ -523,6 +572,33 @@ export default function App() {
   } else if (route.page === 'admin-servers') {
     ActiveComponent = AdminServerMonitor;
     componentProps = {};
+  } else if (route.page === 'admin-noid-management') {
+    ActiveComponent = AdminNoidManagement;
+    componentProps = {};
+  } else if (route.page === 'admin-integrity') {
+    ActiveComponent = AdminIntegrity;
+    componentProps = {};
+  } else if (route.page === 'admin-contest-analysis') {
+    ActiveComponent = AdminContestAnalysis;
+    componentProps = {};
+  } else if (route.page === 'admin-batches') {
+    ActiveComponent = AdminBatchManagement;
+    componentProps = {};
+  } else if (route.page === 'admin-organizations') {
+    ActiveComponent = AdminOrganizationManagement;
+    componentProps = {};
+  } else if (route.page === 'admin-contest-problems') {
+    ActiveComponent = AdminContestProblems;
+    componentProps = { contestId: route.params.contestId };
+  } else if (route.page === 'admin-contest-announcements') {
+    ActiveComponent = AdminContestAnnouncements;
+    componentProps = { contestId: route.params.contestId };
+  } else if (route.page === 'admin-contest-live-monitor') {
+    ActiveComponent = AdminContestLiveMonitor;
+    componentProps = { contestId: route.params.contestId };
+  } else if (route.page === 'admin-contest-proctor-logs') {
+    ActiveComponent = AdminContestProctorLogs;
+    componentProps = { contestId: route.params.contestId };
   } else if (route.page === 'not-found') {
     ActiveComponent = NotFound;
     componentProps = {};
@@ -550,7 +626,17 @@ export default function App() {
     'admin-viva-dashboard',
     'admin-viva-create',
     'admin-viva-mentors',
-    'admin-servers'
+    'admin-viva-mentors',
+    'admin-servers',
+    'admin-noid-management',
+    'admin-integrity',
+    'admin-contest-analysis',
+    'admin-batches',
+    'admin-organizations',
+    'admin-contest-problems',
+    'admin-contest-announcements',
+    'admin-contest-live-monitor',
+    'admin-contest-proctor-logs'
   ].includes(route.page) && !hasContestId;
 
   return (

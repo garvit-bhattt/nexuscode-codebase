@@ -4,7 +4,8 @@ import {
   Trophy, Search, PlusCircle, Edit2, Trash2,
   X, Check, RefreshCw, Eye, EyeOff, ChevronLeft, ChevronRight,
   AlertCircle, Clock, ShieldAlert, Award, Calendar, Users, ListFilter,
-  Download, Activity, ShieldCheck, ExternalLink, HelpCircle
+  Download, Activity, ShieldCheck, ExternalLink, HelpCircle,
+  ListOrdered, Megaphone
 } from 'lucide-react';
 import AdminLayout from './AdminLayout';
 import api from '../../utils/api';
@@ -298,17 +299,52 @@ export default function AdminContests() {
                           <td className="py-4 px-6 text-right select-none space-x-1.5" onClick={(e) => e.stopPropagation()}>
                             <button
                               onClick={() => handleNavigate(`/admin/contest/edit/${item.id}`)}
-                              className="p-1.5 bg-zinc-900 border border-zinc-850 hover:bg-zinc-800 text-zinc-300 hover:text-white rounded-lg cursor-pointer transition-all"
+                              className="p-1.5 rounded-lg border border-zinc-800/60 bg-zinc-900/60 text-zinc-400 hover:text-white hover:border-zinc-600 hover:bg-zinc-800 cursor-pointer transition-all"
                               title="Edit Contest"
                             >
                               <Edit2 size={12} />
+                            </button>
+                            <button
+                              onClick={() => handleNavigate(`/admin/contest/${item.id}/problems`)}
+                              className="p-1.5 rounded-lg border border-zinc-800/60 bg-zinc-900/60 text-zinc-400 hover:text-sky-400 hover:border-sky-500/30 hover:bg-sky-500/10 cursor-pointer transition-all"
+                              title="Contest Problems"
+                            >
+                              <ListOrdered size={12} />
+                            </button>
+                            <button
+                              onClick={() => handleNavigate(`/admin/contest/${item.id}/announcements`)}
+                              className="p-1.5 rounded-lg border border-zinc-800/60 bg-zinc-900/60 text-zinc-400 hover:text-amber-400 hover:border-amber-500/30 hover:bg-amber-500/10 cursor-pointer transition-all"
+                              title="Announcements"
+                            >
+                              <Megaphone size={12} />
+                            </button>
+                            {(() => {
+                              const now = new Date();
+                              const start = new Date(item.start_time);
+                              const end = new Date(item.end_time);
+                              return now >= start && now <= end;
+                            })() && (
+                              <button
+                                onClick={() => handleNavigate(`/admin/contest/${item.id}/live-monitor`)}
+                                className="p-1.5 rounded-lg border border-zinc-800/60 bg-zinc-900/60 text-zinc-400 hover:text-emerald-400 hover:border-emerald-500/30 hover:bg-emerald-500/10 cursor-pointer transition-all"
+                                title="Live Monitor"
+                              >
+                                <Activity size={12} />
+                              </button>
+                            )}
+                            <button
+                              onClick={() => handleNavigate(`/admin/contest/${item.id}/proctor-logs`)}
+                              className="p-1.5 rounded-lg border border-zinc-800/60 bg-zinc-900/60 text-zinc-400 hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 cursor-pointer transition-all"
+                              title="Proctoring Logs"
+                            >
+                              <ShieldCheck size={12} />
                             </button>
                             <button
                               onClick={() => {
                                 setSelectedContestId(item.id);
                                 setDownloadModalOpen(true);
                               }}
-                              className="p-1.5 bg-zinc-900 border border-zinc-850 hover:bg-zinc-800 text-emerald-400 hover:text-emerald-300 rounded-lg cursor-pointer transition-all"
+                              className="p-1.5 rounded-lg border border-zinc-800/60 bg-zinc-900/60 text-zinc-400 hover:text-emerald-400 hover:border-emerald-500/30 hover:bg-emerald-500/10 cursor-pointer transition-all"
                               title="Download Submissions"
                             >
                               <Download size={12} />

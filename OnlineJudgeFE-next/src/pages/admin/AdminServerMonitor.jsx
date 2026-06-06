@@ -6,13 +6,15 @@ import api from '../../utils/api';
 export default function AdminServerMonitor() {
   const [loading, setLoading] = useState(true);
   const [servers, setServers] = useState([]);
+  const [token, setToken] = useState('');
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [serverToDelete, setServerToDelete] = useState(null);
 
   const fetchServers = async () => {
     try {
       const data = await api.getAdminJudgeServers();
-      setServers(data || []);
+      setServers(data?.servers || []);
+      setToken(data?.token || '');
     } catch (err) {
       console.error('Failed to load judge servers telemetry:', err);
     } finally {
@@ -26,11 +28,9 @@ export default function AdminServerMonitor() {
     return () => clearInterval(interval);
   }, []);
 
-  const getIsOnline = (lastHeartbeat, isDisabled) => {
-    if (isDisabled) return false;
-    if (!lastHeartbeat) return false;
-    const diff = Date.now() - new Date(lastHeartbeat).getTime();
-    return diff <= 45000; // 45 seconds threshold
+  const getIsOnline = (server) => {
+    if (server.is_disabled) return false;
+    return server.status === 'normal';
   };
 
   const handleDeleteClick = (server) => {
@@ -51,6 +51,15 @@ export default function AdminServerMonitor() {
     }
   };
 
+  const handleDisabledToggle = async (server) => {
+    try {
+      await api.updateAdminJudgeServer({ id: server.id, is_disabled: !server.is_disabled });
+      fetchServers();
+    } catch (err) {
+      console.error('Failed to update judge server:', err);
+    }
+  };
+
   const formatUptime = (seconds) => {
     if (!seconds) return '0s';
     const hrs = Math.floor(seconds / 3600);
@@ -65,6 +74,14 @@ export default function AdminServerMonitor() {
     <AdminLayout activeTab="admin-servers">
       <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto w-full select-none flex-1 flex flex-col min-h-0">
         
+        {/* Server Token */}
+        {token && (
+          <div className="bg-[#0A0A0C]/90 border border-[#1F1F23] rounded-2xl p-4 shrink-0">
+            <span className="text-[10px] uppercase font-bold text-[#A1A1AA] tracking-widest block mb-1.5">Judge Server Token</span>
+            <code className="text-xs font-mono text-indigo-400 break-all">{token}</code>
+          </div>
+        )}
+
         {/* Monitor Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1F1F23]/80 pb-6 shrink-0">
           <div>
@@ -107,7 +124,7 @@ export default function AdminServerMonitor() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6">
               {servers.map((server) => {
-                const online = getIsOnline(server.last_heartbeat, server.is_disabled);
+                const online = getIsOnline(server);
                 return (
                   <div 
                     key={server.id} 
@@ -139,12 +156,24 @@ export default function AdminServerMonitor() {
                           </span>
                         </div>
 
-                        <button
-                          onClick={() => handleDeleteClick(server)}
-                          className="p-2 rounded-lg bg-[#111114] border border-[#1F1F23] text-[#A1A1AA] hover:text-rose-400 hover:border-rose-500/20 transition-all shrink-0"
-                        >
-                          <Trash2 size={13} />
-                        </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => handleDisabledToggle(server)}
+                            className={`px-2.5 py-1.5 rounded-lg text-[9px] uppercase font-bold border transition-all ${
+                              server.is_disabled
+                                ? 'bg-amber-500/10 text-amber-400 border-amber-500/20 hover:bg-amber-500/20'
+                                : 'bg-[#111114] text-[#A1A1AA] border-[#1F1F23] hover:border-[#2A2A2F]'
+                            }`}
+                          >
+                            {server.is_disabled ? 'Disabled' : 'Enabled'}
+                          </button>
+                          <button
+                            onClick={() => handleDeleteClick(server)}
+                            className="p-2 rounded-lg bg-[#111114] border border-[#1F1F23] text-[#A1A1AA] hover:text-rose-400 hover:border-rose-500/20 transition-all"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
                       </div>
 
                       {/* Health statistics grid */}
@@ -155,7 +184,7 @@ export default function AdminServerMonitor() {
                           </div>
                           <div>
                             <p className="text-[9px] uppercase font-bold text-[#A1A1AA]">CPU Usage</p>
-                            <p className="text-xs font-extrabold text-white">{(server.cpu_usage * 100).toFixed(1)}%</p>
+                            <p className="text-xs font-extrabold text-white">{server.cpu_usage != null ? `${server.cpu_usage}%` : 'N/A'}</p>
                           </div>
                         </div>
 
@@ -165,7 +194,7 @@ export default function AdminServerMonitor() {
                           </div>
                           <div>
                             <p className="text-[9px] uppercase font-bold text-[#A1A1AA]">Memory Usage</p>
-                            <p className="text-xs font-extrabold text-white">{(server.memory_usage * 100).toFixed(1)}%</p>
+                            <p className="text-xs font-extrabold text-white">{server.memory_usage != null ? `${server.memory_usage}%` : 'N/A'}</p>
                           </div>
                         </div>
 
@@ -174,8 +203,8 @@ export default function AdminServerMonitor() {
                             <Award size={14} />
                           </div>
                           <div>
-                            <p className="text-[9px] uppercase font-bold text-[#A1A1AA]">Compiles Successful</p>
-                            <p className="text-xs font-extrabold text-white">{server.successful_jobs || 0}</p>
+                            <p className="text-[9px] uppercase font-bold text-[#A1A1AA]">Task Number</p>
+                            <p className="text-xs font-extrabold text-white">{server.task_number || 0}</p>
                           </div>
                         </div>
 
@@ -184,7 +213,7 @@ export default function AdminServerMonitor() {
                             <Heart size={14} />
                           </div>
                           <div>
-                            <p className="text-[9px] uppercase font-bold text-[#A1A1AA]">Heartbeat Latency</p>
+                            <p className="text-[9px] uppercase font-bold text-[#A1A1AA]">Last Heartbeat</p>
                             <p className="text-xs font-extrabold text-white">
                               {server.last_heartbeat ? `${Math.round((Date.now() - new Date(server.last_heartbeat).getTime()) / 1000)}s ago` : 'N/A'}
                             </p>
@@ -194,11 +223,33 @@ export default function AdminServerMonitor() {
                     </div>
 
                     {/* Bottom stats footer */}
-                    <div className="border-t border-[#1F1F23]/60 pt-3 flex justify-between text-[10px] font-bold text-[#A1A1AA]">
-                      <span>Node Engine IP</span>
-                      <span className="font-mono text-white text-[9px] bg-[#111114] px-2 py-0.5 rounded border border-[#1F1F23]">
-                        {server.ip || 'Unknown'}
-                      </span>
+                    <div className="border-t border-[#1F1F23]/60 pt-3 flex flex-wrap gap-2 justify-between text-[10px] font-bold text-[#A1A1AA]">
+                      <div className="flex items-center gap-2">
+                        <span>IP</span>
+                        <span className="font-mono text-white text-[9px] bg-[#111114] px-2 py-0.5 rounded border border-[#1F1F23]">
+                          {server.ip || 'Unknown'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span>CPU Cores</span>
+                        <span className="font-mono text-white text-[9px] bg-[#111114] px-2 py-0.5 rounded border border-[#1F1F23]">
+                          {server.cpu_core ?? 'N/A'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span>Judger</span>
+                        <span className="font-mono text-white text-[9px] bg-[#111114] px-2 py-0.5 rounded border border-[#1F1F23]">
+                          {server.judger_version || 'N/A'}
+                        </span>
+                      </div>
+                      {server.service_url && (
+                        <div className="flex items-center gap-2 w-full pt-1">
+                          <span>Service URL</span>
+                          <code className="font-mono text-indigo-400 text-[9px] bg-[#111114] px-2 py-0.5 rounded border border-[#1F1F23] truncate">
+                            {server.service_url}
+                          </code>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );

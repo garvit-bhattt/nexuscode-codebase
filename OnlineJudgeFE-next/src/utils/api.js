@@ -151,6 +151,15 @@ const api = {
     });
   },
 
+  getAdminSubmissionList(offset, limit, params = {}) {
+    const url = params.contest_id ? 'contest_submissions' : 'admin/submission';
+    return request({
+      url,
+      method: 'get',
+      params: { offset, limit, ...params },
+    });
+  },
+
   submissionRejudge(id) {
     return request({
       url: 'admin/submission/rejudge',
@@ -365,6 +374,14 @@ const api = {
       url: 'admin/judge_server',
       method: 'delete',
       params: { hostname }
+    });
+  },
+
+  updateAdminJudgeServer(data) {
+    return request({
+      url: 'admin/judge_server',
+      method: 'put',
+      data
     });
   },
 
@@ -662,6 +679,29 @@ const api = {
       data
     });
   },
+  // Noid Management
+  getNoidConfig() {
+    return request({ url: 'admin/noid/config/', method: 'get' });
+  },
+  updateNoidConfig(data) {
+    return request({ url: 'admin/noid/config/', method: 'post', data });
+  },
+  getNoidList(limit, offset) {
+    return request({ url: 'admin/noid/list/', method: 'get', params: { limit, offset } });
+  },
+  getNoidProblemIdMap() {
+    return request({ url: 'admin/noid/problem-id-map/', method: 'get' });
+  },
+  getNoidOverrides() {
+    return request({ url: 'admin/noid/overrides/', method: 'get' });
+  },
+  createNoidOverride(data) {
+    return request({ url: 'admin/noid/overrides/', method: 'post', data });
+  },
+  deleteNoidOverride(id) {
+    return request({ url: 'admin/noid/overrides/', method: 'delete', params: { id } });
+  },
+
   getAdminBatchList(offset, limit, organization_id = null, keyword = '') {
     const params = { paging: true, offset, limit };
     if (organization_id) params.organization_id = organization_id;
@@ -670,6 +710,295 @@ const api = {
       url: 'admin/batches',
       method: 'get',
       params
+    });
+  },
+  getAdminBatch(id) {
+    return request({
+      url: 'admin/batches',
+      method: 'get',
+      params: { id },
+    });
+  },
+  createAdminBatch(data) {
+    return request({
+      url: 'admin/batches',
+      method: 'post',
+      data,
+    });
+  },
+  editAdminBatch(data) {
+    return request({
+      url: 'admin/batches',
+      method: 'put',
+      data,
+    });
+  },
+  deleteAdminBatch(id) {
+    return request({
+      url: 'admin/batches',
+      method: 'delete',
+      params: { id },
+    });
+  },
+  getAdminBatchAdmins(batch_id) {
+    return request({
+      url: 'admin/batches/admins/list',
+      method: 'get',
+      params: { batch_id },
+    });
+  },
+  searchAdminBatchUsers(keyword) {
+    return request({
+      url: 'admin/batches/admins',
+      method: 'get',
+      params: { keyword },
+    });
+  },
+  appointAdminBatchAdmin(data) {
+    return request({
+      url: 'admin/batches/admins',
+      method: 'post',
+      data,
+    });
+  },
+  removeAdminBatchAdmin(id) {
+    return request({
+      url: 'admin/batches/admins',
+      method: 'delete',
+      params: { id },
+    });
+  },
+  getAdminBatchStudents(batch_id, offset, limit) {
+    return request({
+      url: 'admin/batches/students',
+      method: 'get',
+      params: { batch_id, offset, limit, paging: true },
+    });
+  },
+  getAdminBatchContests(batch_id) {
+    return request({
+      url: 'admin/batches/contests',
+      method: 'get',
+      params: { batch_id },
+    });
+  },
+
+  // Organization Management (enhanced)
+  getAdminOrganizationList(offset = 0, limit = 20, keyword = '') {
+    const params = { paging: true, offset, limit };
+    if (keyword) params.keyword = keyword;
+    return request({
+      url: 'admin/organizations',
+      method: 'get',
+      params,
+    });
+  },
+  getAdminOrganization(id) {
+    return request({
+      url: 'admin/organizations',
+      method: 'get',
+      params: { id },
+    });
+  },
+  createAdminOrganization(data) {
+    return request({
+      url: 'admin/organizations',
+      method: 'post',
+      data,
+    });
+  },
+  editAdminOrganization(data) {
+    return request({
+      url: 'admin/organizations',
+      method: 'put',
+      data,
+    });
+  },
+  deleteAdminOrganization(id) {
+    return request({
+      url: 'admin/organizations',
+      method: 'delete',
+      params: { id },
+    });
+  },
+
+  // Admin Contest Problems
+  getAdminContestProblemList(params) {
+    const clean = Object.fromEntries(
+      Object.entries(params).filter(([_, v]) => v !== '' && v !== null && v !== undefined)
+    );
+    return request({
+      url: 'admin/contest/problem',
+      method: 'get',
+      params: clean,
+    });
+  },
+  editAdminContestProblem(data) {
+    return request({
+      url: 'admin/contest/problem',
+      method: 'put',
+      data,
+    });
+  },
+  deleteAdminContestProblem(id) {
+    return request({
+      url: 'admin/contest/problem',
+      method: 'delete',
+      params: { id },
+    });
+  },
+  makeAdminContestProblemPublic(data) {
+    return request({
+      url: 'admin/contest_problem/make_public',
+      method: 'post',
+      data,
+    });
+  },
+  addAdminProblemFromPublic(data) {
+    return request({
+      url: 'admin/contest/add_problem_from_public',
+      method: 'post',
+      data,
+    });
+  },
+
+  // Admin Contest Announcements
+  getAdminContestAnnouncementList(contestID) {
+    return request({
+      url: 'admin/contest/announcement',
+      method: 'get',
+      params: { contest_id: contestID },
+    });
+  },
+  createAdminContestAnnouncement(data) {
+    return request({
+      url: 'admin/contest/announcement',
+      method: 'post',
+      data,
+    });
+  },
+  updateAdminContestAnnouncement(data) {
+    return request({
+      url: 'admin/contest/announcement',
+      method: 'put',
+      data,
+    });
+  },
+  deleteAdminContestAnnouncement(id) {
+    return request({
+      url: 'admin/contest/announcement',
+      method: 'delete',
+      params: { id },
+    });
+  },
+
+  // Admin Contest Time Extensions
+  getAdminTimeExtensions(contestId) {
+    return request({
+      url: 'admin/contest/time_extension',
+      method: 'get',
+      params: { contest_id: contestId },
+    });
+  },
+  grantAdminTimeExtension(data) {
+    return request({
+      url: 'admin/contest/time_extension',
+      method: 'post',
+      data,
+    });
+  },
+  deleteAdminTimeExtension(contestId, extensionId) {
+    return request({
+      url: 'admin/contest/time_extension',
+      method: 'delete',
+      params: { contest_id: contestId, id: extensionId },
+    });
+  },
+
+  // Contest Black Box Download
+  downloadAdminBlackBox(contestId, format = 'zip') {
+    return client({
+      url: `admin/contest/blackbox?contest_id=${contestId}&format=${format}`,
+      method: 'get',
+      responseType: 'blob',
+    }).then(res => res.data);
+  },
+
+  // Contest User Management
+  removeAdminContestUser(data) {
+    return request({
+      url: 'admin/contest/remove_user',
+      method: 'post',
+      data,
+    });
+  },
+  reallowAdminContestUser(data) {
+    return request({
+      url: 'admin/contest/reallow_user',
+      method: 'post',
+      data,
+    });
+  },
+
+  // Proctor Logs
+  getAdminProctorLogs(params) {
+    return request({
+      url: 'admin/analytics/proctor_logs',
+      method: 'get',
+      params,
+    });
+  },
+
+  // Contest Detail with Leaderboard
+  getAdminContestDetail(contestID) {
+    return request({
+      url: 'admin/analytics/contest_detail',
+      method: 'get',
+      params: { contest_id: contestID },
+    });
+  },
+
+  // Integrity Center
+  getAdminIntegrityAnomalies(params) {
+    return request({
+      url: 'admin/analytics/integrity_anomalies',
+      method: 'get',
+      params,
+    });
+  },
+  checkAdminSimilarity(data) {
+    return request({
+      url: 'admin/analytics/similarity_check',
+      method: 'post',
+      data,
+    });
+  },
+  checkAdminSubmissionSimilarity(submissionId1, submissionId2) {
+    return request({
+      url: 'admin/analytics/check_similarity',
+      method: 'post',
+      data: {
+        submission_id_1: submissionId1,
+        submission_id_2: submissionId2,
+      },
+    });
+  },
+  getAdminIntegrityDashboard(params) {
+    return request({
+      url: 'admin/analytics/integrity',
+      method: 'get',
+      params,
+    });
+  },
+
+  // Contest Analysis
+  getAdminContestStatsBatch(contestIDs) {
+    return request({
+      url: 'admin/analytics/contest_stats_batch',
+      method: 'get',
+      params: {
+        contest_ids: contestIDs.join(','),
+      },
     });
   },
 };

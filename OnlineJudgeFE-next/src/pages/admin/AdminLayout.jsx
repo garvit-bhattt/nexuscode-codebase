@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, Database, PlusCircle, Server, Home, LogOut, ShieldAlert, Mic, CalendarClock, Sparkles, Users, Megaphone, Trophy } from 'lucide-react';
+import { LayoutDashboard, Database, PlusCircle, Server, Home, LogOut, ShieldAlert, Mic, CalendarClock, Sparkles, Users, Megaphone, Trophy, Bot, Shield, BarChart3, Layers, Building2 } from 'lucide-react';
 import useAuthStore from '../../store/useAuthStore';
 
 export default function AdminLayout({ children, activeTab }) {
@@ -16,6 +16,11 @@ export default function AdminLayout({ children, activeTab }) {
     { id: 'admin-viva-dashboard', label: 'Viva Dashboard', path: '/admin/viva', icon: Mic },
     { id: 'admin-viva-create', label: 'Schedule Viva', path: '/admin/viva/create', icon: CalendarClock },
     { id: 'admin-viva-mentors', label: 'Viva Mentors', path: '/admin/viva/mentors', icon: Sparkles },
+    { id: 'admin-noid-management', label: 'Noid Management', path: '/admin/noid-management', icon: Bot },
+    { id: 'admin-integrity', label: 'Integrity Center', path: '/admin/integrity', icon: Shield },
+    { id: 'admin-contest-analysis', label: 'Contest Analysis', path: '/admin/contest-analysis', icon: BarChart3 },
+    { id: 'admin-batches', label: 'Batches', path: '/admin/batches', icon: Layers },
+    { id: 'admin-organizations', label: 'Organizations', path: '/admin/organizations', icon: Building2 },
     { id: 'admin-servers', label: 'Judge Servers', path: '/admin/servers', icon: Server }
   ];
 
