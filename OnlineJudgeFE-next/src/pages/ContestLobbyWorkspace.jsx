@@ -11,6 +11,7 @@ export default function ContestLobbyWorkspace({ contestId }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [contestFinished, setContestFinished] = useState(false);
+  const [dismissedOverlay, setDismissedOverlay] = useState(false);
   const [isRefreshingRank, setIsRefreshingRank] = useState(false);
   const [rankData, setRankData] = useState({ rank: 1, score: 0, penalty: 0 });
 
@@ -100,6 +101,18 @@ export default function ContestLobbyWorkspace({ contestId }) {
     const timer = setInterval(updateTime, 1000);
     return () => clearInterval(timer);
   }, [contestInfo]);
+
+  // Accidental navigation protection during a live contest
+  useEffect(() => {
+    if (!contestFinished && contestInfo?.status === '0') {
+      const handleBeforeUnload = (e) => {
+        e.preventDefault();
+        e.returnValue = 'Contest is underway. Leaving now may flag your attempt.';
+      };
+      window.addEventListener('beforeunload', handleBeforeUnload);
+      return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    }
+  }, [contestFinished, contestInfo]);
 
   const formatCountdown = (seconds) => {
     const hrs = Math.floor(seconds / 3600);
@@ -237,6 +250,10 @@ export default function ContestLobbyWorkspace({ contestId }) {
   };
 
   const handleProblemClick = (prob) => {
+    if (contestFinished) {
+      alert('This contest has ended or has already been submitted. Question solving is disabled.');
+      return;
+    }
     // Navigate directly to the coding workspace
     window.history.pushState(null, '', `/problem/${prob._id}?contestId=${contestId}`);
   };
@@ -284,6 +301,13 @@ export default function ContestLobbyWorkspace({ contestId }) {
       {/* Main Layout Sheet */}
       <div className="w-full max-w-6xl space-y-6 z-10">
         
+        {contestFinished && (
+          <div className="bg-rose-500/10 border border-rose-500/20 px-4 py-3 rounded-xl flex items-center gap-3 text-rose-400 text-xs font-semibold shrink-0">
+            <Lock size={14} className="shrink-0" />
+            <span>Contest submission complete or timer expired. Questions are in Read-Only view. Solving and code submission is disabled.</span>
+          </div>
+        )}
+
         {/* ── TOP HERO HEADER SECTION ────────────────────────────────────────── */}
         <div className="flex flex-col lg:flex-row gap-6 justify-between items-stretch">
           {/* Title & Metadata */}
@@ -417,7 +441,11 @@ export default function ContestLobbyWorkspace({ contestId }) {
                       <div 
                         key={prob.id}
                         onClick={() => handleProblemClick(prob)}
-                        className="py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 cursor-pointer hover:bg-white/[0.02] px-2 rounded-xl transition-all group"
+                        className={`py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 px-2 rounded-xl transition-all group ${
+                          contestFinished 
+                            ? 'opacity-60 cursor-not-allowed' 
+                            : 'cursor-pointer hover:bg-white/[0.02]'
+                        }`}
                       >
                         <div className="flex items-center gap-4">
                           {/* Status Icon */}
@@ -441,7 +469,9 @@ export default function ContestLobbyWorkspace({ contestId }) {
 
                           {/* Title and stats */}
                           <div className="space-y-1">
-                            <h4 className="text-sm font-bold text-white group-hover:text-[#6366F1] transition-colors flex items-center gap-2">
+                            <h4 className={`text-sm font-bold transition-colors flex items-center gap-2 ${
+                              contestFinished ? 'text-[#A1A1AA]' : 'text-white group-hover:text-[#6366F1]'
+                            }`}>
                               <span className="font-mono text-indigo-400 text-xs">{prob._id}.</span>
                               {prob.title}
                             </h4>
@@ -758,7 +788,7 @@ export default function ContestLobbyWorkspace({ contestId }) {
       )}
 
       {/* ── CONTEST COMPLETED STATE OVERLAY ─────────────────────────────────── */}
-      {contestFinished && (
+      {contestFinished && !dismissedOverlay && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-[#030303]/95 backdrop-blur-sm p-4 animate-fadeIn">
           <div className="w-full max-w-lg bg-[#0F0F11] border border-[#1F1F23] rounded-2xl p-8 space-y-8 text-center shadow-2xl relative">
             <div className="absolute inset-0 bg-gradient-to-tr from-[#10B981]/5 to-transparent rounded-2xl opacity-50 pointer-events-none" />
@@ -769,7 +799,7 @@ export default function ContestLobbyWorkspace({ contestId }) {
               </div>
               <h2 className="text-xl md:text-2xl font-extrabold text-white">CONTEST ATTEMPT COMPLETE</h2>
               <p className="text-xs text-[#A1A1AA] max-w-md mx-auto leading-relaxed">
-                Your answers and metrics have been safely transmitted and logged. Final standings will be validated and updated in the main board once the contest window shuts down.
+                Your answers and metrics have been safely logged. You may now explore the lobby and review other problems in read-only view.
               </p>
             </div>
 
@@ -784,12 +814,20 @@ export default function ContestLobbyWorkspace({ contestId }) {
               </div>
             </div>
 
-            <button 
-              onClick={() => window.history.pushState(null, '', '/contest')}
-              className="px-6 py-3 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-semibold text-white rounded-xl active:scale-95 transition-all cursor-pointer mx-auto flex items-center gap-1.5"
-            >
-              Return to Archives
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button 
+                onClick={() => setDismissedOverlay(true)}
+                className="px-6 py-3 bg-[#6366F1] hover:bg-[#5254D8] text-white text-xs font-semibold rounded-xl active:scale-95 transition-all cursor-pointer flex-1"
+              >
+                View Lobby (Read-Only)
+              </button>
+              <button 
+                onClick={() => window.history.pushState(null, '', '/contest')}
+                className="px-6 py-3 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-semibold text-[#A1A1AA] hover:text-white rounded-xl active:scale-95 transition-all cursor-pointer flex-1"
+              >
+                Return to Archives
+              </button>
+            </div>
           </div>
         </div>
       )}

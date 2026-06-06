@@ -47,3 +47,14 @@ Here is the checklist of enhancements to implement for the modern React Problems
   * **Details**: Run should execute against a developer database instance sandbox, while Submit executes against the actual validation grading datasets and records scores.
   * **Benefit**: Insulates the main grading database from potential high-frequency sandbox runs.
 
+- [ ] **10. Accidental Navigation Protection (beforeunload)**
+  * **Action**: Implement window.onbeforeunload checks during active contest attempts.
+  * **Details**: Alert the user when they try to refresh or navigate away from the active contest lobby or problem workspace to prevent progress loss.
+  * **Benefit**: Insulates users against accidental tab closures or lost session state.
+
+- [ ] **11. Robust SQL Schema Extraction**
+  * **Action**: Create a clean backend endpoint for database table schemas.
+  * **Details**: Replace fragile client-side HTML regex description parsers with structured API data for schema trees.
+  * **Benefit**: Guarantees schema trees render reliably for custom SQL problems.
+
+

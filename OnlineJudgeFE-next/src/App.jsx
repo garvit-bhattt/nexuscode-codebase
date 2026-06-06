@@ -254,7 +254,7 @@ export default function App() {
     } else if ((route.page === 'login' || route.page === 'register') && isAuthenticated) {
       window.history.replaceState(null, '', '/dashboard');
       setRoute({ page: 'dashboard', params: {} });
-    } else if (route.page.startsWith('admin-') && !isAdmin) {
+    } else if ((route.page.startsWith('admin-') || route.page === 'status') && !isAdmin) {
       window.history.replaceState(null, '', '/dashboard');
       setRoute({ page: 'dashboard', params: {} });
     }

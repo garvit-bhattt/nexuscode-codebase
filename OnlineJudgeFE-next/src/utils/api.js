@@ -143,6 +143,30 @@ const api = {
     });
   },
 
+  updateSubmission(data) {
+    return request({
+      url: 'submission',
+      method: 'put',
+      data,
+    });
+  },
+
+  submissionRejudge(id) {
+    return request({
+      url: 'admin/submission/rejudge',
+      method: 'get',
+      params: { id },
+    });
+  },
+
+  requeuePendingSubmissions(data = {}) {
+    return request({
+      url: 'admin/submission/requeue_pending',
+      method: 'post',
+      data,
+    });
+  },
+
   // Contests
   getContestList(offset, limit, searchParams = {}) {
     return request({
@@ -235,7 +259,7 @@ const api = {
 
   // Discussions
   getDiscussions(params = {}) {
-    return request({ url: 'discussion', method: 'get', params });
+    return request({ url: 'discussion/threads/', method: 'get', params });
   },
 
   getDiscussionThread(id) {
@@ -245,6 +269,47 @@ const api = {
   createDiscussionThread(data) {
     return request({ url: 'discussion/threads/create/', method: 'post', data });
   },
+
+  updateDiscussionThread(id, data) {
+    return request({ url: `discussion/threads/${id}/`, method: 'put', data });
+  },
+
+  deleteDiscussionThread(id) {
+    return request({ url: `discussion/threads/${id}/`, method: 'delete' });
+  },
+
+  createDiscussionReply(threadId, data) {
+    return request({ url: `discussion/threads/${threadId}/replies/`, method: 'post', data });
+  },
+
+  updateDiscussionReply(id, data) {
+    return request({ url: `discussion/replies/${id}/`, method: 'put', data });
+  },
+
+  deleteDiscussionReply(id) {
+    return request({ url: `discussion/replies/${id}/`, method: 'delete' });
+  },
+
+  voteDiscussion(data) {
+    return request({ url: 'discussion/vote/', method: 'post', data });
+  },
+
+  toggleBookmark(threadId) {
+    return request({ url: `discussion/threads/${threadId}/bookmark/`, method: 'post' });
+  },
+
+  toggleSubscription(threadId) {
+    return request({ url: `discussion/threads/${threadId}/subscribe/`, method: 'post' });
+  },
+
+  getUserReputation(userId) {
+    return request({ url: `discussion/users/${userId}/reputation/`, method: 'get' });
+  },
+
+  getDiscussionTags() {
+    return request({ url: 'discussion/tags/', method: 'get' });
+  },
+
 
   // Admin Operations
   getAdminDashboardInfo() {
@@ -403,6 +468,92 @@ const api = {
       url: 'notification/delete/',
       method: 'post',
       data: { notification_id: notificationId, delete_all_read: deleteAllRead }
+    });
+  },
+
+  // ── DISCUSSION FORUM ─────────────────────────────────────────────────
+  getDiscussions(params = {}) {
+    return request({
+      url: 'discussion/threads/',
+      method: 'get',
+      params
+    });
+  },
+  getDiscussionThread(threadId) {
+    return request({
+      url: `discussion/threads/${threadId}/`,
+      method: 'get'
+    });
+  },
+  createDiscussionThread(data) {
+    return request({
+      url: 'discussion/threads/create/',
+      method: 'post',
+      data
+    });
+  },
+  updateDiscussionThread(threadId, data) {
+    return request({
+      url: `discussion/threads/${threadId}/`,
+      method: 'put',
+      data
+    });
+  },
+  deleteDiscussionThread(threadId) {
+    return request({
+      url: `discussion/threads/${threadId}/`,
+      method: 'delete'
+    });
+  },
+  createDiscussionReply(threadId, data) {
+    return request({
+      url: `discussion/threads/${threadId}/replies/`,
+      method: 'post',
+      data
+    });
+  },
+  updateDiscussionReply(replyId, data) {
+    return request({
+      url: `discussion/replies/${replyId}/`,
+      method: 'put',
+      data
+    });
+  },
+  deleteDiscussionReply(replyId) {
+    return request({
+      url: `discussion/replies/${replyId}/`,
+      method: 'delete'
+    });
+  },
+  voteDiscussion(data) {
+    return request({
+      url: 'discussion/vote/',
+      method: 'post',
+      data
+    });
+  },
+  toggleBookmark(threadId) {
+    return request({
+      url: `discussion/threads/${threadId}/bookmark/`,
+      method: 'post'
+    });
+  },
+  toggleSubscription(threadId) {
+    return request({
+      url: `discussion/threads/${threadId}/subscribe/`,
+      method: 'post'
+    });
+  },
+  getDiscussionTags() {
+    return request({
+      url: 'discussion/tags/',
+      method: 'get'
+    });
+  },
+  getUserReputation(userId) {
+    return request({
+      url: `discussion/users/${userId}/reputation/`,
+      method: 'get'
     });
   },
 };

@@ -540,7 +540,16 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
         onProblemSwitch={handleProblemSwitch}
         onBackToLobby={handleBackToLobby}
       />
-
+      {/* Read-only banner */}
+      {(() => {
+        const ended = contestInfo && (contestInfo.attempt?.finished_at || Date.now() > new Date(contestInfo.end_time).getTime());
+        return ended ? (
+          <div className="bg-rose-500/10 border-b border-rose-500/20 px-4 py-2 flex items-center gap-2 text-rose-400 text-xs font-semibold shrink-0 z-10">
+            <Lock size={12} />
+            <span>Contest ended or submitted — Workspace is in Read-Only view mode. No further submissions allowed.</span>
+          </div>
+        ) : null;
+      })()}
       {/* ── 3-PANEL WORKSPACE ───────────────────────────────────────────── */}
       <div className="flex-1 flex overflow-hidden">
 
@@ -753,25 +762,14 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
               )}
             </div>
             <div className="flex items-center gap-2">
-              <Button onClick={handleReset} variant="secondary" size="sm" icon={RotateCcw} title="Reset" />
-              <Button
-                onClick={handleRunQuery}
-                disabled={gradingStatus === 'compiling' || gradingStatus === 'running'}
-                variant="secondary"
-                size="sm"
-                icon={Play}
-              >
-                Run
-              </Button>
-              <Button
-                onClick={handleRunQuery}
-                disabled={gradingStatus === 'compiling' || gradingStatus === 'running'}
-                variant="primary"
-                size="sm"
-                icon={Send}
-              >
-                Submit
-              </Button>
+              {(() => {
+                const locked = contestInfo && (contestInfo.attempt?.finished_at || Date.now() > new Date(contestInfo.end_time).getTime());
+                return (<>
+                  <Button onClick={handleReset} disabled={!!locked} variant="secondary" size="sm" icon={RotateCcw} title="Reset" />
+                  <Button onClick={handleRunQuery} disabled={locked || gradingStatus === 'compiling' || gradingStatus === 'running'} variant="secondary" size="sm" icon={Play}>Run</Button>
+                  <Button onClick={handleRunQuery} disabled={locked || gradingStatus === 'compiling' || gradingStatus === 'running'} variant="primary" size="sm" icon={Send}>Submit</Button>
+                </>);
+              })()}
             </div>
           </div>
 
@@ -781,7 +779,7 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
               value={currentQuery}
               onChange={handleQueryChange}
               language="sql"
-              disabled={gradingStatus === 'compiling' || gradingStatus === 'running'}
+              disabled={(contestInfo && !!(contestInfo.attempt?.finished_at || Date.now() > new Date(contestInfo.end_time).getTime())) || gradingStatus === 'compiling' || gradingStatus === 'running'}
             />
           </div>
         </div>
