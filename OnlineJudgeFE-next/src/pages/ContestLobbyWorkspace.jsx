@@ -277,114 +277,126 @@ export default function ContestLobbyWorkspace({ contestId }) {
   const isLoadingSubmissions = submissionTab === 'mine' ? loadingMySubmissions : loadingLiveSubmissions;
 
   return (
-    <div className="h-full w-full bg-[#030303] text-[#F4F4F5] flex flex-col overflow-hidden select-none relative">
-      
-      {/* ── COMPACT CONTEST HEADER BAR ─────────────────────────────────────── */}
-      <div className="sticky top-0 z-50 bg-[#0A0A0B]/95 backdrop-blur-xl border-b border-[#1F1F23]">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-4">
-          
-          {/* Left: Back + Contest Title */}
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <button
-              onClick={() => window.history.pushState(null, '', '/contest')}
-              className="p-1.5 rounded-lg border border-[#1F1F23] hover:border-[#3A3A40] bg-transparent text-[#A1A1AA] hover:text-white transition-all cursor-pointer shrink-0"
-              title="Exit Contest"
-            >
-              <ArrowLeft size={14} />
-            </button>
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500 text-[9px] font-bold uppercase tracking-wider border border-emerald-500/20 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live
-              </span>
-              <h1 className="text-sm font-bold text-white truncate">{contestInfo.title}</h1>
-              <span className="text-[9px] text-[#52525B] font-mono shrink-0 hidden md:inline">{contestInfo.rule_type}</span>
+    <div className="h-full w-full bg-[#030303] text-[#F4F4F5] p-6 md:p-8 flex flex-col items-center overflow-y-auto select-none relative pb-20">
+      {/* Background radiant ambient glow */}
+      <div className="absolute top-0 left-1/3 w-[500px] h-[300px] bg-gradient-to-r from-[#6366F1]/5 via-[#06B6D4]/5 to-[#10B981]/5 blur-[120px] pointer-events-none rounded-full" />
+
+      {/* Main Layout Sheet */}
+      <div className="w-full max-w-6xl space-y-6 z-10">
+        
+        {/* ── TOP HERO HEADER SECTION ────────────────────────────────────────── */}
+        <div className="flex flex-col lg:flex-row gap-6 justify-between items-stretch">
+          {/* Title & Metadata */}
+          <div className="flex-1 p-6 md:p-8 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] flex flex-col justify-between relative overflow-hidden group">
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#6366F1]/3 to-transparent opacity-50 pointer-events-none" />
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => window.history.pushState(null, '', '/contest')}
+                  className="p-1.5 rounded-lg border border-[#1F1F23] hover:border-[#3A3A40] bg-[#070708] text-[#A1A1AA] hover:text-white transition-all cursor-pointer shrink-0"
+                  title="Exit Contest"
+                >
+                  <ArrowLeft size={12} />
+                </button>
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold uppercase tracking-wider border border-emerald-500/20">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Live Arena
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border border-[#1F1F23] text-[#A1A1AA] text-[9px] font-bold bg-[#070708] font-mono">
+                  {contestInfo.rule_type} Evaluation
+                </span>
+              </div>
+              <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                {contestInfo.title}
+              </h1>
+              <p className="text-xs text-[#A1A1AA] font-mono">
+                Duration: {contestInfo.duration} | Dynamic Real-Time Standings
+              </p>
+            </div>
+            
+            <div className="flex flex-wrap items-center gap-6 mt-6 pt-6 border-t border-[#1F1F23]/60">
+              <div className="flex items-center gap-1.5 text-xs text-[#A1A1AA]">
+                <Users size={13} />
+                <span className="font-bold text-white font-mono">{contestInfo.total_participants}</span> competitors
+              </div>
+              <div className="flex items-center gap-1.5 text-xs text-[#A1A1AA]">
+                <Trophy size={13} />
+                Rank: <span className="font-bold text-white font-mono">#{rankData.rank}</span> (Solved: {rankData.score})
+              </div>
+              <button 
+                onClick={handleRefreshRank}
+                disabled={isRefreshingRank}
+                className="flex items-center gap-1.5 text-xs text-[#A1A1AA] hover:text-white transition-colors cursor-pointer ml-auto font-semibold"
+              >
+                <RefreshCw size={12} className={isRefreshingRank ? 'animate-spin' : ''} />
+                Refresh Standings
+              </button>
             </div>
           </div>
 
-          {/* Center: Timer */}
-          <div className="flex items-center gap-2 shrink-0">
-            <Clock size={12} className="text-rose-500" />
-            {contestFinished ? (
-              <span className="text-sm font-bold text-[#52525B] font-mono tracking-wider">ENDED</span>
-            ) : (
-              <span className="text-lg font-black text-white font-mono tracking-widest tabular-nums drop-shadow-[0_0_8px_rgba(99,102,241,0.15)]">
-                {formatCountdown(timeLeft)}
-              </span>
-            )}
-          </div>
-
-          {/* Right: Stats + Submit */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden md:flex items-center gap-3 text-[10px] text-[#A1A1AA]">
-              <span className="flex items-center gap-1">
-                <Users size={11} />
-                <span className="font-bold text-white font-mono">{contestInfo.total_participants}</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <Trophy size={11} />
-                <span className="font-bold text-white font-mono">#{rankData.rank}</span>
+          {/* Countdown Clock Widget */}
+          <div className="p-6 md:p-8 rounded-2xl border border-[#1F1F23] bg-[#0F0F11] flex flex-col justify-between items-center text-center w-full lg:w-80 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-[2px] bg-[#6366F1]/50" />
+            <div className="space-y-1">
+              <span className="text-[10px] uppercase font-bold text-[#A1A1AA] tracking-wider font-mono">Arena Session Timer</span>
+              <span className="text-xs text-rose-500 font-semibold flex items-center justify-center gap-1">
+                <Clock size={12} /> Live grading countdown
               </span>
             </div>
-            <button
-              onClick={handleRefreshRank}
-              disabled={isRefreshingRank}
-              className="p-1.5 rounded-lg border border-[#1F1F23] hover:border-[#3A3A40] bg-transparent text-[#A1A1AA] hover:text-white transition-all cursor-pointer"
-              title="Refresh data"
-            >
-              <RefreshCw size={12} className={isRefreshingRank ? 'animate-spin' : ''} />
-            </button>
+
+            <div className="py-6">
+              {contestFinished ? (
+                <span className="text-3xl font-extrabold text-[#52525B] tracking-wider font-mono">CONTEST ENDED</span>
+              ) : (
+                <span className="text-4xl md:text-5xl font-black text-white font-mono tracking-widest drop-shadow-[0_0_15px_rgba(99,102,241,0.15)]">
+                  {formatCountdown(timeLeft)}
+                </span>
+              )}
+            </div>
+
             <button 
               onClick={() => {
                 if (contestFinished) return;
                 setShowSubmitModal(true);
               }}
               disabled={contestFinished}
-              className={`px-3.5 py-1.5 rounded-lg font-bold text-[11px] transition-all active:scale-95 cursor-pointer border flex items-center gap-1.5 ${
+              className={`w-full py-3 rounded-xl font-bold text-xs transition-all active:scale-95 cursor-pointer border flex items-center justify-center gap-2 ${
                 contestFinished 
                   ? 'bg-transparent border-[#1F1F23] text-[#52525B] cursor-not-allowed shadow-none'
                   : 'bg-[#ef4444] hover:bg-[#dc2626] text-white border-transparent shadow-lg shadow-rose-500/10'
               }`}
             >
-              <Send size={10} />
-              Submit
+              <Send size={12} />
+              Submit & Close Attempt
             </button>
           </div>
         </div>
-      </div>
 
-      {/* ── SCROLLABLE MAIN CONTENT ────────────────────────────────────────── */}
-      <div className="flex-1 overflow-y-auto pb-20">
-        {/* Background radiant ambient glow */}
-        <div className="absolute top-14 left-1/3 w-[500px] h-[300px] bg-gradient-to-r from-[#6366F1]/5 via-[#06B6D4]/5 to-[#10B981]/5 blur-[120px] pointer-events-none rounded-full" />
-
-        <div className="w-full max-w-6xl mx-auto px-4 md:px-6 py-6 space-y-6 relative z-10">
-
-          {/* ── BROADCAST ALERTS TICKER ────────────────────────────────────────── */}
-          {announcements.length > 0 && (
-            <div className="border border-indigo-500/20 bg-indigo-500/5 rounded-xl p-4 flex flex-col gap-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-wider font-mono">
-                <Bell size={13} className="animate-bounce" />
-                Broadcast Announcements
-              </div>
-              <div className="space-y-2.5">
-                {announcements.map((ann) => (
-                  <div key={ann.id} className="text-xs flex gap-3 leading-relaxed items-start">
-                    <span className="text-indigo-400/70 font-semibold font-mono shrink-0">
-                      [{new Date(ann.create_time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}]
-                    </span>
-                    <div className="flex-1">
-                      <span className="text-white font-bold mr-2">{ann.title}:</span>
-                      <span className="text-[#E4E4E7]" dangerouslySetInnerHTML={{ __html: ann.content }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
+        {/* ── BROADCAST ALERTS TICKER ────────────────────────────────────────── */}
+        {announcements.length > 0 && (
+          <div className="border border-indigo-500/20 bg-indigo-500/5 rounded-xl p-4 flex flex-col gap-2.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-wider font-mono">
+              <Bell size={13} className="animate-bounce" />
+              Broadcast Announcements
             </div>
-          )}
+            <div className="space-y-2.5">
+              {announcements.map((ann) => (
+                <div key={ann.id} className="text-xs flex gap-3 leading-relaxed items-start">
+                  <span className="text-indigo-400/70 font-semibold font-mono shrink-0">
+                    [{new Date(ann.create_time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}]
+                  </span>
+                  <div className="flex-1">
+                    <span className="text-white font-bold mr-2">{ann.title}:</span>
+                    <span className="text-[#E4E4E7]" dangerouslySetInnerHTML={{ __html: ann.content }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
-          {/* ── MAIN CONTENT GRID ──────────────────────────────────────────────── */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        {/* ── MAIN CONTENT GRID ──────────────────────────────────────────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             
             {/* Left Columns: Problem Matrix + Submissions */}
             <div className="lg:col-span-2 space-y-6">
@@ -686,7 +698,6 @@ export default function ContestLobbyWorkspace({ contestId }) {
           </div>
 
         </div>
-      </div>
 
       {/* ── FINALIZE SUBMIT CONTEST MODAL ────────────────────────────────────── */}
       {showSubmitModal && (
