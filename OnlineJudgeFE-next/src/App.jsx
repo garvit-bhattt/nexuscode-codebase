@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Flame, Clock, Award, User, LogOut, Code2, Pl
 import useAuthStore from './store/useAuthStore';
 import useNotificationStore from './store/useNotificationStore';
 import Navbar from './components/Navbar';
+import Loader from './components/ui/Loader';
 
 // Import the workspaces and mockups
 import ProblemDetailLoader from './pages/ProblemDetailLoader';
@@ -56,9 +57,49 @@ export default function App() {
   const connectWebSocket = useNotificationStore(state => state.connectWebSocket);
   const disconnectWebSocket = useNotificationStore(state => state.disconnectWebSocket);
 
+  const [sessionChecked, setSessionChecked] = useState(false);
+
   useEffect(() => {
-    checkSession();
+    checkSession().finally(() => {
+      setSessionChecked(true);
+    });
   }, []);
+
+  // Authentication Guard Redirect Logic
+  useEffect(() => {
+    if (!sessionChecked) return;
+
+    const isAdmin = user?.admin_type === 'Super Admin' || user?.admin_type === 'SuperAdmin' || user?.admin_type === 'Admin';
+    const protectedPages = [
+      'problem-detail',
+      'problems-lobby',
+      'contest',
+      'contest-lobby',
+      'dashboard',
+      'discussions',
+      'discussion-detail',
+      'status',
+      'leaderboard',
+      'admin-dashboard',
+      'admin-problems',
+      'admin-problem-editor',
+      'admin-viva-dashboard',
+      'admin-viva-create',
+      'admin-viva-mentors',
+      'admin-servers'
+    ];
+
+    if (protectedPages.includes(route.page) && !isAuthenticated) {
+      window.history.replaceState(null, '', '/login');
+      setRoute({ page: 'login', params: {} });
+    } else if ((route.page === 'login' || route.page === 'register') && isAuthenticated) {
+      window.history.replaceState(null, '', '/dashboard');
+      setRoute({ page: 'dashboard', params: {} });
+    } else if (route.page.startsWith('admin-') && !isAdmin) {
+      window.history.replaceState(null, '', '/dashboard');
+      setRoute({ page: 'dashboard', params: {} });
+    }
+  }, [route.page, isAuthenticated, sessionChecked, user]);
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -309,6 +350,14 @@ export default function App() {
     const targetPage = remaining[randomIndex].id;
     window.location.hash = `#${targetPage}`;
   };
+
+  if (!sessionChecked) {
+    return (
+      <div className="h-screen w-screen bg-[#030303] flex items-center justify-center select-none">
+        <Loader title="Authenticating Session" subtitle="Verifying your credentials..." />
+      </div>
+    );
+  }
 
   // Render selection dashboard if route.page is mockup-suite
   if (route.page === 'mockup-suite') {

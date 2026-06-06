@@ -225,7 +225,6 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
   const [contestId, setContestId] = useState(null);
   const [contestInfo, setContestInfo] = useState(null);
   const [contestProblems, setContestProblems] = useState([]);
-  const [announcements, setAnnouncements] = useState([]);
   const [timeLeft, setTimeLeft] = useState(0);
 
   // Proctoring
@@ -258,11 +257,6 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
       api.getContestProblemList(cid)
         .then(res => setContestProblems(res || []))
         .catch(err => console.error('Failed to fetch contest problems:', err));
-
-      // Fetch announcements
-      api.getContestAnnouncementList(cid)
-        .then(res => setAnnouncements(res || []))
-        .catch(err => console.error('Failed to fetch announcements:', err));
     }
   }, []);
 
@@ -359,13 +353,28 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
     setSchema(tables);
   }, [activeProblem]);
 
-  // ── AUTO-SAVE ──
+  // Load draft from localStorage on problem load
   useEffect(() => {
+    if (activeProblem && contestId) {
+      const key = `draft_contest_${contestId}_${activeProblem._id}_sql`;
+      const saved = localStorage.getItem(key);
+      if (saved !== null) {
+        setSourceCode(saved);
+      }
+    }
+  }, [activeProblem?._id, contestId]);
+
+  // Auto-save logic
+  useEffect(() => {
+    if (!activeProblem || !contestId || !sourceCode) return;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(() => {
+      const key = `draft_contest_${contestId}_${activeProblem._id}_sql`;
+      localStorage.setItem(key, sourceCode);
       setLastSaved(new Date().toLocaleTimeString());
-    }, 2000);
-  }, [sourceCode]);
+    }, 1000);
+    return () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); };
+  }, [sourceCode, activeProblem?._id, contestId]);
 
   // ── SUBMISSIONS ──
   const fetchSubmissionsHistory = useCallback(async () => {
@@ -428,6 +437,11 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
 
   const handleReset = () => {
     setSourceCode('-- Write your SQL query here\n');
+    if (activeProblem && contestId) {
+      const key = `draft_contest_${contestId}_${activeProblem._id}_sql`;
+      localStorage.removeItem(key);
+      setLastSaved(null);
+    }
   };
 
   const isOnline = !!activeProblem;
@@ -484,6 +498,10 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
   return (
     <div ref={containerRef} className="flex flex-col h-full w-full bg-[#030303] text-[#F4F4F5] font-sans overflow-hidden">
       <style>{`
+        .panel-word-wrap {
+          word-break: break-word !important;
+          overflow-wrap: break-word !important;
+        }
         .panel-word-wrap pre, 
         .panel-word-wrap code,
         .panel-word-wrap p,
@@ -491,6 +509,24 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
         .panel-word-wrap span {
           white-space: pre-wrap !important;
           word-break: break-word !important;
+        }
+        .panel-word-wrap table {
+          display: block;
+          width: 100%;
+          overflow-x: auto;
+          border-collapse: collapse;
+          margin-top: 0.5rem;
+          margin-bottom: 0.5rem;
+        }
+        .panel-word-wrap th, .panel-word-wrap td {
+          border: 1px solid #1F1F23;
+          padding: 6px 10px;
+          text-align: left;
+        }
+        .panel-word-wrap th {
+          background-color: #0B0B0C;
+          color: white;
+          font-weight: bold;
         }
       `}</style>
       {/* ── CONTEST HUD HEADER ──────────────────────────────────────────── */}
@@ -548,6 +584,8 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
                   </span>
                 </div>
                 <h1 className="text-lg font-bold tracking-tight">{activeProblem?.title || 'SQL Challenge'}</h1>
+                
+                {/* Description */}
                 <div className="text-xs text-[#A1A1AA] leading-relaxed space-y-3">
                   {isOnline ? (
                     <div dangerouslySetInnerHTML={{ __html: activeProblem.description }} className="panel-word-wrap" />
@@ -555,6 +593,54 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
                     <p className="text-[#52525B]">Problem description loading...</p>
                   )}
                 </div>
+
+                {/* Input Format */}
+                {activeProblem?.input_description && (
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-white text-xs uppercase tracking-wider">Input Format</h3>
+                    <div className="text-xs text-[#A1A1AA] leading-relaxed panel-word-wrap" dangerouslySetInnerHTML={{ __html: activeProblem.input_description }} />
+                  </div>
+                )}
+
+                {/* Output Format */}
+                {activeProblem?.output_description && (
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-white text-xs uppercase tracking-wider">Output Format</h3>
+                    <div className="text-xs text-[#A1A1AA] leading-relaxed panel-word-wrap" dangerouslySetInnerHTML={{ __html: activeProblem.output_description }} />
+                  </div>
+                )}
+
+                {/* Constraints */}
+                {activeProblem?.constraints && (
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-white text-xs uppercase tracking-wider">Constraints</h3>
+                    <div className="text-xs text-[#A1A1AA] leading-relaxed panel-word-wrap font-mono bg-[#070708] p-3 rounded-lg border border-[#1F1F23]" dangerouslySetInnerHTML={{ __html: activeProblem.constraints }} />
+                  </div>
+                )}
+
+                {/* Examples / Samples */}
+                {activeProblem?.samples && activeProblem.samples.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="font-bold text-white text-xs uppercase tracking-wider">Examples</h3>
+                    {activeProblem.samples.map((sample, idx) => (
+                      <div key={idx} className="space-y-2">
+                        <span className="text-[10px] uppercase tracking-wider font-bold text-[#A1A1AA]">Example {idx + 1}:</span>
+                        <div className="p-4 rounded-xl bg-[#070708] border border-[#1F1F23] font-mono text-xs space-y-2 text-[#A1A1AA] whitespace-pre-wrap break-all">
+                          <p><span className="text-[#6366F1] font-semibold">Input:</span><br /><span className="text-white">{sample.input}</span></p>
+                          <p><span className="text-[#10B981] font-semibold">Output:</span><br /><span className="text-white">{sample.output}</span></p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Hint */}
+                {activeProblem?.hint && (
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-white text-xs uppercase tracking-wider">Hint</h3>
+                    <div className="text-xs text-[#A1A1AA] leading-relaxed panel-word-wrap" dangerouslySetInnerHTML={{ __html: activeProblem.hint }} />
+                  </div>
+                )}
               </div>
             )}
 

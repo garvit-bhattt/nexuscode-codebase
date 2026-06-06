@@ -3,8 +3,7 @@ import {
   Play, Send, RotateCcw, FileText, CheckCircle2, TerminalSquare,
   Info, ListTodo, BookOpen, MessageSquare, Home, Clock, Cpu,
   Bug, ServerCrash, XCircle, AlertCircle, Shield, ChevronDown, ChevronRight,
-  ArrowLeft, Radio, Zap, HelpCircle, SendHorizontal, RefreshCw,
-  BarChart3, Code2
+  ArrowLeft, Zap, RefreshCw, BarChart3, Code2
 } from 'lucide-react';
 import useWorkspaceStore from '../store/useWorkspaceStore';
 import Button from '../components/ui/Button';
@@ -117,7 +116,6 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
   const [contestId, setContestId] = useState(null);
   const [contestInfo, setContestInfo] = useState(null);
   const [contestProblems, setContestProblems] = useState([]);
-  const [announcements, setAnnouncements] = useState([]);
   const [timeLeft, setTimeLeft] = useState(0);
 
   // Proctoring
@@ -135,7 +133,6 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
     if (cid) {
       api.getContest(cid).then(res => setContestInfo(res)).catch(console.error);
       api.getContestProblemList(cid).then(res => setContestProblems(res || [])).catch(console.error);
-      api.getContestAnnouncementList(cid).then(res => setAnnouncements(res || [])).catch(console.error);
     }
   }, []);
 
@@ -160,11 +157,28 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
 
   useEffect(() => { if (propProblemId) setProblemId(propProblemId); }, [propProblemId]);
 
-  // Auto-save indicator
+  // Load draft from localStorage on problem/language load
   useEffect(() => {
+    if (activeProblem && contestId) {
+      const key = `draft_contest_${contestId}_${activeProblem._id}_${selectedLanguage}`;
+      const saved = localStorage.getItem(key);
+      if (saved !== null) {
+        setSourceCode(saved);
+      }
+    }
+  }, [activeProblem?._id, selectedLanguage, contestId]);
+
+  // Auto-save logic
+  useEffect(() => {
+    if (!activeProblem || !contestId || !sourceCode) return;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(() => setLastSaved(new Date().toLocaleTimeString()), 2000);
-  }, [sourceCode]);
+    saveTimerRef.current = setTimeout(() => {
+      const key = `draft_contest_${contestId}_${activeProblem._id}_${selectedLanguage}`;
+      localStorage.setItem(key, sourceCode);
+      setLastSaved(new Date().toLocaleTimeString());
+    }, 1000);
+    return () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); };
+  }, [sourceCode, activeProblem?._id, selectedLanguage, contestId]);
 
   // Submissions
   const fetchSubmissions = useCallback(async () => {
@@ -213,7 +227,14 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
     }
   };
 
-  const handleReset = () => resetCode();
+  const handleReset = () => {
+    resetCode();
+    if (activeProblem && contestId) {
+      const key = `draft_contest_${contestId}_${activeProblem._id}_${selectedLanguage}`;
+      localStorage.removeItem(key);
+      setLastSaved(null);
+    }
+  };
 
   const isOnline = !!activeProblem;
 
@@ -253,6 +274,38 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
 
   return (
     <div ref={containerRef} className="flex flex-col h-full w-full bg-[#030303] text-[#F4F4F5] font-sans overflow-hidden">
+      <style>{`
+        .panel-word-wrap {
+          word-break: break-word !important;
+          overflow-wrap: break-word !important;
+        }
+        .panel-word-wrap pre, 
+        .panel-word-wrap code,
+        .panel-word-wrap p,
+        .panel-word-wrap div,
+        .panel-word-wrap span {
+          white-space: pre-wrap !important;
+          word-break: break-word !important;
+        }
+        .panel-word-wrap table {
+          display: block;
+          width: 100%;
+          overflow-x: auto;
+          border-collapse: collapse;
+          margin-top: 0.5rem;
+          margin-bottom: 0.5rem;
+        }
+        .panel-word-wrap th, .panel-word-wrap td {
+          border: 1px solid #1F1F23;
+          padding: 6px 10px;
+          text-align: left;
+        }
+        .panel-word-wrap th {
+          background-color: #0B0B0C;
+          color: white;
+          font-weight: bold;
+        }
+      `}</style>
       {/* HUD */}
       <ContestHUD contestInfo={contestInfo} contestId={contestId} problems={contestProblems} activeProblem={activeProblem} timeLeft={timeLeft} proctoringState={proctoringState} onProblemSwitch={handleProblemSwitch} onBackToLobby={handleBackToLobby} />
 
@@ -413,8 +466,7 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
             {rightTabs.map((t) => (
               <button key={t.id} onClick={() => setActiveRightTab(t.id)}
                 className={`flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap ${activeRightTab === t.id ? 'border-[#6366F1] text-white' : 'border-transparent text-[#52525B] hover:text-[#A1A1AA]'}`}>
-                <t.icon size={11} className={t.id === 'clarifications' ? 'text-amber-400' : ''} />{t.label}
-                {t.id === 'clarifications' && announcements.length > 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse ml-1" />}
+                <t.icon size={11} />{t.label}
               </button>
             ))}
           </div>

@@ -36,3 +36,14 @@ Here is the checklist of enhancements to implement for the modern React Problems
   * **Action**: Implement a background worker or email microservice that queries registered user emails from the `contest_registration` table.
   * **Details**: When a contest is within a certain threshold of starting (e.g. 15 minutes before start time), send an automated email to all registered participants with a link to the arena.
   * **Benefit**: Enhances tournament participation rates and user retention.
+
+- [ ] **8. SQL Custom Input Sandbox**
+  * **Action**: Implement a workspace UI and execution engine matching DSA's custom input testing features.
+  * **Details**: Let users input custom dataset snippets to verify intermediate SQL query outputs in the Console.
+  * **Benefit**: Improves test debugging capabilities for database challenges.
+
+- [ ] **9. SQL Run vs. Submit Isolation**
+  * **Action**: Separate the query execution sandbox (Run) from the testcase evaluation/contest scoring (Submit) on the backend.
+  * **Details**: Run should execute against a developer database instance sandbox, while Submit executes against the actual validation grading datasets and records scores.
+  * **Benefit**: Insulates the main grading database from potential high-frequency sandbox runs.
+
