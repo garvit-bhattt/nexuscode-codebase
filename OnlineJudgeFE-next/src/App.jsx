@@ -48,7 +48,150 @@ import VivaCreate from './pages/admin/viva/VivaCreate';
 import VivaMentors from './pages/admin/viva/VivaMentors';
 import NotFound from './pages/NotFound';
 
+// Parse pathnames and hashes to dynamic routes
+const parseRoute = () => {
+  let path = window.location.pathname;
+  const hash = window.location.hash;
+
+  // Clean trailing slash if it is not just '/'
+  if (path.length > 1 && path.endsWith('/')) {
+    path = path.slice(0, -1);
+  }
+
+  // Evaluate Hash routing first (since hash routing is used for mockups)
+  if (hash && hash !== '#') {
+    const cleanHash = hash.replace('#', '');
+    const [hashPath, queryStr] = cleanHash.split('?');
+    
+    const queryParams = {};
+    if (queryStr) {
+      queryStr.split('&').forEach(part => {
+        const [k, v] = part.split('=');
+        if (k) queryParams[k] = decodeURIComponent(v || '');
+      });
+    }
+
+    if (hashPath.startsWith('discussion/')) {
+      const id = hashPath.split('/')[1];
+      return { page: 'discussion-detail', params: { discussionId: id } };
+    }
+
+    if (hashPath === 'problems-lobby' || hashPath === 'problems') {
+      return { page: 'problems-lobby', params: {} };
+    }
+
+    const id = queryParams.id;
+    if (['dsa', 'sql', 'os', 'cn', 'viva'].includes(hashPath)) {
+      if (id) {
+        return { page: 'problem-detail', params: { problemId: id } };
+      } else {
+        return { page: hashPath, params: {} };
+      }
+    }
+
+    const validHashPages = ['dsa', 'sql', 'viva', 'hld', 'lld', 'os', 'cn', 'contest', 'contest-lobby', 'discussions', 'discussion-detail', 'login', 'register', 'dashboard', 'navbar-demo', 'unified-workspace', 'problems-lobby', 'leaderboard', 'contest-live', 'topic-rankings'];
+    if (validHashPages.includes(hashPath)) {
+      return { page: hashPath, params: queryParams };
+    }
+  }
+
+  // Check pathname routing first
+  if (path.startsWith('/admin')) {
+    if (path === '/admin') {
+      return { page: 'admin-dashboard', params: {} };
+    }
+    if (path === '/admin/problems') {
+      return { page: 'admin-problems', params: {} };
+    }
+    if (path === '/admin/problem/create') {
+      return { page: 'admin-problem-editor', params: { problemId: null } };
+    }
+    if (path.startsWith('/admin/problem/edit/')) {
+      const segments = path.split('/');
+      const id = segments[4];
+      if (id) {
+        return { page: 'admin-problem-editor', params: { problemId: id } };
+      }
+    }
+    if (path === '/admin/viva') {
+      return { page: 'admin-viva-dashboard', params: {} };
+    }
+    if (path === '/admin/viva/create') {
+      return { page: 'admin-viva-create', params: {} };
+    }
+    if (path === '/admin/viva/mentors') {
+      return { page: 'admin-viva-mentors', params: {} };
+    }
+    if (path === '/admin/servers') {
+      return { page: 'admin-servers', params: {} };
+    }
+  }
+
+  if (path.startsWith('/problem/') || path.startsWith('/nexuscode/')) {
+    const segments = path.split('/');
+    const id = segments[2];
+    if (id) {
+      return { page: 'problem-detail', params: { problemId: id } };
+    }
+  }
+
+  if (path.startsWith('/discussion/')) {
+    const segments = path.split('/');
+    const id = segments[2];
+    if (id) {
+      return { page: 'discussion-detail', params: { discussionId: id } };
+    }
+  }
+
+  if (path === '/discussions') {
+    return { page: 'discussions', params: {} };
+  }
+
+  if (path === '/login') {
+    return { page: 'login', params: {} };
+  }
+
+  if (path === '/register') {
+    return { page: 'register', params: {} };
+  }
+
+  if (path === '/dashboard') {
+    return { page: 'dashboard', params: {} };
+  }
+
+  if (path === '/contest') {
+    return { page: 'contest', params: {} };
+  }
+
+  if (path.startsWith('/contest/')) {
+    const segments = path.split('/');
+    if (segments[3] === 'lobby') {
+      return { page: 'contest-lobby', params: { contestId: segments[2] } };
+    }
+  }
+
+  if (path === '/mockups' || path === '/') {
+    return { page: 'mockup-suite', params: {} };
+  }
+
+  if (path === '/status') {
+    return { page: 'status', params: {} };
+  }
+
+  if (path === '/leaderboard') {
+    return { page: 'leaderboard', params: {} };
+  }
+
+  if (path === '/problem') {
+    return { page: 'problems-lobby', params: {} };
+  }
+
+  // Any other pathname is invalid -> 404
+  return { page: 'not-found', params: {} };
+};
+
 export default function App() {
+  const [route, setRoute] = useState(parseRoute());
   const checkSession = useAuthStore(state => state.checkSession);
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
   const user = useAuthStore(state => state.user);
@@ -131,150 +274,6 @@ export default function App() {
 
   const [timeLeft, setTimeLeft] = useState(2700); // 45 minutes in seconds
   const [showDropdown, setShowDropdown] = useState(false);
-
-  // Parse pathnames and hashes to dynamic routes
-  const parseRoute = () => {
-    let path = window.location.pathname;
-    const hash = window.location.hash;
-
-    // Clean trailing slash if it is not just '/'
-    if (path.length > 1 && path.endsWith('/')) {
-      path = path.slice(0, -1);
-    }
-
-    // Evaluate Hash routing first (since hash routing is used for mockups)
-    if (hash && hash !== '#') {
-      const cleanHash = hash.replace('#', '');
-      const [hashPath, queryStr] = cleanHash.split('?');
-      
-      const queryParams = {};
-      if (queryStr) {
-        queryStr.split('&').forEach(part => {
-          const [k, v] = part.split('=');
-          if (k) queryParams[k] = decodeURIComponent(v || '');
-        });
-      }
-
-      if (hashPath.startsWith('discussion/')) {
-        const id = hashPath.split('/')[1];
-        return { page: 'discussion-detail', params: { discussionId: id } };
-      }
-
-      if (hashPath === 'problems-lobby' || hashPath === 'problems') {
-        return { page: 'problems-lobby', params: {} };
-      }
-
-      const id = queryParams.id;
-      if (['dsa', 'sql', 'os', 'cn', 'viva'].includes(hashPath)) {
-        if (id) {
-          return { page: 'problem-detail', params: { problemId: id } };
-        } else {
-          return { page: hashPath, params: {} };
-        }
-      }
-
-      const validHashPages = ['dsa', 'sql', 'viva', 'hld', 'lld', 'os', 'cn', 'contest', 'contest-lobby', 'discussions', 'discussion-detail', 'login', 'register', 'dashboard', 'navbar-demo', 'unified-workspace', 'problems-lobby', 'leaderboard', 'contest-live', 'topic-rankings'];
-      if (validHashPages.includes(hashPath)) {
-        return { page: hashPath, params: queryParams };
-      }
-    }
-
-    // Check pathname routing first
-    if (path.startsWith('/admin')) {
-      if (path === '/admin') {
-        return { page: 'admin-dashboard', params: {} };
-      }
-      if (path === '/admin/problems') {
-        return { page: 'admin-problems', params: {} };
-      }
-      if (path === '/admin/problem/create') {
-        return { page: 'admin-problem-editor', params: { problemId: null } };
-      }
-      if (path.startsWith('/admin/problem/edit/')) {
-        const segments = path.split('/');
-        const id = segments[4];
-        if (id) {
-          return { page: 'admin-problem-editor', params: { problemId: id } };
-        }
-      }
-      if (path === '/admin/viva') {
-        return { page: 'admin-viva-dashboard', params: {} };
-      }
-      if (path === '/admin/viva/create') {
-        return { page: 'admin-viva-create', params: {} };
-      }
-      if (path === '/admin/viva/mentors') {
-        return { page: 'admin-viva-mentors', params: {} };
-      }
-      if (path === '/admin/servers') {
-        return { page: 'admin-servers', params: {} };
-      }
-    }
-
-    if (path.startsWith('/problem/') || path.startsWith('/nexuscode/')) {
-      const segments = path.split('/');
-      const id = segments[2];
-      if (id) {
-        return { page: 'problem-detail', params: { problemId: id } };
-      }
-    }
-
-    if (path.startsWith('/discussion/')) {
-      const segments = path.split('/');
-      const id = segments[2];
-      if (id) {
-        return { page: 'discussion-detail', params: { discussionId: id } };
-      }
-    }
-
-    if (path === '/discussions') {
-      return { page: 'discussions', params: {} };
-    }
-
-    if (path === '/login') {
-      return { page: 'login', params: {} };
-    }
-
-    if (path === '/register') {
-      return { page: 'register', params: {} };
-    }
-
-    if (path === '/dashboard') {
-      return { page: 'dashboard', params: {} };
-    }
-
-    if (path === '/contest') {
-      return { page: 'contest', params: {} };
-    }
-
-    if (path.startsWith('/contest/')) {
-      const segments = path.split('/');
-      if (segments[3] === 'lobby') {
-        return { page: 'contest-lobby', params: { contestId: segments[2] } };
-      }
-    }
-
-    if (path === '/mockups' || path === '/') {
-      return { page: 'mockup-suite', params: {} };
-    }
-
-    if (path === '/status') {
-      return { page: 'status', params: {} };
-    }
-
-    if (path === '/leaderboard') {
-      return { page: 'leaderboard', params: {} };
-    }
-
-    if (path === '/problem') {
-      return { page: 'problems-lobby', params: {} };
-    }
-
-    // Any other pathname is invalid -> 404
-    return { page: 'not-found', params: {} };
-  };
-
-  const [route, setRoute] = useState(parseRoute());
 
   // Listen to path history changes and hash changes
   useEffect(() => {
