@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Trophy, Calendar, Clock, Lock, Users, Play, X, Bell, AlertTriangle, Shield, CheckCircle2, XCircle, RefreshCw, Send, ChevronRight, HelpCircle, FileText, ChevronDown } from 'lucide-react';
 
 import api from '../utils/api';
+import useAuthStore from '../store/useAuthStore';
 
 export default function ContestLobbyWorkspace({ contestId }) {
+  const { user } = useAuthStore();
   const [timeLeft, setTimeLeft] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
@@ -11,6 +13,7 @@ export default function ContestLobbyWorkspace({ contestId }) {
   const [selectedProblem, setSelectedProblem] = useState(null); // problem for preview drawer
   const [isRefreshingRank, setIsRefreshingRank] = useState(false);
   const [rankData, setRankData] = useState({ rank: 1, score: 0, penalty: 0 });
+
 
   const [contestInfo, setContestInfo] = useState(null);
   const [problems, setProblems] = useState([]);
@@ -48,7 +51,18 @@ export default function ContestLobbyWorkspace({ contestId }) {
 
     api.getContest(contestId)
       .then(res => {
-        setContestInfo(res);
+        // Auto-start contest attempt if user is logged in and doesn't have one
+        if (user && !res.attempt) {
+          return api.startContest(contestId)
+            .then(() => api.getContest(contestId));
+        }
+        return res;
+      })
+      .then(finalRes => {
+        setContestInfo(finalRes);
+        if (finalRes.attempt && finalRes.attempt.finished_at) {
+          setContestFinished(true);
+        }
       })
       .catch(err => {
         console.error('Failed to fetch contest:', err);
@@ -65,7 +79,7 @@ export default function ContestLobbyWorkspace({ contestId }) {
       .finally(() => {
         setLoading(false);
       });
-  }, [contestId]);
+  }, [contestId, user]);
 
   // Decrement countdown timer based on end_time
   useEffect(() => {
@@ -115,22 +129,58 @@ export default function ContestLobbyWorkspace({ contestId }) {
     return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const fetchUserRank = () => {
+    if (!contestId || !user) return;
+    const rule = contestInfo?.rule_type?.toLowerCase() || 'acm';
+    api.getContestRank({ contest_id: contestId, search: user.username, rule })
+      .then(res => {
+        if (res && res.results && res.results.length > 0) {
+          const myRank = res.results[0];
+          setRankData({
+            rank: myRank.rank || 1,
+            score: myRank.accepted_number !== undefined ? myRank.accepted_number : (myRank.total_score || 0),
+            penalty: myRank.total_time ? Math.floor(myRank.total_time / 60) : 0
+          });
+        }
+      })
+      .catch(err => {
+        console.error('Failed to fetch user rank:', err);
+      });
+  };
+
+  useEffect(() => {
+    if (contestInfo) {
+      fetchUserRank();
+    }
+  }, [contestId, user, contestInfo, contestFinished]);
+
   const handleRefreshRank = () => {
     setIsRefreshingRank(true);
+    fetchUserRank();
     setTimeout(() => {
       setIsRefreshingRank(false);
-      // Simulate slightly updated rating metrics
-      setRankData({ rank: 18, score: 100, penalty: 42 });
-    }, 1200);
+    }, 800);
   };
 
   const handleSubmitContest = () => {
+    if (!contestInfo || !contestInfo.attempt) return;
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setShowSubmitModal(false);
-      setContestFinished(true);
-    }, 1500);
+    api.stopContest(contestInfo.attempt.id)
+      .then(() => {
+        setShowSubmitModal(false);
+        setContestFinished(true);
+        return api.getContest(contestId);
+      })
+      .then(res => {
+        setContestInfo(res);
+      })
+      .catch(err => {
+        console.error('Failed to submit contest:', err);
+        alert(err.message || 'Failed to submit contest. Please try again.');
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+      });
   };
 
   const mapDifficulty = (diff) => {
@@ -644,15 +694,15 @@ export default function ContestLobbyWorkspace({ contestId }) {
             <div className="p-4 rounded-xl border border-[#1F1F23] bg-[#070708] space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-[#A1A1AA]">Problems Attempted</span>
-                <span className="text-white font-bold font-mono">2 / 4 tasks</span>
+                <span className="text-white font-bold font-mono">{rankData.score} / {problems.length} tasks</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#A1A1AA]">Current Points</span>
-                <span className="text-emerald-500 font-bold font-mono">100 pts</span>
+                <span className="text-[#A1A1AA]">Current Score</span>
+                <span className="text-emerald-500 font-bold font-mono">{rankData.score} {contestInfo?.rule_type === 'ACM' ? 'solved' : 'pts'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#A1A1AA]">Penalty Score</span>
-                <span className="text-[#8B5CF6] font-bold font-mono">42 mins</span>
+                <span className="text-[#8B5CF6] font-bold font-mono">{rankData.penalty} mins</span>
               </div>
             </div>
 
@@ -694,16 +744,16 @@ export default function ContestLobbyWorkspace({ contestId }) {
             <div className="grid grid-cols-2 gap-4 p-4 rounded-xl border border-[#1F1F23] bg-[#070708] text-xs max-w-xs mx-auto font-mono">
               <div className="text-center">
                 <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Final Score</span>
-                <span className="text-emerald-500 text-lg font-black">100 pts</span>
+                <span className="text-emerald-500 text-lg font-black">{rankData.score} {contestInfo?.rule_type === 'ACM' ? 'solved' : 'pts'}</span>
               </div>
               <div className="text-center">
                 <span className="text-[#A1A1AA] block text-[9px] uppercase font-semibold">Total Penalty</span>
-                <span className="text-[#8B5CF6] text-lg font-black">42 mins</span>
+                <span className="text-[#8B5CF6] text-lg font-black">{rankData.penalty} mins</span>
               </div>
             </div>
 
             <button 
-              onClick={() => alert('Returning to contests registry lobby...')}
+              onClick={() => window.history.pushState(null, '', '/contest')}
               className="px-6 py-3 bg-[#1F1F23] hover:bg-[#2D2D33] border border-[#3A3A40] text-xs font-semibold text-white rounded-xl active:scale-95 transition-all cursor-pointer mx-auto flex items-center gap-1.5"
             >
               Return to Archives

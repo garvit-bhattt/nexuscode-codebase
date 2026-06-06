@@ -53,6 +53,27 @@ class ContestAPI(APIView):
             
         data = ContestSerializer(contest).data
         data["now"] = datetime2str(now())
+        
+        # Calculate dynamic metrics for the contest lobby card
+        from contest.models import ContestRegistration
+        from problem.models import Problem
+        from submission.models import Submission, JudgeStatus
+        
+        participants_count = ContestRegistration.objects.filter(contest=contest).count()
+        attempts_count = ContestAttempt.objects.filter(contest=contest).values('user_id').distinct().count()
+        data["total_participants"] = max(participants_count, attempts_count)
+        
+        total_problems = Problem.objects.filter(contest=contest, visible=True).count()
+        user_solved_tasks = 0
+        if request.user.is_authenticated:
+            user_solved_tasks = Submission.objects.filter(
+                contest=contest,
+                user=request.user,
+                result=JudgeStatus.ACCEPTED
+            ).values('problem_id').distinct().count()
+        
+        data["solved_ratio"] = f"{user_solved_tasks} / {total_problems}" if total_problems > 0 else "0 / 0"
+
         if attempt:
             data["attempt"] = ContestAttemptSerializer(attempt).data
         return self.success(data)

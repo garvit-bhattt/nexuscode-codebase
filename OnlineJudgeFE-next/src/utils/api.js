@@ -175,6 +175,23 @@ const api = {
     });
   },
 
+  startContest(contestId) {
+    return request({
+      url: 'contest/start',
+      method: 'post',
+      data: { contest_id: contestId },
+    });
+  },
+
+  stopContest(attemptId) {
+    return request({
+      url: 'contest/stop',
+      method: 'post',
+      data: { attempt_id: attemptId },
+    });
+  },
+
+
   registerContest(contestId, email) {
     return request({
       url: 'contest/register',
