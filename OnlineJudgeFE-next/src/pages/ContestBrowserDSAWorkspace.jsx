@@ -79,63 +79,6 @@ function ContestHUD({ contestInfo, contestId, problems, activeProblem, timeLeft,
   );
 }
 
-/* ── CLARIFICATION PANEL ─────────────────────────────────────────────────── */
-function ClarificationPanel({ contestId, announcements }) {
-  const [ticketText, setTicketText] = useState('');
-  const [tickets, setTickets] = useState([]);
-  const [submitting, setSubmitting] = useState(false);
-
-  const submit = () => {
-    if (!ticketText.trim()) return;
-    setSubmitting(true);
-    setTimeout(() => {
-      setTickets(prev => [{ id: Date.now(), text: ticketText.trim(), status: 'pending', timestamp: new Date().toLocaleTimeString(), reply: null }, ...prev]);
-      setTicketText('');
-      setSubmitting(false);
-    }, 500);
-  };
-
-  return (
-    <div className="h-full flex flex-col">
-      {announcements.length > 0 && (
-        <div className="border-b border-[#1F1F23] p-3 space-y-2 max-h-[120px] overflow-y-auto">
-          <span className="text-[9px] uppercase tracking-wider font-bold text-amber-400 flex items-center gap-1"><Radio size={9} className="animate-pulse" /> Broadcast</span>
-          {announcements.map((ann, i) => (
-            <div key={i} className="p-2 rounded-lg bg-amber-500/5 border border-amber-500/10 text-[11px] text-amber-300/80">
-              <div className="font-semibold text-amber-300">{ann.title || 'Announcement'}</div>
-              <div className="text-[10px] mt-0.5">{ann.content || ann.description || ''}</div>
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2">
-        {tickets.length === 0 && announcements.length === 0 && (
-          <div className="text-center py-8 text-[#52525B] text-xs">
-            <HelpCircle size={20} className="mx-auto mb-2 opacity-50" />
-            <p>No clarifications yet.</p>
-            <p className="text-[10px] mt-1">Submit a question to contest authors below.</p>
-          </div>
-        )}
-        {tickets.map((t) => (
-          <div key={t.id} className="p-3 rounded-lg bg-[#070708] border border-[#1F1F23] space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${t.status === 'pending' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'}`}>{t.status}</span>
-              <span className="text-[9px] text-[#52525B]">{t.timestamp}</span>
-            </div>
-            <p className="text-[11px] text-[#A1A1AA]">{t.text}</p>
-          </div>
-        ))}
-      </div>
-      <div className="p-3 border-t border-[#1F1F23] flex items-center gap-2">
-        <input value={ticketText} onChange={(e) => setTicketText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} placeholder="Ask a clarification..." className="flex-1 bg-[#0F0F11] border border-[#1F1F23] rounded-lg px-3 py-2 text-xs text-white placeholder:text-[#52525B] focus:border-[#6366F1]/40 outline-none transition-colors" />
-        <button onClick={submit} disabled={submitting || !ticketText.trim()} className="p-2 rounded-lg bg-[#6366F1]/10 border border-[#6366F1]/20 text-[#6366F1] hover:bg-[#6366F1]/20 disabled:opacity-40 transition-all">
-          <SendHorizontal size={14} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
 /* ══ MAIN DSA CONTEST WORKSPACE ══════════════════════════════════════════ */
 export default function ContestBrowserDSAWorkspace({ problemId: propProblemId }) {
   const containerRef = useRef(null);
@@ -305,8 +248,7 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
     { id: 'submissions', icon: ListTodo, label: 'History' }
   ];
   const rightTabs = [
-    { id: 'console', icon: TerminalSquare, label: 'Console' },
-    { id: 'clarifications', icon: HelpCircle, label: 'Clarifications' }
+    { id: 'console', icon: TerminalSquare, label: 'Console' }
   ];
 
   return (
@@ -549,7 +491,6 @@ export default function ContestBrowserDSAWorkspace({ problemId: propProblemId })
                 </div>
               </div>
             )}
-            {activeRightTab === 'clarifications' && <ClarificationPanel contestId={contestId} announcements={announcements} />}
           </div>
         </div>
       </div>

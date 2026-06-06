@@ -3,7 +3,7 @@ import {
   Play, Send, RotateCcw, Database, FileText, CheckCircle2, TerminalSquare,
   Info, ListTodo, BookOpen, MessageSquare, ShieldAlert, Home, Clock, Cpu,
   Bug, ServerCrash, XCircle, AlertCircle, Shield, ChevronDown, ChevronRight,
-  ArrowLeft, Radio, Zap, Table2, Key, Link2, HelpCircle, SendHorizontal,
+  ArrowLeft, Zap, Table2, Key, Link2,
   Eye, EyeOff, RefreshCw, Lock, Unlock, BarChart3, TreePine
 } from 'lucide-react';
 import useWorkspaceStore from '../store/useWorkspaceStore';
@@ -195,101 +195,6 @@ function SchemaTree({ schema }) {
   );
 }
 
-// ── CLARIFICATION TICKETS ────────────────────────────────────────────────────
-function ClarificationPanel({ contestId, announcements }) {
-  const [ticketText, setTicketText] = useState('');
-  const [tickets, setTickets] = useState([]);
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmitTicket = () => {
-    if (!ticketText.trim()) return;
-    setSubmitting(true);
-    // Simulate ticket submission (backend integration point)
-    setTimeout(() => {
-      setTickets(prev => [
-        {
-          id: Date.now(),
-          text: ticketText.trim(),
-          status: 'pending',
-          timestamp: new Date().toLocaleTimeString(),
-          reply: null
-        },
-        ...prev
-      ]);
-      setTicketText('');
-      setSubmitting(false);
-    }, 500);
-  };
-
-  return (
-    <div className="h-full flex flex-col">
-      {/* Announcements */}
-      {announcements.length > 0 && (
-        <div className="border-b border-[#1F1F23] p-3 space-y-2 max-h-[120px] overflow-y-auto">
-          <span className="text-[9px] uppercase tracking-wider font-bold text-amber-400 flex items-center gap-1">
-            <Radio size={9} className="animate-pulse" /> Broadcast
-          </span>
-          {announcements.map((ann, idx) => (
-            <div key={idx} className="p-2 rounded-lg bg-amber-500/5 border border-amber-500/10 text-[11px] text-amber-300/80">
-              <div className="font-semibold text-amber-300">{ann.title || 'Announcement'}</div>
-              <div className="text-[10px] mt-0.5">{ann.content || ann.description || ''}</div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Tickets List */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2">
-        {tickets.length === 0 && announcements.length === 0 && (
-          <div className="text-center py-8 text-[#52525B] text-xs">
-            <HelpCircle size={20} className="mx-auto mb-2 opacity-50" />
-            <p>No clarifications yet.</p>
-            <p className="text-[10px] mt-1">Submit a question to contest authors below.</p>
-          </div>
-        )}
-        {tickets.map((ticket) => (
-          <div key={ticket.id} className="p-3 rounded-lg bg-[#070708] border border-[#1F1F23] space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${
-                ticket.status === 'pending'
-                  ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                  : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-              }`}>
-                {ticket.status}
-              </span>
-              <span className="text-[9px] text-[#52525B]">{ticket.timestamp}</span>
-            </div>
-            <p className="text-[11px] text-[#A1A1AA]">{ticket.text}</p>
-            {ticket.reply && (
-              <div className="p-2 rounded bg-[#6366F1]/5 border border-[#6366F1]/10 text-[11px] text-[#6366F1]">
-                <span className="font-bold text-[9px] uppercase block mb-0.5">Author Reply</span>
-                {ticket.reply}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* Ticket Input */}
-      <div className="p-3 border-t border-[#1F1F23] flex items-center gap-2">
-        <input
-          value={ticketText}
-          onChange={(e) => setTicketText(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleSubmitTicket()}
-          placeholder="Ask a clarification..."
-          className="flex-1 bg-[#0F0F11] border border-[#1F1F23] rounded-lg px-3 py-2 text-xs text-white placeholder:text-[#52525B] focus:border-[#6366F1]/40 outline-none transition-colors"
-        />
-        <button
-          onClick={handleSubmitTicket}
-          disabled={submitting || !ticketText.trim()}
-          className="p-2 rounded-lg bg-[#6366F1]/10 border border-[#6366F1]/20 text-[#6366F1] hover:bg-[#6366F1]/20 disabled:opacity-40 transition-all"
-        >
-          <SendHorizontal size={14} />
-        </button>
-      </div>
-    </div>
-  );
-}
 
 // ── MAIN WORKSPACE ───────────────────────────────────────────────────────────
 export default function ContestBrowserSQLWorkspace({ problemId: propProblemId }) {
@@ -573,8 +478,7 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
   ];
 
   const rightTabs = [
-    { id: 'console', icon: TerminalSquare, label: 'Console' },
-    { id: 'clarifications', icon: HelpCircle, label: 'Clarifications' }
+    { id: 'console', icon: TerminalSquare, label: 'Console' }
   ];
 
   return (
@@ -821,11 +725,8 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
                     : 'border-transparent text-[#52525B] hover:text-[#A1A1AA]'
                 }`}
               >
-                <tab.icon size={11} className={tab.id === 'clarifications' ? 'text-amber-400' : ''} />
+                <tab.icon size={11} />
                 {tab.label}
-                {tab.id === 'clarifications' && announcements.length > 0 && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse ml-1" />
-                )}
               </button>
             ))}
           </div>
@@ -889,9 +790,7 @@ export default function ContestBrowserSQLWorkspace({ problemId: propProblemId })
               </div>
             )}
 
-            {activeRightTab === 'clarifications' && (
-              <ClarificationPanel contestId={contestId} announcements={announcements} />
-            )}
+
           </div>
         </div>
       </div>
