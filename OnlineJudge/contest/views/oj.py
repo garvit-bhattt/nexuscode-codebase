@@ -68,7 +68,7 @@ class ContestAPI(APIView):
         if request.user.is_authenticated:
             user_solved_tasks = Submission.objects.filter(
                 contest=contest,
-                user=request.user,
+                user_id=request.user.id,
                 result=JudgeStatus.ACCEPTED
             ).values('problem_id').distinct().count()
         
