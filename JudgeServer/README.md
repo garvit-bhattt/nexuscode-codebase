@@ -1,3 +1,4 @@
-# JudgeServer
+# NexusCode JudgeServer
 
-[Document](http://opensource.qduoj.com/)
+The core code execution environment and dispatch server for NexusCode.
+Handles distributed, sandboxed test execution.

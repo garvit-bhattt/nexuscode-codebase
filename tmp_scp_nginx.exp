@@ -1,6 +1,0 @@
-#!/usr/bin/expect -f
-set timeout -1
-spawn scp -o StrictHostKeyChecking=no /Users/anantvardhanpandey/Desktop/codebase-judge-system-v1/OnlineJudge/OnlineJudge/OnlineJudge/deploy/nginx/nginx.conf root@139.84.219.204:/root/nexuscode-codebase/OnlineJudge/OnlineJudge/deploy/nginx/nginx.conf
-expect "*assword:*"
-send "2R\$czBJ)b#ch83+y\r"
-expect eof

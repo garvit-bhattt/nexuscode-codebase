@@ -1,6 +1,0 @@
-#!/usr/bin/expect -f
-set timeout -1
-spawn ssh -o StrictHostKeyChecking=no root@139.84.219.204 "ls -la /root/nexuscode-codebase/OnlineJudge/OnlineJudge"
-expect "*?assword:*"
-send "2R\$czBJ)b#ch83+y\r"
-expect eof
